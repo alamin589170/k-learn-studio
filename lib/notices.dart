@@ -25,11 +25,17 @@ class BoeslNotices {
   static const String rawUrl =
       'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/notices.json';
   static const List<NewsSource> sources = [
-    NewsSource('news', 'সর্বশেষ খবর', 'https://boesl.gov.bd/pages/news/'),
-    NewsSource('board', 'নোটিশ বোর্ড', 'https://boesl.gov.bd/views/latest-news'),
+    NewsSource('news', 'সর্বশেষ খবর', 'https://boesl.gov.bd/views/latest-news'),
+    NewsSource('board', 'নোটিশ বোর্ড', 'https://boesl.gov.bd/pages/news/'),
   ];
   static final ValueNotifier<bool> failed = ValueNotifier(false);
-  static const Duration _every = Duration(hours: 2);
+  static const Duration _every = Duration(minutes: 10);
+  static Timer? _auto;
+  // অ্যাপ খোলা থাকলে প্রতি ১০ মিনিটে নিজে নিজে নতুন নোটিশ আনে
+  static void startAuto() {
+    _auto ??= Timer.periodic(
+        const Duration(minutes: 10), (_) => ensure(force: true));
+  }
   static final Map<String, ValueNotifier<List<Notice>>> lists = {
     for (final s in sources) s.key: ValueNotifier<List<Notice>>(const [])
   };
@@ -354,6 +360,7 @@ class _NewsBoxState extends State<NewsBox> {
     data.addListener(_changed);
     BoeslNotices.failed.addListener(_changed);
     BoeslNotices.ensure();
+    BoeslNotices.startAuto();
   }
 
   void _changed() {
