@@ -25,8 +25,8 @@ class BoeslNotices {
   static const String rawUrl =
       'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/notices.json';
   static const List<NewsSource> sources = [
-    NewsSource('news', 'সর্বশেষ খবর', 'https://boesl.gov.bd/views/latest-news'),
-    NewsSource('board', 'নোটিশ বোর্ড', 'https://boesl.gov.bd/pages/news/'),
+    NewsSource('news', 'সর্বশেষ খবর', 'https://boesl.gov.bd/pages/news/'),
+    NewsSource('board', 'নোটিশ বোর্ড', 'https://boesl.gov.bd/views/latest-news'),
   ];
   static final ValueNotifier<bool> failed = ValueNotifier(false);
   static const Duration _every = Duration(minutes: 10);
@@ -106,16 +106,6 @@ class BoeslNotices {
     _busy = true;
     try {
       var any = await _fromRepo();
-      // GitHub-এর তালিকা ছোট (৩টির কম) হলে সরাসরি সাইট থেকেও চেষ্টা
-      final thin = lists.values.any((v) => v.value.length < 3);
-      if (any && thin) {
-        for (final s in sources) {
-          var l = await _viaWebView(s.url);
-          if (l.isEmpty) l = await _fetch(s.url);
-          l = _onlyNotices(l);
-          if (l.length > lists[s.key]!.value.length) lists[s.key]!.value = l;
-        }
-      }
       if (!any) {
         // লুকানো ব্রাউজারে পাতা খুলে পড়া (জাভাস্ক্রিপ্টে তৈরি পাতাও পড়া যায়)
         for (final s in sources) {
@@ -272,17 +262,11 @@ class BoeslNotices {
     return _dedupe(res);
   }
 
-  // নোটিশ নয় এমন লিংক (স্ক্রিন রিডার, ফাইল ডাউনলোড, বাইরের সাইট) বাদ
+  // শুধু "স্ক্রিন রিডার ডাউনলোড করুন" নোটিশটি বাদ
   static List<Notice> _onlyNotices(List<Notice> l) {
-    final bad = RegExp(r'স্ক্রিন\s*রিডার|screen\s*reader|nvda|nvaccess',
-        caseSensitive: false);
-    final file = RegExp(r'\.(exe|apk|zip|msi|dmg)(\?|$)', caseSensitive: false);
     return [
       for (final n in l)
-        if (!bad.hasMatch(n.title) &&
-            !bad.hasMatch(n.url) &&
-            !file.hasMatch(n.url))
-          n
+        if (!n.title.contains('স্ক্রিন রিডার')) n
     ];
   }
 
