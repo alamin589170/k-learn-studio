@@ -55,7 +55,8 @@ class BoeslNotices {
           final l = raw
               .map((e) => Notice('${(e as Map)['t']}', '${e['u']}'))
               .toList();
-          if (l.isNotEmpty) lists[s.key]!.value = l;
+          final cl = _onlyNotices(l);
+          if (cl.isNotEmpty) lists[s.key]!.value = cl;
         }
       }
       final ts = int.tryParse('${m['ts']}');
@@ -77,9 +78,11 @@ class BoeslNotices {
       for (final s in sources) {
         final raw = boxes[s.key];
         if (raw is List && raw.isNotEmpty) {
-          lists[s.key]!.value = [
+          final cl = _onlyNotices([
             for (final e in raw) Notice('${(e as Map)['t']}', '${e['u']}')
-          ];
+          ]);
+          if (cl.isEmpty) continue;
+          lists[s.key]!.value = cl;
           any = true;
         }
       }
@@ -97,11 +100,22 @@ class BoeslNotices {
     _busy = true;
     try {
       var any = await _fromRepo();
+      // GitHub-এর তালিকা ছোট (৩টির কম) হলে সরাসরি সাইট থেকেও চেষ্টা
+      final thin = lists.values.any((v) => v.value.length < 3);
+      if (any && thin) {
+        for (final s in sources) {
+          var l = await _viaWebView(s.url);
+          if (l.isEmpty) l = await _fetch(s.url);
+          l = _onlyNotices(l);
+          if (l.length > lists[s.key]!.value.length) lists[s.key]!.value = l;
+        }
+      }
       if (!any) {
         // লুকানো ব্রাউজারে পাতা খুলে পড়া (জাভাস্ক্রিপ্টে তৈরি পাতাও পড়া যায়)
         for (final s in sources) {
           var l = await _viaWebView(s.url);
           if (l.isEmpty) l = await _fetch(s.url);
+          l = _onlyNotices(l);
           if (l.isNotEmpty) {
             lists[s.key]!.value = l;
             any = true;
@@ -252,6 +266,20 @@ class BoeslNotices {
     return _dedupe(res);
   }
 
+  // নোটিশ নয় এমন লিংক (স্ক্রিন রিডার, ফাইল ডাউনলোড, বাইরের সাইট) বাদ
+  static List<Notice> _onlyNotices(List<Notice> l) {
+    final bad = RegExp(r'স্ক্রিন\s*রিডার|screen\s*reader|nvda|nvaccess',
+        caseSensitive: false);
+    final file = RegExp(r'\.(exe|apk|zip|msi|dmg)(\?|$)', caseSensitive: false);
+    return [
+      for (final n in l)
+        if (!bad.hasMatch(n.title) &&
+            !bad.hasMatch(n.url) &&
+            !file.hasMatch(n.url))
+          n
+    ];
+  }
+
   static List<Notice> _dedupe(List<Notice> l) {
     final seen = <String>{};
     final out = <Notice>[];
@@ -306,7 +334,7 @@ class BoeslNotices {
   }
 }
 
-// চিকন এক লাইনের বাক্স: নোটিশগুলো এক লাইন করে নিচ থেকে ওপরে উঠে বদলায়
+// চিকন এক লাইনের বাক্স: লেখা ডান থেকে বামে চলে; শেষ হলে পরের নোটিশ নিচ থেকে ওপরে ওঠে
 class NewsBox extends StatefulWidget {
   final NewsSource source;
   final Color accent;
@@ -317,7 +345,7 @@ class NewsBox extends StatefulWidget {
 
 class _NewsBoxState extends State<NewsBox> {
   int idx = 0;
-  Timer? timer;
+  int round = 0;
   late final ValueNotifier<List<Notice>> data = BoeslNotices.lists[widget.source.key]!;
 
   @override
@@ -326,19 +354,28 @@ class _NewsBoxState extends State<NewsBox> {
     data.addListener(_changed);
     BoeslNotices.failed.addListener(_changed);
     BoeslNotices.ensure();
-    timer = Timer.periodic(const Duration(seconds: 3), (_) {
-      final n = data.value.length;
-      if (n > 1 && mounted) setState(() => idx = (idx + 1) % n);
-    });
   }
 
   void _changed() {
-    if (mounted) setState(() => idx = 0);
+    if (mounted) {
+      setState(() {
+        idx = 0;
+        round++;
+      });
+    }
+  }
+
+  void _next() {
+    if (!mounted) return;
+    setState(() {
+      final n = data.value.length;
+      if (n > 0) idx = (idx + 1) % n;
+      round++;
+    });
   }
 
   @override
   void dispose() {
-    timer?.cancel();
     data.removeListener(_changed);
     BoeslNotices.failed.removeListener(_changed);
     super.dispose();
@@ -353,14 +390,15 @@ class _NewsBoxState extends State<NewsBox> {
   @override
   Widget build(BuildContext context) {
     final l = data.value;
-    final Notice n = l.isEmpty
+    final empty = l.isEmpty;
+    final Notice n = empty
         ? Notice(
             BoeslNotices.failed.value
                 ? 'এখন আনা যায়নি — সাইট খুলতে চাপুন'
                 : 'লোড হচ্ছে…',
             widget.source.url)
         : l[idx % l.length];
-    final cur = ValueKey<String>('${widget.source.key}-$idx-${l.length}');
+    final cur = ValueKey<String>('${widget.source.key}-$idx-$round-${l.length}');
     return GestureDetector(
       onTap: () => open(n.url),
       child: Container(
@@ -395,13 +433,10 @@ class _NewsBoxState extends State<NewsBox> {
                       child: child,
                     );
                   },
-                  child: Align(
+                  child: _Line(
                     key: cur,
-                    alignment: Alignment.centerLeft,
-                    child: Text(n.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13.5)),
+                    text: n.title,
+                    onDone: empty ? null : _next,
                   ),
                 ),
               ),
@@ -410,5 +445,82 @@ class _NewsBoxState extends State<NewsBox> {
         ),
       ),
     );
+  }
+}
+
+// একটি লাইন: ছোট হলে স্থির থাকে, বড় হলে ডান থেকে বামে চলে, তারপর onDone
+class _Line extends StatefulWidget {
+  final String text;
+  final VoidCallback? onDone;
+  const _Line({super.key, required this.text, this.onDone});
+  @override
+  State<_Line> createState() => _LineState();
+}
+
+class _LineState extends State<_Line> with SingleTickerProviderStateMixin {
+  static const style = TextStyle(fontSize: 13.5);
+  late final AnimationController ctl = AnimationController(vsync: this);
+  bool started = false;
+  bool dead = false;
+
+  @override
+  void dispose() {
+    dead = true;
+    ctl.dispose();
+    super.dispose();
+  }
+
+  Future<void> run(double overflow) async {
+    await Future.delayed(const Duration(milliseconds: 1200));
+    if (dead) return;
+    if (overflow > 0) {
+      final ms = (overflow / 45 * 1000).round().clamp(2000, 60000);
+      try {
+        await ctl.animateTo(1,
+            duration: Duration(milliseconds: ms), curve: Curves.linear);
+      } catch (_) {
+        return;
+      }
+      if (dead) return;
+      await Future.delayed(const Duration(milliseconds: 1000));
+    } else {
+      await Future.delayed(const Duration(milliseconds: 1800));
+    }
+    if (dead) return;
+    widget.onDone?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final tp = TextPainter(
+        text: TextSpan(text: widget.text, style: style),
+        maxLines: 1,
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final over = tp.width - c.maxWidth;
+      if (!started && widget.onDone != null) {
+        started = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!dead) run(over);
+        });
+      }
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: AnimatedBuilder(
+          animation: ctl,
+          builder: (context, _) => Transform.translate(
+            offset: Offset(over > 0 ? -over * ctl.value : 0, 0),
+            child: OverflowBox(
+              alignment: Alignment.centerLeft,
+              minWidth: 0,
+              maxWidth: double.infinity,
+              child: Text(widget.text,
+                  maxLines: 1, softWrap: false, style: style),
+            ),
+          ),
+        ),
+      );
+    });
   }
 }
