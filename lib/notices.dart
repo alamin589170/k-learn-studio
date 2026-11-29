@@ -106,6 +106,15 @@ class BoeslNotices {
     _busy = true;
     try {
       var any = await _fromRepo();
+      // GitHub-এর তালিকা ছোট (৫টির কম) হলে সরাসরি সাইট থেকেও আনে
+      if (any && lists.values.any((v) => v.value.length < 5)) {
+        for (final s in sources) {
+          var l = await _viaWebView(s.url);
+          if (l.isEmpty) l = await _fetch(s.url);
+          l = _onlyNotices(l);
+          if (l.length > lists[s.key]!.value.length) lists[s.key]!.value = l;
+        }
+      }
       if (!any) {
         // লুকানো ব্রাউজারে পাতা খুলে পড়া (জাভাস্ক্রিপ্টে তৈরি পাতাও পড়া যায়)
         for (final s in sources) {
@@ -281,7 +290,7 @@ class BoeslNotices {
     return out;
   }
 
-  static const String _js = r'''(function(){var skip=['সকল','সব','বিস্তারিত','আরও','আরো','হোম'];var items=[],loose=[],seen={};document.querySelectorAll('a[href]').forEach(function(a){var t=(a.innerText||a.textContent||'').replace(/\s+/g,' ').trim();var h=a.href;if(!t||h.indexOf('javascript')==0||h.slice(-1)=='#')return;if(t.length<12||skip.indexOf(t)>=0||seen[t])return;seen[t]=1;var bad=a.closest('nav,header,footer,aside,[class*="menu"],[class*="nav"],[id*="menu"],[id*="nav"],[class*="footer"],[class*="breadcrumb"]');loose.push({t:t,u:h});if(!bad)items.push({t:t,u:h});});var r=items.length?items:loose;return JSON.stringify(r.slice(0,20));})()''';
+  static const String _js = r'''(function(){var skip=['সকল','সব','বিস্তারিত','আরও','আরো','হোম'];var items=[],loose=[],seen={};document.querySelectorAll('a[href]').forEach(function(a){var t=(a.innerText||a.textContent||'').replace(/\s+/g,' ').trim();var h=a.href;if(!t||h.indexOf('javascript')==0||h.slice(-1)=='#')return;if(t.length<12||skip.indexOf(t)>=0||seen[t])return;seen[t]=1;var bad=a.closest('nav,header,footer,aside,[class*="menu"],[class*="nav"],[id*="menu"],[id*="nav"],[class*="footer"],[class*="breadcrumb"]');loose.push({t:t,u:h});if(!bad)items.push({t:t,u:h});});var r=items;if(items.length<8){var have={};items.forEach(function(x){have[x.t]=1});loose.forEach(function(x){if(!have[x.t]){have[x.t]=1;r.push(x)}})}return JSON.stringify(r.slice(0,20));})()''';
 
   static Future<List<Notice>> _viaWebView(String page) async {
     final done = Completer<List<Notice>>();
