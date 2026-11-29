@@ -277,7 +277,12 @@ class BoeslNotices {
   static List<Notice> _onlyNotices(List<Notice> l) {
     return [
       for (final n in l)
-        if (!n.title.contains('স্ক্রিন রিডার')) n
+        if (!n.title.contains('স্ক্রিন রিডার') &&
+            !n.title.contains('কন্টেন্টে চলে যান') &&
+            n.title.trim() != 'বাংলাদেশ তথ্য বাতায়ন' &&
+            !(n.title.startsWith('বাংলাদেশ ওভারসিস এমপ্লয়মেন্ট') &&
+                n.title.length < 70))
+          n
     ];
   }
 
@@ -293,7 +298,7 @@ class BoeslNotices {
   }
 
   // হোম পাতার "সর্বশেষ খবর" তালিকা (সাইটে যেটা ওপর-নিচ ঘোরে)
-  static const String _jsHome = r'''(function(){var out=[],seen={};var cands=[];document.querySelectorAll('*').forEach(function(e){if(e.children.length==0&&(e.textContent||'').replace(/\s+/g,' ').trim()=='সর্বশেষ খবর')cands.push(e)});for(var k=0;k<cands.length;k++){var e=cands[k];if(e.closest('nav,footer,[class*="menu"],[class*="nav"],[id*="menu"],[id*="nav"]'))continue;var box=e;for(var i=0;i<8&&box&&box.parentElement;i++){box=box.parentElement;var n=box.querySelectorAll('a[href]').length;if(n>=3){if(n>60)break;box.querySelectorAll('a[href]').forEach(function(a){var t=(a.innerText||a.textContent||'').replace(/\s+/g,' ').trim();var h=a.href;if(t.length<8||t=='সকল'||h.indexOf('javascript')==0||seen[t])return;seen[t]=1;out.push({t:t,u:h})});break}}if(out.length)break}return out})()''';
+  static const String _jsHome = r'''(function(){var out=[],seen={},base='https://boesl.gov.bd/';function nt(e){return (e.textContent||'').replace(/\s+/g,' ').trim()}var all=[];document.querySelectorAll('body *').forEach(function(e){var t=nt(e);if(t.indexOf('সর্বশেষ খবর')>=0&&t.length<=24)all.push(e)});var cands=all.filter(function(e){return !all.some(function(o){return o!==e&&e.contains(o)})});for(var k=0;k<cands.length;k++){var e=cands[k];if(e.closest('nav,footer,[class*="menu"],[class*="nav"],[id*="menu"],[id*="nav"]'))continue;var box=e;for(var i=0;i<8&&box.parentElement;i++){box=box.parentElement;var as=box.querySelectorAll('a[href]');var ok=false;if(as.length>=3&&as.length<=80){as.forEach(function(a){var t=nt(a),h=a.href;if(t.length<8||t=='সকল'||t.indexOf('সকল নোটিশ')>=0||h.indexOf('javascript')==0||seen[t])return;seen[t]=1;out.push({t:t,u:h})});ok=out.length>=3}if(!ok){var lis=box.querySelectorAll('li');if(lis.length>=3&&lis.length<=80){out=[];seen={};lis.forEach(function(l){var t=nt(l);if(t.length<8||seen[t])return;seen[t]=1;var a=l.querySelector('a[href]');out.push({t:t,u:a?a.href:base})});ok=out.length>=3}}if(ok)break;out=[];seen={}}if(out.length)break}return out})()''';
 
   static const String _js = r'''(function(){var skip=['সকল','সব','বিস্তারিত','আরও','আরো','হোম'];var items=[],loose=[],seen={};document.querySelectorAll('a[href]').forEach(function(a){var t=(a.innerText||a.textContent||'').replace(/\s+/g,' ').trim();var h=a.href;if(!t||h.indexOf('javascript')==0||h.slice(-1)=='#')return;if(t.length<12||skip.indexOf(t)>=0||seen[t])return;seen[t]=1;var bad=a.closest('nav,header,footer,aside,[class*="menu"],[class*="nav"],[id*="menu"],[id*="nav"],[class*="footer"],[class*="breadcrumb"]');loose.push({t:t,u:h});if(!bad)items.push({t:t,u:h});});var r=items.length?items:loose;return JSON.stringify(r.slice(0,20));})()''';
 
@@ -304,7 +309,7 @@ class BoeslNotices {
       c = WebViewController();
       await c.setJavaScriptMode(JavaScriptMode.unrestricted);
       await c.setNavigationDelegate(NavigationDelegate(onPageFinished: (_) async {
-        await Future<void>.delayed(const Duration(seconds: 3));
+        await Future<void>.delayed(Duration(seconds: home ? 6 : 3));
         try {
           final r = await c.runJavaScriptReturningResult(
               home ? 'JSON.stringify(' + _jsHome + ')' : _js);
