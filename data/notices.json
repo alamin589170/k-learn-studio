@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T00:34:44.554Z",
+ "updated": "2026-11-29T01:55:54.231Z",
  "boxes": {
   "news": [
    {
@@ -13,6 +13,74 @@
    {
     "t": "স্ক্রিন রিডার ডাউনলোড করুন",
     "u": "https://www.nvaccess.org/files/nvda/releases/2020.4/nvda_2020.4.exe"
+   },
+   {
+    "t": "কন্টেন্টে চলে যান",
+    "u": "https://boesl.gov.bd/pages/news/#main-content"
+   },
+   {
+    "t": "এক্সেসিবিলিটি মেনুতে যান",
+    "u": "https://boesl.gov.bd/pages/news/#accessibility-card-title"
+   },
+   {
+    "t": "বোয়েসেলে স্বাগতম",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922e0be933eb65569e286af"
+   },
+   {
+    "t": "সাংগাঠনিক কাঠামো",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922dcf7933eb65569e12f5e"
+   },
+   {
+    "t": "প্রতিষ্ঠানের প্রফাইল",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922dba7933eb65569e0b98d"
+   },
+   {
+    "t": "পরিচালনা পর্ষদ",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922de80933eb65569e1b13b"
+   },
+   {
+    "t": "কর্মকর্তা/ কর্মচারীবৃন্দ",
+    "u": "https://boesl.gov.bd/pages/officers"
+   },
+   {
+    "t": "কর্মকর্তা/ কর্মচারীবৃন্দের দপ্তর ভিত্তিক তালিকা।",
+    "u": "https://boesl.gov.bd/pages/officers"
+   },
+   {
+    "t": "বৈদেশিক নিয়োগ",
+    "u": "https://boesl.gov.bd/pages/news/"
+   },
+   {
+    "t": "বৈদেশিক নিয়োগ প্রক্রিয়া",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922df1b933eb65569e1fe54"
+   },
+   {
+    "t": "সার্ভিস চার্জ",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922db6a933eb65569e0a043"
+   },
+   {
+    "t": "দক্ষিণ কোরিয়ার সার্ভিস চার্জ ফেরত ফর্ম",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922e0e4933eb65569e290bd"
+   },
+   {
+    "t": "প্রতিবেদন ও প্রকাশনা",
+    "u": "https://boesl.gov.bd/pages/news/"
+   },
+   {
+    "t": "বার্ষিক প্রতিবেদন ২০২৩",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922de26933eb65569e18939"
+   },
+   {
+    "t": "বার্ষিক প্রতিবেদন ২০২২",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922e018933eb65569e25708"
+   },
+   {
+    "t": "বার্ষিক প্রতিবেদন ২০২১",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922db57933eb65569e09824"
+   },
+   {
+    "t": "বার্ষিক প্রতিবেদন-২০২০",
+    "u": "https://boesl.gov.bd/pages/static-pages/6922df89933eb65569e22a12"
    }
   ],
   "board": [
