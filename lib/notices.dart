@@ -25,7 +25,7 @@ class BoeslNotices {
   static const String rawUrl =
       'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/notices.json';
   static const List<NewsSource> sources = [
-    NewsSource('news', 'সর্বশেষ খবর', 'https://boesl.gov.bd/pages/news/'),
+    NewsSource('news', 'সর্বশেষ খবর', 'https://boesl.gov.bd/'),
     NewsSource('board', 'নোটিশ বোর্ড', 'https://boesl.gov.bd/views/latest-news'),
   ];
   static final ValueNotifier<bool> failed = ValueNotifier(false);
@@ -109,8 +109,9 @@ class BoeslNotices {
       // GitHub-এর তালিকা ছোট (৫টির কম) হলে সরাসরি সাইট থেকেও আনে
       if (any && lists.values.any((v) => v.value.length < 5)) {
         for (final s in sources) {
-          var l = await _viaWebView(s.url);
-          if (l.isEmpty) l = await _fetch(s.url);
+          final hm = s.key == 'news';
+          var l = await _viaWebView(s.url, home: hm);
+          if (l.isEmpty && !hm) l = await _fetch(s.url);
           l = _onlyNotices(l);
           if (l.length > lists[s.key]!.value.length) lists[s.key]!.value = l;
         }
@@ -118,8 +119,9 @@ class BoeslNotices {
       if (!any) {
         // লুকানো ব্রাউজারে পাতা খুলে পড়া (জাভাস্ক্রিপ্টে তৈরি পাতাও পড়া যায়)
         for (final s in sources) {
-          var l = await _viaWebView(s.url);
-          if (l.isEmpty) l = await _fetch(s.url);
+          final hm = s.key == 'news';
+          var l = await _viaWebView(s.url, home: hm);
+          if (l.isEmpty && !hm) l = await _fetch(s.url);
           l = _onlyNotices(l);
           if (l.isNotEmpty) {
             lists[s.key]!.value = l;
@@ -290,9 +292,12 @@ class BoeslNotices {
     return out;
   }
 
-  static const String _js = r'''(function(){var skip=['সকল','সব','বিস্তারিত','আরও','আরো','হোম'];var items=[],loose=[],seen={};document.querySelectorAll('a[href]').forEach(function(a){var t=(a.innerText||a.textContent||'').replace(/\s+/g,' ').trim();var h=a.href;if(!t||h.indexOf('javascript')==0||h.slice(-1)=='#')return;if(t.length<12||skip.indexOf(t)>=0||seen[t])return;seen[t]=1;var bad=a.closest('nav,header,footer,aside,[class*="menu"],[class*="nav"],[id*="menu"],[id*="nav"],[class*="footer"],[class*="breadcrumb"]');loose.push({t:t,u:h});if(!bad)items.push({t:t,u:h});});var r=items;if(items.length<8){var have={};items.forEach(function(x){have[x.t]=1});loose.forEach(function(x){if(!have[x.t]){have[x.t]=1;r.push(x)}})}return JSON.stringify(r.slice(0,20));})()''';
+  // হোম পাতার "সর্বশেষ খবর" তালিকা (সাইটে যেটা ওপর-নিচ ঘোরে)
+  static const String _jsHome = r'''(function(){var out=[],seen={};var cands=[];document.querySelectorAll('*').forEach(function(e){if(e.children.length==0&&(e.textContent||'').replace(/\s+/g,' ').trim()=='সর্বশেষ খবর')cands.push(e)});for(var k=0;k<cands.length;k++){var e=cands[k];if(e.closest('nav,footer,[class*="menu"],[class*="nav"],[id*="menu"],[id*="nav"]'))continue;var box=e;for(var i=0;i<8&&box&&box.parentElement;i++){box=box.parentElement;var n=box.querySelectorAll('a[href]').length;if(n>=3){if(n>60)break;box.querySelectorAll('a[href]').forEach(function(a){var t=(a.innerText||a.textContent||'').replace(/\s+/g,' ').trim();var h=a.href;if(t.length<8||t=='সকল'||h.indexOf('javascript')==0||seen[t])return;seen[t]=1;out.push({t:t,u:h})});break}}if(out.length)break}return out})()''';
 
-  static Future<List<Notice>> _viaWebView(String page) async {
+  static const String _js = r'''(function(){var skip=['সকল','সব','বিস্তারিত','আরও','আরো','হোম'];var items=[],loose=[],seen={};document.querySelectorAll('a[href]').forEach(function(a){var t=(a.innerText||a.textContent||'').replace(/\s+/g,' ').trim();var h=a.href;if(!t||h.indexOf('javascript')==0||h.slice(-1)=='#')return;if(t.length<12||skip.indexOf(t)>=0||seen[t])return;seen[t]=1;var bad=a.closest('nav,header,footer,aside,[class*="menu"],[class*="nav"],[id*="menu"],[id*="nav"],[class*="footer"],[class*="breadcrumb"]');loose.push({t:t,u:h});if(!bad)items.push({t:t,u:h});});var r=items.length?items:loose;return JSON.stringify(r.slice(0,20));})()''';
+
+  static Future<List<Notice>> _viaWebView(String page, {bool home = false}) async {
     final done = Completer<List<Notice>>();
     try {
       late final WebViewController c;
@@ -301,7 +306,8 @@ class BoeslNotices {
       await c.setNavigationDelegate(NavigationDelegate(onPageFinished: (_) async {
         await Future<void>.delayed(const Duration(seconds: 3));
         try {
-          final r = await c.runJavaScriptReturningResult(_js);
+          final r = await c.runJavaScriptReturningResult(
+              home ? 'JSON.stringify(' + _jsHome + ')' : _js);
           var t = r.toString();
           if (t.startsWith('"')) t = jsonDecode(t) as String;
           final l = (jsonDecode(t) as List)
