@@ -32,6 +32,7 @@ jobs:
           const pages = [
             ['news', 'https://boesl.gov.bd/'],
             ['board', 'https://boesl.gov.bd/views/latest-news'],
+            ['news2', 'https://boesl.gov.bd/pages/news/'],
           ];
           (async () => {
             const browser = await chromium.launch();
@@ -46,31 +47,8 @@ jobs:
               try {
                 await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
                 await page.waitForTimeout(3000);
-                const res = await page.evaluate((isNews) => {
-                  const homeNews = () => {
-                    const out = [], seen = new Set();
-                    const cands = [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && (e.textContent || '').replace(/\s+/g, ' ').trim() === 'সর্বশেষ খবর');
-                    for (const e of cands) {
-                      if (e.closest('nav, footer, [class*="menu"], [class*="nav"], [id*="menu"], [id*="nav"]')) continue;
-                      let box = e;
-                      for (let i = 0; i < 8 && box.parentElement; i++) {
-                        box = box.parentElement;
-                        const as = box.querySelectorAll('a[href]');
-                        if (as.length >= 3) {
-                          if (as.length > 60) break;
-                          for (const a of as) {
-                            const tt = (a.innerText || a.textContent || '').replace(/\s+/g, ' ').trim();
-                            if (tt.length < 8 || tt === 'সকল' || a.href.startsWith('javascript') || seen.has(tt)) continue;
-                            seen.add(tt);
-                            out.push({ t: tt, u: a.href });
-                          }
-                          break;
-                        }
-                      }
-                      if (out.length) break;
-                    }
-                    return out;
-                  };
+                const res = await page.evaluate(([isNews, strict]) => {
+                  const homeNews = function(){var out=[],seen={},base='https://boesl.gov.bd/';function nt(e){return (e.textContent||'').replace(/\s+/g,' ').trim()}var all=[];document.querySelectorAll('body *').forEach(function(e){var t=nt(e);if(t.indexOf('সর্বশেষ খবর')>=0&&t.length<=24)all.push(e)});var cands=all.filter(function(e){return !all.some(function(o){return o!==e&&e.contains(o)})});for(var k=0;k<cands.length;k++){var e=cands[k];if(e.closest('nav,footer,[class*="menu"],[class*="nav"],[id*="menu"],[id*="nav"]'))continue;var box=e;for(var i=0;i<8&&box.parentElement;i++){box=box.parentElement;var as=box.querySelectorAll('a[href]');var ok=false;if(as.length>=3&&as.length<=80){as.forEach(function(a){var t=nt(a),h=a.href;if(t.length<8||t=='সকল'||t.indexOf('সকল নোটিশ')>=0||h.indexOf('javascript')==0||seen[t])return;seen[t]=1;out.push({t:t,u:h})});ok=out.length>=3}if(!ok){var lis=box.querySelectorAll('li');if(lis.length>=3&&lis.length<=80){out=[];seen={};lis.forEach(function(l){var t=nt(l);if(t.length<8||seen[t])return;seen[t]=1;var a=l.querySelector('a[href]');out.push({t:t,u:a?a.href:base})});ok=out.length>=3}}if(ok)break;out=[];seen={}}if(out.length)break}return out};
                   const hn = isNews ? homeNews() : [];
                   const skip = new Set(['সকল', 'সব', 'বিস্তারিত', 'আরও', 'আরো', 'সকল নোটিশ দেখুন', 'হোম', 'আরও দেখুন', 'বিস্তারিত দেখুন']);
                   const items = [];
@@ -87,12 +65,12 @@ jobs:
                     if (!bad) items.push({ t, u: h });
                   }
                   return {
-                    items: hn.length ? hn : (items.length ? items : loose),
+                    items: hn.length ? hn : (strict ? items : (items.length ? items : loose)),
                     all: all.slice(0, 80),
                     title: document.title,
                     body: document.body.innerText.slice(0, 1500),
                   };
-                }, key === "news");
+                }, [key === "news", key === "news2"]);
                 const seen = new Set();
                 const list = [];
                 for (const i of res.items) {
@@ -109,12 +87,17 @@ jobs:
               }
               await page.close();
             }
+            const junk = /কন্টেন্টে চলে যান|স্ক্রিন\s*রিডার/;
+            if (out.boxes.news2) {
+              if (!(out.boxes.news || []).length) out.boxes.news = out.boxes.news2.filter(i => !junk.test(i.t));
+              delete out.boxes.news2;
+            }
             await browser.close();
             fs.mkdirSync('data', { recursive: true });
             let old = {};
             try { old = JSON.parse(fs.readFileSync('data/notices.json', 'utf8')); } catch (e) {}
             for (const k of Object.keys(out.boxes)) {
-              if (!out.boxes[k].length && old.boxes && old.boxes[k]) out.boxes[k] = old.boxes[k];
+              if (k !== 'news' && !out.boxes[k].length && old.boxes && old.boxes[k]) out.boxes[k] = old.boxes[k];
             }
             fs.writeFileSync('data/notices.json', JSON.stringify(out, null, 1));
             fs.writeFileSync('data/boesl_debug.json', JSON.stringify(debug, null, 1));
