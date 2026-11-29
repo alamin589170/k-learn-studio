@@ -62,7 +62,13 @@ jobs:
                     if (!bad) items.push({ t, u: h });
                   }
                   return {
-                    items: items.length ? items : loose,
+                    items: (() => {
+                      if (items.length >= 8) return items;
+                      const have = new Set(items.map(x => x.t));
+                      const r = items.slice();
+                      for (const x of loose) { if (!have.has(x.t)) { have.add(x.t); r.push(x); } }
+                      return r;
+                    })(),
                     all: all.slice(0, 80),
                     title: document.title,
                     body: document.body.innerText.slice(0, 1500),
