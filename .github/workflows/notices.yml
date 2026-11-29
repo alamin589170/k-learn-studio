@@ -30,7 +30,7 @@ jobs:
           const { chromium } = require('playwright');
           const fs = require('fs');
           const pages = [
-            ['news', 'https://boesl.gov.bd/pages/news/'],
+            ['news', 'https://boesl.gov.bd/'],
             ['board', 'https://boesl.gov.bd/views/latest-news'],
           ];
           (async () => {
@@ -46,7 +46,32 @@ jobs:
               try {
                 await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
                 await page.waitForTimeout(3000);
-                const res = await page.evaluate(() => {
+                const res = await page.evaluate((isNews) => {
+                  const homeNews = () => {
+                    const out = [], seen = new Set();
+                    const cands = [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && (e.textContent || '').replace(/\s+/g, ' ').trim() === 'সর্বশেষ খবর');
+                    for (const e of cands) {
+                      if (e.closest('nav, footer, [class*="menu"], [class*="nav"], [id*="menu"], [id*="nav"]')) continue;
+                      let box = e;
+                      for (let i = 0; i < 8 && box.parentElement; i++) {
+                        box = box.parentElement;
+                        const as = box.querySelectorAll('a[href]');
+                        if (as.length >= 3) {
+                          if (as.length > 60) break;
+                          for (const a of as) {
+                            const tt = (a.innerText || a.textContent || '').replace(/\s+/g, ' ').trim();
+                            if (tt.length < 8 || tt === 'সকল' || a.href.startsWith('javascript') || seen.has(tt)) continue;
+                            seen.add(tt);
+                            out.push({ t: tt, u: a.href });
+                          }
+                          break;
+                        }
+                      }
+                      if (out.length) break;
+                    }
+                    return out;
+                  };
+                  const hn = isNews ? homeNews() : [];
                   const skip = new Set(['সকল', 'সব', 'বিস্তারিত', 'আরও', 'আরো', 'সকল নোটিশ দেখুন', 'হোম', 'আরও দেখুন', 'বিস্তারিত দেখুন']);
                   const items = [];
                   const loose = [];
@@ -62,18 +87,12 @@ jobs:
                     if (!bad) items.push({ t, u: h });
                   }
                   return {
-                    items: (() => {
-                      if (items.length >= 8) return items;
-                      const have = new Set(items.map(x => x.t));
-                      const r = items.slice();
-                      for (const x of loose) { if (!have.has(x.t)) { have.add(x.t); r.push(x); } }
-                      return r;
-                    })(),
+                    items: hn.length ? hn : (items.length ? items : loose),
                     all: all.slice(0, 80),
                     title: document.title,
                     body: document.body.innerText.slice(0, 1500),
                   };
-                });
+                }, key === "news");
                 const seen = new Set();
                 const list = [];
                 for (const i of res.items) {
