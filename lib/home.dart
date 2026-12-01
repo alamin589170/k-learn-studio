@@ -7,7 +7,6 @@ import 'library.dart';
 import 'quiz.dart';
 import 'style.dart';
 import 'notices.dart';
-import 'boesl_facebook.dart';
 import 'verb_transform.dart';
 
 class HomePage extends StatefulWidget {
@@ -55,11 +54,6 @@ class _HomePageState extends State<HomePage> {
                   tooltip: 'শব্দ খুঁজুন',
                   onPressed: () => widget.goTab(0),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.facebook, color: Color(0xFF1877F2)),
-                  tooltip: 'BOESL Facebook পেজ',
-                  onPressed: () => push(const BoeslFacebookPage()),
-                ),
                 const LangBadge(),
               ],
             ),
@@ -82,6 +76,10 @@ class _HomePageState extends State<HomePage> {
                       source: BoeslNotices.sources[1],
                       accent: const Color(0xFFFB7185),
                       combined: true),
+                  const SizedBox(height: 8),
+                  NewsBox(
+                      source: BoeslNotices.facebookSource,
+                      accent: const Color(0xFF1877F2)),
                 ],
               ),
             ),

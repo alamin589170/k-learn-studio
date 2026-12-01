@@ -40,7 +40,11 @@ class BoeslNotices {
     for (final s in sources) s.key: ValueNotifier<List<Notice>>(const [])
   };
 
-  // দুই তালিকা + Facebook পোস্ট মিলিয়ে একটাই তালিকা (ড্যাশবোর্ডে এক বক্সে দেখায়)
+  // BOESL Facebook পেজের আলাদা বক্সের উৎস
+  static const NewsSource facebookSource = NewsSource(
+      'facebook', 'BOESL ফেসবুক পেজ', 'https://www.facebook.com/boesl.gov.bd');
+
+  // Facebook পোস্টের তালিকা (আলাদা বক্সে দেখায়) ও সাইটের দুই তালিকা মিলিয়ে combined
   static final ValueNotifier<List<Notice>> facebook =
       ValueNotifier<List<Notice>>(const []);
   static final ValueNotifier<List<Notice>> combined =
@@ -54,19 +58,13 @@ class BoeslNotices {
         if (seen.add(n.title)) out.add(n);
       }
     }
-    for (final n in facebook.value) {
-      if (seen.add(n.title)) out.add(n);
-    }
     combined.value = out;
   }
 
   static const String _jsFb =
-      r'''(function(){var out=[],seen={};document.querySelectorAll('[role="article"]').forEach(function(a){var t=(a.innerText||'').replace(/\s+/g,' ').trim();if(t.length<20)return;var s=t.slice(0,160);if(seen[s])return;seen[s]=1;out.push({t:s,u:'https://www.facebook.com/boesl.gov.bd'});});return JSON.stringify(out.slice(0,10));})()''';
+      r'''(function(){var out=[],seen={};function cl(t){return (t||'').replace(/\s+/g,' ').trim()}function lk(a){var as=a.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){var h=as[i].href;if(h.indexOf('/posts/')>=0||h.indexOf('story_fbid')>=0||h.indexOf('/permalink/')>=0||h.indexOf('/videos/')>=0||h.indexOf('/photos/')>=0)return h}return 'https://www.facebook.com/boesl.gov.bd'}function add(t,u){t=cl(t).replace(/^BOESL\s+/,'').replace(/^\d+\s*(h|m|d|w)\s*·?\s*/,'');if(t.length<25)return;var s=t.slice(0,180);if(seen[s])return;seen[s]=1;out.push({t:s,u:u})}document.querySelectorAll('[role="article"]').forEach(function(a){add(a.innerText,lk(a))});if(!out.length){document.querySelectorAll('div').forEach(function(d){var a=d.querySelector('a[href*="story_fbid"],a[href*="/posts/"],a[href*="/permalink/"]');if(!a)return;var t=cl(d.innerText);if(t.length<25||t.length>700)return;add(t,a.href)})}return JSON.stringify(out.slice(0,10))})()''';
 
-  // BOESL Facebook পেজের পোস্ট টিকারে আনার চেষ্টা।
-  // Facebook পাবলিকভাবে দেখতে দিলে পোস্ট আসবে, না দিলে খালি থাকবে
-  // (তখন হেডারের Facebook বাটন দিয়ে পেজ খোলা যাবে)।
-  static Future<List<Notice>> _viaFacebook() async {
+  static Future<List<Notice>> _scrapeFb(String url) async {
     final done = Completer<List<Notice>>();
     try {
       late final WebViewController c;
@@ -74,7 +72,7 @@ class BoeslNotices {
       await c.setJavaScriptMode(JavaScriptMode.unrestricted);
       await c.setNavigationDelegate(NavigationDelegate(
         onPageFinished: (_) async {
-          await Future<void>.delayed(const Duration(seconds: 5));
+          await Future<void>.delayed(const Duration(seconds: 6));
           try {
             final r = await c.runJavaScriptReturningResult(_jsFb);
             var t = r.toString();
@@ -88,13 +86,29 @@ class BoeslNotices {
           }
         },
       ));
-      await c.loadRequest(Uri.parse('https://www.facebook.com/boesl.gov.bd'));
+      await c.loadRequest(Uri.parse(url));
       return await done.future
           .timeout(const Duration(seconds: 30), onTimeout: () => const <Notice>[]);
     } catch (_) {
       return const [];
     }
   }
+
+  // BOESL Facebook পেজের পোস্ট আলাদা বক্সে আনার চেষ্টা (তিনভাবে)।
+  // Facebook পাবলিকভাবে দেখতে দিলে পোস্ট আসবে; না দিলে বক্সে চাপ দিলে পেজ খুলবে।
+  static Future<List<Notice>> _viaFacebook() async {
+    const urls = [
+      'https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fboesl.gov.bd&tabs=timeline&width=500&height=1400&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=false',
+      'https://www.facebook.com/boesl.gov.bd',
+      'https://mbasic.facebook.com/boesl.gov.bd',
+    ];
+    for (final u in urls) {
+      final l = await _scrapeFb(u);
+      if (l.isNotEmpty) return l;
+    }
+    return const [];
+  }
+
   static bool _loadedCache = false;
   static bool _busy = false;
   static DateTime? _lastTry;
@@ -425,7 +439,9 @@ class _NewsBoxState extends State<NewsBox> {
   int round = 0;
   late final ValueNotifier<List<Notice>> data = widget.combined
       ? BoeslNotices.combined
-      : BoeslNotices.lists[widget.source.key]!;
+      : widget.source.key == 'facebook'
+          ? BoeslNotices.facebook
+          : BoeslNotices.lists[widget.source.key]!;
 
   @override
   void initState() {
@@ -473,9 +489,11 @@ class _NewsBoxState extends State<NewsBox> {
     final empty = l.isEmpty;
     final Notice n = empty
         ? Notice(
-            BoeslNotices.failed.value
-                ? 'এখন আনা যায়নি — সাইট খুলতে চাপুন'
-                : 'লোড হচ্ছে…',
+            widget.source.key == 'facebook'
+                ? 'ফেসবুক পোস্ট লোড হচ্ছে… পেজ খুলতে চাপুন'
+                : BoeslNotices.failed.value
+                    ? 'এখন আনা যায়নি — সাইট খুলতে চাপুন'
+                    : 'লোড হচ্ছে…',
             widget.source.url)
         : l[idx % l.length];
     final cur = ValueKey<String>('${widget.source.key}-$idx-$round-${l.length}');
