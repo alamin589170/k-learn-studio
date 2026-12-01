@@ -170,6 +170,7 @@ class _WordThumbState extends State<WordThumb> {
     final id = widget.word.id ?? 0;
     final col = _tints[id % _tints.length];
     final ch = widget.word.ko.isEmpty ? '?' : widget.word.ko.characters.first;
+    final emoji = _emojiFor();
     return Container(
       width: widget.size,
       height: widget.size,
@@ -178,12 +179,73 @@ class _WordThumbState extends State<WordThumb> {
         borderRadius: BorderRadius.circular(16),
       ),
       alignment: Alignment.center,
-      child: Text(ch,
+      child: Text(emoji ?? ch,
           style: TextStyle(
-              fontSize: widget.size * 0.45,
+              fontSize: widget.size * (emoji != null ? 0.52 : 0.45),
               fontWeight: FontWeight.bold,
               color: col)),
     );
+  }
+
+  // ছবি না পেলে শব্দের অর্থ অনুযায়ী ছোট আইকন
+  String? _emojiFor() {
+    final t = '${widget.word.en} ${widget.word.bn}'.toLowerCase();
+    const map = <String, String>{
+      'food|eat|rice|meal|খাবার|ভাত': '🍜',
+      'fruit|apple|banana|ফল|আপেল|কলা': '🍎',
+      'drink|water|tea|coffee|পানি|চা|কফি': '🥤',
+      'dog|cat|animal|কুকুর|বিড়াল|প্রাণী': '🐶',
+      'bird|পাখি': '🐦',
+      'fish|মাছ': '🐟',
+      'car|গাড়ি': '🚗',
+      'bus|বাস': '🚌',
+      'train|ট্রেন': '🚆',
+      'airplane|plane|বিমান': '✈️',
+      'ship|boat|জাহাজ|নৌকা': '🚢',
+      'house|home|বাড়ি|ঘর': '🏠',
+      'school|স্কুল|বিদ্যালয়': '🏫',
+      'book|বই': '📚',
+      'work|job|কাজ|চাকরি': '💼',
+      'money|টাকা|অর্থ': '💰',
+      'family|পরিবার': '👨‍👩‍👧',
+      'body|hand|মাথা|হাত|শরীর': '🖐️',
+      'hospital|doctor|হাসপাতাল|ডাক্তার': '🏥',
+      'medicine|ওষুধ': '💊',
+      'clothes|shirt|জামা|কাপড়': '👕',
+      'tree|গাছ': '🌳',
+      'flower|ফুল': '🌸',
+      'rain|বৃষ্টি': '🌧️',
+      'snow|তুষার|বরফ': '❄️',
+      'sun|সূর্য|রোদ': '☀️',
+      'time|clock|সময়|ঘড়ি': '🕐',
+      'phone|ফোন|মোবাইল': '📱',
+      'computer|কম্পিউটার': '💻',
+      'music|song|গান|সঙ্গীত': '🎵',
+      'sport|ball|খেলা|বল': '⚽',
+      'city|শহর': '🏙️',
+      'mountain|পাহাড়': '⛰️',
+      'sea|ocean|সমুদ্র|সাগর': '🌊',
+      'fire|আগুন': '🔥',
+      'factory|কারখানা': '🏭',
+      'farm|খামার|কৃষি': '🌾',
+      'tool|machine|যন্ত্র|মেশিন': '🔧',
+      'safety|helmet|নিরাপত্তা|হেলমেট': '⛑️',
+      'sleep|ঘুম': '😴',
+      'love|ভালোবাসা|প্রেম': '❤️',
+      'buy|shop|কেনা|দোকান': '🛒',
+      'write|pen|লেখা|কলম': '✏️',
+      'speak|talk|কথা|বলা': '💬',
+    };
+    for (final e in map.entries) {
+      for (final k in e.key.split('|')) {
+        final ascii = RegExp(r'^[a-z ]+$').hasMatch(k);
+        final hit = ascii
+            ? RegExp(r'\b' + RegExp.escape(k) + r'\b').hasMatch(t)
+            : t.contains(k);
+        if (hit) return e.value;
+      }
+    }
+    return null;
   }
 
   @override

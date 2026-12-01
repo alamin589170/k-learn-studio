@@ -39,6 +39,62 @@ class BoeslNotices {
   static final Map<String, ValueNotifier<List<Notice>>> lists = {
     for (final s in sources) s.key: ValueNotifier<List<Notice>>(const [])
   };
+
+  // দুই তালিকা + Facebook পোস্ট মিলিয়ে একটাই তালিকা (ড্যাশবোর্ডে এক বক্সে দেখায়)
+  static final ValueNotifier<List<Notice>> facebook =
+      ValueNotifier<List<Notice>>(const []);
+  static final ValueNotifier<List<Notice>> combined =
+      ValueNotifier<List<Notice>>(const []);
+
+  static void _mergeCombined() {
+    final seen = <String>{};
+    final out = <Notice>[];
+    for (final s in sources) {
+      for (final n in lists[s.key]!.value) {
+        if (seen.add(n.title)) out.add(n);
+      }
+    }
+    for (final n in facebook.value) {
+      if (seen.add(n.title)) out.add(n);
+    }
+    combined.value = out;
+  }
+
+  static const String _jsFb =
+      r'''(function(){var out=[],seen={};document.querySelectorAll('[role="article"]').forEach(function(a){var t=(a.innerText||'').replace(/\s+/g,' ').trim();if(t.length<20)return;var s=t.slice(0,160);if(seen[s])return;seen[s]=1;out.push({t:s,u:'https://www.facebook.com/boesl.gov.bd'});});return JSON.stringify(out.slice(0,10));})()''';
+
+  // BOESL Facebook পেজের পোস্ট টিকারে আনার চেষ্টা।
+  // Facebook পাবলিকভাবে দেখতে দিলে পোস্ট আসবে, না দিলে খালি থাকবে
+  // (তখন হেডারের Facebook বাটন দিয়ে পেজ খোলা যাবে)।
+  static Future<List<Notice>> _viaFacebook() async {
+    final done = Completer<List<Notice>>();
+    try {
+      late final WebViewController c;
+      c = WebViewController();
+      await c.setJavaScriptMode(JavaScriptMode.unrestricted);
+      await c.setNavigationDelegate(NavigationDelegate(
+        onPageFinished: (_) async {
+          await Future<void>.delayed(const Duration(seconds: 5));
+          try {
+            final r = await c.runJavaScriptReturningResult(_jsFb);
+            var t = r.toString();
+            if (t.startsWith('"')) t = jsonDecode(t) as String;
+            final l = (jsonDecode(t) as List)
+                .map((e) => Notice('${(e as Map)['t']}', '${e['u']}'))
+                .toList();
+            if (!done.isCompleted) done.complete(l);
+          } catch (_) {
+            if (!done.isCompleted) done.complete(const <Notice>[]);
+          }
+        },
+      ));
+      await c.loadRequest(Uri.parse('https://www.facebook.com/boesl.gov.bd'));
+      return await done.future
+          .timeout(const Duration(seconds: 30), onTimeout: () => const <Notice>[]);
+    } catch (_) {
+      return const [];
+    }
+  }
   static bool _loadedCache = false;
   static bool _busy = false;
   static DateTime? _lastTry;
@@ -67,6 +123,7 @@ class BoeslNotices {
       }
       final ts = int.tryParse('${m['ts']}');
       if (ts != null) _lastTry = DateTime.fromMillisecondsSinceEpoch(ts);
+      _mergeCombined();
     } catch (_) {}
   }
 
@@ -140,6 +197,11 @@ class BoeslNotices {
         }));
         _lastTry = DateTime.now();
       }
+      try {
+        final fb = await _viaFacebook();
+        if (fb.isNotEmpty) facebook.value = fb;
+      } catch (_) {}
+      _mergeCombined();
       failed.value = lists.values.every((v) => v.value.isEmpty);
     } catch (_) {
     } finally {
@@ -348,7 +410,12 @@ class BoeslNotices {
 class NewsBox extends StatefulWidget {
   final NewsSource source;
   final Color accent;
-  const NewsBox({super.key, required this.source, required this.accent});
+  final bool combined;
+  const NewsBox(
+      {super.key,
+      required this.source,
+      required this.accent,
+      this.combined = false});
   @override
   State<NewsBox> createState() => _NewsBoxState();
 }
@@ -356,7 +423,9 @@ class NewsBox extends StatefulWidget {
 class _NewsBoxState extends State<NewsBox> {
   int idx = 0;
   int round = 0;
-  late final ValueNotifier<List<Notice>> data = BoeslNotices.lists[widget.source.key]!;
+  late final ValueNotifier<List<Notice>> data = widget.combined
+      ? BoeslNotices.combined
+      : BoeslNotices.lists[widget.source.key]!;
 
   @override
   void initState() {

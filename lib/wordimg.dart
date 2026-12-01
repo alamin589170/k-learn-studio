@@ -74,6 +74,8 @@ class WordImg {
     final en = englishTerm(w.en);
     got = await _wiki('bn', bn, out, fail);
     got ??= await _pixabay(en, out, fail);
+    got ??= await _openverse(en, out, fail);
+    got ??= await _wikimedia(en, out, fail);
     if (got == null && en.isNotEmpty) {
       final cap = en[0].toUpperCase() + en.substring(1);
       got = await _wiki('en', cap, out, fail);
@@ -169,6 +171,84 @@ class WordImg {
       } catch (_) {
         fail[0] = true;
       }
+    }
+    return null;
+  }
+
+  static Future<File?> _openverse(String q, File out, List<bool> fail) async {
+    if (q.isEmpty) return null;
+    try {
+      final u = Uri.https('api.openverse.org', '/v1/images/', {
+        'q': q,
+        'page_size': '10',
+        'license_type': 'all',
+        'filter_dead': 'false',
+      });
+      final r =
+          await http.get(u, headers: _ua).timeout(const Duration(seconds: 12));
+      if (r.statusCode != 200) {
+        fail[0] = true;
+        return null;
+      }
+      final results = (jsonDecode(r.body) as Map)['results'];
+      if (results is! List) return null;
+      final first = q.split(' ').first;
+      final wordRe = RegExp(r'\b' + RegExp.escape(first) + r'\b');
+      for (final x in results) {
+        if (x is! Map) continue;
+        final title = '${x['title']}'.toLowerCase();
+        final tags = '${x['tags']}'.toLowerCase();
+        if (!wordRe.hasMatch(title) && !wordRe.hasMatch(tags)) continue;
+        final url = x['thumbnail'] ?? x['url'];
+        if (url is String) {
+          final f = await _download(url, out, fail);
+          if (f != null) return f;
+        }
+      }
+    } catch (_) {
+      fail[0] = true;
+    }
+    return null;
+  }
+
+  static Future<File?> _wikimedia(String q, File out, List<bool> fail) async {
+    if (q.isEmpty) return null;
+    try {
+      final u = Uri.https('commons.wikimedia.org', '/w/api.php', {
+        'action': 'query',
+        'format': 'json',
+        'generator': 'search',
+        'gsrsearch': '$q filetype:bitmap',
+        'gsrnamespace': '6',
+        'gsrlimit': '10',
+        'prop': 'imageinfo',
+        'iiprop': 'url|size',
+        'iiurlwidth': '640',
+      });
+      final r =
+          await http.get(u, headers: _ua).timeout(const Duration(seconds: 12));
+      if (r.statusCode != 200) {
+        fail[0] = true;
+        return null;
+      }
+      final pages = ((jsonDecode(r.body) as Map)['query'] as Map?)?['pages'];
+      if (pages is! Map) return null;
+      for (final p in pages.values) {
+        if (p is! Map) continue;
+        final info = p['imageinfo'];
+        if (info is! List || info.isEmpty) continue;
+        final first = info.first;
+        if (first is! Map) continue;
+        final w = first['thumbwidth'];
+        if (w is int && w < 250) continue;
+        final url = first['thumburl'] ?? first['url'];
+        if (url is String) {
+          final f = await _download(url, out, fail);
+          if (f != null) return f;
+        }
+      }
+    } catch (_) {
+      fail[0] = true;
     }
     return null;
   }

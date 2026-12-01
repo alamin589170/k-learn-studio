@@ -14,6 +14,7 @@ import 'report.dart';
 import 'sync.dart';
 import 'ui.dart';
 import 'vocabulary.dart';
+import 'verb_transform.dart';
 
 void main() => runApp(const KLearnApp());
 
@@ -183,6 +184,8 @@ class _ShellState extends State<Shell> {
               item(Icons.home, 'হোম', () => goTab(ctx, 2), selected: tab == 2),
               item(Icons.translate, 'শব্দভাণ্ডার', () => goTab(ctx, 0),
                   selected: tab == 0),
+              item(Icons.swap_horiz, 'ভার্ব রূপান্তর',
+                  () => openPage(ctx, const VerbTransformPage())),
               item(Icons.menu_book, 'গ্রামার', () => goTab(ctx, 1),
                   selected: tab == 1),
               item(Icons.library_books, 'লাইব্রেরি (PDF বই)',
@@ -246,6 +249,25 @@ class _ShellState extends State<Shell> {
     );
   }
 
+  Widget navPushItem(IconData icon, String label, Widget page) {
+    final col = softText(context);
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.push(
+            context, MaterialPageRoute(builder: (_) => page)),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: col, size: 26),
+            const SizedBox(height: 3),
+            Text(label, style: TextStyle(fontSize: 12, color: col)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget bottomNav() {
     final cs = Theme.of(context).colorScheme;
     final selHome = tab == 2;
@@ -267,6 +289,8 @@ class _ShellState extends State<Shell> {
                 child: Row(
                   children: [
                     navItem(0, Icons.translate, 'শব্দ'),
+                    navPushItem(Icons.swap_horiz, 'রূপান্তর',
+                        const VerbTransformPage()),
                     navItem(1, Icons.menu_book, 'গ্রামার'),
                     const Expanded(child: SizedBox()),
                     navItem(3, Icons.library_books, 'লাইব্রেরি'),
@@ -280,7 +304,9 @@ class _ShellState extends State<Shell> {
               left: 0,
               right: 0,
               child: Align(
-                alignment: Alignment.bottomCenter,
+                // রূপান্তর বাটন যোগ হওয়ায় খালি জায়গাটা মাঝখান থেকে একটু ডানে,
+                // হোম বাটনটা সেই খালি জায়গার ওপরেই থাকে
+                alignment: const Alignment(0.17, 1.0),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => tab = 2),

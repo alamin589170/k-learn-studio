@@ -7,6 +7,8 @@ import 'library.dart';
 import 'quiz.dart';
 import 'style.dart';
 import 'notices.dart';
+import 'boesl_facebook.dart';
+import 'verb_transform.dart';
 
 class HomePage extends StatefulWidget {
   final void Function(int tab) goTab;
@@ -53,6 +55,11 @@ class _HomePageState extends State<HomePage> {
                   tooltip: 'শব্দ খুঁজুন',
                   onPressed: () => widget.goTab(0),
                 ),
+                IconButton(
+                  icon: const Icon(Icons.facebook, color: Color(0xFF1877F2)),
+                  tooltip: 'BOESL Facebook পেজ',
+                  onPressed: () => push(const BoeslFacebookPage()),
+                ),
                 const LangBadge(),
               ],
             ),
@@ -72,12 +79,9 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 children: [
                   NewsBox(
-                      source: BoeslNotices.sources[0],
-                      accent: const Color(0xFF34D399)),
-                  const SizedBox(height: 8),
-                  NewsBox(
                       source: BoeslNotices.sources[1],
-                      accent: const Color(0xFFFB7185)),
+                      accent: const Color(0xFFFB7185),
+                      combined: true),
                 ],
               ),
             ),
@@ -143,6 +147,8 @@ class _HomePageState extends State<HomePage> {
               'ছবি, উচ্চারণ ও অর্থসহ শব্দ', () => widget.goTab(0)),
           tile(Icons.style, const Color(0xFF2A7F6B), '3D ফ্ল্যাশকার্ড',
               'সোয়াইপ করে শিখুন', () => push(const FlashcardPage())),
+          tile(Icons.swap_horiz, const Color(0xFF0E9594), 'ভার্ব রূপান্তর',
+              '가다 বা যাওয়া লিখলেই সব রূপ', () => push(const VerbTransformPage())),
           tile(Icons.menu_book, const Color(0xFF2F6DB5), 'গ্রামার',
               'ব্যাকরণ, পাঠ ও PDF', () => widget.goTab(1)),
           tile(Icons.quiz, const Color(0xFF6A55C8), 'কুইজ ও টেস্ট',

@@ -70,26 +70,27 @@ class Db {
 
   static Future<void> _syncSeed(Database db) async {
     await db.execute(
-        'CREATE TABLE IF NOT EXISTS seed_state(ko TEXT PRIMARY KEY)');
-    final done = await db.query('seed_state', columns: ['ko']);
+        'CREATE TABLE IF NOT EXISTS seed_state_v2(k TEXT PRIMARY KEY)');
+    String keyOf(String ko, String bn) => '$ko\u0000$bn';
+    final done = await db.query('seed_state_v2', columns: ['k']);
     final doneSet = <String>{};
     for (final m in done) {
-      doneSet.add((m['ko'] ?? '') as String);
+      doneSet.add((m['k'] ?? '') as String);
     }
-    final have = await db.query('words', columns: ['ko']);
+    final have = await db.query('words', columns: ['ko', 'bn']);
     final haveSet = <String>{};
     for (final m in have) {
-      haveSet.add((m['ko'] ?? '') as String);
+      haveSet.add(keyOf((m['ko'] ?? '') as String, (m['bn'] ?? '') as String));
     }
     final batch = db.batch();
     var any = false;
     for (final r in allWords) {
-      final ko = r[0];
-      if (doneSet.contains(ko)) continue;
+      final key = keyOf(r[0], r[2]);
+      if (doneSet.contains(key)) continue;
       any = true;
-      doneSet.add(ko);
-      if (!haveSet.contains(ko)) {
-        haveSet.add(ko);
+      doneSet.add(key);
+      if (!haveSet.contains(key)) {
+        haveSet.add(key);
         batch.insert('words', {
           'ko': r[0],
           'pron': r[1],
@@ -99,7 +100,7 @@ class Db {
           'saved': 0,
         });
       }
-      batch.insert('seed_state', {'ko': ko},
+      batch.insert('seed_state_v2', {'k': key},
           conflictAlgorithm: ConflictAlgorithm.ignore);
     }
     if (any) await batch.commit(noResult: true);
