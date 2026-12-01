@@ -1,5 +1,5 @@
 {
-  "rev": 3,
+  "rev": 4,
   "books": [
     {
       "title": "NEW EPS Topik BOOK 1",
@@ -25,5 +25,13 @@
   ],
   "links": [],
   "words": [],
-  "corrections": []
+  "corrections": [
+    [
+      "공장",
+      "খোংজাং",
+      "কারখানা",
+      "Factory",
+      "공장에서 일해요."
+    ]
+  ]
 }
