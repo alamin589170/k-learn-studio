@@ -1,0 +1,80 @@
+package com.klearn.k_learn_studio
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
+
+class MainActivity : FlutterActivity() {
+    private var sharedKind: String? = null
+    private var sharedPath: String? = null
+    private var sharedText: String? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        handleIntent(intent)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "klearn/share")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getShared" -> {
+                        if (sharedKind == null) result.success(null)
+                        else result.success(
+                            mapOf(
+                                "kind" to sharedKind,
+                                "path" to sharedPath,
+                                "text" to sharedText
+                            )
+                        )
+                    }
+                    "clearShared" -> {
+                        sharedKind = null
+                        sharedPath = null
+                        sharedText = null
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        if (intent == null || intent.action != Intent.ACTION_SEND) return
+        val type = intent.type ?: return
+        if (type.startsWith("image/")) {
+            val uri: Uri? = if (Build.VERSION.SDK_INT >= 33) {
+                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            }
+            if (uri != null) {
+                try {
+                    val f = File(cacheDir, "shared_pending.jpg")
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        f.outputStream().use { input.copyTo(it) }
+                    }
+                    sharedKind = "image"
+                    sharedPath = f.absolutePath
+                    sharedText = null
+                } catch (e: Exception) {
+                }
+            }
+        } else if (type.startsWith("text/")) {
+            val t = intent.getStringExtra(Intent.EXTRA_TEXT)
+            if (!t.isNullOrBlank()) {
+                sharedKind = "text"
+                sharedText = t
+                sharedPath = null
+            }
+        }
+    }
+}
