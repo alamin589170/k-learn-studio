@@ -61,10 +61,17 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.only(left: 10, top: 14),
               child: Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.asset('assets/logo.png',
-                        height: 48, fit: BoxFit.contain),
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset('assets/logo.png',
+                          height: 44, fit: BoxFit.contain),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Text('K-Learn Studio',
@@ -117,7 +124,7 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  IconCircle(icon: icon, color: color, size: 58),
+                  IconCircle(icon: icon, color: color, size: 56),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(

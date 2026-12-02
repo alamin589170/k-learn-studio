@@ -174,8 +174,16 @@ class _VocabPageState extends State<VocabPage> {
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
               for (final ex in examplesFor(w))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest
+                        .withOpacity(0.45),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

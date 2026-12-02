@@ -61,15 +61,27 @@ class AboutPage extends StatelessWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       );
 
+  Widget _feature(BuildContext context, IconData icon, Color color,
+      String title, String sub) {
+    return ListTile(
+      leading: IconCircle(icon: icon, color: color, size: 42),
+      title: Text(title,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+      subtitle: Text(sub, style: const TextStyle(fontSize: 13)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('অ্যাপ সম্পর্কে')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // অ্যাপ পরিচিতি
           Container(
-            padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
               gradient: headGradient(context),
@@ -77,42 +89,84 @@ class AboutPage extends StatelessWidget {
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                      shape: BoxShape.circle, color: Colors.white),
-                  child: ClipOval(
-                    child: Image.memory(
-                      _photo,
-                      width: 130,
-                      height: 130,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                    ),
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.asset('assets/logo.png',
+                        width: 92, height: 92, fit: BoxFit.contain),
                   ),
                 ),
-                const SizedBox(height: 14),
-                const Text(devName,
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(height: 2),
-                const Text('অ্যাপের ডিজাইনার ও নির্মাতা',
-                    style: TextStyle(color: Colors.white70, fontSize: 14)),
                 const SizedBox(height: 14),
                 const Text('K-Learn Studio',
                     style: TextStyle(
                         color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600)),
-                const Text('সংস্করণ 1.0.0',
-                    style: TextStyle(color: Colors.white70, fontSize: 13)),
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                const Text('বাংলা থেকে কোরিয়ান, সহজে শিখুন',
+                    style: TextStyle(color: Colors.white70, fontSize: 14)),
+                const SizedBox(height: 12),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.18),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text('সংস্করণ 1.0.0',
+                      style: TextStyle(color: Colors.white, fontSize: 13)),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 18),
-          _head('যোগাযোগ'),
+          // ডেভেলপার
+          _head('ডেভেলপার'),
           _card(context, [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: cs.primary, width: 2),
+                    ),
+                    child: ClipOval(
+                      child: Image.memory(
+                        _photo,
+                        width: 72,
+                        height: 72,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(devName,
+                            style: TextStyle(
+                                fontSize: 19, fontWeight: FontWeight.bold)),
+                        SizedBox(height: 2),
+                        Text('Developer & Designer',
+                            style: TextStyle(fontSize: 14)),
+                        SizedBox(height: 2),
+                        Text(devAddress, style: TextStyle(fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(indent: 16, endIndent: 16),
             _row(context, Icons.chat, const Color(0xFF25A244), 'WhatsApp',
                 devWhatsapp,
                 onTap: () => _open(
@@ -127,8 +181,19 @@ class AboutPage extends StatelessWidget {
                 devEmail,
                 onTap: () => _open(context,
                     Uri(scheme: 'mailto', path: devEmail), devEmail)),
-            _row(context, Icons.location_on, const Color(0xFF6A55C8), 'ঠিকানা',
-                devAddress),
+          ]),
+          _head('অ্যাপের বৈশিষ্ট্য'),
+          _card(context, [
+            _feature(context, Icons.translate, cs.primary, 'শব্দভাণ্ডার',
+                '১০,০০০+ শব্দ, উচ্চারণ, অর্থ ও উদাহরণ বাক্যসহ'),
+            _feature(context, Icons.style, const Color(0xFF2A7F6B),
+                '3D ফ্ল্যাশকার্ড', 'ছবিসহ কার্ড উল্টে অনুশীলন'),
+            _feature(context, Icons.swap_horiz, const Color(0xFF0E9594),
+                'Verb Conjugation', 'প্রতিটি ক্রিয়ার সব ব্যাকরণ রূপ'),
+            _feature(context, Icons.menu_book, const Color(0xFF2F6DB5),
+                'গ্রামার ও PDF বই', 'EPS-TOPIK বই সরাসরি অ্যাপে'),
+            _feature(context, Icons.campaign, const Color(0xFFFB7185),
+                'BOESL নোটিশ', 'সর্বশেষ নোটিশ ও ফেসবুক পেজের খবর'),
           ]),
           _head('অ্যাপ সম্পর্কে'),
           _card(context, const [
@@ -141,14 +206,15 @@ class AboutPage extends StatelessWidget {
             ),
           ]),
           _head('কৃতজ্ঞতা'),
-          _card(context, const [
-            Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(
-                'শব্দের ছবি: Pixabay\nবই সংরক্ষণ: Google Drive\nPDF রিডার: pdfrx\nঅ্যাপ ফ্রেমওয়ার্ক: Flutter',
-                style: TextStyle(fontSize: 15, height: 1.6),
-              ),
-            ),
+          _card(context, [
+            _row(context, Icons.photo_library, const Color(0xFF2A7F6B),
+                'শব্দের ছবি', 'Pixabay ও Wikimedia'),
+            _row(context, Icons.cloud, const Color(0xFF2F6DB5), 'বই সংরক্ষণ',
+                'Google Drive'),
+            _row(context, Icons.picture_as_pdf, const Color(0xFFD14836),
+                'PDF রিডার', 'pdfrx'),
+            _row(context, Icons.flutter_dash, const Color(0xFF0E9594),
+                'অ্যাপ ফ্রেমওয়ার্ক', 'Flutter'),
           ]),
           Center(
             child: Padding(
