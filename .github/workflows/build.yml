@@ -17,6 +17,37 @@ jobs:
           channel: stable
       - run: flutter create --platforms=android --org com.klearn --project-name k_learn_studio .
       - run: git checkout -- lib pubspec.yaml
+      - name: App icon and share receiver
+        run: |
+          mkdir -p android/app/src/main/res
+          bash tools/icons/install_icons.sh
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          cp tools/icons/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/
+          mkdir -p android/app/src/main/kotlin/com/klearn/k_learn_studio
+          cp tools/android/MainActivity.kt android/app/src/main/kotlin/com/klearn/k_learn_studio/MainActivity.kt
+          python3 - <<'PYEOF'
+          import pathlib
+          p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          if 'android.intent.action.SEND' not in s:
+              filters = (
+                  '            <intent-filter>\n'
+                  '                <action android:name="android.intent.action.SEND"/>\n'
+                  '                <category android:name="android.intent.category.DEFAULT"/>\n'
+                  '                <data android:mimeType="image/*"/>\n'
+                  '            </intent-filter>\n'
+                  '            <intent-filter>\n'
+                  '                <action android:name="android.intent.action.SEND"/>\n'
+                  '                <category android:name="android.intent.category.DEFAULT"/>\n'
+                  '                <data android:mimeType="text/plain"/>\n'
+                  '            </intent-filter>\n'
+              )
+              i = s.find('android:name=".MainActivity"')
+              j = s.find('</activity>', i)
+              s = s[:j] + filters + s[j:]
+              p.write_text(s)
+          print('manifest ok')
+          PYEOF
       - run: |
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
       - run: |
