@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'about.dart';
 import 'devsync.dart';
 import 'notices.dart';
@@ -19,6 +22,8 @@ class AppSettings {
   static final ValueNotifier<int> animSecs = ValueNotifier(14);
   // ফ্ল্যাশকার্ডের রঙ: 0 সাদা, 1 ক্রিম, 2 ডার্ক, 3 বেগুনি
   static final ValueNotifier<int> cardStyle = ValueNotifier(0);
+  // নিজের ডার্ক ওয়ালপেপার ছবির পথ (খালি মানে থিমের গ্রেডিয়েন্ট)
+  static final ValueNotifier<String> bgImage = ValueNotifier('');
 
   // 0 মানে থিমের নিজস্ব রঙ
   static const List<int> accents = [
@@ -61,7 +66,8 @@ class AppSettings {
     final s = int.tryParse(m['animsecs'] ?? '') ?? 14;
     animSecs.value = speeds.contains(s) ? s : 14;
     final cs = int.tryParse(m['cardstyle'] ?? '') ?? 0;
-    cardStyle.value = (cs >= 0 && cs <= 3) ? cs : 0;
+    cardStyle.value = (cs >= 0 && cs <= 5) ? cs : 0;
+    bgImage.value = m['bgimg'] ?? '';
   }
 
   static Future<void> save(String k, String v) async {
@@ -219,6 +225,40 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   for (var i = 0; i < kPresets.length; i++)
                     _presetCard(context, i, cur == i, cardW),
+                ],
+              ),
+            ),
+            _title('নিজের ওয়ালপেপার', 'গ্যালারি থেকে ডার্ক ওয়ালপেপার বসান'),
+            ValueListenableBuilder<String>(
+              valueListenable: AppSettings.bgImage,
+              builder: (c, bg, _) => Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.wallpaper),
+                      label: Text(bg.isEmpty ? 'ওয়ালপেপার বাছুন' : 'ওয়ালপেপার বদলান'),
+                      onPressed: () async {
+                        final x = await ImagePicker()
+                            .pickImage(source: ImageSource.gallery);
+                        if (x == null) return;
+                        final dir = await getApplicationDocumentsDirectory();
+                        final f = File('${dir.path}/wallpaper.jpg');
+                        await File(x.path).copy(f.path);
+                        AppSettings.bgImage.value = f.path;
+                        await AppSettings.save('bgimg', f.path);
+                      },
+                    ),
+                  ),
+                  if (bg.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    OutlinedButton(
+                      onPressed: () async {
+                        AppSettings.bgImage.value = '';
+                        await AppSettings.save('bgimg', '');
+                      },
+                      child: const Text('সরান'),
+                    ),
+                  ],
                 ],
               ),
             ),

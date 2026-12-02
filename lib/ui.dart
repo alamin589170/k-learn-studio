@@ -32,14 +32,36 @@ class AnimatedBg extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [cur.bg1, cur.bg2],
-              ),
-            ),
+          ValueListenableBuilder<String>(
+            valueListenable: AppSettings.bgImage,
+            builder: (c, bg, _) => bg.isNotEmpty && File(bg).existsSync()
+                ? Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.file(File(bg), fit: BoxFit.cover),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withOpacity(0.35),
+                              Colors.black.withOpacity(0.55),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [cur.bg1, cur.bg2],
+                      ),
+                    ),
+                  ),
           ),
           if (AppSettings.preset.value == 0) ...[
             Align(

@@ -149,33 +149,47 @@ class _FlipCardState extends State<FlipCard>
     }
   }
 
-  // কার্ডের রঙের ধরন অনুযায়ী রঙ
-  ({Color bg, Color ink, Color sub, Color line}) _pal(int st) {
+  // কার্ডের গ্রেডিয়েন্ট রঙের ধরন অনুযায়ী রঙ
+  ({List<Color> grad, Color ink, Color sub, Color line}) _pal(int st) {
     switch (st) {
-      case 1:
+      case 1: // Midnight Blue
         return (
-          bg: const Color(0xFFFFF6E8),
-          ink: const Color(0xFF2A2118),
-          sub: const Color(0xFF8A7A63),
-          line: const Color(0xFFE8DCC8)
-        );
-      case 2:
-        return (
-          bg: const Color(0xFF1E1B2E),
+          grad: const [Color(0xFF02060E), Color(0xFF0356C5)],
           ink: Colors.white,
-          sub: const Color(0xFFB9B3D9),
-          line: const Color(0xFF3A3358)
+          sub: const Color(0xFFBFD9FF),
+          line: const Color(0xFF2E6BD8)
         );
-      case 3:
+      case 2: // Pink-Blue Aurora
         return (
-          bg: const Color(0xFF4A2FBF),
+          grad: const [Color(0xFF38BDF8), Color(0xFFF472B6), Color(0xFF2563EB)],
+          ink: Colors.white,
+          sub: const Color(0xFFE0F2FE),
+          line: const Color(0xFFF9A8D4)
+        );
+      case 3: // Crimson Sky
+        return (
+          grad: const [Color(0xFF1D4ED8), Color(0xFFDC2626), Color(0xFF111827)],
+          ink: Colors.white,
+          sub: const Color(0xFFFECDD3),
+          line: const Color(0xFF7F1D2D)
+        );
+      case 4: // Glass Night
+        return (
+          grad: const [Color(0xFF111827), Color(0xFF3B2F4A)],
+          ink: Colors.white,
+          sub: const Color(0xFFD8D3F5),
+          line: const Color(0xFF5B5170)
+        );
+      case 5: // Violet
+        return (
+          grad: const [Color(0xFF4A2FBF), Color(0xFF8B3DFF)],
           ink: Colors.white,
           sub: const Color(0xFFD9D2FF),
           line: const Color(0xFF6B54D6)
         );
-      default:
+      default: // স্যাম্পল সাদা
         return (
-          bg: Colors.white,
+          grad: const [Colors.white, Color(0xFFFFF7ED)],
           ink: const Color(0xFF1A1A2E),
           sub: const Color(0xFF6B7280),
           line: const Color(0xFFE5E7EB)
@@ -187,7 +201,7 @@ class _FlipCardState extends State<FlipCard>
     final pal = _pal(st);
     return BoxDecoration(
       borderRadius: BorderRadius.circular(28),
-      color: pal.bg,
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: pal.grad),
       border: Border.all(color: pal.line, width: 1),
       boxShadow: [
         BoxShadow(
@@ -203,16 +217,10 @@ class _FlipCardState extends State<FlipCard>
   }
 
   Widget _styleDots(int st) {
-    const cols = [
-      Color(0xFFFFFFFF),
-      Color(0xFFFFF6E8),
-      Color(0xFF1E1B2E),
-      Color(0xFF4A2FBF),
-    ];
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < cols.length; i++)
+        for (var i = 0; i < 6; i++)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
             child: InkWell(
@@ -226,7 +234,7 @@ class _FlipCardState extends State<FlipCard>
                 height: 20,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: cols[i],
+                  gradient: LinearGradient(colors: _pal(i).grad),
                   border: Border.all(
                       color: st == i
                           ? const Color(0xFFFFB020)
@@ -261,34 +269,32 @@ class _FlipCardState extends State<FlipCard>
         children: [
           Column(
             children: [
-              // ছবি: কার্ডের উপরের অংশে, স্যাম্পলের মতো
+              // ছবি: কার্ডের তিনভাগের দুইভাগ পুরোপুরি ঢেকে, স্যাম্পলের মতো
               Expanded(
-                flex: 5,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
-                  child: hasImg
-                      ? Image.file(
+                flex: 2,
+                child: hasImg
+                    ? SizedBox.expand(
+                        child: Image.file(
                           File(path!),
-                          fit: BoxFit.contain,
+                          fit: BoxFit.cover,
                           filterQuality: FilterQuality.high,
                           errorBuilder: (ctx, e, s) => const SizedBox(),
-                        )
-                      : busy
-                          ? const Center(child: CircularProgressIndicator())
-                          : Center(
-                              child: Text(
-                                  w.ko.isEmpty ? '?' : w.ko.characters.first,
-                                  style: TextStyle(
-                                      fontSize: 110,
-                                      fontWeight: FontWeight.bold,
-                                      color: pal.ink.withOpacity(0.12))),
-                            ),
-                ),
+                        ),
+                      )
+                    : busy
+                        ? const Center(child: CircularProgressIndicator())
+                        : Center(
+                            child: Text(
+                                w.ko.isEmpty ? '?' : w.ko.characters.first,
+                                style: TextStyle(
+                                    fontSize: 110,
+                                    fontWeight: FontWeight.bold,
+                                    color: pal.ink.withOpacity(0.12))),
+                          ),
               ),
-              Container(height: 1, color: pal.line),
               // লেখা: কোরিয়ান শব্দ, উচ্চারণ, অর্থ
               Expanded(
-                flex: 4,
+                flex: 1,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                   child: Column(
