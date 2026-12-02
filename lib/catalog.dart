@@ -30,7 +30,7 @@ Future<Database> openBookDb() async {
   if (!_tablesOk) {
     await db.execute(
         'CREATE TABLE IF NOT EXISTS pdf_books(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, path TEXT, url TEXT, chapters INTEGER NOT NULL DEFAULT 60, ts INTEGER NOT NULL, cid TEXT, thumb TEXT)');
-    for (final col in ['cid TEXT', 'thumb TEXT']) {
+    for (final col in ['cid TEXT', 'thumb TEXT', 'ord INTEGER']) {
       try {
         await db.execute('ALTER TABLE pdf_books ADD COLUMN $col');
       } catch (_) {}
@@ -93,7 +93,9 @@ class Catalog {
     final books = d['books'];
     if (books is List) {
       final keep = <String>{};
+      var ordIdx = 0;
       for (final e in books) {
+        ordIdx++;
         if (e is! Map) continue;
         final id = driveId('${e['drive'] ?? e['id'] ?? ''}');
         final title = '${e['title'] ?? ''}'.trim();
@@ -116,11 +118,12 @@ class Catalog {
             'ts': now,
             'cid': id,
             'thumb': thumb,
+            'ord': ordIdx,
           });
         } else {
           bid = ex.first['id'] as int;
           await db.update(
-              'pdf_books', {'title': title, 'chapters': count, 'thumb': thumb},
+              'pdf_books', {'title': title, 'chapters': count, 'thumb': thumb, 'ord': ordIdx},
               where: 'id = ?', whereArgs: [bid]);
         }
         if (cl is List) {

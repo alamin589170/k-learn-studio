@@ -16,7 +16,7 @@ class BookDb {
         ? ''
         : (cloud ? 'WHERE b.cid IS NOT NULL' : 'WHERE b.cid IS NULL');
     return db.rawQuery(
-        'SELECT b.*, (SELECT COUNT(*) FROM book_chapters c WHERE c.book_id = b.id AND c.done = 1 AND c.no <= b.chapters) AS donec FROM pdf_books b $where ORDER BY b.cid IS NULL, b.id DESC');
+        'SELECT b.*, (SELECT COUNT(*) FROM book_chapters c WHERE c.book_id = b.id AND c.done = 1 AND c.no <= b.chapters) AS donec FROM pdf_books b $where ORDER BY b.cid IS NULL, COALESCE(b.ord, 9999), b.id');
   }
 
   static Future<void> setPath(int id, String? path) async {

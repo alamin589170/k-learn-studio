@@ -8,6 +8,7 @@ import 'wordimg.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 // স্থির (এনিমেশনহীন) গ্রেডিয়েন্ট ব্যাকগ্রাউন্ড: হালকা ও দ্রুত
 class AnimatedBg extends StatelessWidget {
@@ -150,284 +151,62 @@ class _WordThumbState extends State<WordThumb> {
   }
 
   Future<void> _load() async {
-    final w = widget.word;
-    final id = w.id;
-    if (id == null) return;
-    try {
-      final f = await WordImg.fetch(w,
-          alive: () => mounted && widget.word.id == id);
-      if (f != null && mounted && widget.word.id == id) {
-        setState(() => file = f);
-      }
-    } catch (_) {}
-  }
-
-  static const List<Color> _tints = [
-    Color(0xFF0984E3),
-    Color(0xFF00B894),
-    Color(0xFF6C5CE7),
-    Color(0xFFE17055),
-    Color(0xFFE84393),
-  ];
-
-  Widget _fallback() {
-    final id = widget.word.id ?? 0;
-    final col = _tints[id % _tints.length];
-    final ch = widget.word.ko.isEmpty ? '?' : widget.word.ko.characters.first;
-    final emoji = _emojiFor();
-    return Container(
-      width: widget.size,
-      height: widget.size,
-      decoration: BoxDecoration(
-        color: col.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      alignment: Alignment.center,
-      child: Text(emoji ?? ch,
-          style: TextStyle(
-              fontSize: widget.size * (emoji != null ? 0.52 : 0.45),
-              fontWeight: FontWeight.bold,
-              color: col)),
-    );
-  }
-
-  // ছবি না পেলে শব্দের অর্থ অনুযায়ী ছোট আইকন
-  String? _emojiFor() {
-    final t = '${widget.word.en} ${widget.word.bn}'.toLowerCase();
-    const map = <String, String>{
-      'food|eat|rice|meal|খাবার|ভাত': '🍜',
-      'fruit|apple|banana|ফল|আপেল|কলা': '🍎',
-      'drink|water|tea|coffee|পানি|চা|কফি': '🥤',
-      'dog|cat|animal|কুকুর|বিড়াল|প্রাণী': '🐶',
-      'bird|পাখি': '🐦',
-      'fish|মাছ': '🐟',
-      'car|গাড়ি': '🚗',
-      'bus|বাস': '🚌',
-      'train|ট্রেন': '🚆',
-      'airplane|plane|বিমান': '✈️',
-      'ship|boat|জাহাজ|নৌকা': '🚢',
-      'house|home|বাড়ি|ঘর': '🏠',
-      'school|স্কুল|বিদ্যালয়': '🏫',
-      'book|বই': '📚',
-      'work|job|কাজ|চাকরি': '💼',
-      'money|টাকা|অর্থ': '💰',
-      'family|পরিবার': '👨‍👩‍👧',
-      'body|hand|মাথা|হাত|শরীর': '🖐️',
-      'hospital|doctor|হাসপাতাল|ডাক্তার': '🏥',
-      'medicine|ওষুধ': '💊',
-      'clothes|shirt|জামা|কাপড়': '👕',
-      'tree|গাছ': '🌳',
-      'flower|ফুল': '🌸',
-      'rain|বৃষ্টি': '🌧️',
-      'snow|তুষার|বরফ': '❄️',
-      'sun|সূর্য|রোদ': '☀️',
-      'time|clock|সময়|ঘড়ি': '🕐',
-      'phone|ফোন|মোবাইল': '📱',
-      'computer|কম্পিউটার': '💻',
-      'music|song|গান|সঙ্গীত': '🎵',
-      'sport|ball|খেলা|বল': '⚽',
-      'city|শহর': '🏙️',
-      'mountain|পাহাড়': '⛰️',
-      'sea|ocean|সমুদ্র|সাগর': '🌊',
-      'fire|আগুন': '🔥',
-      'factory|কারখানা': '🏭',
-      'farm|খামার|কৃষি': '🌾',
-      'tool|machine|যন্ত্র|মেশিন': '🔧',
-      'safety|helmet|নিরাপত্তা|হেলমেট': '⛑️',
-      'sleep|ঘুম': '😴',
-      'love|ভালোবাসা|প্রেম': '❤️',
-      'buy|shop|কেনা|দোকান': '🛒',
-      'write|pen|লেখা|কলম': '✏️',
-      'speak|talk|কথা|বলা': '💬',
-    };
-    for (final e in map.entries) {
-      for (final k in e.key.split('|')) {
-        final ascii = RegExp(r'^[a-z ]+$').hasMatch(k);
-        final hit = ascii
-            ? RegExp(r'\b' + RegExp.escape(k) + r'\b').hasMatch(t)
-            : t.contains(k);
-        if (hit) return e.value;
-      }
-    }
-    return null;
-  }
-
-  Future<void> _reload() async {
-    final id = widget.word.id;
-    if (id == null) return;
-    final f = await WordImg.cached(id);
-    if (mounted) setState(() => file = f);
-    if (f == null) _load();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final f = file;
-    final inner = f == null
-        ? _fallback()
-        : RepaintBoundary(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.file(
-                f,
-                width: widget.size,
-                height: widget.size,
-                cacheWidth: (widget.size * 2).round(),
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (c, e, s) => _fallback(),
-              ),
-            ),
-          );
-    return GestureDetector(
-      onLongPress: () =>
-          showWordImageOptions(context, widget.word, onChanged: _reload),
-      child: Stack(
-        children: [
-          inner,
-          Positioned(
-            right: 2,
-            bottom: 2,
-            child: GestureDetector(
-              onTap: () =>
-                  showWordImageOptions(context, widget.word, onChanged: _reload),
-              child: Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.45),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.edit, size: 12, color: Colors.white),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// শব্দের ছবি বদলানো: গ্যালারি, ছবির লিংক, অটো ছবি, ছবি সরানো
-Future<void> showWordImageOptions(BuildContext context, Word w,
-    {void Function()? onChanged}) async {
-  final id = w.id;
-  if (id == null) return;
-  Future<void> done(String msg) async {
-    onChanged?.call();
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
-    }
-  }
-
-  await showModalBottomSheet<void>(
-    context: context,
-    builder: (ctx) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.photo_library),
-            title: const Text('গ্যালারি থেকে ছবি বাছুন'),
-            onTap: () async {
-              Navigator.pop(ctx);
-              final x = await ImagePicker()
-                  .pickImage(source: ImageSource.gallery);
-              if (x == null) return;
-              await WordImg.setFromFile(id, x.path);
-              await done('${w.ko} শব্দে ছবি বসানো হয়েছে');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.image_search),
-            title: const Text('Google/Pinterest থেকে ছবি খুঁজুন'),
-            subtitle: const Text('ছবিতে চাপ দিলেই এই শব্দে সেট হবে'),
-            onTap: () async {
-              Navigator.pop(ctx);
-              final ok = await Navigator.push<bool>(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => ImageSearchPage(word: w)),
-              );
-              if (ok == true) await done('${w.ko} শব্দে ছবি বসানো হয়েছে');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.auto_awesome),
-            title: const Text('অটো ছবি আবার খুঁজুন'),
-            onTap: () async {
-              Navigator.pop(ctx);
-              await WordImg.reset(id, force: true);
-              await done('অটো ছবি খোঁজা হবে');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.delete_outline),
-            title: const Text('ছবি সরিয়ে দিন'),
-            onTap: () async {
-              Navigator.pop(ctx);
-              await WordImg.clear(id);
-              await done('ছবি সরানো হয়েছে');
-            },
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-
-// Google/Pinterest-এর মতো ছবি খুঁজে চাপ দিলেই শব্দে বসানো
-class ImageSearchPage extends StatefulWidget {
-  final Word word;
-  const ImageSearchPage({super.key, required this.word});
-
-  @override
-  State<ImageSearchPage> createState() => _ImageSearchPageState();
-}
-
-class _ImageSearchPageState extends State<ImageSearchPage> {
-  List<String> urls = [];
-  bool loading = true;
-  bool busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  String get _query {
-    final en = widget.word.en.trim();
-    return en.isNotEmpty ? en : widget.word.ko;
-  }
-
-  Future<void> _load() async {
     final out = <String>[];
-    try {
-      final r = await http.get(Uri.parse(
-          'https://api.openverse.org/v1/images/?q=${Uri.encodeQueryComponent(_query)}&page_size=24&license_type=all'));
-      if (r.statusCode == 200) {
-        final d = jsonDecode(r.body) as Map<String, dynamic>;
-        for (final e in (d['results'] as List? ?? [])) {
-          final u = '${(e as Map)['url'] ?? ''}';
-          if (u.startsWith('http')) out.add(u);
-        }
+    final seen = <String>{};
+    void add(String u) {
+      if (u.startsWith('http') && seen.add(u)) out.add(u);
+    }
+
+    const headers = {'User-Agent': 'KLearnStudio/1.0 (Android)'};
+    final queries = <String>{
+      _query,
+      widget.word.ko,
+      widget.word.en.split(' ').first,
+    }.where((q) => q.trim().isNotEmpty).toList();
+    const pixabayKey = String.fromEnvironment('PIXABAY_KEY');
+    for (final q in queries) {
+      if (out.length >= 24) break;
+      if (pixabayKey.isNotEmpty) {
+        try {
+          final r = await http.get(
+              Uri.parse(
+                  'https://pixabay.com/api/?key=$pixabayKey&q=${Uri.encodeQueryComponent(q)}&image_type=photo&per_page=24&safesearch=true'),
+              headers: headers);
+          if (r.statusCode == 200) {
+            final d = jsonDecode(r.body) as Map<String, dynamic>;
+            for (final e in (d['hits'] as List? ?? [])) {
+              add('${(e as Map)['webformatURL'] ?? ''}');
+            }
+          }
+        } catch (_) {}
       }
-    } catch (_) {}
-    try {
-      final r = await http.get(Uri.parse(
-          'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${Uri.encodeQueryComponent(_query)}%20filetype:bitmap&gsrlimit=24&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json'));
-      if (r.statusCode == 200) {
-        final d = jsonDecode(r.body) as Map<String, dynamic>;
-        final pages = (d['query']?['pages'] as Map?) ?? {};
-        for (final p in pages.values) {
-          final info = ((p as Map)['imageinfo'] as List?)?.firstOrNull;
-          final u = '${(info as Map?)?['thumburl'] ?? (info as Map?)?['url'] ?? ''}';
-          if (u.startsWith('http')) out.add(u);
+      try {
+        final r = await http.get(
+            Uri.parse(
+                'https://api.openverse.org/v1/images/?q=${Uri.encodeQueryComponent(q)}&page_size=24'),
+            headers: headers);
+        if (r.statusCode == 200) {
+          final d = jsonDecode(r.body) as Map<String, dynamic>;
+          for (final e in (d['results'] as List? ?? [])) {
+            add('${(e as Map)['url'] ?? ''}');
+          }
         }
-      }
-    } catch (_) {}
+      } catch (_) {}
+      try {
+        final r = await http.get(
+            Uri.parse(
+                'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${Uri.encodeQueryComponent(q)}%20filetype:bitmap&gsrlimit=24&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json'),
+            headers: headers);
+        if (r.statusCode == 200) {
+          final d = jsonDecode(r.body) as Map<String, dynamic>;
+          final pages = (d['query']?['pages'] as Map?) ?? {};
+          for (final pg in pages.values) {
+            final info = ((pg as Map)['imageinfo'] as List?)?.firstOrNull;
+            add('${(info as Map?)?['thumburl'] ?? (info as Map?)?['url'] ?? ''}');
+          }
+        }
+      } catch (_) {}
+    }
     if (mounted) {
       setState(() {
         urls = out;
@@ -455,6 +234,14 @@ class _ImageSearchPageState extends State<ImageSearchPage> {
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 
+  Future<void> _openWebPicker(String title, String url) async {
+    final picked = await Navigator.push<String>(
+        context,
+        MaterialPageRoute(
+            builder: (_) => ImageWebPickerPage(title: title, url: url)));
+    if (picked != null && picked.isNotEmpty) await _pick(picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final q = Uri.encodeQueryComponent(_query);
@@ -470,8 +257,9 @@ class _ImageSearchPageState extends State<ImageSearchPage> {
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.search),
                     label: const Text('Google Images'),
-                    onPressed: () =>
-                        _openExternal('https://www.google.com/search?tbm=isch&q=$q'),
+                    onPressed: () => _openWebPicker(
+                        'Google Images',
+                        'https://www.google.com/search?tbm=isch&q=$q'),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -479,7 +267,7 @@ class _ImageSearchPageState extends State<ImageSearchPage> {
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.push_pin_outlined),
                     label: const Text('Pinterest'),
-                    onPressed: () => _openExternal(
+                    onPressed: () => _openWebPicker('Pinterest',
                         'https://www.pinterest.com/search/pins/?q=$q'),
                   ),
                 ),
@@ -489,7 +277,7 @@ class _ImageSearchPageState extends State<ImageSearchPage> {
           const Padding(
             padding: EdgeInsets.fromLTRB(12, 2, 12, 8),
             child: Text(
-                'নিচের ছবিতে চাপ দিলেই সেট হবে। Google/Pinterest-এ পছন্দ হলে সেখান থেকে Share করে K-Learn Studio বাছুন।',
+                'ছবিতে চাপ দিলেই এই শব্দে সেট হবে। Google/Pinterest বাটনে গিয়েও পছন্দের ছবিতে চাপ দিন।',
                 style: TextStyle(fontSize: 13)),
           ),
           Expanded(
@@ -520,6 +308,44 @@ class _ImageSearchPageState extends State<ImageSearchPage> {
           if (busy) const LinearProgressIndicator(),
         ],
       ),
+    );
+  }
+}
+
+
+class ImageWebPickerPage extends StatefulWidget {
+  final String title;
+  final String url;
+  const ImageWebPickerPage({super.key, required this.title, required this.url});
+  @override
+  State<ImageWebPickerPage> createState() => _ImageWebPickerPageState();
+}
+
+class _ImageWebPickerPageState extends State<ImageWebPickerPage> {
+  late final WebViewController _c;
+  static const _js = r"""
+(function(){if(window.__kpick)return;window.__kpick=1;document.addEventListener('click',function(e){var t=e.target;var img=t&&t.closest?t.closest('img'):null;if(!img&&t&&t.tagName==='IMG')img=t;if(img){var u=img.currentSrc||img.src||img.getAttribute('data-src')||'';if(u&&u.indexOf('http')===0){e.preventDefault();e.stopPropagation();ImgPick.postMessage(u);}}},true);})();
+""";
+  @override
+  void initState() {
+    super.initState();
+    _c = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..addJavaScriptChannel('ImgPick', onMessageReceived: (m) {
+        if (mounted) Navigator.pop(context, m.message);
+      })
+      ..setNavigationDelegate(NavigationDelegate(
+        onPageFinished: (_) => _c.runJavaScript(_js),
+        onPageStarted: (_) => _c.runJavaScript(_js).catchError((_) {}),
+      ))
+      ..loadRequest(Uri.parse(widget.url));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('${widget.title} — ছবিতে চাপ দিন')),
+      body: WebViewWidget(controller: _c),
     );
   }
 }

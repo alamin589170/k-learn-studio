@@ -29,6 +29,15 @@ class MainActivity : FlutterActivity() {
                             )
                         )
                     }
+                    "shareText" -> {
+                        val text = call.argument<String>("text") ?: ""
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, text)
+                        }
+                        startActivity(Intent.createChooser(send, "K-Learn Studio শেয়ার করুন"))
+                        result.success(null)
+                    }
                     "clearShared" -> {
                         sharedKind = null
                         sharedPath = null

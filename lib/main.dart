@@ -197,19 +197,44 @@ class _ShellState extends State<Shell> {
 
   Widget item(IconData icon, String label, VoidCallback f,
       {bool selected = false}) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      selected: selected,
-      onTap: f,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+      child: Material(
+        color: selected ? const Color(0xFF2A2140) : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: f,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(children: [
+              Icon(icon,
+                  size: 20,
+                  color: selected
+                      ? const Color(0xFFFFB020)
+                      : const Color(0xFFB9B3D9)),
+              const SizedBox(width: 12),
+              Text(label,
+                  style: TextStyle(
+                      fontSize: 15,
+                      color: selected ? Colors.white : const Color(0xFFE6E2FF),
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500)),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 
   Widget sectionTitle(String t) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+        padding: const EdgeInsets.fromLTRB(22, 18, 20, 6),
         child: Text(t,
             style: const TextStyle(
-                fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.6,
+                color: Color(0xFF8F87B8))),
       );
 
 
@@ -238,61 +263,105 @@ class _ShellState extends State<Shell> {
     );
   }
 
+
+  Future<void> _shareApp(BuildContext ctx) async {
+    const text =
+        'K-Learn Studio — বাংলা ভাষীদের জন্য কোরিয়ান শেখার অ্যাপ\nWeb Version: https://alamin589170.github.io/k-learn-studio-web/\nAndroid অ্যাপ ডাউনলোড: https://github.com/alamin589170/k-learn-studio/releases/download/latest/K-Learn-Studio.apk';
+    try {
+      await const MethodChannel('klearn/share')
+          .invokeMethod('shareText', {'text': text});
+    } catch (_) {
+      await Clipboard.setData(const ClipboardData(text: text));
+      if (ctx.mounted) {
+        ScaffoldMessenger.of(ctx).showSnackBar(
+            const SnackBar(content: Text('শেয়ার করার লেখা কপি হয়েছে')));
+      }
+    }
+  }
+
   Widget drawer() {
     return Drawer(
-      backgroundColor: Theme.of(context).colorScheme.surface.withOpacity(0.94),
+      backgroundColor: const Color(0xFF14101F),
       child: Builder(
         builder: (ctx) {
           return ListView(
             padding: EdgeInsets.zero,
             children: [
               Container(
-                padding: const EdgeInsets.fromLTRB(20, 46, 20, 18),
-                decoration: BoxDecoration(gradient: headGradient(ctx)),
+                padding: const EdgeInsets.fromLTRB(18, 48, 18, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('K-Learn Studio',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 23,
-                            fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    const Text('MD Alamin Shagor',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500)),
-                    const SizedBox(height: 12),
                     Row(children: [
-                      _pill(ctx, Icons.language, 'Web Version',
-                          onTap: () => launchUrl(
-                              Uri.parse(
-                                  'https://alamin589170.github.io/k-learn-studio-web/'),
-                              mode: LaunchMode.externalApplication),
-                          onLongPress: () async {
-                            await Clipboard.setData(const ClipboardData(
-                                text:
-                                    'https://alamin589170.github.io/k-learn-studio-web/'));
-                            if (ctx.mounted) {
-                              ScaffoldMessenger.of(ctx).showSnackBar(
-                                  const SnackBar(
-                                      content: Text('Web লিংক কপি হয়েছে')));
-                            }
-                          }),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.asset('assets/logo.png',
+                            width: 46, height: 46, fit: BoxFit.cover),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('K-Learn Studio',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.bold)),
+                            Text('MD Alamin Shagor',
+                                style: TextStyle(
+                                    color: Color(0xFFB9B3D9), fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                    ]),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      Expanded(
+                        child: Material(
+                          color: const Color(0xFFFFB020),
+                          borderRadius: BorderRadius.circular(999),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(999),
+                            onTap: () => launchUrl(
+                                Uri.parse(
+                                    'https://alamin589170.github.io/k-learn-studio-web/'),
+                                mode: LaunchMode.externalApplication),
+                            onLongPress: () async {
+                              await Clipboard.setData(const ClipboardData(
+                                  text:
+                                      'https://alamin589170.github.io/k-learn-studio-web/'));
+                              if (ctx.mounted) {
+                                ScaffoldMessenger.of(ctx).showSnackBar(
+                                    const SnackBar(
+                                        content: Text('Web লিংক কপি হয়েছে')));
+                              }
+                            },
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 9),
+                              child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.language,
+                                        size: 16, color: Color(0xFF241A00)),
+                                    SizedBox(width: 6),
+                                    Text('Web Version',
+                                        style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w800,
+                                            color: Color(0xFF241A00))),
+                                  ]),
+                            ),
+                          ),
+                        ),
+                      ),
                       const SizedBox(width: 8),
-                      _pill(ctx, Icons.share, 'অ্যাপ শেয়ার',
-                          onTap: () async {
-                            await Clipboard.setData(const ClipboardData(
-                                text:
-                                    'K-Learn Studio — বাংলা ভাষীদের জন্য কোরিয়ান শেখার অ্যাপ\nWeb Version: https://alamin589170.github.io/k-learn-studio-web/\nAndroid অ্যাপ ডাউনলোড: https://github.com/alamin589170/k-learn-studio/releases/download/latest/K-Learn-Studio.apk'));
-                            if (ctx.mounted) {
-                              ScaffoldMessenger.of(ctx).showSnackBar(
-                                  const SnackBar(
-                                      content: Text(
-                                          'শেয়ার করার লেখা কপি হয়েছে')));
-                            }
-                          },
+                      Material(
+                        color: const Color(0xFF2A2140),
+                        borderRadius: BorderRadius.circular(999),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(999),
+                          onTap: () => _shareApp(ctx),
                           onLongPress: () async {
                             await Clipboard.setData(const ClipboardData(
                                 text:
@@ -303,7 +372,22 @@ class _ShellState extends State<Shell> {
                                       content:
                                           Text('ডাউনলোড লিংক কপি হয়েছে')));
                             }
-                          }),
+                          },
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 9),
+                            child: Row(children: [
+                              Icon(Icons.share, size: 16, color: Colors.white),
+                              SizedBox(width: 6),
+                              Text('শেয়ার',
+                                  style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white)),
+                            ]),
+                          ),
+                        ),
+                      ),
                     ]),
                   ],
                 ),
