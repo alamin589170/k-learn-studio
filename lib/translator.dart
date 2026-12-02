@@ -324,15 +324,117 @@ class _TranslatorPageState extends State<TranslatorPage> {
   }
 
   Future<bool> _downloadOne(OnDeviceTranslatorModelManager m, String code) async {
-    var ok = await m.downloadModel(code, isWifiRequired: false);
-    if (!ok) {
+    for (var i = 0; i < 3; i++) {
+      final ok = await m.downloadModel(code, isWifiRequired: false);
+      if (ok) return true;
       // নষ্ট/অর্ধেক নামা মডেল থাকলে মুছে আবার চেষ্টা
       try {
         await m.deleteModel(code);
       } catch (_) {}
-      ok = await m.downloadModel(code, isWifiRequired: false);
+      await Future.delayed(const Duration(seconds: 2));
     }
-    return ok;
+    return false;
+  }
+
+  // মডেল ছাড়াই অফলাইন অনুবাদ: অ্যাপের নিজের অভিধান দিয়ে শব্দে শব্দে অনুবাদ।
+  // ধীর ইন্টারনেটে মডেল নামতে না পারলেও এটা সবসময় কাজ করে।
+  String _polite(String ko) {
+    const map = {
+      '가다': '가요', '오다': '와요', '보다': '봐요', '먹다': '먹어요', '자다': '자요',
+      '사다': '사요', '주다': '줘요', '마시다': '마셔요', '아프다': '아파요', '되다': '돼요',
+      '있다': '있어요', '없다': '없어요', '하다': '해요', '이다': '이에요', '알다': '알아요',
+      '모르다': '몰라요', '만들다': '만들어요', '읽다': '읽어요', '쓰다': '써요', '듣다': '들어요',
+      '걷다': '걸어요', '타다': '타요', '입다': '입어요', '앉다': '앉아요', '서다': '서요',
+    };
+    if (map.containsKey(ko)) return map[ko]!;
+    if (ko.endsWith('하다')) return '${ko.substring(0, ko.length - 2)}해요';
+    if (!ko.endsWith('다') || ko.length < 2) return ko;
+    final stem = ko.substring(0, ko.length - 1);
+    final last = stem[stem.length - 1];
+    final c = last.codeUnitAt(0);
+    if (c < 0xAC00 || c > 0xD7A3) return ko;
+    final vow = ((c - 0xAC00) % 588) ~/ 28;
+    // ㅏ/ㅗ স্বরে 아요, বাকিতে 어요
+    return (vow == 0 || vow == 8) ? '$stem아요' : '$stem어요';
+  }
+
+  Future<String?> _dictTranslate(String text, bool bnToKo) async {
+    try {
+      if (bnToKo) {
+        const pronMap = {
+          'আমি': '저는', 'তুমি': '당신은', 'আপনি': '당신은', 'সে': '그는',
+          'আমরা': '우리는', 'তারা': '그들은', 'এটা': '이거', 'ওটা': '그거',
+          'কোথায়': '어디예요', 'কখন': '언제', 'কেন': '왜', 'কী': '무엇',
+          'কত': '얼마', 'এখন': '지금', 'আজ': '오늘', 'আগামীকাল': '내일',
+          'গতকাল': '어제', 'এখানে': '여기', 'ওখানে': '저기', 'খুব': '아주',
+          'অনেক': '많이', 'না': '', 'হ্যাঁ': '네', 'ধন্যবাদ': '감사합니다',
+        };
+        final toks = text.replaceAll(RegExp(r'[।?!.]'), ' ').split(RegExp(r'\s+'));
+        final out = <String>[];
+        var found = 0;
+        for (final t in toks) {
+          if (t.isEmpty) continue;
+          if (pronMap.containsKey(t)) {
+            if (pronMap[t]!.isNotEmpty) out.add(pronMap[t]!);
+            found++;
+            continue;
+          }
+          if (['কে', 'তে', 'এ', 'এর', 'থেকে', 'দিয়ে', 'সঙ্গে', 'সাথে', 'ও', 'আর'].contains(t)) continue;
+          final hits = await Db.search(t);
+          String? ko;
+          for (final w in hits) {
+            final parts = w.bn.split(RegExp(r'[/;]')).map((e) => e.trim());
+            if (parts.contains(t)) {
+              ko = w.ko;
+              break;
+            }
+          }
+          if (ko != null) {
+            out.add(ko);
+            found++;
+          }
+        }
+        if (found == 0 || out.isEmpty) return null;
+        // শেষ ক্রিয়াকে ভদ্র বর্তমান রূপে আনা
+        final last = out.last;
+        if (last.endsWith('다')) out[out.length - 1] = _polite(last);
+        return out.join(' ');
+      } else {
+        final toks = text.replaceAll(RegExp(r'[.?!]'), ' ').split(RegExp(r'\s+'));
+        final out = <String>[];
+        var found = 0;
+        const parts = ['에서는', '에서', '에게', '한테', '으로', '부터', '까지', '은', '는', '이', '가', '을', '를', '에', '의', '와', '과', '도', '만', '로'];
+        for (final t in toks) {
+          if (t.isEmpty) continue;
+          var stem = t;
+          for (final p in parts) {
+            if (stem.endsWith(p) && stem.length > p.length) {
+              stem = stem.substring(0, stem.length - p.length);
+              break;
+            }
+          }
+          String? bn;
+          for (final q in [t, stem]) {
+            final hits = await Db.search(q);
+            for (final w in hits) {
+              if (w.ko == q) {
+                bn = w.bn.split(RegExp(r'[/;]')).first.trim();
+                break;
+              }
+            }
+            if (bn != null) break;
+          }
+          if (bn != null) {
+            out.add(bn);
+            found++;
+          }
+        }
+        if (found == 0 || out.isEmpty) return null;
+        return out.join(' ');
+      }
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _downloadModels() async {
@@ -376,7 +478,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
         }
       } catch (_) {}
     }
-    if (result == null) {
+    if (result == null && modelReady) {
       try {
         final tr = OnDeviceTranslator(
           sourceLanguage:
@@ -389,6 +491,12 @@ class _TranslatorPageState extends State<TranslatorPage> {
       } catch (_) {
         result = null;
       }
+    }
+    // মডেল না থাকলেও অ্যাপের অভিধান দিয়ে অফলাইন অনুবাদ
+    if (result == null || result.isEmpty) {
+      result = await _dictTranslate(text, bnToKo);
+    }
+    if (result == null || result.isEmpty) {
       // অফলাইন মডেল না থাকলে অনলাইনে অনুবাদ (দ্রুত)
       if (result == null || result.isEmpty) {
         try {
@@ -582,7 +690,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
                     Expanded(
                       child: Text(modelReady
                           ? 'অফলাইন অনুবাদ তৈরি'
-                          : 'অফলাইনের জন্য একবার ভাষার মডেল নামান (প্রায় ৯০ MB)${modelStatus.isEmpty ? '' : '\n$modelStatus'}'),
+                          : 'মডেল ছাড়াও অফলাইন অভিধান অনুবাদ চলবে। আরও ভালো অনুবাদের জন্য মডেল নামান (প্রায় ৯০ MB)${modelStatus.isEmpty ? '' : '\n$modelStatus'}'),
                     ),
                     if (!modelReady)
                       FilledButton(
