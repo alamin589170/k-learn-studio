@@ -567,13 +567,24 @@ class _NewsBoxState extends State<NewsBox> {
         ),
         child: Row(
           children: [
-            Icon(Icons.campaign_rounded, size: 18, color: widget.accent),
-            const SizedBox(width: 6),
-            Text(widget.source.label,
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: widget.accent)),
+            Semantics(
+              label: widget.source.label,
+              child: Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: widget.accent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  widget.source.key == 'facebook'
+                      ? Icons.facebook
+                      : Icons.campaign_rounded,
+                  size: 17,
+                  color: Colors.white,
+                ),
+              ),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: ClipRect(
