@@ -212,6 +212,32 @@ class _ShellState extends State<Shell> {
                 fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
       );
 
+
+  Widget _pill(BuildContext ctx, IconData icon, String label,
+      {required VoidCallback onTap, required VoidCallback onLongPress}) {
+    return Material(
+      color: Colors.white.withOpacity(0.92),
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 15, color: const Color(0xFF3B2A8F)),
+            const SizedBox(width: 5),
+            Text(label,
+                style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF3B2A8F))),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget drawer() {
     return Drawer(
       backgroundColor: Theme.of(context).colorScheme.surface.withOpacity(0.94),
@@ -221,7 +247,7 @@ class _ShellState extends State<Shell> {
             padding: EdgeInsets.zero,
             children: [
               Container(
-                padding: const EdgeInsets.fromLTRB(20, 60, 20, 24),
+                padding: const EdgeInsets.fromLTRB(20, 46, 20, 18),
                 decoration: BoxDecoration(gradient: headGradient(ctx)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,53 +255,55 @@ class _ShellState extends State<Shell> {
                     const Text('K-Learn Studio',
                         style: TextStyle(
                             color: Colors.white,
-                            fontSize: 26,
+                            fontSize: 23,
                             fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     const Text('MD Alamin Shagor',
                         style: TextStyle(
                             color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 14),
-                    Wrap(spacing: 8, runSpacing: 8, children: [
-                      FilledButton.icon(
-                        onPressed: () => launchUrl(
-                            Uri.parse(
-                                'https://alamin589170.github.io/k-learn-studio-web/'),
-                            mode: LaunchMode.externalApplication),
-                        icon: const Icon(Icons.language, size: 18),
-                        label: const Text('Web Version'),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () async {
-                          await Clipboard.setData(const ClipboardData(
-                              text:
-                                  'https://alamin589170.github.io/k-learn-studio-web/'));
-                          if (ctx.mounted) {
-                            ScaffoldMessenger.of(ctx).showSnackBar(
-                                const SnackBar(
-                                    content: Text('Web লিংক কপি হয়েছে')));
-                          }
-                        },
-                        icon: const Icon(Icons.copy, size: 18),
-                        label: const Text('লিংক কপি'),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () async {
-                          await Clipboard.setData(const ClipboardData(
-                              text:
-                                  'K-Learn Studio — বাংলা ভাষীদের জন্য কোরিয়ান শেখার অ্যাপ\nWeb Version: https://alamin589170.github.io/k-learn-studio-web/\nAndroid অ্যাপ ডাউনলোড: https://github.com/alamin589170/k-learn-studio/releases/download/latest/K-Learn-Studio.apk'));
-                          if (ctx.mounted) {
-                            ScaffoldMessenger.of(ctx).showSnackBar(
-                                const SnackBar(
-                                    content: Text(
-                                        'শেয়ার করার লেখা কপি হয়েছে, যেকোনো জায়গায় পেস্ট করুন')));
-                          }
-                        },
-                        icon: const Icon(Icons.share, size: 18),
-                        label: const Text('অ্যাপ শেয়ার'),
-                      ),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      _pill(ctx, Icons.language, 'Web Version',
+                          onTap: () => launchUrl(
+                              Uri.parse(
+                                  'https://alamin589170.github.io/k-learn-studio-web/'),
+                              mode: LaunchMode.externalApplication),
+                          onLongPress: () async {
+                            await Clipboard.setData(const ClipboardData(
+                                text:
+                                    'https://alamin589170.github.io/k-learn-studio-web/'));
+                            if (ctx.mounted) {
+                              ScaffoldMessenger.of(ctx).showSnackBar(
+                                  const SnackBar(
+                                      content: Text('Web লিংক কপি হয়েছে')));
+                            }
+                          }),
+                      const SizedBox(width: 8),
+                      _pill(ctx, Icons.share, 'অ্যাপ শেয়ার',
+                          onTap: () async {
+                            await Clipboard.setData(const ClipboardData(
+                                text:
+                                    'K-Learn Studio — বাংলা ভাষীদের জন্য কোরিয়ান শেখার অ্যাপ\nWeb Version: https://alamin589170.github.io/k-learn-studio-web/\nAndroid অ্যাপ ডাউনলোড: https://github.com/alamin589170/k-learn-studio/releases/download/latest/K-Learn-Studio.apk'));
+                            if (ctx.mounted) {
+                              ScaffoldMessenger.of(ctx).showSnackBar(
+                                  const SnackBar(
+                                      content: Text(
+                                          'শেয়ার করার লেখা কপি হয়েছে')));
+                            }
+                          },
+                          onLongPress: () async {
+                            await Clipboard.setData(const ClipboardData(
+                                text:
+                                    'https://github.com/alamin589170/k-learn-studio/releases/download/latest/K-Learn-Studio.apk'));
+                            if (ctx.mounted) {
+                              ScaffoldMessenger.of(ctx).showSnackBar(
+                                  const SnackBar(
+                                      content:
+                                          Text('ডাউনলোড লিংক কপি হয়েছে')));
+                            }
+                          }),
                     ]),
                   ],
                 ),

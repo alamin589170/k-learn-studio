@@ -62,7 +62,7 @@ class BoeslNotices {
   }
 
   static const String _jsFb =
-      r'''(function(){var out=[],seen={};function cl(t){return (t||'').replace(/https?:\/\/\S+/gi,' ').replace(/www\.\S+/gi,' ').replace(/\s+/g,' ').trim()}function lk(a){var as=a.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){var h=as[i].href;if(h.indexOf('/posts/')>=0||h.indexOf('story_fbid')>=0||h.indexOf('/permalink/')>=0||h.indexOf('/videos/')>=0||h.indexOf('/photos/')>=0)return h}return 'https://www.facebook.com/boesl.gov.bd'}function daysAgo(t){t=cl(t);var m=t.match(/(\d+)\s*(m|min|mins|minute|minutes|মিনিট)/i);if(m)return 0;m=t.match(/(\d+)\s*(h|hr|hrs|hour|hours|ঘণ্টা)/i);if(m)return 0;m=t.match(/(\d+)\s*(d|day|days|দিন)/i);if(m)return parseInt(m[1]);m=t.match(/(\d+)\s*(w|week|weeks|সপ্তাহ)/i);if(m)return parseInt(m[1])*7;m=t.match(/(\d+)\s*(mo|month|months|মাস)/i);if(m)return parseInt(m[1])*30;var months={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};m=t.match(/(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})/i);if(m){var now=new Date();var d=new Date(now.getFullYear(),months[m[1].toLowerCase()],parseInt(m[2]));var diff=Math.floor((now-d)/86400000);if(diff<0)diff+=365;return diff}m=t.match(/(\d{1,2})\s+(january|february|march|april|may|june|july|august|september|october|november|december)/i);if(m){var now2=new Date();var d2=new Date(now2.getFullYear(),months[m[2].toLowerCase()],parseInt(m[1]));var diff2=Math.floor((now2-d2)/86400000);if(diff2<0)diff2+=365;return diff2}return -1}function good(t){t=cl(t);if(t.length<15)return false;if(/^(Like|Comment|Share|Follow|Log in|Sign up|See more|See translation|BOESL|Bangladesh Overseas|Facebook|Home|Watch|Marketplace|Groups|Menu|Search|Notifications|Photos|Videos|About|Posts|Community|Reviews|Public|Just now)/i.test(t))return false;if(/^[\d\s·:.,-]+$/.test(t))return false;if(/^\d+\s*(m|h|d|w|min|hr|day|week)/i.test(t))return false;var letters=(t.match(/[ঀ-ॿa-zA-Z]/g)||[]).length;if(letters<12)return false;if(t.split(' ').length<3)return false;return true}function headline(txt){var lines=(txt||'').split('\n');for(var i=0;i<lines.length;i++){var L=cl(lines[i]).replace(/^BOESL\s+/,'');if(good(L)){L=L.split('·')[0].trim();if(L.length>180)L=L.slice(0,180);return L}}return ''}function add(txt,u){var d=daysAgo(txt);if(d>5)return;var h=headline(txt);if(!h)return;if(seen[h])return;seen[h]=1;out.push({t:h,u:u})}document.querySelectorAll('[role="article"]').forEach(function(a){add(a.innerText,lk(a))});if(!out.length){document.querySelectorAll('div').forEach(function(d){var a=d.querySelector('a[href*="story_fbid"],a[href*="/posts/"],a[href*="/permalink/"]');if(!a)return;add(d.innerText,a.href)})}if(!out.length){var lines=(document.body?document.body.innerText:'').split('\n');lines.forEach(function(L){if(good(L))add(L,'https://www.facebook.com/boesl.gov.bd')})}return JSON.stringify(out.slice(0,10))})()''';
+      r'''(function(){var out=[],seen={};function cl(t){return (t||'').replace(/https?:\/\/\S+/gi,' ').replace(/www\.\S+/gi,' ').replace(/\s+/g,' ').trim()}function lk(a){var as=a.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){var h=as[i].href;if(h.indexOf('/posts/')>=0||h.indexOf('story_fbid')>=0||h.indexOf('/permalink/')>=0||h.indexOf('/videos/')>=0||h.indexOf('/photos/')>=0)return h}return 'https://www.facebook.com/boesl.gov.bd'}function daysAgo(t){t=cl(t);var m=t.match(/(\d+)\s*(m|min|mins|minute|minutes|মিনিট)/i);if(m)return 0;m=t.match(/(\d+)\s*(h|hr|hrs|hour|hours|ঘণ্টা)/i);if(m)return 0;m=t.match(/(\d+)\s*(d|day|days|দিন)/i);if(m)return parseInt(m[1]);m=t.match(/(\d+)\s*(w|week|weeks|সপ্তাহ)/i);if(m)return parseInt(m[1])*7;m=t.match(/(\d+)\s*(mo|month|months|মাস)/i);if(m)return parseInt(m[1])*30;var months={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};m=t.match(/(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})/i);if(m){var now=new Date();var d=new Date(now.getFullYear(),months[m[1].toLowerCase()],parseInt(m[2]));var diff=Math.floor((now-d)/86400000);if(diff<0)diff+=365;return diff}m=t.match(/(\d{1,2})\s+(january|february|march|april|may|june|july|august|september|october|november|december)/i);if(m){var now2=new Date();var d2=new Date(now2.getFullYear(),months[m[2].toLowerCase()],parseInt(m[1]));var diff2=Math.floor((now2-d2)/86400000);if(diff2<0)diff2+=365;return diff2}return -1}function good(t){t=cl(t);if(t.length<15)return false;if(/^(Like|Comment|Share|Follow|Log in|Sign up|See more|See translation|BOESL|Bangladesh Overseas|Facebook|Home|Watch|Marketplace|Groups|Menu|Search|Notifications|Photos|Videos|About|Posts|Community|Reviews|Public|Just now)/i.test(t))return false;if(/^[\d\s·:.,-]+$/.test(t))return false;if(/^\d+\s*(m|h|d|w|min|hr|day|week)/i.test(t))return false;if(/mobile|number or|email|password|log in|forgot|create account|sign up|see more/i.test(t))return false;var bn=(t.match(/[ঀ-ॿ]/g)||[]).length;if(bn<10)return false;var letters=(t.match(/[ঀ-ॿa-zA-Z]/g)||[]).length;if(letters<12)return false;if(t.split(' ').length<3)return false;return true}function headline(txt){var lines=(txt||'').split('\n');for(var i=0;i<lines.length;i++){var L=cl(lines[i]).replace(/^BOESL\s+/,'');if(good(L)){L=L.split('·')[0].trim();if(L.length>180)L=L.slice(0,180);return L}}return ''}function add(txt,u){var d=daysAgo(txt);if(d>5)return;var h=headline(txt);if(!h)return;if(seen[h])return;seen[h]=1;out.push({t:h,u:u})}document.querySelectorAll('[role="article"]').forEach(function(a){add(a.innerText,lk(a))});if(!out.length){document.querySelectorAll('div').forEach(function(d){var a=d.querySelector('a[href*="story_fbid"],a[href*="/posts/"],a[href*="/permalink/"]');if(!a)return;add(d.innerText,a.href)})}if(!out.length){var lines=(document.body?document.body.innerText:'').split('\n');lines.forEach(function(L){if(good(L))add(L,'https://www.facebook.com/boesl.gov.bd')})}return JSON.stringify(out.slice(0,10))})()''';
 
   static Future<List<Notice>> _scrapeFb(String url) async {
     final done = Completer<List<Notice>>();
@@ -106,6 +106,40 @@ class BoeslNotices {
 
   // BOESL Facebook পেজের পোস্ট আলাদা বক্সে আনার চেষ্টা (তিনভাবে)।
   // Facebook পাবলিকভাবে দেখতে দিলে পোস্ট আসবে; না দিলে বক্সে চাপ দিলে পেজ খুলবে।
+
+  static List<Notice> _fbClean(List<Notice> list) {
+    final out = <Notice>[];
+    final seen = <String>{};
+    for (final n in list) {
+      var t = n.title.replaceAll(RegExp(r'https?://\S+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+      final bn = RegExp(r'[\u0980-\u09FF]').allMatches(t).length;
+      if (bn < 10) continue;
+      if (RegExp(r'mobile|number or|email|password|log in|forgot|create account|sign up', caseSensitive: false).hasMatch(t)) continue;
+      if (t.length > 180) t = t.substring(0, 180);
+      if (seen.add(t)) out.add(Notice(t, n.url));
+    }
+    return out;
+  }
+
+  static Future<List<Notice>> _fbFromRepo() async {
+    try {
+      final r = await http
+          .get(Uri.parse(
+              'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/facebook.json?t=${DateTime.now().millisecondsSinceEpoch}'))
+          .timeout(const Duration(seconds: 12));
+      if (r.statusCode != 200) return [];
+      final m = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
+      final raw = m['posts'];
+      if (raw is! List) return [];
+      return _fbClean([
+        for (final e in raw)
+          Notice('${(e as Map)['t']}', '${e['u'] ?? 'https://www.facebook.com/boesl.gov.bd'}')
+      ]);
+    } catch (_) {
+      return [];
+    }
+  }
+
   static Future<List<Notice>> _viaFacebook() async {
     const urls = [
       'https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fboesl.gov.bd&tabs=timeline&width=500&height=1400&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=false',
@@ -147,9 +181,9 @@ class BoeslNotices {
       }
       final fbRaw = m['facebook'];
       if (fbRaw is List && fbRaw.isNotEmpty) {
-        facebook.value = fbRaw
+        facebook.value = _fbClean(fbRaw
             .map((e) => Notice('${(e as Map)['t']}', '${e['u']}'))
-            .toList();
+            .toList());
       }
       final ts = int.tryParse('${m['ts']}');
       if (ts != null) _lastTry = DateTime.fromMillisecondsSinceEpoch(ts);
@@ -218,7 +252,8 @@ class BoeslNotices {
       }
       var fbAny = false;
       try {
-        final fb = await _viaFacebook();
+        var fb = await _fbFromRepo();
+        if (fb.isEmpty) fb = _fbClean(await _viaFacebook());
         if (fb.isNotEmpty) {
           facebook.value = fb;
           fbAny = true;

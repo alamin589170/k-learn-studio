@@ -193,7 +193,6 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const BookShelf(
-            limit: 4,
             emptyText: 'বই আসছে... ইন্টারনেট চালু রাখুন, লাইব্রেরি ট্যাবে বই দেখা যাবে।',
           ),
         ],

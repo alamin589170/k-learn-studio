@@ -209,17 +209,25 @@ class BookShelf extends StatefulWidget {
 class BookShelfState extends State<BookShelf> {
   List<Map<String, Object?>> books = [];
   bool loading = true;
+  final PageController _pc = PageController(viewportFraction: 0.62);
+  double _page = 0;
 
   @override
   void initState() {
     super.initState();
     Catalog.changed.addListener(reload);
+    _pc.addListener(() {
+      if (_pc.hasClients && _pc.page != null) {
+        setState(() => _page = _pc.page!);
+      }
+    });
     reload();
   }
 
   @override
   void dispose() {
     Catalog.changed.removeListener(reload);
+    _pc.dispose();
     super.dispose();
   }
 
@@ -369,15 +377,27 @@ class BookShelfState extends State<BookShelf> {
         child: Text(widget.emptyText),
       );
     }
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      crossAxisCount: 2,
-      mainAxisSpacing: 14,
-      crossAxisSpacing: 14,
-      childAspectRatio: 0.74,
-      children: [for (final b in books) cover(b)],
+    return SizedBox(
+      height: 350,
+      child: PageView.builder(
+        controller: _pc,
+        itemCount: books.length,
+        itemBuilder: (context, i) {
+          final delta = (i - _page).clamp(-2.0, 2.0);
+          final scale = 1 - delta.abs() * 0.16;
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.0012)
+                ..rotateY(delta * -0.55)
+                ..scale(scale),
+              child: cover(books[i]),
+            ),
+          );
+        },
+      ),
     );
   }
 }
