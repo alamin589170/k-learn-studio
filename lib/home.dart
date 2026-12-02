@@ -8,6 +8,7 @@ import 'quiz.dart';
 import 'style.dart';
 import 'notices.dart';
 import 'verb_transform.dart';
+import 'translator.dart';
 
 class HomePage extends StatefulWidget {
   final void Function(int tab) goTab;
@@ -166,6 +167,8 @@ class _HomePageState extends State<HomePage> {
               'সোয়াইপ করে শিখুন', () => push(const FlashcardPage())),
           tile(Icons.swap_horiz, const Color(0xFF0E9594), 'Verb Conjugation',
               '가다 বা যাওয়া লিখলেই সব রূপ', () => push(const VerbTransformPage())),
+          tile(Icons.record_voice_over, const Color(0xFFD6336C), 'ভয়েস অনুবাদক',
+              'বাংলা ও কোরিয়ান মুখে বললেই অনুবাদ', () => push(const TranslatorPage())),
           tile(Icons.menu_book, const Color(0xFF2F6DB5), 'গ্রামার',
               'ব্যাকরণ, পাঠ ও PDF', () => widget.goTab(1)),
           tile(Icons.quiz, const Color(0xFF6A55C8), 'কুইজ ও টেস্ট',
