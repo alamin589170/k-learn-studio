@@ -324,9 +324,12 @@ class _TranslatorPageState extends State<TranslatorPage> {
   }
 
   Future<bool> _downloadOne(OnDeviceTranslatorModelManager m, String code) async {
+    // downloadModel ব্যর্থ হলে false না দিয়ে exception ছোড়ে, তাই প্রতিবার ধরে আবার চেষ্টা
     for (var i = 0; i < 3; i++) {
-      final ok = await m.downloadModel(code, isWifiRequired: false);
-      if (ok) return true;
+      try {
+        final ok = await m.downloadModel(code, isWifiRequired: false);
+        if (ok) return true;
+      } catch (_) {}
       // নষ্ট/অর্ধেক নামা মডেল থাকলে মুছে আবার চেষ্টা
       try {
         await m.deleteModel(code);
@@ -334,6 +337,21 @@ class _TranslatorPageState extends State<TranslatorPage> {
       await Future.delayed(const Duration(seconds: 2));
     }
     return false;
+  }
+
+  // অনুবাদ চালিয়েই মডেল নামানো (ML Kit-এর downloadModelIfNeeded পথ)
+  Future<void> _forceModelDownload() async {
+    for (final pair in [
+      (TranslateLanguage.bengali, TranslateLanguage.korean),
+      (TranslateLanguage.korean, TranslateLanguage.bengali),
+    ]) {
+      try {
+        final tr = OnDeviceTranslator(
+            sourceLanguage: pair.$1, targetLanguage: pair.$2);
+        await tr.translateText('test');
+        await tr.close();
+      } catch (_) {}
+    }
   }
 
   // মডেল ছাড়াই অফলাইন অনুবাদ: অ্যাপের নিজের অভিধান দিয়ে শব্দে শব্দে অনুবাদ।
@@ -447,6 +465,10 @@ class _TranslatorPageState extends State<TranslatorPage> {
       final en = await _downloadOne(m, TranslateLanguage.english.bcpCode);
       final bn = await _downloadOne(m, TranslateLanguage.bengali.bcpCode);
       final ko = await _downloadOne(m, TranslateLanguage.korean.bcpCode);
+      if (!(en && bn && ko)) {
+        // দ্বিতীয় পথ: অনুবাদ চালিয়ে মডেল নামানো
+        await _forceModelDownload();
+      }
       await _checkModels();
       if (mounted && !(en && bn && ko)) {
         setState(() => modelStatus =
@@ -478,7 +500,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
         }
       } catch (_) {}
     }
-    if (result == null && modelReady) {
+    if (result == null) {
       try {
         final tr = OnDeviceTranslator(
           sourceLanguage:
