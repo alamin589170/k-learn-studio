@@ -1,7 +1,11 @@
 {
- "updated": "2026-12-02T02:56:49.012Z",
+ "updated": "2026-12-02T05:05:30.200Z",
  "boxes": {
   "news": [
+   {
+    "t": "Job offer notice file update on 02 December_2026",
+    "u": "https://boesl.gov.bd/pages/reports/69c65d08cfb39a5db518af82"
+   },
    {
     "t": "সরকারিভাবে জর্ডানস্থ বিভিন্ন গার্মেন্টস কোম্পানীতে দক্ষ কর্মী নিয়োগ বিজ্ঞপ্তি",
     "u": "https://boesl.gov.bd/pages/reports/6922df90dbfbab28ce06ff13"
@@ -13,10 +17,6 @@
    {
     "t": "সরকারিভাবে ব্রুনাইয়ের বিভিন্ন কোম্পানিতে কর্মী নিয়োগের বিজ্ঞপ্তি",
     "u": "https://boesl.gov.bd/pages/reports/6922dc02dbfbab28ce05cdfa"
-   },
-   {
-    "t": "Job offer notice file update on 17.11.2026",
-    "u": "https://boesl.gov.bd/pages/reports/69c65d08cfb39a5db518af82"
    },
    {
     "t": "কারিগরি ত্রুটির কারণে brms.boesl.gov.bd অনলাইন পোর্টালের মাধ্যমে সকল চাকুরির আবেদন দাখিল বন্ধ আছে। পরবর্তী নির্দেশনার জন্য বোয়েসেল এর নোটিশ বোর্ড ও ফেইসবুক পেইজ ভিজিট করার জন্য অনুরোধ করা হলো।",
@@ -93,6 +93,10 @@
     "u": "https://boesl.gov.bd/"
    },
    {
+    "t": "Job offer notice file update on 02 December_2026",
+    "u": "https://boesl.gov.bd/pages/reports/69c65d08cfb39a5db518af82"
+   },
+   {
     "t": "সরকারিভাবে জর্ডানস্থ বিভিন্ন গার্মেন্টস কোম্পানীতে দক্ষ কর্মী নিয়োগ বিজ্ঞপ্তি",
     "u": "https://boesl.gov.bd/pages/reports/6922df90dbfbab28ce06ff13"
    },
@@ -103,10 +107,6 @@
    {
     "t": "সরকারিভাবে ব্রুনাইয়ের বিভিন্ন কোম্পানিতে কর্মী নিয়োগের বিজ্ঞপ্তি",
     "u": "https://boesl.gov.bd/pages/reports/6922dc02dbfbab28ce05cdfa"
-   },
-   {
-    "t": "Job offer notice file update on 17.11.2026",
-    "u": "https://boesl.gov.bd/pages/reports/69c65d08cfb39a5db518af82"
    },
    {
     "t": "কারিগরি ত্রুটির কারণে brms.boesl.gov.bd অনলাইন পোর্টালের মাধ্যমে সকল চাকুরির আবেদন দাখিল বন্ধ আছে। পরবর্তী নির্দেশনার জন্য বোয়েসেল এর নোটিশ বোর্ড ও ফেইসবুক পেইজ ভিজিট করার জন্য অনুরোধ করা হলো।",
