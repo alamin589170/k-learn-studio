@@ -113,7 +113,7 @@ class WordImg {
         'redirects': '1',
         'prop': 'pageimages|pageprops',
         'piprop': 'thumbnail',
-        'pithumbsize': '640',
+        'pithumbsize': '1024',
         'pilicense': 'any',
         'ppprop': 'disambiguation',
         'titles': title,
@@ -133,7 +133,7 @@ class WordImg {
         final th = p['thumbnail'];
         if (th is! Map) continue;
         final wd = th['width'];
-        if (wd is int && wd < 250) continue;
+        if (wd is int && wd < 400) continue;
         return await _download('${th['source']}', out, fail);
       }
     } catch (_) {
@@ -150,7 +150,7 @@ class WordImg {
       try {
         final r = await http
             .get(Uri.parse(
-                'https://pixabay.com/api/?key=$key&q=${Uri.encodeQueryComponent(q)}&image_type=$type&per_page=20&safe_search=true&order=popular&min_width=500'))
+                'https://pixabay.com/api/?key=$key&q=${Uri.encodeQueryComponent(q)}&image_type=$type&per_page=20&safe_search=true&order=popular&min_width=800'))
             .timeout(const Duration(seconds: 12));
         if (r.statusCode != 200) {
           fail[0] = true;
@@ -164,7 +164,7 @@ class WordImg {
               .map((e) => e.trim())
               .toList();
           if (tags.contains(q) || tags.contains(last)) {
-            final f = await _download('${h['webformatURL']}', out, fail);
+            final f = await _download('${h['largeImageURL'] ?? h['webformatURL']}', out, fail);
             if (f != null) return f;
           }
         }
@@ -199,7 +199,7 @@ class WordImg {
         final title = '${x['title']}'.toLowerCase();
         final tags = '${x['tags']}'.toLowerCase();
         if (!wordRe.hasMatch(title) && !wordRe.hasMatch(tags)) continue;
-        final url = x['thumbnail'] ?? x['url'];
+        final url = x['url'] ?? x['thumbnail'];
         if (url is String) {
           final f = await _download(url, out, fail);
           if (f != null) return f;
@@ -223,7 +223,7 @@ class WordImg {
         'gsrlimit': '10',
         'prop': 'imageinfo',
         'iiprop': 'url|size',
-        'iiurlwidth': '640',
+        'iiurlwidth': '1024',
       });
       final r =
           await http.get(u, headers: _ua).timeout(const Duration(seconds: 12));
@@ -240,7 +240,7 @@ class WordImg {
         final first = info.first;
         if (first is! Map) continue;
         final w = first['thumbwidth'];
-        if (w is int && w < 250) continue;
+        if (w is int && w < 400) continue;
         final url = first['thumburl'] ?? first['url'];
         if (url is String) {
           final f = await _download(url, out, fail);
