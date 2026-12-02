@@ -118,7 +118,32 @@ class _VocabPageState extends State<VocabPage> {
       );
 
   Future<void> edit([Word? w]) async {
-    if (await showWordEditor(context, word: w)) load();
+    final oldBn = w?.bn ?? '';
+    if (await showWordEditor(context, word: w)) {
+      load();
+      // ডেভেলপার মোড চালু থাকলে সংশোধন সার্ভারে পাঠাও
+      try {
+        if (await DevSync.hasToken()) {
+          final db = await Db.get();
+          final rows = w?.id != null
+              ? await db.query('words',
+                  where: 'id = ?', whereArgs: [w!.id])
+              : await db.query('words',
+                  orderBy: 'id DESC', limit: 1);
+          if (rows.isNotEmpty) {
+            final ok = await DevSync.pushWordEdit(
+                Word.fromMap(rows.first),
+                bnOld: oldBn);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(ok
+                      ? 'সংশোধন সার্ভারে গেছে, সবাই আপডেট পাবেন'
+                      : 'সার্ভারে পাঠানো যায়নি, টোকেন দেখুন')));
+            }
+          }
+        }
+      } catch (_) {}
+    }
   }
 
   void detail(Word w) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'about.dart';
+import 'sync.dart';
 
 // ব্যবহারকারী ভুল জানাবে: হোয়াটসঅ্যাপ বা ইমেইলে ডেভেলপারের কাছে যাবে
 // ctx = কোথায় ভুল (যেমন "ফ্ল্যাশকার্ড #281: 안녕 — হ্যালো")
@@ -30,6 +31,20 @@ Future<void> showReportDialog(BuildContext context, String ctx) async {
         ),
       ),
       actions: [
+        TextButton(
+          onPressed: () async {
+            final ok = await DevSync.createReport(
+                'ভুল রিপোর্ট: $ctx', ctl.text);
+            if (c.mounted) Navigator.pop(c);
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(ok
+                      ? 'রিপোর্ট পাঠানো হয়েছে'
+                      : 'অ্যাপে পাঠানো যায়নি, হোয়াটসঅ্যাপ ব্যবহার করুন')));
+            }
+          },
+          child: const Text('অ্যাপে পাঠান'),
+        ),
         TextButton(
           onPressed: () async {
             final m = Uri.encodeComponent(
