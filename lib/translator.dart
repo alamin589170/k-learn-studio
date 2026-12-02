@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -133,8 +135,10 @@ class _TranslatorPageState extends State<TranslatorPage> {
     setState(() => downloading = true);
     try {
       final m = OnDeviceTranslatorModelManager();
-      await m.downloadModel(TranslateLanguage.bengali.bcpCode);
-      await m.downloadModel(TranslateLanguage.korean.bcpCode);
+      await m.downloadModel(TranslateLanguage.bengali.bcpCode,
+          isWifiRequired: false);
+      await m.downloadModel(TranslateLanguage.korean.bcpCode,
+          isWifiRequired: false);
       await _checkModels();
     } catch (_) {
       if (mounted) {
@@ -163,14 +167,26 @@ class _TranslatorPageState extends State<TranslatorPage> {
       } catch (_) {
         result = null;
       }
+      // অফলাইন মডেল না থাকলে অনলাইনে অনুবাদ (দ্রুত)
+      if (result == null || result.isEmpty) {
+        try {
+          final pair = bnToKo ? 'bn|ko' : 'ko|bn';
+          final uri = Uri.parse(
+              'https://api.mymemory.translated.net/get?q=${Uri.encodeComponent(text)}&langpair=$pair');
+          final r = await http.get(uri).timeout(const Duration(seconds: 12));
+          if (r.statusCode == 200) {
+            final j = jsonDecode(r.body) as Map<String, dynamic>;
+            final t = (j['responseData'] as Map?)?['translatedText'] as String?;
+            if (t != null && t.isNotEmpty) result = t;
+          }
+        } catch (_) {}
+      }
     }
     if (!mounted) return;
     setState(() {
       busy = false;
       if (result == null || result.isEmpty) {
-        out = modelReady
-            ? 'অনুবাদ করা যায়নি'
-            : 'আগে নিচের বোতামে ভাষার মডেল নামান';
+        out = 'অনুবাদ করা যায়নি, ইন্টারনেট দেখুন';
         pron = '';
       } else {
         out = bnToKo ? _level(result, level) : result;

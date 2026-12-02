@@ -55,7 +55,7 @@ class _HomePageState extends State<HomePage> {
                   tooltip: 'শব্দ খুঁজুন',
                   onPressed: () => widget.goTab(0),
                 ),
-                const LangBadge(),
+                LangBadge(onTap: () => push(const TranslatorPage())),
               ],
             ),
             Padding(

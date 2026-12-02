@@ -64,10 +64,14 @@ class _KoreaDot extends CustomPainter {
 }
 
 class LangBadge extends StatelessWidget {
-  const LangBadge({super.key});
+  final VoidCallback? onTap;
+  const LangBadge({super.key, this.onTap});
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
       padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
@@ -85,6 +89,7 @@ class LangBadge extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   color: Theme.of(context).colorScheme.onSurface)),
         ],
+      ),
       ),
     );
   }
