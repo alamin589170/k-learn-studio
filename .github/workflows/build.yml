@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -99,3 +102,10 @@ jobs:
         with:
           name: K-Learn-Studio-APK
           path: K-Learn-Studio.apk
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: K-Learn Studio (latest)
+          files: K-Learn-Studio.apk
+
