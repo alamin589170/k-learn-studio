@@ -335,8 +335,16 @@ class _ImageWebPickerPageState extends State<ImageWebPickerPage> {
         if (mounted) Navigator.pop(context, m.message);
       })
       ..setNavigationDelegate(NavigationDelegate(
-        onPageFinished: (_) => _c.runJavaScript(_js),
-        onPageStarted: (_) => _c.runJavaScript(_js).catchError((_) {}),
+        onPageFinished: (_) async {
+          try {
+            await _c.runJavaScript(_js);
+          } catch (_) {}
+        },
+        onPageStarted: (_) async {
+          try {
+            await _c.runJavaScript(_js);
+          } catch (_) {}
+        },
       ))
       ..loadRequest(Uri.parse(widget.url));
   }
