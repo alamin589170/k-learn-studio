@@ -5,6 +5,7 @@ import 'examples.dart';
 import 'resume.dart';
 import 'style.dart';
 import 'report.dart';
+import 'sync.dart';
 import 'ui.dart';
 import 'vocab.dart';
 
