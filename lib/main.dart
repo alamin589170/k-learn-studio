@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'vocab.dart';
 import 'wordimg.dart';
 import 'about.dart';
@@ -222,20 +223,60 @@ class _ShellState extends State<Shell> {
               Container(
                 padding: const EdgeInsets.fromLTRB(20, 60, 20, 24),
                 decoration: BoxDecoration(gradient: headGradient(ctx)),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('K-Learn Studio',
+                    const Text('K-Learn Studio',
                         style: TextStyle(
                             color: Colors.white,
                             fontSize: 26,
                             fontWeight: FontWeight.bold)),
-                    SizedBox(height: 8),
-                    Text('MD Alamin Shagor',
+                    const SizedBox(height: 8),
+                    const Text('MD Alamin Shagor',
                         style: TextStyle(
                             color: Colors.white,
                             fontSize: 20,
                             fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 14),
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      FilledButton.icon(
+                        onPressed: () => launchUrl(
+                            Uri.parse(
+                                'https://alamin589170.github.io/k-learn-studio-web/'),
+                            mode: LaunchMode.externalApplication),
+                        icon: const Icon(Icons.language, size: 18),
+                        label: const Text('Web Version'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await Clipboard.setData(const ClipboardData(
+                              text:
+                                  'https://alamin589170.github.io/k-learn-studio-web/'));
+                          if (ctx.mounted) {
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                                const SnackBar(
+                                    content: Text('Web লিংক কপি হয়েছে')));
+                          }
+                        },
+                        icon: const Icon(Icons.copy, size: 18),
+                        label: const Text('লিংক কপি'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await Clipboard.setData(const ClipboardData(
+                              text:
+                                  'K-Learn Studio — বাংলা ভাষীদের জন্য কোরিয়ান শেখার অ্যাপ\nWeb Version: https://alamin589170.github.io/k-learn-studio-web/\nAndroid অ্যাপ ডাউনলোড: https://github.com/alamin589170/k-learn-studio/releases/download/latest/K-Learn-Studio.apk'));
+                          if (ctx.mounted) {
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                                const SnackBar(
+                                    content: Text(
+                                        'শেয়ার করার লেখা কপি হয়েছে, যেকোনো জায়গায় পেস্ট করুন')));
+                          }
+                        },
+                        icon: const Icon(Icons.share, size: 18),
+                        label: const Text('অ্যাপ শেয়ার'),
+                      ),
+                    ]),
                   ],
                 ),
               ),
