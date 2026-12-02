@@ -71,7 +71,7 @@ const List<Preset> kPresets = [
 
 // দিন/রাত বদলের ডিফল্ট থিম
 const int kDefaultDark = 0;
-const int kDefaultLight = 8;
+const int kDefaultLight = 11;
 
 // ---------- থিমের সঙ্গে বাঁধা রঙ ----------
 class Pal extends ThemeExtension<Pal> {
