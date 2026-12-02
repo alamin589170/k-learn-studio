@@ -17,6 +17,8 @@ class AppSettings {
   static final ValueNotifier<double> speech = ValueNotifier(0.4);
   static final ValueNotifier<bool> animate = ValueNotifier(true);
   static final ValueNotifier<int> animSecs = ValueNotifier(14);
+  // ফ্ল্যাশকার্ডের রঙ: 0 সাদা, 1 ক্রিম, 2 ডার্ক, 3 বেগুনি
+  static final ValueNotifier<int> cardStyle = ValueNotifier(0);
 
   // 0 মানে থিমের নিজস্ব রঙ
   static const List<int> accents = [
@@ -58,6 +60,8 @@ class AppSettings {
     animate.value = (m['anim'] ?? '1') == '1';
     final s = int.tryParse(m['animsecs'] ?? '') ?? 14;
     animSecs.value = speeds.contains(s) ? s : 14;
+    final cs = int.tryParse(m['cardstyle'] ?? '') ?? 0;
+    cardStyle.value = (cs >= 0 && cs <= 3) ? cs : 0;
   }
 
   static Future<void> save(String k, String v) async {
