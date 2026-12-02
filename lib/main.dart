@@ -19,6 +19,7 @@ import 'sync.dart';
 import 'ui.dart';
 import 'vocabulary.dart';
 import 'verb_transform.dart';
+import 'translator.dart';
 
 void main() => runApp(const KLearnApp());
 
@@ -27,6 +28,8 @@ class KLearnApp extends StatefulWidget {
   @override
   State<KLearnApp> createState() => _KLearnAppState();
 }
+
+final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
 
 class _KLearnAppState extends State<KLearnApp> {
   @override
@@ -44,6 +47,7 @@ class _KLearnAppState extends State<KLearnApp> {
           [AppSettings.preset, AppSettings.accent, AppSettings.textScale]),
       builder: (context, _) => MaterialApp(
         title: 'K-Learn Studio',
+        navigatorKey: _navKey,
         debugShowCheckedModeBanner: false,
         theme: buildTheme(
             kPresets[AppSettings.preset.value], AppSettings.accent.value),
@@ -78,6 +82,7 @@ class _KLearnAppState extends State<KLearnApp> {
                   ),
                 ),
               ),
+              const _FloatingTranslator(),
             ],
           ),
         ),
@@ -664,6 +669,83 @@ class _SharedWordPickerState extends State<_SharedWordPicker> {
             onPressed: () => Navigator.pop(context),
             child: const Text('বাতিল')),
       ],
+    );
+  }
+}
+
+// আইফোনের AssistiveTouch-এর মতো ভাসমান অনুবাদক বোতাম:
+// টেনে যেকোনো জায়গায় রাখা যায়, চাপলেই অনুবাদক খোলে। শুধু এই অ্যাপের ভিতরে থাকে।
+class _FloatingTranslator extends StatefulWidget {
+  const _FloatingTranslator();
+  @override
+  State<_FloatingTranslator> createState() => _FloatingTranslatorState();
+}
+
+class _FloatingTranslatorState extends State<_FloatingTranslator> {
+  static const double _size = 56;
+
+  void _open() {
+    _navKey.currentState?.push(
+      MaterialPageRoute(builder: (_) => const TranslatorPage()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final w = mq.size.width;
+    final h = mq.size.height;
+    return ValueListenableBuilder<double>(
+      valueListenable: AppSettings.fabX,
+      builder: (c, fx, _) => ValueListenableBuilder<double>(
+        valueListenable: AppSettings.fabY,
+        builder: (c, fy, _) {
+          final left = (fx * w).clamp(4.0, w - _size - 4);
+          final top = (fy * h).clamp(40.0, h - _size - 40);
+          return Positioned(
+            left: left,
+            top: top,
+            child: GestureDetector(
+              onTap: _open,
+              onPanUpdate: (d) {
+                AppSettings.fabX.value =
+                    ((left + d.delta.dx) / w).clamp(0.0, 1.0);
+                AppSettings.fabY.value =
+                    ((top + d.delta.dy) / h).clamp(0.0, 1.0);
+              },
+              onPanEnd: (_) {
+                // কাছের ধারে সরে যাবে, জায়গা মনে থাকবে
+                AppSettings.fabX.value = AppSettings.fabX.value < 0.5
+                    ? 4 / w
+                    : (w - _size - 4) / w;
+                AppSettings.save('fabx', '${AppSettings.fabX.value}');
+                AppSettings.save('faby', '${AppSettings.fabY.value}');
+              },
+              child: Container(
+                width: _size,
+                height: _size,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF38BDF8), Color(0xFFD6336C)],
+                  ),
+                  border: Border.all(color: Colors.white54, width: 1.2),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.black.withOpacity(0.35),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6)),
+                  ],
+                ),
+                child: const Icon(Icons.record_voice_over,
+                    color: Colors.white, size: 28),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

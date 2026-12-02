@@ -24,6 +24,9 @@ class AppSettings {
   static final ValueNotifier<int> cardStyle = ValueNotifier(0);
   // নিজের ডার্ক ওয়ালপেপার ছবির পথ (খালি মানে থিমের গ্রেডিয়েন্ট)
   static final ValueNotifier<String> bgImage = ValueNotifier('');
+  // ভাসমান অনুবাদক বোতামের জায়গা (স্ক্রিনের অনুপাতে)
+  static final ValueNotifier<double> fabX = ValueNotifier(0.86);
+  static final ValueNotifier<double> fabY = ValueNotifier(0.72);
 
   // 0 মানে থিমের নিজস্ব রঙ
   static const List<int> accents = [
@@ -68,6 +71,8 @@ class AppSettings {
     final cs = int.tryParse(m['cardstyle'] ?? '') ?? 0;
     cardStyle.value = (cs >= 0 && cs <= 5) ? cs : 0;
     bgImage.value = m['bgimg'] ?? '';
+    fabX.value = double.tryParse(m['fabx'] ?? '') ?? 0.86;
+    fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;
   }
 
   static Future<void> save(String k, String v) async {
