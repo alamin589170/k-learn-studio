@@ -151,6 +151,259 @@ class _WordThumbState extends State<WordThumb> {
   }
 
   Future<void> _load() async {
+    final w = widget.word;
+    final id = w.id;
+    if (id == null) return;
+    try {
+      final f = await WordImg.fetch(w,
+          alive: () => mounted && widget.word.id == id);
+      if (f != null && mounted && widget.word.id == id) {
+        setState(() => file = f);
+      }
+    } catch (_) {}
+  }
+
+  static const List<Color> _tints = [
+    Color(0xFF0984E3),
+    Color(0xFF00B894),
+    Color(0xFF6C5CE7),
+    Color(0xFFE17055),
+    Color(0xFFE84393),
+  ];
+
+  Widget _fallback() {
+    final id = widget.word.id ?? 0;
+    final col = _tints[id % _tints.length];
+    final ch = widget.word.ko.isEmpty ? '?' : widget.word.ko.characters.first;
+    final emoji = _emojiFor();
+    return Container(
+      width: widget.size,
+      height: widget.size,
+      decoration: BoxDecoration(
+        color: col.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      alignment: Alignment.center,
+      child: Text(emoji ?? ch,
+          style: TextStyle(
+              fontSize: widget.size * (emoji != null ? 0.52 : 0.45),
+              fontWeight: FontWeight.bold,
+              color: col)),
+    );
+  }
+
+  // ছবি না পেলে শব্দের অর্থ অনুযায়ী ছোট আইকন
+  String? _emojiFor() {
+    final t = '${widget.word.en} ${widget.word.bn}'.toLowerCase();
+    const map = <String, String>{
+      'food|eat|rice|meal|খাবার|ভাত': '🍜',
+      'fruit|apple|banana|ফল|আপেল|কলা': '🍎',
+      'drink|water|tea|coffee|পানি|চা|কফি': '🥤',
+      'dog|cat|animal|কুকুর|বিড়াল|প্রাণী': '🐶',
+      'bird|পাখি': '🐦',
+      'fish|মাছ': '🐟',
+      'car|গাড়ি': '🚗',
+      'bus|বাস': '🚌',
+      'train|ট্রেন': '🚆',
+      'airplane|plane|বিমান': '✈️',
+      'ship|boat|জাহাজ|নৌকা': '🚢',
+      'house|home|বাড়ি|ঘর': '🏠',
+      'school|স্কুল|বিদ্যালয়': '🏫',
+      'book|বই': '📚',
+      'work|job|কাজ|চাকরি': '💼',
+      'money|টাকা|অর্থ': '💰',
+      'family|পরিবার': '👨‍👩‍👧',
+      'body|hand|মাথা|হাত|শরীর': '🖐️',
+      'hospital|doctor|হাসপাতাল|ডাক্তার': '🏥',
+      'medicine|ওষুধ': '💊',
+      'clothes|shirt|জামা|কাপড়': '👕',
+      'tree|গাছ': '🌳',
+      'flower|ফুল': '🌸',
+      'rain|বৃষ্টি': '🌧️',
+      'snow|তুষার|বরফ': '❄️',
+      'sun|সূর্য|রোদ': '☀️',
+      'time|clock|সময়|ঘড়ি': '🕐',
+      'phone|ফোন|মোবাইল': '📱',
+      'computer|কম্পিউটার': '💻',
+      'music|song|গান|সঙ্গীত': '🎵',
+      'sport|ball|খেলা|বল': '⚽',
+      'city|শহর': '🏙️',
+      'mountain|পাহাড়': '⛰️',
+      'sea|ocean|সমুদ্র|সাগর': '🌊',
+      'fire|আগুন': '🔥',
+      'factory|কারখানা': '🏭',
+      'farm|খামার|কৃষি': '🌾',
+      'tool|machine|যন্ত্র|মেশিন': '🔧',
+      'safety|helmet|নিরাপত্তা|হেলমেট': '⛑️',
+      'sleep|ঘুম': '😴',
+      'love|ভালোবাসা|প্রেম': '❤️',
+      'buy|shop|কেনা|দোকান': '🛒',
+      'write|pen|লেখা|কলম': '✏️',
+      'speak|talk|কথা|বলা': '💬',
+    };
+    for (final e in map.entries) {
+      for (final k in e.key.split('|')) {
+        final ascii = RegExp(r'^[a-z ]+$').hasMatch(k);
+        final hit = ascii
+            ? RegExp(r'\b' + RegExp.escape(k) + r'\b').hasMatch(t)
+            : t.contains(k);
+        if (hit) return e.value;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _reload() async {
+    final id = widget.word.id;
+    if (id == null) return;
+    final f = await WordImg.cached(id);
+    if (mounted) setState(() => file = f);
+    if (f == null) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final f = file;
+    final inner = f == null
+        ? _fallback()
+        : RepaintBoundary(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.file(
+                f,
+                width: widget.size,
+                height: widget.size,
+                cacheWidth: (widget.size * 2).round(),
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (c, e, s) => _fallback(),
+              ),
+            ),
+          );
+    return GestureDetector(
+      onLongPress: () =>
+          showWordImageOptions(context, widget.word, onChanged: _reload),
+      child: Stack(
+        children: [
+          inner,
+          Positioned(
+            right: 2,
+            bottom: 2,
+            child: GestureDetector(
+              onTap: () =>
+                  showWordImageOptions(context, widget.word, onChanged: _reload),
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.45),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.edit, size: 12, color: Colors.white),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// শব্দের ছবি বদলানো: গ্যালারি, ছবির লিংক, অটো ছবি, ছবি সরানো
+Future<void> showWordImageOptions(BuildContext context, Word w,
+    {void Function()? onChanged}) async {
+  final id = w.id;
+  if (id == null) return;
+  Future<void> done(String msg) async {
+    onChanged?.call();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  await showModalBottomSheet<void>(
+    context: context,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.photo_library),
+            title: const Text('গ্যালারি থেকে ছবি বাছুন'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              final x = await ImagePicker()
+                  .pickImage(source: ImageSource.gallery);
+              if (x == null) return;
+              await WordImg.setFromFile(id, x.path);
+              await done('${w.ko} শব্দে ছবি বসানো হয়েছে');
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.image_search),
+            title: const Text('Google/Pinterest থেকে ছবি খুঁজুন'),
+            subtitle: const Text('ছবিতে চাপ দিলেই এই শব্দে সেট হবে'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              final ok = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => ImageSearchPage(word: w)),
+              );
+              if (ok == true) await done('${w.ko} শব্দে ছবি বসানো হয়েছে');
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.auto_awesome),
+            title: const Text('অটো ছবি আবার খুঁজুন'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              await WordImg.reset(id, force: true);
+              await done('অটো ছবি খোঁজা হবে');
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: const Text('ছবি সরিয়ে দিন'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              await WordImg.clear(id);
+              await done('ছবি সরানো হয়েছে');
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+
+// Google/Pinterest-এর মতো ছবি খুঁজে চাপ দিলেই শব্দে বসানো
+class ImageSearchPage extends StatefulWidget {
+  final Word word;
+  const ImageSearchPage({super.key, required this.word});
+
+  @override
+  State<ImageSearchPage> createState() => _ImageSearchPageState();
+}
+
+class _ImageSearchPageState extends State<ImageSearchPage> {
+  List<String> urls = [];
+  bool loading = true;
+  bool busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  String get _query {
+    final en = widget.word.en.trim();
+    return en.isNotEmpty ? en : widget.word.ko;
+  }
+
+  Future<void> _load() async {
     final out = <String>[];
     final seen = <String>{};
     void add(String u) {
