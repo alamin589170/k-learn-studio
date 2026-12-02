@@ -64,7 +64,7 @@ class _HomePageState extends State<HomePage> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(14),
                     child: Image.asset('assets/logo.png',
-                        width: 52, height: 52, fit: BoxFit.cover),
+                        height: 48, fit: BoxFit.contain),
                   ),
                   const SizedBox(width: 10),
                   Text('K-Learn Studio',

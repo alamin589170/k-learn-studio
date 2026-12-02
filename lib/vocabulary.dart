@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'filters.dart';
 import 'word_editor.dart';
+import 'examples.dart';
 import 'resume.dart';
 import 'style.dart';
 import 'report.dart';
@@ -168,6 +169,37 @@ class _VocabPageState extends State<VocabPage> {
                 const SizedBox(height: 10),
                 SelectableText(w.ex, style: const TextStyle(fontSize: 16)),
               ],
+              const SizedBox(height: 14),
+              const Text('উদাহরণ বাক্য',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              for (final ex in examplesFor(w))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(ex.ko,
+                                style: const TextStyle(
+                                    fontSize: 17, fontWeight: FontWeight.bold)),
+                            Text(ex.pron,
+                                style: const TextStyle(
+                                    fontSize: 14, fontStyle: FontStyle.italic)),
+                            Text(ex.bn, style: const TextStyle(fontSize: 15)),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.volume_up),
+                        onPressed: () => speakKorean(ex.ko),
+                      ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,

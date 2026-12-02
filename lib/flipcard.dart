@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'images.dart';
 import 'style.dart';
 import 'vocab.dart';
+import 'examples.dart';
 import 'wordimg.dart';
 import 'package:url_launcher/url_launcher.dart';
 class FlipCard extends StatefulWidget {
@@ -159,8 +160,8 @@ class _FlipCardState extends State<FlipCard>
       boxShadow: [
         BoxShadow(
             color: a.withOpacity(0.45),
-            blurRadius: 22,
-            offset: const Offset(0, 10)),
+            blurRadius: 34,
+            offset: const Offset(0, 16)),
       ],
     );
   }
@@ -183,62 +184,67 @@ class _FlipCardState extends State<FlipCard>
       decoration: deco(head1(context), head2(context)),
       child: Stack(
         children: [
-          if (hasImg)
-            Positioned.fill(
-              child: Container(
-                color: Colors.white,
-                child: Image.file(
-                  File(path!),
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.high,
-                  errorBuilder: (ctx, e, s) => const SizedBox(),
-                ),
-              ),
-            )
-          else if (busy)
-            const Center(
-                child: CircularProgressIndicator(color: Colors.white)),
-          if (!hasImg && !busy)
-            Center(
-              child: Text(w.ko.isEmpty ? '?' : w.ko.characters.first,
-                  style: TextStyle(
-                      fontSize: 200,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white.withOpacity(0.14))),
-            ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 30, 16, 16),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withOpacity(0.78),
-                  ],
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    w.ko,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 44,
-                        fontWeight: FontWeight.bold),
+          Column(
+            children: [
+              // ছবি: কার্ডের উপরের দুই-তৃতীয়াংশ, গোল-কোণা বর্গাকার আকারে
+              Expanded(
+                flex: 2,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Container(
+                      width: double.infinity,
+                      color: Colors.white,
+                      child: hasImg
+                          ? Image.file(
+                              File(path!),
+                              fit: BoxFit.cover,
+                              filterQuality: FilterQuality.high,
+                              errorBuilder: (ctx, e, s) => const SizedBox(),
+                            )
+                          : busy
+                              ? const Center(
+                                  child: CircularProgressIndicator())
+                              : Center(
+                                  child: Text(
+                                      w.ko.isEmpty
+                                          ? '?'
+                                          : w.ko.characters.first,
+                                      style: TextStyle(
+                                          fontSize: 120,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.black
+                                              .withOpacity(0.14))),
+                                ),
+                    ),
                   ),
-                  const SizedBox(height: 2),
-                  const Text('উল্টাতে চাপুন',
-                      style: TextStyle(color: Colors.white70, fontSize: 14)),
-                ],
+                ),
               ),
-            ),
+              // লেখা: নিচের এক-তৃতীয়াংশ
+              Expanded(
+                flex: 1,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        w.ko,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 42,
+                            fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 2),
+                      const Text('উল্টাতে চাপুন',
+                          style:
+                              TextStyle(color: Colors.white70, fontSize: 14)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
           photoButton,
         ],
@@ -279,6 +285,29 @@ class _FlipCardState extends State<FlipCard>
         textAlign: TextAlign.center,
         style: const TextStyle(color: Colors.white70, fontSize: 18),
       ));
+    }
+    final exs = examplesFor(w);
+    if (exs.isNotEmpty) {
+      items.add(const SizedBox(height: 22));
+      items.add(const Text('উদাহরণ বাক্য',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)));
+      for (final ex in exs) {
+        items.add(const SizedBox(height: 10));
+        items.add(Text(ex.ko,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 16)));
+        items.add(Text(ex.pron,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 13,
+                fontStyle: FontStyle.italic)));
+        items.add(Text(ex.bn,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 14)));
+      }
     }
     return Container(
       width: double.infinity,

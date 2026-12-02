@@ -1,10 +1,13 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'settings.dart';
 import 'style.dart';
 import 'vocab.dart';
 import 'wordimg.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // স্থির (এনিমেশনহীন) গ্রেডিয়েন্ট ব্যাকগ্রাউন্ড: হালকা ও দ্রুত
 class AnimatedBg extends StatelessWidget {
@@ -336,38 +339,17 @@ Future<void> showWordImageOptions(BuildContext context, Word w,
             },
           ),
           ListTile(
-            leading: const Icon(Icons.link),
-            title: const Text('ছবির লিংক বসান'),
-            subtitle: const Text('Chrome/Pinterest থেকে কপি করা ছবির লিংক'),
+            leading: const Icon(Icons.image_search),
+            title: const Text('Google/Pinterest থেকে ছবি খুঁজুন'),
+            subtitle: const Text('ছবিতে চাপ দিলেই এই শব্দে সেট হবে'),
             onTap: () async {
               Navigator.pop(ctx);
-              final c = TextEditingController();
-              final url = await showDialog<String>(
-                context: context,
-                builder: (dctx) => AlertDialog(
-                  title: const Text('ছবির লিংক বসান'),
-                  content: TextField(
-                    controller: c,
-                    autofocus: true,
-                    decoration: const InputDecoration(
-                        hintText: 'https://... (ছবির লিংক)'),
-                  ),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(dctx),
-                        child: const Text('বাতিল')),
-                    FilledButton(
-                        onPressed: () =>
-                            Navigator.pop(dctx, c.text.trim()),
-                        child: const Text('বসান')),
-                  ],
-                ),
+              final ok = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => ImageSearchPage(word: w)),
               );
-              if (url == null || url.isEmpty) return;
-              final ok = await WordImg.setFromUrl(id, url);
-              await done(ok
-                  ? '${w.ko} শব্দে ছবি বসানো হয়েছে'
-                  : 'লিংক থেকে ছবি আনা যায়নি');
+              if (ok == true) await done('${w.ko} শব্দে ছবি বসানো হয়েছে');
             },
           ),
           ListTile(
@@ -392,4 +374,152 @@ Future<void> showWordImageOptions(BuildContext context, Word w,
       ),
     ),
   );
+}
+
+
+// Google/Pinterest-এর মতো ছবি খুঁজে চাপ দিলেই শব্দে বসানো
+class ImageSearchPage extends StatefulWidget {
+  final Word word;
+  const ImageSearchPage({super.key, required this.word});
+
+  @override
+  State<ImageSearchPage> createState() => _ImageSearchPageState();
+}
+
+class _ImageSearchPageState extends State<ImageSearchPage> {
+  List<String> urls = [];
+  bool loading = true;
+  bool busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  String get _query {
+    final en = widget.word.en.trim();
+    return en.isNotEmpty ? en : widget.word.ko;
+  }
+
+  Future<void> _load() async {
+    final out = <String>[];
+    try {
+      final r = await http.get(Uri.parse(
+          'https://api.openverse.org/v1/images/?q=${Uri.encodeQueryComponent(_query)}&page_size=24&license_type=all'));
+      if (r.statusCode == 200) {
+        final d = jsonDecode(r.body) as Map<String, dynamic>;
+        for (final e in (d['results'] as List? ?? [])) {
+          final u = '${(e as Map)['url'] ?? ''}';
+          if (u.startsWith('http')) out.add(u);
+        }
+      }
+    } catch (_) {}
+    try {
+      final r = await http.get(Uri.parse(
+          'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${Uri.encodeQueryComponent(_query)}%20filetype:bitmap&gsrlimit=24&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json'));
+      if (r.statusCode == 200) {
+        final d = jsonDecode(r.body) as Map<String, dynamic>;
+        final pages = (d['query']?['pages'] as Map?) ?? {};
+        for (final p in pages.values) {
+          final info = ((p as Map)['imageinfo'] as List?)?.firstOrNull;
+          final u = '${(info as Map?)?['thumburl'] ?? (info as Map?)?['url'] ?? ''}';
+          if (u.startsWith('http')) out.add(u);
+        }
+      }
+    } catch (_) {}
+    if (mounted) {
+      setState(() {
+        urls = out;
+        loading = false;
+      });
+    }
+  }
+
+  Future<void> _pick(String url) async {
+    final id = widget.word.id;
+    if (id == null || busy) return;
+    setState(() => busy = true);
+    final ok = await WordImg.setFromUrl(id, url);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pop(context, true);
+    } else {
+      setState(() => busy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('এই ছবিটা আনা যায়নি, আরেকটা বাছুন')));
+    }
+  }
+
+  Future<void> _openExternal(String url) async {
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = Uri.encodeQueryComponent(_query);
+    return Scaffold(
+      appBar: AppBar(title: Text('${widget.word.ko} — ছবি বাছুন')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.search),
+                    label: const Text('Google Images'),
+                    onPressed: () =>
+                        _openExternal('https://www.google.com/search?tbm=isch&q=$q'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.push_pin_outlined),
+                    label: const Text('Pinterest'),
+                    onPressed: () => _openExternal(
+                        'https://www.pinterest.com/search/pins/?q=$q'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(12, 2, 12, 8),
+            child: Text(
+                'নিচের ছবিতে চাপ দিলেই সেট হবে। Google/Pinterest-এ পছন্দ হলে সেখান থেকে Share করে K-Learn Studio বাছুন।',
+                style: TextStyle(fontSize: 13)),
+          ),
+          Expanded(
+            child: loading
+                ? const Center(child: CircularProgressIndicator())
+                : urls.isEmpty
+                    ? const Center(child: Text('ছবি পাওয়া যায়নি'))
+                    : GridView.builder(
+                        padding: const EdgeInsets.all(8),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                crossAxisSpacing: 6,
+                                mainAxisSpacing: 6),
+                        itemCount: urls.length,
+                        itemBuilder: (c, i) => InkWell(
+                          onTap: () => _pick(urls[i]),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.network(urls[i],
+                                fit: BoxFit.cover,
+                                errorBuilder: (c, e, s) =>
+                                    const ColoredBox(color: Colors.black12)),
+                          ),
+                        ),
+                      ),
+          ),
+          if (busy) const LinearProgressIndicator(),
+        ],
+      ),
+    );
+  }
 }

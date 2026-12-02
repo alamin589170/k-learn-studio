@@ -432,7 +432,6 @@ class _ShellState extends State<Shell> {
           : null,
       drawer: drawer(),
       body: SafeArea(top: false, bottom: false, child: page()),
-      bottomNavigationBar: bottomNav(),
     );
   }
 }
