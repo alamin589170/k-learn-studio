@@ -263,6 +263,19 @@ class WordImg {
     imageCache.clear();
   }
 
+  // ছবির লিংক (Chrome/Pinterest থেকে কপি করা) দিয়ে ছবি বসানো
+  static Future<bool> setFromUrl(int id, String url) async {
+    final d = await dir();
+    final f = File('${d.path}/${id}_hq.jpg');
+    final fail = <bool>[false];
+    final got = await _download(url.trim(), f, fail);
+    if (got == null) return false;
+    await _rm('${d.path}/${id}_hq.none');
+    await File('${d.path}/${id}_hq.manual').writeAsString('1');
+    imageCache.clear();
+    return true;
+  }
+
   // ছবি সরানো (আর স্বয়ংক্রিয়ভাবে খুঁজবে না)
   static Future<void> clear(int id) async {
     final d = await dir();

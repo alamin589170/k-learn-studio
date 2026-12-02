@@ -4,6 +4,7 @@ import 'settings.dart';
 import 'style.dart';
 import 'vocab.dart';
 import 'wordimg.dart';
+import 'package:image_picker/image_picker.dart';
 
 // স্থির (এনিমেশনহীন) গ্রেডিয়েন্ট ব্যাকগ্রাউন্ড: হালকা ও দ্রুত
 class AnimatedBg extends StatelessWidget {
@@ -248,23 +249,147 @@ class _WordThumbState extends State<WordThumb> {
     return null;
   }
 
+  Future<void> _reload() async {
+    final id = widget.word.id;
+    if (id == null) return;
+    final f = await WordImg.cached(id);
+    if (mounted) setState(() => file = f);
+    if (f == null) _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final f = file;
-    if (f == null) return _fallback();
-    return RepaintBoundary(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Image.file(
-          f,
-          width: widget.size,
-          height: widget.size,
-          cacheWidth: (widget.size * 2).round(),
-          fit: BoxFit.cover,
-          gaplessPlayback: true,
-          errorBuilder: (c, e, s) => _fallback(),
-        ),
+    final inner = f == null
+        ? _fallback()
+        : RepaintBoundary(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.file(
+                f,
+                width: widget.size,
+                height: widget.size,
+                cacheWidth: (widget.size * 2).round(),
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (c, e, s) => _fallback(),
+              ),
+            ),
+          );
+    return GestureDetector(
+      onLongPress: () =>
+          showWordImageOptions(context, widget.word, onChanged: _reload),
+      child: Stack(
+        children: [
+          inner,
+          Positioned(
+            right: 2,
+            bottom: 2,
+            child: GestureDetector(
+              onTap: () =>
+                  showWordImageOptions(context, widget.word, onChanged: _reload),
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.45),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.edit, size: 12, color: Colors.white),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+// শব্দের ছবি বদলানো: গ্যালারি, ছবির লিংক, অটো ছবি, ছবি সরানো
+Future<void> showWordImageOptions(BuildContext context, Word w,
+    {void Function()? onChanged}) async {
+  final id = w.id;
+  if (id == null) return;
+  Future<void> done(String msg) async {
+    onChanged?.call();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  await showModalBottomSheet<void>(
+    context: context,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.photo_library),
+            title: const Text('গ্যালারি থেকে ছবি বাছুন'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              final x = await ImagePicker()
+                  .pickImage(source: ImageSource.gallery);
+              if (x == null) return;
+              await WordImg.setFromFile(id, x.path);
+              await done('${w.ko} শব্দে ছবি বসানো হয়েছে');
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.link),
+            title: const Text('ছবির লিংক বসান'),
+            subtitle: const Text('Chrome/Pinterest থেকে কপি করা ছবির লিংক'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              final c = TextEditingController();
+              final url = await showDialog<String>(
+                context: context,
+                builder: (dctx) => AlertDialog(
+                  title: const Text('ছবির লিংক বসান'),
+                  content: TextField(
+                    controller: c,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                        hintText: 'https://... (ছবির লিংক)'),
+                  ),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(dctx),
+                        child: const Text('বাতিল')),
+                    FilledButton(
+                        onPressed: () =>
+                            Navigator.pop(dctx, c.text.trim()),
+                        child: const Text('বসান')),
+                  ],
+                ),
+              );
+              if (url == null || url.isEmpty) return;
+              final ok = await WordImg.setFromUrl(id, url);
+              await done(ok
+                  ? '${w.ko} শব্দে ছবি বসানো হয়েছে'
+                  : 'লিংক থেকে ছবি আনা যায়নি');
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.auto_awesome),
+            title: const Text('অটো ছবি আবার খুঁজুন'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              await WordImg.reset(id, force: true);
+              await done('অটো ছবি খোঁজা হবে');
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: const Text('ছবি সরিয়ে দিন'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              await WordImg.clear(id);
+              await done('ছবি সরানো হয়েছে');
+            },
+          ),
+        ],
+      ),
+    ),
+  );
 }

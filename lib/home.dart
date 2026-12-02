@@ -59,9 +59,21 @@ class _HomePageState extends State<HomePage> {
             ),
             Padding(
               padding: const EdgeInsets.only(left: 10, top: 14),
-              child: Text('K-Learn Studio',
-                  style: TextStyle(
-                      color: on, fontSize: 34, fontWeight: FontWeight.bold)),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.asset('assets/logo.png',
+                        width: 52, height: 52, fit: BoxFit.cover),
+                  ),
+                  const SizedBox(width: 10),
+                  Text('K-Learn Studio',
+                      style: TextStyle(
+                          color: on,
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold)),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.only(left: 10, top: 4, bottom: 14),
@@ -145,7 +157,7 @@ class _HomePageState extends State<HomePage> {
               'ছবি, উচ্চারণ ও অর্থসহ শব্দ', () => widget.goTab(0)),
           tile(Icons.style, const Color(0xFF2A7F6B), '3D ফ্ল্যাশকার্ড',
               'সোয়াইপ করে শিখুন', () => push(const FlashcardPage())),
-          tile(Icons.swap_horiz, const Color(0xFF0E9594), 'ভার্ব রূপান্তর',
+          tile(Icons.swap_horiz, const Color(0xFF0E9594), 'Verb Conjugation',
               '가다 বা যাওয়া লিখলেই সব রূপ', () => push(const VerbTransformPage())),
           tile(Icons.menu_book, const Color(0xFF2F6DB5), 'গ্রামার',
               'ব্যাকরণ, পাঠ ও PDF', () => widget.goTab(1)),

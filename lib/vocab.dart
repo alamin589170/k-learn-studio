@@ -4,6 +4,209 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import 'words_data.dart';
 import 'settings.dart';
+
+// ── বাংলা উচ্চারণ (বইয়ের নিয়ম অনুযায়ী) ─────────────────────────────
+// ㄱ শব্দের শুরুতে খ, মাঝে গ, নিচে (বাচিম) ক — বাকি নিয়মও বই অনুযায়ী।
+const _vowI = ['আ','অ্যা','ইয়া','ইয়্যা','অ','এ','ইয়','ইয়ে','ও','ওয়া','ওয়্যা','ওয়ে','ইয়ো','উ','উয়','উয়ে','উই','ইয়ু','উ','উই','ই'];
+const _vowS = ['া','্যা','িয়া','িয়্যা','','ে','িয়','িয়ে','ো','োয়া','োয়্যা','োয়ে','িয়ো','ু','ুয়','ুয়ে','ুই','িয়ু','ু','ুই','ি'];
+const _finSound = ['','ক','ক','ক','ন','ন','ন','ত','ল','ল','ম','ল','ল','ল','ল','ল','ম','প','প','ত','ত','ং','ত','ত','ক','ত','প','ত'];
+const _finMove = [-1,0,1,0,2,2,2,3,5,5,6,5,5,5,5,5,6,7,7,9,10,-1,12,14,15,16,17,18];
+const _finSecond = [-1,-1,-1,10,-1,12,18,-1,-1,0,-1,7,9,16,17,18,-1,-1,10,-1,-1,-1,-1,-1,-1,-1,-1,-1];
+const _doubleFin = {3,5,6,9,10,11,12,13,14,15,18};
+const _iSeries = {2,6,12,17,7,3};
+const _tenseOf = {0:1,3:4,7:8,9:10,12:13};
+const _aspirOf = {0:15,3:16,7:17,12:14};
+
+String _consBn(int i, bool wordInitial, int v) {
+  switch (i) {
+    case 0: return wordInitial ? 'খ' : 'গ';
+    case 1: return wordInitial ? 'ক' : 'ক্ক';
+    case 2: return 'ন';
+    case 3: return wordInitial ? 'থ' : 'দ';
+    case 4: return wordInitial ? 'ত' : 'ত্ত';
+    case 5: return 'র';
+    case 6: return 'ম';
+    case 7: return wordInitial ? 'ফ' : 'ব';
+    case 8: return wordInitial ? 'প' : 'প্প';
+    case 9: return _iSeries.contains(v) ? 'শ' : 'স';
+    case 10: return wordInitial ? 'স' : 'স্স';
+    case 11: return '';
+    case 12: return 'জ';
+    case 13: return wordInitial ? 'চ' : 'চ্চ';
+    case 14: return 'ছ';
+    case 15: return 'খ';
+    case 16: return 'থ';
+    case 17: return 'ফ';
+    case 18: return 'হ';
+    default: return '';
+  }
+}
+
+bool _isHangulRune(int c) => c >= 0xAC00 && c <= 0xD7A3;
+
+String _pronWordBn(String word) {
+  final syl = <List<int>>[];
+  for (final c in word.runes) {
+    if (!_isHangulRune(c)) continue;
+    final x = c - 0xAC00;
+    syl.add([x ~/ 588, (x % 588) ~/ 28, x % 28]);
+  }
+  if (syl.isEmpty) return word;
+  final n = syl.length;
+  final ini = [for (final s in syl) s[0]];
+  final origIni = List<int>.of(ini);
+  final vow = [for (final s in syl) s[1]];
+  final fin = [for (final s in syl) s[2]];
+  final finSound = [for (final f in fin) _finSound[f]];
+  final mergeNext = List<bool>.filled(n, false);
+
+  for (var k = 0; k < n - 1; k++) {
+    final f = fin[k];
+    if (f == 0) continue;
+    final ni = ini[k + 1];
+    final nv = vow[k + 1];
+    final grp = _finSound[f];
+    if (ni == 11) {
+      if (f == 21) {
+        // ং stays
+      } else if (f == 27) {
+        finSound[k] = '';
+      } else if (_doubleFin.contains(f)) {
+        final second = _finSecond[f];
+        if (second != 18 && second >= 0) {
+          ini[k + 1] = second;
+          if (second == 1 || second == 4 || second == 8 || second == 10 || second == 13) {
+            mergeNext[k] = true;
+          }
+        }
+      } else {
+        finSound[k] = '';
+        var mv = _finMove[f];
+        if ((mv == 3 || mv == 16) && nv == 20) mv = 14;
+        ini[k + 1] = mv;
+      }
+      continue;
+    }
+    if (grp == 'ক' && (ni == 2 || ni == 6)) {
+      finSound[k] = 'ং';
+      continue;
+    }
+    if (grp == 'ত' && ni == 2) {
+      finSound[k] = 'ন';
+      continue;
+    }
+    if (grp == 'প' && (ni == 2 || ni == 6)) {
+      finSound[k] = 'ম';
+      continue;
+    }
+    if (f == 4 && ni == 0) {
+      finSound[k] = 'ং';
+      continue;
+    }
+    if ((f == 4 && ni == 5) || (f == 8 && ni == 2)) {
+      finSound[k] = 'ল';
+      ini[k + 1] = 5;
+      continue;
+    }
+    if (f == 27 && _aspirOf.containsKey(ni)) {
+      finSound[k] = '';
+      ini[k + 1] = _aspirOf[ni]!;
+      continue;
+    }
+    if (ni == 18 && (grp == 'ক' || grp == 'ত' || grp == 'প')) {
+      finSound[k] = '';
+      ini[k + 1] = grp == 'ক' ? 15 : (grp == 'ত' ? 16 : 17);
+      continue;
+    }
+    if ((grp == 'ক' || grp == 'ত' || grp == 'প') && _tenseOf.containsKey(ni)) {
+      finSound[k] = '';
+      ini[k + 1] = _tenseOf[ni]!;
+      continue;
+    }
+  }
+
+  final out = StringBuffer();
+  for (var k = 0; k < n; k++) {
+    final i = ini[k];
+    final v = vow[k];
+    if (v == 19 && origIni[k] == 11) {
+      final c0 = _consBn(i, k == 0, v);
+      if (k == n - 1) {
+        out.write(c0.isEmpty ? 'এ' : '$c0ে');
+      } else if (k == 0) {
+        out.write('উই');
+      } else {
+        out.write(c0.isEmpty ? 'ই' : '$c0ি');
+      }
+      out.write(finSound[k]);
+      continue;
+    }
+    if (k == 0 && i == 18 && v == 17) {
+      out.write('সু');
+      out.write(finSound[k]);
+      continue;
+    }
+    var c = _consBn(i, k == 0, v);
+    if (k > 0 && mergeNext[k - 1]) {
+      c = const {1: 'ক', 4: 'ত', 8: 'প', 10: 'স', 13: 'চ'}[i] ?? c;
+    }
+    if (i == 5 && k > 0 && finSound[k - 1] == 'ল') c = 'ল';
+    if (c.isEmpty) {
+      var vs = _vowI[v];
+      if (v == 0 && k > 0 && finSound[k - 1].isEmpty && (vow[k - 1] == 8 || vow[k - 1] == 13)) {
+        vs = 'য়া';
+      }
+      if (v == 12 && k > 0 && finSound[k - 1].isEmpty) {
+        vs = vow[k - 1] == 4 ? 'োয়ো' : 'য়ো';
+      }
+      out.write(vs);
+    } else {
+      if (v == 18 && fin[k] == 0 && k == n - 1) {
+        out.write(c);
+      } else if (v == 4) {
+        out.write(c);
+      } else if (v == 1 || v == 3 || v == 7) {
+        out.write('$cে');
+      } else {
+        out.write('$c${_vowS[v]}');
+      }
+    }
+    var fs = finSound[k];
+    if (mergeNext[k] && fs.isNotEmpty) {
+      fs = '$fs্';
+    } else if ((fs == 'ন' || fs == 'ম' || fs == 'ল') && k < n - 1) {
+      final nxt = (ini[k + 1] == 5 && fs == 'ল')
+          ? 'ল'
+          : _consBn(ini[k + 1], false, vow[k + 1]);
+      if (nxt == fs) fs = '$fs্';
+    }
+    out.write(fs);
+  }
+  return out.toString();
+}
+
+/// Korean লেখার বাংলা উচ্চারণ (বইয়ের নিয়ম অনুযায়ী)।
+String pronBnKo(String text) {
+  final out = StringBuffer();
+  final cur = StringBuffer();
+  void flush() {
+    if (cur.isNotEmpty) {
+      out.write(_pronWordBn(cur.toString()));
+      cur.clear();
+    }
+  }
+  for (final c in text.runes) {
+    if (_isHangulRune(c)) {
+      cur.writeCharCode(c);
+    } else {
+      flush();
+      out.writeCharCode(c);
+    }
+  }
+  flush();
+  return out.toString();
+}
+
 class Word {
   int? id;
   String ko, pron, bn, en, ex;
@@ -53,7 +256,7 @@ class Db {
       for (final r in allWords) {
         batch.insert('words', {
           'ko': r[0],
-          'pron': r[1],
+          'pron': pronBnKo(r[0]),
           'bn': r[2],
           'en': r[3],
           'ex': r[4],
@@ -93,7 +296,7 @@ class Db {
         haveSet.add(key);
         batch.insert('words', {
           'ko': r[0],
-          'pron': r[1],
+          'pron': pronBnKo(r[0]),
           'bn': r[2],
           'en': r[3],
           'ex': r[4],
@@ -104,6 +307,31 @@ class Db {
           conflictAlgorithm: ConflictAlgorithm.ignore);
     }
     if (any) await batch.commit(noResult: true);
+    // পুরনো ইনস্টলে বইয়ের নিয়ম অনুযায়ী উচ্চারণ ঠিক করা (একবার)।
+    if (!doneSet.contains('__pron_v4__')) {
+      final seedKeys = <String>{};
+      for (final r in allWords) {
+        seedKeys.add(keyOf(r[0], r[2]));
+      }
+      final rows = await db.query('words', columns: ['id', 'ko', 'bn', 'pron']);
+      final fix = db.batch();
+      var fixAny = false;
+      for (final m in rows) {
+        final ko = (m['ko'] ?? '') as String;
+        final bn = (m['bn'] ?? '') as String;
+        if (!seedKeys.contains(keyOf(ko, bn))) continue;
+        final want = pronBnKo(ko);
+        if (((m['pron'] ?? '') as String) != want) {
+          fixAny = true;
+          fix.update('words', {'pron': want},
+              where: 'id = ?', whereArgs: [m['id']]);
+        }
+      }
+      fix.insert('seed_state_v2', {'k': '__pron_v4__'},
+          conflictAlgorithm: ConflictAlgorithm.ignore);
+      await fix.commit(noResult: true);
+      if (fixAny) {}
+    }
   }
 
   static Future<List<Word>> search(String q, {bool savedOnly = false}) async {

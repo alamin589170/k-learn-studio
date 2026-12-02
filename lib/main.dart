@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'vocab.dart';
+import 'wordimg.dart';
 import 'about.dart';
 import 'catalog.dart';
 import 'connected.dart';
@@ -104,6 +107,62 @@ class _ShellState extends State<Shell> {
 
   void openMenu() => key.currentState?.openDrawer();
 
+  static const _shareCh = MethodChannel('klearn/share');
+  bool _shareBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(_shareObs);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkShared());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(_shareObs);
+    super.dispose();
+  }
+
+  late final WidgetsBindingObserver _shareObs = _ShareObserver(() {
+    if (mounted) _checkShared();
+  });
+
+  // Chrome/Pinterest থেকে শেয়ার করা ছবি বা লিংক এলে কোন শব্দে বসবে তা বাছাই
+  Future<void> _checkShared() async {
+    if (_shareBusy) return;
+    _shareBusy = true;
+    try {
+      final r = await _shareCh.invokeMethod('getShared');
+      if (r is! Map || !mounted) return;
+      final kind = '${r['kind'] ?? ''}';
+      final path = '${r['path'] ?? ''}';
+      final text = '${r['text'] ?? ''}';
+      if (kind != 'image' && kind != 'text') return;
+      await _shareCh.invokeMethod('clearShared');
+      final picked = await showDialog<Word>(
+        context: context,
+        builder: (ctx) => _SharedWordPicker(kind: kind),
+      );
+      if (picked == null || picked.id == null || !mounted) return;
+      var ok = false;
+      if (kind == 'image' && path.isNotEmpty) {
+        await WordImg.setFromFile(picked.id!, path);
+        ok = true;
+      } else if (kind == 'text') {
+        final m = RegExp(r'https?://\S+').firstMatch(text);
+        if (m != null) ok = await WordImg.setFromUrl(picked.id!, m.group(0)!);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(ok
+              ? '${picked.ko} শব্দে ছবি বসানো হয়েছে'
+              : 'ছবিটি বসানো যায়নি, আবার চেষ্টা করুন')));
+    } catch (_) {
+    } finally {
+      _shareBusy = false;
+    }
+  }
+
   Widget page() {
     switch (tab) {
       case 0:
@@ -184,7 +243,7 @@ class _ShellState extends State<Shell> {
               item(Icons.home, 'হোম', () => goTab(ctx, 2), selected: tab == 2),
               item(Icons.translate, 'শব্দভাণ্ডার', () => goTab(ctx, 0),
                   selected: tab == 0),
-              item(Icons.swap_horiz, 'ভার্ব রূপান্তর',
+              item(Icons.swap_horiz, 'Verb Conjugation',
                   () => openPage(ctx, const VerbTransformPage())),
               item(Icons.menu_book, 'গ্রামার', () => goTab(ctx, 1),
                   selected: tab == 1),
@@ -289,12 +348,11 @@ class _ShellState extends State<Shell> {
                 child: Row(
                   children: [
                     navItem(0, Icons.translate, 'শব্দ'),
-                    navPushItem(Icons.swap_horiz, 'রূপান্তর',
+                    navPushItem(Icons.swap_horiz, 'Conjugation',
                         const VerbTransformPage()),
                     navItem(1, Icons.menu_book, 'গ্রামার'),
                     const Expanded(child: SizedBox()),
                     navItem(3, Icons.library_books, 'লাইব্রেরি'),
-                    navItem(4, Icons.bookmark, 'সংরক্ষিত'),
                   ],
                 ),
               ),
@@ -306,7 +364,7 @@ class _ShellState extends State<Shell> {
               child: Align(
                 // রূপান্তর বাটন যোগ হওয়ায় খালি জায়গাটা মাঝখান থেকে একটু ডানে,
                 // হোম বাটনটা সেই খালি জায়গার ওপরেই থাকে
-                alignment: const Alignment(0.17, 1.0),
+                alignment: const Alignment(0.0, 1.0),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => tab = 2),
@@ -375,6 +433,85 @@ class _ShellState extends State<Shell> {
       drawer: drawer(),
       body: SafeArea(top: false, bottom: false, child: page()),
       bottomNavigationBar: bottomNav(),
+    );
+  }
+}
+
+
+class _ShareObserver extends WidgetsBindingObserver {
+  final void Function() onResume;
+  _ShareObserver(this.onResume);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) onResume();
+  }
+}
+
+// শেয়ার করা ছবি কোন শব্দে বসবে তা বাছাই করার ডায়ালগ
+class _SharedWordPicker extends StatefulWidget {
+  final String kind;
+  const _SharedWordPicker({required this.kind});
+  @override
+  State<_SharedWordPicker> createState() => _SharedWordPickerState();
+}
+
+class _SharedWordPickerState extends State<_SharedWordPicker> {
+  List<Word> results = [];
+  String q = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _run('');
+  }
+
+  Future<void> _run(String t) async {
+    q = t;
+    final r = await Db.search(t.trim());
+    if (!mounted || q != t) return;
+    setState(() => results = r.take(40).toList());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('কোন শব্দে ছবি বসাবেন?'),
+      content: SizedBox(
+        width: 340,
+        height: 420,
+        child: Column(
+          children: [
+            TextField(
+              autofocus: true,
+              decoration: const InputDecoration(
+                  hintText: 'শব্দ খুঁজুন (Korean / বাংলা / English)',
+                  prefixIcon: Icon(Icons.search)),
+              onChanged: _run,
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: ListView.builder(
+                itemCount: results.length,
+                itemBuilder: (c, i) {
+                  final w = results[i];
+                  return ListTile(
+                    dense: true,
+                    title: Text(w.ko,
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text(w.bn),
+                    onTap: () => Navigator.pop(context, w),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('বাতিল')),
+      ],
     );
   }
 }

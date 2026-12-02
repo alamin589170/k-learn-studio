@@ -380,7 +380,9 @@ const _fin = [
   'প', 'ল', 'ম', 'প', 'প', 'ত', 'ত', 'ং', 'ত', 'ত', 'ক', 'ত', 'প', 'ত',
 ];
 
-String pronBn(String text) {
+String pronBn(String text) => pronBnKo(text);
+
+String _pronBnOld(String text) {
   final b = StringBuffer();
   var wordInitial = true;
   for (var i = 0; i < text.length; i++) {
@@ -962,6 +964,79 @@ Lesson buildLesson(Word w) {
         'শিক্ষক ${fr.compBn} ${b.pastHon}।',
         'সম্মানিত ব্যক্তির অতীত কাজ বোঝায়।');
 
+    const cEps = 'EPS TOPIK অতিরিক্ত রূপ';
+    add(cEps, 'প্রতিশ্রুতি', '-(으)ㄹ게요', '$fut게요',
+        'আমি ${b.future} (কথা দিচ্ছি)', 'I will do it (promise)',
+        vp('$fut게요'), exB(futT), 'বক্তার প্রতিশ্রুতি বা সিদ্ধান্ত বোঝায়।');
+    add(cEps, 'পরামর্শ চাওয়া', '-(으)ㄹ까요?', '$fut까요', '${b.we} কি?',
+        'Shall we do it?', vp('$fut까요'),
+        '${fr.subjectFrame ? fr.compBn : 'আমি ${fr.compBn}'} ${b.we} কি?',
+        'পরামর্শ বা মতামত চাইতে ব্যবহৃত হয়।', end: '?');
+    add(cEps, 'করার পরপরই', '-자마자', '$stem자마자', '${b.participle}ই',
+        'As soon as', vp('$stem자마자', tail: [['쉬어요', 'মূল বাক্য (বিশ্রাম নিই)']]),
+        exB('${b.participle}ই বিশ্রাম নিই'),
+        'একটি কাজ শেষ হওয়ার সঙ্গে সঙ্গেই আরেকটি কাজ বোঝায়।');
+    add(cEps, 'করার পরে', '-고 나서', '$stem고 나서', '${b.participle} তারপর',
+        'After doing', vp('$stem고 나서', tail: [['쉬어요', 'মূল বাক্য (বিশ্রাম নিই)']]),
+        exB('${b.participle} তারপর বিশ্রাম নিই'),
+        'আগের কাজ শেষ করে পরের কাজ বোঝায়।');
+    add(cEps, 'করার পরে (ক্রম)', '-(으)ㄴ 다음에', '$pastMod 다음에',
+        '${b.participle} পরে', 'After doing',
+        vp('$pastMod 다음에', tail: [['쉬어요', 'মূল বাক্য (বিশ্রাম নিই)']]),
+        exB('${b.participle} পরে বিশ্রাম নিই'),
+        'কাজের ক্রম বোঝায়: আগে এটি, পরে অন্যটি।');
+    add(cEps, 'করার আগে', '-기 전에', '$stem기 전에', '${b.infinitive} আগে',
+        'Before doing', vp('$stem기 전에', tail: [['준비해요', 'মূল বাক্য (প্রস্তুতি নিই)']]),
+        exB('${b.infinitive} আগে প্রস্তুতি নিই'),
+        'কাজটি করার আগের সময় বোঝায়।');
+    add(cEps, 'করার সময়জুড়ে', '-는 동안', '$presMod 동안',
+        '${b.whileDoing} সময়', 'While doing',
+        vp('$presMod 동안', tail: [['음악을 들어요', 'মূল বাক্য (গান শুনি)']]),
+        exB('${b.whileDoing} সময় গান শুনি'),
+        'কাজ চলার পুরো সময়জুড়ে বোঝায়।');
+    add(cEps, 'করার পর থেকে', '-(으)ㄴ 지', '$pastMod 지',
+        '${b.participle} পর থেকে', 'Since doing',
+        vp('$pastMod 지', tail: [['오래됐어요', 'মূল বাক্য (অনেকদিন হয়েছে)']]),
+        exB('${b.participle} পর থেকে অনেকদিন হয়েছে'),
+        'কাজের পর কত সময় কেটেছে বোঝায়।');
+    add(cEps, 'যাতে (উদ্দেশ্য)', '-도록', '$stem도록', '${b.infinitive} জন্য',
+        'So that', vp('$stem도록', tail: [['노력해요', 'মূল বাক্য (চেষ্টা করি)']]),
+        exB('${b.infinitive} জন্য চেষ্টা করি'),
+        'উদ্দেশ্য বা যাতে এমন হয় বোঝায়।');
+    add(cEps, 'কোরো না', '-지 말고', '$stem지 말고', '${b.full} না করে',
+        'Do not do, instead', vp('$stem지 말고', tail: [['쉬어요', 'মূল বাক্য (বিশ্রাম নিন)']]),
+        exB('${b.full} না করে বিশ্রাম নিন'),
+        'এটি না করে অন্যটি করতে বলা হয়।');
+    add(cEps, 'করার কারণে', '-는 바람에', '$presMod 바람에',
+        '${b.participle} কারণে', 'Because of (unexpected)',
+        vp('$presMod 바람에', tail: [['늦었어요', 'মূল বাক্য (দেরি হয়েছে)']]),
+        exB('${b.participle} কারণে দেরি হয়েছে'),
+        'অপ্রত্যাশিত কারণে খারাপ ফল বোঝায়।');
+    add(cEps, 'করার সুযোগে', '-는 김에', '$presMod 김에',
+        '${b.participle} সুযোগে', 'While at it',
+        vp('$presMod 김에', tail: [['청소해요', 'মূল বাক্য (পরিষ্কার করি)']]),
+        exB('${b.participle} সুযোগে পরিষ্কার করি'),
+        'এক কাজের সুযোগে আরেক কাজও করা বোঝায়।');
+    add(cEps, 'করার বদলে', '-는 대신에', '$presMod 대신에', '${b.full} বদলে',
+        'Instead of', vp('$presMod 대신에', tail: [['쉬어요', 'মূল বাক্য (বিশ্রাম নিই)']]),
+        exB('${b.full} বদলে বিশ্রাম নিই'), 'একটির বদলে অন্যটি বোঝায়।');
+    add(cEps, 'করার মতো করে', '-는 대로', '$presMod 대로',
+        '${b.participle} মতো করে', 'As / according to',
+        vp('$presMod 대로', tail: [['따라해요', 'মূল বাক্য (অনুসরণ করি)']]),
+        exB('${b.participle} মতো করে অনুসরণ করি'),
+        'যেভাবে বলা বা করা হয় ঠিক সেভাবে বোঝায়।');
+    add(cEps, 'কারণ (ব্যাখ্যা)', '-거든요', '$stem거든요', 'কারণ ${b.present}',
+        'Because (explanation)', vp('$stem거든요'), exB('কারণ $presT'),
+        'আগের কথার কারণ ব্যাখ্যা করতে ব্যবহৃত হয়।');
+    add(cEps, 'হবে হয়তো (আশঙ্কা)', '-(으)ㄹ 텐데', '$fut 텐데',
+        '${b.future} হয়তো', 'Probably will, but',
+        vp('$fut 텐데', tail: [['걱정돼요', 'মূল বাক্য (চিন্তা হয়)']]),
+        exB('${b.future} হয়তো, চিন্তা হয়'),
+        'অনুমানসহ আশঙ্কা বা বিপরীত ভাব বোঝায়।');
+    add(cEps, 'করতে হবে (সিদ্ধান্ত)', '-아/어야겠다', '$aeo야겠다',
+        '${b.infinitive}ই হবে', 'I must do it (decision)', vp('$aeo야겠다'),
+        exB('${b.infinitive}ই হবে'), 'নিজের সিদ্ধান্তে করতে হবে বোঝায়।');
+
     return Lesson('ক্রিয়া (Verb)', '$stem (মূল অংশ)', _ruleOf(dict), entries);
   }
 
@@ -1258,6 +1333,175 @@ Lesson _nounLesson(Word w) {
 
 // ---------- পেজ ----------
 
+
+// ── সব রূপের সিরিয়াল তালিকা (ছবির ১–৪২ তালিকার মতো) ──────────────
+List<List<String>> serialForms(Word w) {
+  final type = _typeOf(w);
+  final dict = w.ko.trim();
+  if (type == 'noun') {
+    return [for (final e in buildLesson(w).entries) [e.ko, e.bn]];
+  }
+  final verb = type == 'verb';
+  final b = _Bn.of(w.bn);
+  final adj = w.bn.trim().isEmpty ? '' : _bnFirst(w.bn);
+  final stem = _stemOf(dict);
+  final aeo = _aeo(dict);
+  final past = _past(dict);
+  final pastSt = _pastStem(dict);
+  final eu = _eu(dict);
+  final fut = _futureStem(dict);
+  final presMod = _presMod(dict, verb);
+  final pastMod = _pastMod(dict);
+  final formal = '${_formalStem(dict)}니다';
+  final reported =
+      verb ? '${_head(_plainPres(dict, true))}대' : '$stem대';
+  if (!verb) {
+    return [
+      [dict, adj],
+      [aeo, adj],
+      ['$aeo요', adj],
+      [formal, adj],
+      ['$aeo네', '$adj তো'],
+      ['$aeo네요', '$adj তো'],
+      ['$aeo구나', '$adj বটে'],
+      ['$aeo군요', '$adj বটে'],
+      ['$aeo잖아', '$adj তো (জানোই)'],
+      ['$aeo잖아요', '$adj তো (জানোই)'],
+      ['$aeo지', '$adj তো'],
+      ['$aeo죠', '$adj তো'],
+      [reported, 'নাকি $adj'],
+      ['$reported요', 'নাকি $adj'],
+      ['$aeo 보여', '$adj দেখাচ্ছে'],
+      ['$aeo 보여요', '$adj দেখাচ্ছে'],
+      ['$pastSt다', '$adj ছিল'],
+      [past, '$adj ছিল'],
+      ['$past요', '$adj ছিল'],
+      ['$pastSt습니다', '$adj ছিল'],
+      ['$pastSt네', '$adj ছিল তো'],
+      ['$pastSt네요', '$adj ছিল তো'],
+      ['$stem더라', '$adj ছিল (দেখেছি)'],
+      ['$stem더라고요', '$adj ছিল (দেখেছি)'],
+      ['$stem던데', '$adj ছিল তো'],
+      ['$stem던데요', '$adj ছিল তো'],
+      ['$pastSt겠다', '$adj হয়ে থাকবে'],
+      ['$stem겠다', '$adj হবে হয়তো'],
+      ['$stem겠어요', '$adj হবে হয়তো'],
+      ['$stem겠네', '$adj হবে তো'],
+      ['$stem겠네요', '$adj হবে তো'],
+      ['$fut 거야', '$adj হবে'],
+      ['$fut 거예요', '$adj হবে'],
+      ['$fut 것 같아', '$adj হবে মনে হয়'],
+      ['$fut 것 같아요', '$adj হবে মনে হয়'],
+      ['$presMod 것 같아', '$adj মনে হয়'],
+      ['$presMod 것 같아요', '$adj মনে হয়'],
+      ['$stem지 않아', '$adj নয়'],
+      ['$stem지 않아요', '$adj নয়'],
+      ['$stem지 않았어', '$adj ছিল না'],
+      ['$stem지 않았어요', '$adj ছিল না'],
+      ['$stem지 않을 거야', '$adj হবে না'],
+      ['$stem거든요', 'কারণ $adj'],
+      ['$fut 텐데', '$adj হবে হয়তো'],
+      ['$aeo져요', '$adj হয়ে যাচ্ছে'],
+      ['$presMod 대로', '$adj মতো'],
+      ['$stem지만', '$adj কিন্তু'],
+      ['$eu면', '$adj হলে'],
+      ['$aeo서', '$adj বলে'],
+      ['$eu니까', '$adj বলে'],
+      ['$stem고', '$adj এবং'],
+      ['$stem거나', '$adj অথবা'],
+      ['$aeo도', '$adj হলেও'],
+      ['가장 $aeo요', 'সবচেয়ে $adj'],
+      ['너무 $aeo요', 'খুবই $adj'],
+    ];
+  }
+  return [
+    [dict, b.full],
+    [_plainPres(dict, true), b.present],
+    [aeo, b.present],
+    ['$aeo요', b.present],
+    [formal, b.hon],
+    ['$aeo네', '${b.present} তো'],
+    ['$aeo네요', '${b.present} তো'],
+    ['$aeo구나', '${b.present} বটে'],
+    ['$aeo군요', '${b.present} বটে'],
+    ['$aeo잖아', '${b.present} তো (জানোই)'],
+    ['$aeo잖아요', '${b.present} তো (জানোই)'],
+    ['$aeo지', '${b.present} তো'],
+    ['$aeo죠', '${b.present} তো'],
+    [reported, 'নাকি ${b.present}'],
+    ['$reported요', 'নাকি ${b.present}'],
+    ['$pastSt다', b.past],
+    [past, b.past],
+    ['$past요', b.past],
+    ['$pastSt습니다', b.pastHon],
+    ['$pastSt네', '${b.past} তো'],
+    ['$pastSt네요', '${b.past} তো'],
+    ['$stem더라', '${b.past} (দেখেছি)'],
+    ['$stem더라고요', '${b.past} (দেখেছি)'],
+    ['$stem던데', '${b.past} তো'],
+    ['$stem던데요', '${b.past} তো'],
+    ['$pastSt겠다', '${b.past} হয়ে থাকবে'],
+    ['$stem겠다', '${b.future} হয়তো'],
+    ['$stem겠어요', '${b.future} হয়তো'],
+    ['$stem겠네', '${b.future} তো'],
+    ['$stem겠네요', '${b.future} তো'],
+    ['$fut 거야', b.future],
+    ['$fut 거예요', b.future],
+    ['$fut 것 같아', '${b.future} মনে হয়'],
+    ['$fut 것 같아요', '${b.future} মনে হয়'],
+    ['$presMod 것 같아', '${b.present} মনে হয়'],
+    ['$presMod 것 같아요', '${b.present} মনে হয়'],
+    ['$stem지 않아', '${b.present} না'],
+    ['$stem지 않아요', '${b.present} না'],
+    ['$stem지 않았어', b.pastNeg],
+    ['$stem지 않았어요', b.pastNeg],
+    ['$stem지 않을 거야', '${b.future} না'],
+    ['$stem고 싶어', '${b.infinitive} চাই'],
+    ['$stem고 싶어요', '${b.infinitive} চাই'],
+    ['$fut 수 있어', '${b.infinitive} পারি'],
+    ['$fut 수 있어요', '${b.infinitive} পারি'],
+    ['$fut 수 없어', '${b.infinitive} পারি না'],
+    ['$aeo야 해', '${b.infinitive}ই হবে'],
+    ['$aeo야 해요', '${b.infinitive}ই হবে'],
+    ['$aeo도 돼', '${b.participle}ও হয়'],
+    ['$eu면 안 돼', '${b.participle} হয় না'],
+    ['$stem려고 해', '${b.infinitive} যাচ্ছি'],
+    ['$stem기로 했어', '${b.full} ঠিক করেছি'],
+    ['$aeo 봤어', '${b.participle} দেখেছি'],
+    ['$pastMod 적이 있어요', '${b.full}র অভিজ্ঞতা আছে'],
+    ['$stem고 있어', b.prog],
+    ['$stem고 있어요', b.prog],
+    ['$aeo 버렸어', '${b.participle} ফেলেছি'],
+    ['$stem게 됐어', '${b.participle} গেছি'],
+    ['$fut게요', '${b.future} (কথা দিচ্ছি)'],
+    ['$fut까요', '${b.we} কি?'],
+    ['$stem자마자', '${b.participle}ই'],
+    ['$stem고 나서', '${b.participle} তারপর'],
+    ['$pastMod 다음에', '${b.participle} পরে'],
+    ['$stem기 전에', '${b.infinitive} আগে'],
+    ['$presMod 동안', '${b.whileDoing} সময়'],
+    ['$pastMod 지', '${b.participle} পর থেকে'],
+    ['$stem도록', '${b.infinitive} জন্য'],
+    ['$stem지 말고', '${b.full} না করে'],
+    ['$presMod 바람에', '${b.participle} কারণে'],
+    ['$presMod 김에', '${b.participle} সুযোগে'],
+    ['$presMod 대신에', '${b.full} বদলে'],
+    ['$presMod 대로', '${b.participle} মতো করে'],
+    ['$stem거든요', 'কারণ ${b.present}'],
+    ['$fut 텐데', '${b.future} হয়তো'],
+    ['$aeo야겠다', '${b.infinitive}ই হবে'],
+    ['$eu면', b.conditional],
+    ['$aeo서', b.participle],
+    ['$eu니까', '${b.participle} বলে'],
+    ['$stem지만', '${b.present} কিন্তু'],
+    ['$stem고', '${b.participle} এবং'],
+    ['$stem거나', '${b.participle} অথবা'],
+    ['$eu면서', '${b.whileDoing}'],
+    ['$stem기 위해서', '${b.infinitive} জন্য'],
+    ['$aeo 주세요', '${b.participle} দিন'],
+  ];
+}
+
 String _norm(String s) {
   var t = s.replaceAll(' ', '').trim();
   const map = {'খ': 'গ', 'ছ': 'জ', 'থ': 'দ', 'ফ': 'ব', 'ট': 'ড'};
@@ -1340,7 +1584,7 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('ভার্ব রূপান্তর')),
+      appBar: AppBar(title: const Text('Verb Conjugation')),
       body: Column(
         children: [
           Padding(
@@ -1402,7 +1646,7 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
                     style: const TextStyle(
                         fontSize: 20, fontWeight: FontWeight.bold)),
                 subtitle: Text(
-                    '${w.pron.isNotEmpty ? '${w.pron} · ' : ''}${w.bn}'),
+                    '${pronBn(w.ko)} · ${w.bn}'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => setState(() => _selected = w),
               ),
@@ -1423,6 +1667,7 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
         const SizedBox(height: 10),
         _structureCard(cs),
         const SizedBox(height: 10),
+        _serialCard(sel, cs),
         for (var ci = 0; ci < cats.length; ci++)
           Card(
             margin: const EdgeInsets.only(bottom: 10),
@@ -1482,7 +1727,7 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
               ],
             ),
             _infoRow('উচ্চারণ',
-                sel.pron.isNotEmpty ? sel.pron : pronBn(sel.ko)),
+                pronBn(sel.ko)),
             _infoRow(
                 'বাংলা অর্থ',
                 sel.bn.trim().isEmpty
@@ -1495,6 +1740,40 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
             _infoRow('মোট রূপ', '${lesson.entries.length}টি'),
           ],
         ),
+      ),
+    );
+  }
+
+
+  Widget _serialCard(Word sel, ColorScheme cs) {
+    final rows = serialForms(sel);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: ExpansionTile(
+        initiallyExpanded: true,
+        title: const Text('সব রূপের তালিকা (সিরিয়াল)',
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text('${rows.length}টি রূপ একসাথে'),
+        children: [
+          for (var i = 0; i < rows.length; i++)
+            ListTile(
+              dense: true,
+              leading: CircleAvatar(
+                radius: 14,
+                child: Text('${i + 1}',
+                    style: const TextStyle(fontSize: 11)),
+              ),
+              title: Text(rows[i][0],
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w600)),
+              subtitle:
+                  Text('${pronBn(rows[i][0])} · ${rows[i][1]}'),
+              trailing: IconButton(
+                icon: const Icon(Icons.volume_up, size: 20),
+                onPressed: () => speakKorean(rows[i][0]),
+              ),
+            ),
+        ],
       ),
     );
   }

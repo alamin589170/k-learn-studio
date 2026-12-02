@@ -7,6 +7,7 @@ import 'resume.dart';
 import 'vocab.dart';
 import 'word_editor.dart';
 import 'wordimg.dart';
+import 'ui.dart';
 
 class FlashcardPage extends StatefulWidget {
   const FlashcardPage({super.key});
@@ -178,6 +179,12 @@ class _FlashcardPageState extends State<FlashcardPage> {
             iconSize: 30,
             icon: const Icon(Icons.volume_up),
             onPressed: () => speakKorean(w.ko),
+          ),
+          IconButton.filledTonal(
+            iconSize: 30,
+            icon: const Icon(Icons.image),
+            onPressed: () => showWordImageOptions(context, w,
+                onChanged: () => setState(() => ver++)),
           ),
           IconButton.filledTonal(
             iconSize: 30,

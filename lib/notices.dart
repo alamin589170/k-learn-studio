@@ -62,7 +62,7 @@ class BoeslNotices {
   }
 
   static const String _jsFb =
-      r'''(function(){var out=[],seen={};function cl(t){return (t||'').replace(/\s+/g,' ').trim()}function lk(a){var as=a.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){var h=as[i].href;if(h.indexOf('/posts/')>=0||h.indexOf('story_fbid')>=0||h.indexOf('/permalink/')>=0||h.indexOf('/videos/')>=0||h.indexOf('/photos/')>=0)return h}return 'https://www.facebook.com/boesl.gov.bd'}function add(t,u){t=cl(t).replace(/^BOESL\s+/,'').replace(/^\d+\s*(h|m|d|w)\s*·?\s*/,'');if(t.length<25)return;var s=t.slice(0,180);if(seen[s])return;seen[s]=1;out.push({t:s,u:u})}document.querySelectorAll('[role="article"]').forEach(function(a){add(a.innerText,lk(a))});if(!out.length){document.querySelectorAll('div').forEach(function(d){var a=d.querySelector('a[href*="story_fbid"],a[href*="/posts/"],a[href*="/permalink/"]');if(!a)return;var t=cl(d.innerText);if(t.length<25||t.length>700)return;add(t,a.href)})}return JSON.stringify(out.slice(0,10))})()''';
+      r'''(function(){var out=[],seen={};function cl(t){return (t||'').replace(/\s+/g,' ').trim()}function lk(a){var as=a.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){var h=as[i].href;if(h.indexOf('/posts/')>=0||h.indexOf('story_fbid')>=0||h.indexOf('/permalink/')>=0||h.indexOf('/videos/')>=0||h.indexOf('/photos/')>=0)return h}return 'https://www.facebook.com/boesl.gov.bd'}function add(t,u){t=cl(t).replace(/^BOESL\s+/,'').replace(/^\d+\s*(h|m|d|w)\s*·?\s*/,'');if(t.length<25)return;var s=t.slice(0,180);if(seen[s])return;seen[s]=1;out.push({t:s,u:u})}document.querySelectorAll('[role="article"]').forEach(function(a){add(a.innerText,lk(a))});if(!out.length){document.querySelectorAll('div').forEach(function(d){var a=d.querySelector('a[href*="story_fbid"],a[href*="/posts/"],a[href*="/permalink/"]');if(!a)return;var t=cl(d.innerText);if(t.length<25||t.length>700)return;add(t,a.href)})}if(!out.length){var lines=(document.body?document.body.innerText:'').split('\n');var bad=/^(Like|Comment|Share|Follow|Log in|Sign up|See more|BOESL|Facebook|Home|Watch|Marketplace|Groups|Menu|Search|Notifications|Create|Forgot|English|বাংলা|Photos|Videos|About|Posts|Community|Reviews)/i;lines.forEach(function(L){L=cl(L);if(L.length<30||L.length>220)return;if(bad.test(L))return;if(/^\d+\s*(h|m|d|w|hr|min|hrs|mins)/.test(L))return;add(L,'https://www.facebook.com/boesl.gov.bd')})}return JSON.stringify(out.slice(0,10))})()''';
 
   static Future<List<Notice>> _scrapeFb(String url) async {
     final done = Completer<List<Notice>>();
@@ -72,23 +72,33 @@ class BoeslNotices {
       await c.setJavaScriptMode(JavaScriptMode.unrestricted);
       await c.setNavigationDelegate(NavigationDelegate(
         onPageFinished: (_) async {
-          await Future<void>.delayed(const Duration(seconds: 6));
-          try {
-            final r = await c.runJavaScriptReturningResult(_jsFb);
-            var t = r.toString();
-            if (t.startsWith('"')) t = jsonDecode(t) as String;
-            final l = (jsonDecode(t) as List)
-                .map((e) => Notice('${(e as Map)['t']}', '${e['u']}'))
-                .toList();
-            if (!done.isCompleted) done.complete(l);
-          } catch (_) {
-            if (!done.isCompleted) done.complete(const <Notice>[]);
+          // পোস্ট ধীরে লোড হয়: স্ক্রল করে কয়েকবার চেষ্টা করা হয়
+          for (var i = 0; i < 5 && !done.isCompleted; i++) {
+            await Future<void>.delayed(Duration(seconds: i == 0 ? 6 : 4));
+            try {
+              await c.runJavaScript(
+                  'window.scrollTo(0, document.body.scrollHeight);');
+            } catch (_) {}
+            await Future<void>.delayed(const Duration(seconds: 2));
+            try {
+              final r = await c.runJavaScriptReturningResult(_jsFb);
+              var t = r.toString();
+              if (t.startsWith('"')) t = jsonDecode(t) as String;
+              final l = (jsonDecode(t) as List)
+                  .map((e) => Notice('${(e as Map)['t']}', '${e['u']}'))
+                  .toList();
+              if (l.isNotEmpty) {
+                if (!done.isCompleted) done.complete(l);
+                return;
+              }
+            } catch (_) {}
           }
+          if (!done.isCompleted) done.complete(const <Notice>[]);
         },
       ));
       await c.loadRequest(Uri.parse(url));
       return await done.future
-          .timeout(const Duration(seconds: 30), onTimeout: () => const <Notice>[]);
+          .timeout(const Duration(seconds: 60), onTimeout: () => const <Notice>[]);
     } catch (_) {
       return const [];
     }
@@ -134,6 +144,12 @@ class BoeslNotices {
           final cl = _onlyNotices(l);
           if (cl.isNotEmpty) lists[s.key]!.value = cl;
         }
+      }
+      final fbRaw = m['facebook'];
+      if (fbRaw is List && fbRaw.isNotEmpty) {
+        facebook.value = fbRaw
+            .map((e) => Notice('${(e as Map)['t']}', '${e['u']}'))
+            .toList();
       }
       final ts = int.tryParse('${m['ts']}');
       if (ts != null) _lastTry = DateTime.fromMillisecondsSinceEpoch(ts);
@@ -200,7 +216,15 @@ class BoeslNotices {
           }
         }
       }
-      if (any) {
+      var fbAny = false;
+      try {
+        final fb = await _viaFacebook();
+        if (fb.isNotEmpty) {
+          facebook.value = fb;
+          fbAny = true;
+        }
+      } catch (_) {}
+      if (any || fbAny) {
         final f = await _file();
         await f.writeAsString(jsonEncode({
           'ts': DateTime.now().millisecondsSinceEpoch,
@@ -208,13 +232,12 @@ class BoeslNotices {
             s.key: [
               for (final n in lists[s.key]!.value) {'t': n.title, 'u': n.url}
             ],
+          'facebook': [
+            for (final n in facebook.value) {'t': n.title, 'u': n.url}
+          ],
         }));
         _lastTry = DateTime.now();
       }
-      try {
-        final fb = await _viaFacebook();
-        if (fb.isNotEmpty) facebook.value = fb;
-      } catch (_) {}
       _mergeCombined();
       failed.value = lists.values.every((v) => v.value.isEmpty);
     } catch (_) {
