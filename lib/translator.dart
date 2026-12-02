@@ -288,6 +288,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
   bool listening = false;
   bool modelReady = false;
   bool downloading = false;
+  String modelStatus = '';
 
   @override
   void initState() {
@@ -303,28 +304,56 @@ class _TranslatorPageState extends State<TranslatorPage> {
     super.dispose();
   }
 
+  // বাংলা<->কোরিয়ান অনুবাদে ML Kit ইংরেজিকে মাঝখানে ব্যবহার করে,
+  // তাই ইংরেজি মডেলও লাগে। তিনটাই নামানো থাকলেই অফলাইন তৈরি।
   Future<void> _checkModels() async {
     try {
       final m = OnDeviceTranslatorModelManager();
       final bn = await m.isModelDownloaded(TranslateLanguage.bengali.bcpCode);
       final ko = await m.isModelDownloaded(TranslateLanguage.korean.bcpCode);
-      if (mounted) setState(() => modelReady = bn && ko);
+      final en = await m.isModelDownloaded(TranslateLanguage.english.bcpCode);
+      if (mounted) {
+        setState(() {
+          modelReady = bn && ko && en;
+          modelStatus = modelReady
+              ? ''
+              : 'বাকি আছে: ${[!bn ? 'বাংলা' : '', !ko ? 'কোরিয়ান' : '', !en ? 'ইংরেজি' : ''].where((e) => e.isNotEmpty).join(', ')}';
+        });
+      }
     } catch (_) {}
   }
 
+  Future<bool> _downloadOne(OnDeviceTranslatorModelManager m, String code) async {
+    var ok = await m.downloadModel(code, isWifiRequired: false);
+    if (!ok) {
+      // নষ্ট/অর্ধেক নামা মডেল থাকলে মুছে আবার চেষ্টা
+      try {
+        await m.deleteModel(code);
+      } catch (_) {}
+      ok = await m.downloadModel(code, isWifiRequired: false);
+    }
+    return ok;
+  }
+
   Future<void> _downloadModels() async {
-    setState(() => downloading = true);
+    setState(() {
+      downloading = true;
+      modelStatus = 'মডেল নামছে, একটু অপেক্ষা করুন…';
+    });
     try {
       final m = OnDeviceTranslatorModelManager();
-      await m.downloadModel(TranslateLanguage.bengali.bcpCode,
-          isWifiRequired: false);
-      await m.downloadModel(TranslateLanguage.korean.bcpCode,
-          isWifiRequired: false);
+      final en = await _downloadOne(m, TranslateLanguage.english.bcpCode);
+      final bn = await _downloadOne(m, TranslateLanguage.bengali.bcpCode);
+      final ko = await _downloadOne(m, TranslateLanguage.korean.bcpCode);
       await _checkModels();
+      if (mounted && !(en && bn && ko)) {
+        setState(() => modelStatus =
+            'মডেল নামানো যায়নি। ভালো ইন্টারনেটে আবার চেষ্টা করুন, ফোনে জায়গা আছে কিনা দেখুন।');
+      }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('মডেল নামানো যায়নি, ইন্টারনেট দেখুন')));
+        setState(() => modelStatus =
+            'মডেল নামানো যায়নি। ভালো ইন্টারনেটে আবার চেষ্টা করুন, ফোনে জায়গা আছে কিনা দেখুন।');
       }
     }
     if (mounted) setState(() => downloading = false);
@@ -553,7 +582,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
                     Expanded(
                       child: Text(modelReady
                           ? 'অফলাইন অনুবাদ তৈরি'
-                          : 'অফলাইনের জন্য একবার ভাষার মডেল নামান (প্রায় ৬০ MB)'),
+                          : 'অফলাইনের জন্য একবার ভাষার মডেল নামান (প্রায় ৯০ MB)${modelStatus.isEmpty ? '' : '\n$modelStatus'}'),
                     ),
                     if (!modelReady)
                       FilledButton(
