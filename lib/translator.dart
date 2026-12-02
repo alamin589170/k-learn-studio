@@ -89,6 +89,92 @@ String _level(String ko, int level) {
   return s;
 }
 
+
+// ---------- ব্যাকরণ ইঞ্জিন: পার্টিকেল ঠিক করা ও বাক্য ভাঙা ----------
+bool _batchim(String ch) {
+  if (ch.isEmpty) return false;
+  final c = ch.codeUnitAt(0);
+  if (c < 0xAC00 || c > 0xD7A3) return false;
+  return (c - 0xAC00) % 28 != 0;
+}
+
+bool _rieul(String ch) {
+  if (ch.isEmpty) return false;
+  final c = ch.codeUnitAt(0);
+  if (c < 0xAC00 || c > 0xD7A3) return false;
+  return (c - 0xAC00) % 28 == 8; // ㄹ 받침
+}
+
+// শব্দের শেষ ধ্বনি অনুযায়ী পার্টিকেল ঠিক করে (을/를, 은/는, 이/가, 와/과, 으로/로)
+String _fixParticles(String ko) {
+  final toks = ko.split(' ');
+  final out = <String>[];
+  for (final t in toks) {
+    var w = t;
+    if (w.length >= 2) {
+      final stem = w.substring(0, w.length - 1);
+      final last = w[w.length - 1];
+      final prev = stem[stem.length - 1];
+      if (last == '를' && _batchim(prev)) w = '${stem}을';
+      if (last == '을' && !_batchim(prev)) w = '${stem}를';
+      if (last == '는' && _batchim(prev)) w = '${stem}은';
+      if (last == '은' && !_batchim(prev)) w = '${stem}는';
+      if (last == '가' && _batchim(prev)) w = '${stem}이';
+      if (last == '이' && !_batchim(prev) && stem.length > 1) w = '${stem}가';
+      if (last == '와' && _batchim(prev)) w = '${stem}과';
+      if (last == '과' && !_batchim(prev)) w = '${stem}와';
+    }
+    if (w.endsWith('으로') && w.length >= 3) {
+      final stem = w.substring(0, w.length - 2);
+      final prev = stem[stem.length - 1];
+      if (!_batchim(prev) || _rieul(prev)) w = '${stem}로';
+    } else if (w.endsWith('로') && w.length >= 2 && !w.endsWith('으로')) {
+      final stem = w.substring(0, w.length - 1);
+      final prev = stem[stem.length - 1];
+      if (_batchim(prev) && !_rieul(prev)) w = '${stem}으로';
+    }
+    out.add(w);
+  }
+  return out.join(' ');
+}
+
+// বাক্য ভাঙা: কর্তা, কর্ম, স্থান/সময়, ক্রিয়া ও পার্টিকেল
+List<String> _breakdown(String ko) {
+  final toks = ko.replaceAll(RegExp(r'[.?!]'), '').split(' ');
+  String? subj, obj, place;
+  final parts = <String>[];
+  for (final t in toks) {
+    if (t.endsWith('은') || t.endsWith('는') || t.endsWith('이') || t.endsWith('가')) {
+      subj ??= t;
+      parts.add('$t: কর্তা পার্টিকেল');
+    } else if (t.endsWith('을') || t.endsWith('를')) {
+      obj ??= t;
+      parts.add('$t: কর্ম পার্টিকেল');
+    } else if (t.endsWith('에서')) {
+      place ??= t;
+      parts.add('$t: স্থান (থেকে/তে)');
+    } else if (t.endsWith('에게') || t.endsWith('한테')) {
+      parts.add('$t: যাকে (কে)');
+    } else if (t.endsWith('에')) {
+      place ??= t;
+      parts.add('$t: স্থান/সময় (তে/য়)');
+    } else if (t.endsWith('으로') || t.endsWith('로')) {
+      parts.add('$t: দিক/উপায় (দিয়ে/দিকে)');
+    } else if (t.endsWith('와') || t.endsWith('과') || t.endsWith('하고')) {
+      parts.add('$t: সঙ্গে/এবং');
+    } else if (t.endsWith('도')) {
+      parts.add('$t: ও (also)');
+    }
+  }
+  final lines = <String>[];
+  if (subj != null) lines.add('কর্তা: $subj');
+  if (obj != null) lines.add('কর্ম: $obj');
+  if (place != null) lines.add('স্থান/সময়: $place');
+  if (toks.isNotEmpty) lines.add('ক্রিয়া: ${toks.last}');
+  lines.addAll(parts);
+  return lines;
+}
+
 class TranslatorPage extends StatefulWidget {
   const TranslatorPage({super.key});
   @override
@@ -103,6 +189,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
   int level = 0;
   String out = '';
   String pron = '';
+  List<String> breakdown = [];
   bool busy = false;
   bool listening = false;
   bool modelReady = false;
@@ -154,6 +241,18 @@ class _TranslatorPageState extends State<TranslatorPage> {
     if (text.isEmpty) return;
     setState(() => busy = true);
     String? result = _phrase(text, bnToKo);
+    // অ্যাপের নিজের অভিধানে শব্দ থাকলে সেটাই সবচেয়ে নির্ভুল
+    if (result == null && bnToKo && !text.contains(' ')) {
+      try {
+        final hits = await Db.search(text);
+        for (final w in hits) {
+          if (w.bn == text) {
+            result = w.ko;
+            break;
+          }
+        }
+      } catch (_) {}
+    }
     if (result == null) {
       try {
         final tr = OnDeviceTranslator(
@@ -188,9 +287,11 @@ class _TranslatorPageState extends State<TranslatorPage> {
       if (result == null || result.isEmpty) {
         out = 'অনুবাদ করা যায়নি, ইন্টারনেট দেখুন';
         pron = '';
+        breakdown = [];
       } else {
-        out = bnToKo ? _level(result, level) : result;
+        out = bnToKo ? _fixParticles(_level(result, level)) : result;
         pron = bnToKo ? pronBnKo(out) : pronBnKo(text);
+        breakdown = bnToKo ? _breakdown(out) : _breakdown(text);
       }
     });
   }
@@ -338,6 +439,13 @@ class _TranslatorPageState extends State<TranslatorPage> {
                           const Text('শুনুন'),
                         ],
                       ),
+                      if (breakdown.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        const Text('বাক্য ভাঙা',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        for (final l in breakdown) Text(l),
+                      ],
                     ],
                   ),
                 ),
