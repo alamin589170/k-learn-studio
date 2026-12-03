@@ -403,8 +403,20 @@ Future<_Result> _bnToKo(String input, int level) async {
         }
       }
     }
+    // ক্রিয়া না পেলে শব্দে শব্দে অভিধান অনুবাদ (অফলাইনে চলবে)
+    final gloss = <String>[...parts];
+    for (final t in tokens) {
+      if (skip.contains(t) || _pronBn.containsKey(t)) continue;
+      final rows = await Db.search(t);
+      for (final w in rows) {
+        if (w.bn == t) {
+          gloss.add(w.ko);
+          break;
+        }
+      }
+    }
     r.weak = true;
-    r.text = parts.join(' ');
+    r.text = gloss.join(' ');
     return r;
   }
   final verb = _conjugate(verbKo, level,
@@ -492,7 +504,7 @@ Future<String?> _online(String text, bool bnToKo) async {
     final pair = bnToKo ? 'bn|ko' : 'ko|bn';
     final uri = Uri.parse(
         'https://api.mymemory.translated.net/get?q=${Uri.encodeComponent(text)}&langpair=$pair');
-    final res = await http.get(uri).timeout(const Duration(seconds: 12));
+    final res = await http.get(uri).timeout(const Duration(seconds: 6));
     if (res.statusCode != 200) return null;
     final data = jsonDecode(res.body) as Map<String, dynamic>;
     final t = (data['responseData']?['translatedText'] ?? '').toString().trim();
@@ -569,7 +581,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
     } catch (_) {
       if (mounted) {
         setState(() => modelStatus =
-            'মডেল ছাড়াও অভিধান ও অনলাইন অনুবাদ চলবে।');
+            'অফলাইন অভিধান অনুবাদ চলছে।');
       }
     }
   }
@@ -614,7 +626,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
       await _checkModels();
       if (mounted && !modelReady) {
         setState(() => modelStatus =
-            'মডেল নামানো যায়নি। তবু অভিধান ও অনলাইন অনুবাদ চলবে।');
+            'অফলাইন অভিধান অনুবাদ চলছে।');
       }
     } finally {
       if (mounted) setState(() => downloading = false);
@@ -683,7 +695,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
     }
   }
 
-  Future<void> _listenOnce(bool fromBn) async {
+  Future<void> _listenOnce(bool fromBn, {bool offlineFirst = true}) async {
     final ok = await _stt.initialize(
         onStatus: (s) {
           if ((s == 'done' || s == 'notListening') && mounted) {
@@ -691,11 +703,15 @@ class _TranslatorPageState extends State<TranslatorPage> {
           }
         },
         onError: (_) {
-          if (mounted) setState(() => listening = false);
+          if (!mounted) return;
+          setState(() => listening = false);
+          // অফলাইন ভয়েস প্যাক না থাকলে সাধারণভাবে আবার চেষ্টা
+          if (offlineFirst) _listenOnce(fromBn, offlineFirst: false);
         });
     if (!ok) return;
     setState(() => listening = true);
     await _stt.listen(
+      onDevice: offlineFirst,
       localeId: fromBn ? 'bn_BD' : 'ko_KR',
       listenFor: const Duration(seconds: 30),
       pauseFor: const Duration(seconds: 4),
