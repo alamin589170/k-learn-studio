@@ -39,6 +39,9 @@ class MainActivity : FlutterActivity() {
                         startActivity(Intent.createChooser(send, "K-Learn Studio শেয়ার করুন"))
                         result.success(null)
                     }
+                    "getAbi" -> {
+                        result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a")
+                    }
                     "openVoiceSettings" -> {
                         try {
                             startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))

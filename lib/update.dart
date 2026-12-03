@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'settings.dart';
@@ -27,7 +28,23 @@ class AppUpdate {
     }
   }
 
-  static Future<String?> _latestId() async {
+  // ফোনের ধরন অনুযায়ী ছোট APK বাছাই: প্রতিটি ফোন শুধু নিজের
+  // ধরনের ফাইল নামায়, তাই ডাউনলোড ছোট থাকে, সব ফিচার থাকে।
+  static Future<String> _apkName() async {
+    try {
+      final abi = await const MethodChannel('klearn/share')
+          .invokeMethod<String>('getAbi');
+      if (abi != null && abi.contains('armeabi')) {
+        return 'K-Learn-Studio-arm32.apk';
+      }
+      if (abi != null && abi.contains('x86')) {
+        return 'K-Learn-Studio-x64.apk';
+      }
+    } catch (_) {}
+    return 'K-Learn-Studio.apk';
+  }
+
+  static Future<(String, String)?> _latest() async {
     try {
       final res = await http
           .get(Uri.parse(_api), headers: {'Accept': 'application/vnd.github+json'})
@@ -36,8 +53,18 @@ class AppUpdate {
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       final assets = (data['assets'] as List?) ?? const [];
       if (assets.isEmpty) return null;
-      final a = assets.first as Map<String, dynamic>;
-      return '${a['id']}-${a['updated_at']}';
+      final name = await _apkName();
+      Map<String, dynamic>? a;
+      for (final e in assets) {
+        final m = e as Map<String, dynamic>;
+        if (m['name'] == name) {
+          a = m;
+          break;
+        }
+      }
+      a ??= assets.first as Map<String, dynamic>;
+      final url = (a['browser_download_url'] as String?) ?? apkUrl;
+      return ('${a['id']}-${a['updated_at']}', url);
     } catch (_) {
       return null;
     }
@@ -45,7 +72,8 @@ class AppUpdate {
 
   static Future<void> check(BuildContext context,
       {bool manual = false}) async {
-    final latest = await _latestId();
+    final found = await _latest();
+    final latest = found?.$1;
     if (latest == null) {
       if (manual && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -89,7 +117,7 @@ class AppUpdate {
     await AppSettings.save('relid', latest);
     if (go == true) {
       try {
-        await launchUrl(Uri.parse(apkUrl),
+        await launchUrl(Uri.parse(found!.$2),
             mode: LaunchMode.externalApplication);
       } catch (_) {}
     }
