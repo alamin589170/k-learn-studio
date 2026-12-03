@@ -22,6 +22,9 @@ class AppSettings {
   static final ValueNotifier<int> animSecs = ValueNotifier(14);
   // ফ্ল্যাশকার্ডের রঙ: 0 সাদা, 1 ক্রিম, 2 ডার্ক, 3 বেগুনি
   static final ValueNotifier<int> cardStyle = ValueNotifier(0);
+  // ফ্ল্যাশকার্ডের স্বচ্ছতা (0.3–1.0) ও ছবির ব্লার (0–20)
+  static final ValueNotifier<double> cardOpacity = ValueNotifier(1.0);
+  static final ValueNotifier<double> cardBlur = ValueNotifier(0.0);
   // নিজের ডার্ক ওয়ালপেপার ছবির পথ (খালি মানে থিমের গ্রেডিয়েন্ট)
   static final ValueNotifier<String> bgImage = ValueNotifier('');
   // ভাসমান অনুবাদক বোতামের জায়গা (স্ক্রিনের অনুপাতে)
@@ -69,7 +72,11 @@ class AppSettings {
     final s = int.tryParse(m['animsecs'] ?? '') ?? 14;
     animSecs.value = speeds.contains(s) ? s : 14;
     final cs = int.tryParse(m['cardstyle'] ?? '') ?? 0;
-    cardStyle.value = (cs >= 0 && cs <= 5) ? cs : 0;
+    cardStyle.value = (cs >= 0 && cs <= 9) ? cs : 0;
+    cardOpacity.value =
+        (double.tryParse(m['cardop'] ?? '') ?? 1.0).clamp(0.3, 1.0);
+    cardBlur.value =
+        (double.tryParse(m['cardblur'] ?? '') ?? 0.0).clamp(0.0, 20.0);
     bgImage.value = m['bgimg'] ?? '';
     fabX.value = double.tryParse(m['fabx'] ?? '') ?? 0.86;
     fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;

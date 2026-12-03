@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'images.dart';
@@ -187,6 +188,34 @@ class _FlipCardState extends State<FlipCard>
           sub: const Color(0xFFD9D2FF),
           line: const Color(0xFF6B54D6)
         );
+      case 6: // Emerald Night
+        return (
+          grad: const [Color(0xFF022C22), Color(0xFF059669)],
+          ink: Colors.white,
+          sub: const Color(0xFFA7F3D0),
+          line: const Color(0xFF047857)
+        );
+      case 7: // Sunset
+        return (
+          grad: const [Color(0xFF7C2D12), Color(0xFFF97316), Color(0xFFFACC15)],
+          ink: Colors.white,
+          sub: const Color(0xFFFFEDD5),
+          line: const Color(0xFFEA580C)
+        );
+      case 8: // Ocean Teal
+        return (
+          grad: const [Color(0xFF082F49), Color(0xFF0EA5E9), Color(0xFF2DD4BF)],
+          ink: Colors.white,
+          sub: const Color(0xFFCFFAFE),
+          line: const Color(0xFF0891B2)
+        );
+      case 9: // Rose
+        return (
+          grad: const [Color(0xFF4C0519), Color(0xFFE11D48), Color(0xFFF9A8D4)],
+          ink: Colors.white,
+          sub: const Color(0xFFFFE4E6),
+          line: const Color(0xFFBE123C)
+        );
       default: // স্যাম্পল সাদা
         return (
           grad: const [Colors.white, Color(0xFFFFF7ED)],
@@ -201,7 +230,7 @@ class _FlipCardState extends State<FlipCard>
     final pal = _pal(st);
     return BoxDecoration(
       borderRadius: BorderRadius.circular(28),
-      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: pal.grad),
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: pal.grad.map((c) => c.withOpacity(AppSettings.cardOpacity.value)).toList()),
       border: Border.all(color: pal.line, width: 1),
       boxShadow: [
         BoxShadow(
@@ -217,10 +246,10 @@ class _FlipCardState extends State<FlipCard>
   }
 
   Widget _styleDots(int st) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      alignment: WrapAlignment.center,
       children: [
-        for (var i = 0; i < 6; i++)
+        for (var i = 0; i < 10; i++)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
             child: InkWell(
@@ -245,6 +274,83 @@ class _FlipCardState extends State<FlipCard>
             ),
           ),
       ],
+    );
+  }
+
+  void _customize() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('কার্ডের রঙ ও থিম',
+                    style:
+                        TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (var i = 0; i < 10; i++)
+                      InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () {
+                          AppSettings.cardStyle.value = i;
+                          AppSettings.save('cardstyle', '$i');
+                          setSheet(() {});
+                        },
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(colors: _pal(i).grad),
+                            border: Border.all(
+                                color: AppSettings.cardStyle.value == i
+                                    ? const Color(0xFFFFB020)
+                                    : Colors.black26,
+                                width:
+                                    AppSettings.cardStyle.value == i ? 3 : 1),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                    'স্বচ্ছতা: ${(AppSettings.cardOpacity.value * 100).round()}%'),
+                Slider(
+                  value: AppSettings.cardOpacity.value,
+                  min: 0.3,
+                  max: 1.0,
+                  onChanged: (v) {
+                    AppSettings.cardOpacity.value = v;
+                    setSheet(() {});
+                  },
+                  onChangeEnd: (v) => AppSettings.save('cardop', '$v'),
+                ),
+                Text('ছবির ব্লার: ${AppSettings.cardBlur.value.round()}'),
+                Slider(
+                  value: AppSettings.cardBlur.value,
+                  min: 0,
+                  max: 20,
+                  divisions: 20,
+                  onChanged: (v) {
+                    AppSettings.cardBlur.value = v;
+                    setSheet(() {});
+                  },
+                  onChangeEnd: (v) => AppSettings.save('cardblur', '$v'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -274,12 +380,26 @@ class _FlipCardState extends State<FlipCard>
                 flex: 2,
                 child: hasImg
                     ? SizedBox.expand(
-                        child: Image.file(
-                          File(path!),
-                          fit: BoxFit.cover,
-                          filterQuality: FilterQuality.high,
-                          errorBuilder: (ctx, e, s) => const SizedBox(),
-                        ),
+                        child: AppSettings.cardBlur.value > 0
+                            ? ImageFiltered(
+                                imageFilter: ui.ImageFilter.blur(
+                                    sigmaX: AppSettings.cardBlur.value,
+                                    sigmaY: AppSettings.cardBlur.value),
+                                child: Image.file(
+                                  File(path!),
+                                  fit: BoxFit.cover,
+                                  filterQuality: FilterQuality.high,
+                                  errorBuilder: (ctx, e, s) =>
+                                      const SizedBox(),
+                                ),
+                              )
+                            : Image.file(
+                                File(path!),
+                                fit: BoxFit.cover,
+                                filterQuality: FilterQuality.high,
+                                errorBuilder: (ctx, e, s) =>
+                                    const SizedBox(),
+                              ),
                       )
                     : busy
                         ? const Center(child: CircularProgressIndicator())
@@ -338,6 +458,14 @@ class _FlipCardState extends State<FlipCard>
             ],
           ),
           photoButton,
+          Positioned(
+            top: 8,
+            left: 8,
+            child: IconButton.filled(
+              icon: const Icon(Icons.palette_outlined),
+              onPressed: _customize,
+            ),
+          ),
         ],
       ),
     );
@@ -422,9 +550,13 @@ class _FlipCardState extends State<FlipCard>
     return GestureDetector(
       onTap: flip,
       child: RepaintBoundary(
-          child: ValueListenableBuilder<int>(
-        valueListenable: AppSettings.cardStyle,
-        builder: (context, st, _) => AnimatedBuilder(
+          child: AnimatedBuilder(
+        animation: Listenable.merge([
+          AppSettings.cardStyle,
+          AppSettings.cardOpacity,
+          AppSettings.cardBlur,
+        ]),
+        builder: (context, _) => AnimatedBuilder(
         animation: c,
         builder: (context, _) {
           final t = Curves.easeInOut.transform(c.value);
