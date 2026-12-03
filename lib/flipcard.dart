@@ -152,105 +152,107 @@ class _FlipCardState extends State<FlipCard>
 
   // কার্ডের গ্রেডিয়েন্ট রঙের ধরন অনুযায়ী রঙ
   static const _palNames = [
-    'Pearl Ivory',
-    'Midnight Sapphire',
-    'Royal Violet',
-    'Emerald Luxe',
-    'Rose Gold',
-    'Ocean Deep',
-    'Sunset Amber',
-    'Charcoal Gold',
-    'Aurora Night',
-    'Crimson Noir',
-    'Sky Pearl',
-    'Mint Cream',
+    'Pearl White',
+    'Soft Sky',
+    'Peach Cream',
+    'Lavender Mist',
+    'Mint Fresh',
+    'Butter Cream',
+    'Rose Milk',
+    'Aqua Calm',
+    'Sage Green',
+    'Coral Blush',
+    'Lilac Dream',
+    'Sand Beige',
   ];
 
   ({List<Color> grad, Color ink, Color sub, Color line}) _pal(int st) {
+    const ink = Color(0xFF263238);
+    const sub = Color(0xFF64748B);
     switch (st) {
       case 1:
         return (
-          grad: const [Color(0xFF0B1226), Color(0xFF1D4ED8), Color(0xFF38BDF8)],
-          ink: Colors.white,
-          sub: const Color(0xFFBFDBFE),
-          line: const Color(0xFF3B82F6)
+          grad: const [Color(0xFFEAF6FF), Color(0xFFCDEBFF)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFFA9D6F5)
         );
       case 2:
         return (
-          grad: const [Color(0xFF2E1065), Color(0xFF7C3AED), Color(0xFFC084FC)],
-          ink: Colors.white,
-          sub: const Color(0xFFE9D5FF),
-          line: const Color(0xFFA855F7)
+          grad: const [Color(0xFFFFF1E6), Color(0xFFFFD9C2)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFFF4B183)
         );
       case 3:
         return (
-          grad: const [Color(0xFF022C22), Color(0xFF047857), Color(0xFF34D399)],
-          ink: Colors.white,
-          sub: const Color(0xFFA7F3D0),
-          line: const Color(0xFF10B981)
+          grad: const [Color(0xFFF1EAFE), Color(0xFFDCCBFF)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFFBFA7F2)
         );
       case 4:
         return (
-          grad: const [Color(0xFF3B0A1E), Color(0xFF9D174D), Color(0xFFF9A8D4)],
-          ink: Colors.white,
-          sub: const Color(0xFFFCE7F3),
-          line: const Color(0xFFEC4899)
+          grad: const [Color(0xFFEAFBF3), Color(0xFFC8F2DC)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFF93DDBB)
         );
       case 5:
         return (
-          grad: const [Color(0xFF082F49), Color(0xFF0369A1), Color(0xFF22D3EE)],
-          ink: Colors.white,
-          sub: const Color(0xFFCFFAFE),
-          line: const Color(0xFF0EA5E9)
+          grad: const [Color(0xFFFFF8DC), Color(0xFFFFE9A8)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFFF2D06B)
         );
       case 6:
         return (
-          grad: const [Color(0xFF431407), Color(0xFFEA580C), Color(0xFFFBBF24)],
-          ink: Colors.white,
-          sub: const Color(0xFFFFEDD5),
-          line: const Color(0xFFF59E0B)
+          grad: const [Color(0xFFFFF0F5), Color(0xFFFFD6E7)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFFF2A7C3)
         );
       case 7:
         return (
-          grad: const [Color(0xFF111111), Color(0xFF3F3F46), Color(0xFFD4AF37)],
-          ink: Colors.white,
-          sub: const Color(0xFFFDE68A),
-          line: const Color(0xFFD4AF37)
+          grad: const [Color(0xFFE6FBFF), Color(0xFFBDEFF5)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFF8AD6E3)
         );
       case 8:
         return (
-          grad: const [Color(0xFF0F2027), Color(0xFF2C5364), Color(0xFFA855F7)],
-          ink: Colors.white,
-          sub: const Color(0xFFE0E7FF),
-          line: const Color(0xFF6366F1)
+          grad: const [Color(0xFFEEF7EE), Color(0xFFD3EAD2)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFFA8CBA4)
         );
       case 9:
         return (
-          grad: const [Color(0xFF1A0505), Color(0xFF991B1B), Color(0xFFEF4444)],
-          ink: Colors.white,
-          sub: const Color(0xFFFECACA),
-          line: const Color(0xFFDC2626)
+          grad: const [Color(0xFFFFF0EA), Color(0xFFFFD2C4)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFFF3A68F)
         );
       case 10:
         return (
-          grad: const [Color(0xFFEFF6FF), Color(0xFFBFDBFE), Color(0xFF93C5FD)],
-          ink: const Color(0xFF1E3A8A),
-          sub: const Color(0xFF475569),
-          line: const Color(0xFF60A5FA)
+          grad: const [Color(0xFFF6EEFF), Color(0xFFE3D4FF)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFFC4A6F5)
         );
       case 11:
         return (
-          grad: const [Color(0xFFECFDF5), Color(0xFFA7F3D0), Color(0xFF6EE7B7)],
-          ink: const Color(0xFF064E3B),
-          sub: const Color(0xFF475569),
-          line: const Color(0xFF34D399)
+          grad: const [Color(0xFFFAF3E8), Color(0xFFEFE0C8)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFFD8BE96)
         );
       default:
         return (
-          grad: const [Colors.white, Color(0xFFF5EFE6)],
-          ink: const Color(0xFF1A1A2E),
-          sub: const Color(0xFF6B7280),
-          line: const Color(0xFFE7DCC8)
+          grad: const [Colors.white, Color(0xFFF7F3EC)],
+          ink: ink,
+          sub: sub,
+          line: const Color(0xFFE8DFD2)
         );
     }
   }
@@ -274,12 +276,12 @@ class _FlipCardState extends State<FlipCard>
       border: Border.all(color: pal.line, width: 1),
       boxShadow: [
         BoxShadow(
-            color: Colors.black.withOpacity(0.38),
-            blurRadius: 32,
+            color: Colors.black.withOpacity(0.16),
+            blurRadius: 24,
             offset: const Offset(0, 18)),
         BoxShadow(
-            color: Colors.black.withOpacity(0.18),
-            blurRadius: 8,
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 6,
             offset: const Offset(0, 4)),
       ],
     );
