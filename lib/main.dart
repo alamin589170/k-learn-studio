@@ -13,6 +13,7 @@ import 'hub.dart';
 import 'library.dart';
 import 'quiz.dart';
 import 'settings.dart';
+import 'update.dart';
 import 'style.dart';
 import 'report.dart';
 import 'sync.dart';
@@ -38,6 +39,10 @@ class _KLearnAppState extends State<KLearnApp> {
     AppSettings.load().catchError((_) {});
     Catalog.autoOnce();
     SyncService.autoOnce();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _navKey.currentContext;
+      if (ctx != null) AppUpdate.check(ctx);
+    });
   }
 
   @override
@@ -425,6 +430,12 @@ class _ShellState extends State<Shell> {
               sectionTitle('APP'),
               item(Icons.settings, 'সেটিংস',
                   () => openPage(ctx, const SettingsPage())),
+              item(Icons.system_update_alt, 'অ্যাপ আপডেট পরীক্ষা', () {
+                key.currentState?.closeDrawer();
+                Future<void>.delayed(const Duration(milliseconds: 220), () {
+                  if (mounted) AppUpdate.check(context, manual: true);
+                });
+              }),
               item(Icons.flag_outlined, 'ভুল জানান / মতামত',
                   () {
                     key.currentState?.closeDrawer();
