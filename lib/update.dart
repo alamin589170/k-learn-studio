@@ -13,7 +13,7 @@ import 'vocab.dart';
 class AppUpdate {
   // প্রতিটি নতুন বিল্ডে এই ট্যাগ বদলাতে হবে, যাতে হাতে ইনস্টল করা
   // সংস্করণ নিজেকেই আবার আপডেট বলে না দেখায়।
-  static const _buildTag = 'b223';
+  static const _buildTag = 'b224';
   static DateTime? _lastAutoCheck;
   static const _api =
       'https://api.github.com/repos/alamin589170/k-learn-studio/releases/tags/latest';
@@ -145,7 +145,40 @@ class AppUpdate {
       ),
     );
     if (go == true && context.mounted) {
-      await _downloadInBackground(context, found!.$2, latest);
+      var canInstall = true;
+      try {
+        canInstall = await const MethodChannel('klearn/share')
+                .invokeMethod<bool>('canInstall') ??
+            true;
+      } catch (_) {}
+      if (!canInstall && context.mounted) {
+        final open = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('ইনস্টলের অনুমতি দিন'),
+            content: const Text(
+                'আপডেট ইনস্টল করতে Android-এর অনুমতি লাগবে। পরের পেজে K-Learn Studio-র জন্য অনুমতি চালু করে ফিরে আসুন, তারপর আবার "আপডেট" চাপুন।'),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('পরে')),
+              FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('অনুমতি দিন')),
+            ],
+          ),
+        );
+        if (open == true) {
+          try {
+            await const MethodChannel('klearn/share')
+                .invokeMethod('openInstallSettings');
+          } catch (_) {}
+        }
+        return;
+      }
+      if (context.mounted) {
+        await _downloadInBackground(context, found!.$2, latest);
+      }
     }
   }
 
@@ -235,6 +268,10 @@ class AppUpdate {
           .invokeMethod<String>('installApk', {'path': file.path});
       if (r == 'ok') {
         await AppSettings.save('relid', latestId);
+      } else if (r == 'error' && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'ইনস্টল শুরু হয়নি। সাইড মেনু থেকে আবার "আপডেট" চাপুন')));
       } else if (r == 'needPermission' && context.mounted) {
         final open = await showDialog<bool>(
           context: context,

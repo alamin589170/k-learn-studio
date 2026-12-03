@@ -54,6 +54,12 @@ class MainActivity : FlutterActivity() {
                         }
                         result.success(null)
                     }
+                    "canInstall" -> {
+                        result.success(
+                            Build.VERSION.SDK_INT < 26 ||
+                                packageManager.canRequestPackageInstalls()
+                        )
+                    }
                     "installApk" -> {
                         val path = call.argument<String>("path") ?: ""
                         try {

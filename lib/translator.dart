@@ -834,7 +834,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
       status = 'শোনা হচ্ছে…';
     });
     _listenTimeout?.cancel();
-    _listenTimeout = Timer(const Duration(seconds: 35), () {
+    _listenTimeout = Timer(const Duration(seconds: 25), () {
       if (seq != _listenSeq || !mounted) return;
       _stt.stop();
       setState(() {
@@ -845,7 +845,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
     await _stt.listen(
       onDevice: offlineFirst,
       localeId: locale,
-      listenFor: const Duration(seconds: 30),
+      listenFor: const Duration(seconds: 20),
       pauseFor: const Duration(seconds: 3),
       partialResults: true,
       onResult: (res) async {
@@ -1362,6 +1362,21 @@ class _TranslatorPageState extends State<TranslatorPage> {
         const SizedBox(height: 12),
         _resultCard(),
       ],
+      const SizedBox(height: 12),
+      SizedBox(
+        width: double.infinity,
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFFD93025),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28)),
+          ),
+          icon: Icon(Icons.pause),
+          label: Text('Stop'),
+          onPressed: _stopLive,
+        ),
+      ),
       if (history.isNotEmpty) ...[
         const SizedBox(height: 16),
         Text('কথোপকথন',
@@ -1389,21 +1404,6 @@ class _TranslatorPageState extends State<TranslatorPage> {
             ),
           ),
       ],
-      const SizedBox(height: 12),
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFFD93025),
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28)),
-          ),
-          icon: Icon(Icons.pause),
-          label: Text('Stop'),
-          onPressed: _stopLive,
-        ),
-      ),
     ];
   }
 
@@ -1603,6 +1603,11 @@ class _TranslatorPageState extends State<TranslatorPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (tab == 1 && lastSrc.isNotEmpty) ...[
+            Text(lastSrc,
+                style: TextStyle(fontSize: 15, color: _soft)),
+            const SizedBox(height: 6),
+          ],
           Text(result,
               style: TextStyle(
                   fontSize: textSize,
