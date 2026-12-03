@@ -47,6 +47,8 @@ const Map<String, String> _phrasesBnKo = {
   'আমি কাজ করছি': '저는 일하고 있어요',
   'আমি স্কুলে যাই': '저는 학교에 가요',
   'আমি বাড়ি যাচ্ছি': '저는 집에 가고 있어요',
+  'বাড়িতে যেতে চাই': '집에 가고 싶어요',
+  'আমি বাড়িতে যেতে চাই': '저는 집에 가고 싶어요',
   'আপনি কেমন আছেন': '잘 지내세요?',
   'আমি এখন কাজে যাচ্ছি': '저는 지금 일하러 가요',
   'আমি কাল কাজে যাব': '저는 내일 일하러 가요',
@@ -230,8 +232,26 @@ const _bnVerbSpecial = {
   'শুন': 'শোনা', 'কিন': 'কেনা', 'হ': 'হওয়া', 'থাক': 'থাকা',
 };
 
+const _bnInfMap = {
+  'যেতে': 'যাওয়া', 'খেতে': 'খাওয়া', 'পড়তে': 'পড়া', 'করতে': 'করা',
+  'দেখতে': 'দেখা', 'আসতে': 'আসা', 'থাকতে': 'থাকা', 'হতে': 'হওয়া',
+  'দিতে': 'দেওয়া', 'নিতে': 'নেওয়া', 'জানতে': 'জানা', 'বুঝতে': 'বোঝা',
+  'শিখতে': 'শেখা', 'কিনতে': 'কেনা', 'লিখতে': 'লেখা', 'শুনতে': 'শোনা',
+  'ঘুমাতে': 'ঘুমানো', 'খেলতে': 'খেলা', 'বলতে': 'বলা', 'চাইতে': 'চাওয়া',
+  'পেতে': 'পাওয়া', 'বসতে': 'বসা', 'উঠতে': 'ওঠা', 'দাঁড়াতে': 'দাঁড়ানো',
+  'হাঁটতে': 'হাঁটা', 'দৌড়াতে': 'দৌড়ানো', 'গাইতে': 'গাওয়া',
+  'থামতে': 'থামা', 'হাসতে': 'হাসা', 'কাঁদতে': 'কাঁদা', 'ধরতে': 'ধরা',
+  'ছাড়তে': 'ছাড়া', 'রাখতে': 'রাখা', 'নামতে': 'নামা', 'ঢুকতে': 'ঢোকা',
+  'বানাতে': 'বানানো', 'চালাতে': 'চালানো', 'পড়াতে': 'পড়ানো',
+  'শেখাতে': 'শেখানো', 'রাঁধতে': 'রান্না করা', 'কিনতে': 'কেনা',
+  'বেচতে': 'বেচা', 'দৌড়তে': 'দৌড়ানো', 'ফিরতে': 'ফেরা',
+  'মরতে': 'মরা', 'বাঁচতে': 'বাঁচা', 'তুলতে': 'তোলা',
+};
+
 List<String> _bnVerbCandidates(String t) {
   final out = <String>{t};
+  final inf = _bnInfMap[t];
+  if (inf != null) out.add(inf);
   for (final e in _bnEndings) {
     if (t.endsWith(e) && t.length > e.length) {
       final s = t.substring(0, t.length - e.length);
@@ -504,9 +524,106 @@ Future<_Result> _bnToKo(String input, int level) async {
   return r;
 }
 
+// ── কোরিয়ান → বাংলা: স্বাভাবিক বাক্য গঠন ──
+// person: 0 আমি, 1 আপনি, 2 সে, 3 আমরা, 4 তুমি
+String _bnStemOf(String bn) {
+  const special = {
+    'যাওয়া': 'যা', 'খাওয়া': 'খা', 'আসা': 'আস', 'হওয়া': 'হ',
+    'দেওয়া': 'দি', 'নেওয়া': 'নি', 'বোঝা': 'বুঝ', 'শেখা': 'শিখ',
+    'কেনা': 'কিন', 'লেখা': 'লিখ', 'শোনা': 'শুন', 'চাওয়া': 'চা',
+    'পাওয়া': 'পা', 'ওঠা': 'উঠ', 'ফেরা': 'ফির', 'তোলা': 'তুল',
+    'ঢোকা': 'ঢুক', 'ঘুমানো': 'ঘুমা', 'দাঁড়ানো': 'দাঁড়া',
+    'দৌড়ানো': 'দৌড়া', 'গাওয়া': 'গা', 'বানানো': 'বানা',
+    'চালানো': 'চালা', 'পড়ানো': 'পড়া', 'শেখানো': 'শেখা',
+  };
+  final sp = special[bn];
+  if (sp != null) return sp;
+  var b = bn;
+  if (b.endsWith('ওয়া')) b = b.substring(0, b.length - 3);
+  else if (b.endsWith('য়া')) b = b.substring(0, b.length - 2);
+  else if (b.endsWith('ানো')) b = b.substring(0, b.length - 2);
+  else if (b.endsWith('া')) b = b.substring(0, b.length - 1);
+  return b;
+}
+
+bool _bnAStem(String st) => st.endsWith('া') || st == 'হ';
+
+String _bnPres(String bn, int person) {
+  final st = _bnStemOf(bn);
+  if (_bnAStem(st)) {
+    return switch (person) { 1 => '$stন', 2 => '$stয়', 4 => '$stও', _ => '$stই' };
+  }
+  return switch (person) { 1 => '$stএন', 2 => '$stএ', 4 => '$stও', _ => '$stি' };
+}
+
+String _bnPast(String bn, int person) {
+  const special = {'যাওয়া': 'গে', 'আসা': 'এ', 'খাওয়া': 'খে', 'হওয়া': 'হ'};
+  final st = special[bn] ?? _bnStemOf(bn);
+  final base = _bnAStem(st) || st == 'গে' || st == 'এ' ? '${st}ল' : '$stল';
+  return switch (person) { 1 => '$baseেন', 2 => '$baseো', 4 => '$baseে', _ => '$baseাম' };
+}
+
+String _bnProg(String bn, int person) {
+  final st = _bnStemOf(bn);
+  final base = _bnAStem(st) ? '$stচ্ছ' : '$stছ';
+  return switch (person) { 1 => '$baseেন', 2 => '$baseে', 4 => '$baseো', _ => '$baseি' };
+}
+
+String _bnFut(String bn, int person) {
+  final st = _bnStemOf(bn);
+  final base = st == 'হ' ? 'হ' : st;
+  return switch (person) { 1 => '$baseবেন', 2 => '$baseবে', 4 => '$baseবে', _ => '$baseব' };
+}
+
+String _bnInf(String bn) {
+  for (final e in _bnInfMap.entries) {
+    if (e.value == bn) return e.key;
+  }
+  final st = _bnStemOf(bn);
+  return _bnAStem(st) ? '$stতে' : '$stতে';
+}
+
+String _bnLoc(String noun) {
+  if (noun.endsWith('ি') || noun.endsWith('ী')) return '$nounতে';
+  if (noun.endsWith('া')) return '$nounয়';
+  return '$nounএ';
+}
+
+String? _koStemDict(String stem) {
+  const special = {
+    '들': '듣다', '도와': '돕다', '몰라': '모르다', '걸어': '걷다',
+    '지어': '짓다', '나아': '낫다', '빨라': '빠르다', '불러': '부르다',
+    '골라': '고르다', '눌러': '누르다', '올라': '오르다', '내려': '내리다',
+    '갔': '가다', '왔': '오다', '했': '하다', '봤': '보다', '잤': '자다',
+    '샀': '사다', '썼': '쓰다', '탔': '타다', '마셨': '마시다',
+    '가': '가다', '오': '오다', '보': '보다', '하': '하다', '자': '자다',
+    '사': '사다', '타': '타다', '마셔': '마시다', '배워': '배우다',
+    '들어': '듣다', '써': '쓰다', '공부해': '공부하다', '공부했': '공부하다',
+    '일해': '일하다', '일했': '일하다', '운동해': '운동하다',
+  };
+  if (special.containsKey(stem)) return special[stem];
+  if (stem.endsWith('했')) return '${stem.substring(0, stem.length - 1)}하다';
+  if (stem.endsWith('해')) return '${stem.substring(0, stem.length - 1)}하다';
+  if (stem.endsWith('었')) return '${stem.substring(0, stem.length - 1)}다';
+  if (stem.endsWith('았')) return '${stem.substring(0, stem.length - 1)}다';
+  if (stem.endsWith('였')) return '${stem.substring(0, stem.length - 1)}다';
+  return '$stem다';
+}
+
+Future<String?> _bnOfKoVerb(String stem) async {
+  final dict = _koStemDict(stem);
+  if (dict == null) return null;
+  final rows = await Db.search(dict);
+  for (final w in rows) {
+    if (w.ko == dict) return w.bn.split(',').first.split('(').first.trim();
+  }
+  return await _findBn(dict);
+}
+
 Future<_Result> _koToBn(String input) async {
   final r = _Result();
-  final clean = input.trim().replaceAll(RegExp(r'[.!]+$'), '');
+  final question = input.contains('?');
+  final clean = input.trim().replaceAll(RegExp(r'[.?!]+$'), '');
   for (final e in _phrasesBnKo.entries) {
     if (e.value.replaceAll('?', '') == clean.replaceAll('?', '')) {
       r.text = e.key;
@@ -519,43 +636,262 @@ Future<_Result> _koToBn(String input) async {
     '은', '는', '이', '가', '을', '를', '에', '로', '와', '과', '도',
     '만', '의',
   ];
-  final tokens = clean.split(RegExp(r'\s+')).where((t) => t.isNotEmpty);
-  final out = <String>[];
-  for (var t in tokens) {
-    t = t.replaceAll('?', '');
-    final pron = _pronKo[t];
-    if (pron != null) {
-      out.add(pron);
-      continue;
+  final tokens = clean
+      .split(RegExp(r'\s+'))
+      .map((t) => t.replaceAll('?', ''))
+      .where((t) => t.isNotEmpty)
+      .toList();
+  if (tokens.isEmpty) return r;
+
+  // subject / person
+  var person = question ? 1 : 0;
+  String? subjectBn;
+  var startIdx = 0;
+  const subjMap = {
+    '저는': (0, 'আমি'), '제가': (0, 'আমি'), '나는': (0, 'আমি'),
+    '내가': (0, 'আমি'), '당신은': (1, 'আপনি'), '당신이': (1, 'আপনি'),
+    '그는': (2, 'সে'), '그녀는': (2, 'সে'), '우리는': (3, 'আমরা'),
+    '너는': (4, 'তুমি'), '네가': (4, 'তুমি'),
+  };
+  if (subjMap.containsKey(tokens.first)) {
+    person = subjMap[tokens.first]!.$1;
+    subjectBn = subjMap[tokens.first]!.$2;
+    startIdx = 1;
+  }
+
+  // detect final predicate pattern
+  final last = tokens.last;
+  final joined = tokens.join(' ');
+  String? verbStem;
+  var pattern = 'present';
+  var neg = false;
+  var endIdx = tokens.length; // tokens before predicate are complements
+
+  String stripEnd(String t, List<String> ends) {
+    for (final e in ends) {
+      if (t.endsWith(e) && t.length > e.length) {
+        return t.substring(0, t.length - e.length);
+      }
     }
-    var bn = await _findBn(t);
-    if (bn == null) {
-      for (final p in particles) {
-        if (t.endsWith(p) && t.length > p.length) {
-          bn = await _findBn(t.substring(0, t.length - p.length));
-          if (bn != null) break;
+    return t;
+  }
+
+  if (joined.contains('고 싶') || last.startsWith('싶')) {
+    pattern = 'desire';
+    final i = tokens.indexWhere((t) => t.endsWith('고'));
+    if (i >= 0) {
+      verbStem = tokens[i].substring(0, tokens[i].length - 1);
+      endIdx = i;
+    }
+    if (joined.contains('싶지 않')) neg = true;
+  } else if (joined.contains('고 있')) {
+    pattern = 'progressive';
+    final i = tokens.indexWhere((t) => t.endsWith('고'));
+    if (i >= 0) {
+      verbStem = tokens[i].substring(0, tokens[i].length - 1);
+      endIdx = i;
+    }
+  } else if (joined.contains('수 있') || joined.contains('수 없')) {
+    pattern = 'ability';
+    neg = joined.contains('수 없');
+    final i = tokens.indexWhere((t) => t == '수');
+    if (i > 0) {
+      verbStem = stripEnd(tokens[i - 1], ['을', 'ㄹ']);
+      if (verbStem.endsWith('ㄹ')) {
+        verbStem = verbStem.substring(0, verbStem.length - 1);
+      }
+      // remove ㄹ batchim: 갈 -> 가
+      if (verbStem.isNotEmpty) {
+        final code = verbStem.codeUnitAt(verbStem.length - 1);
+        if (code >= 0xAC00 && (code - 0xAC00) % 28 == 8) {
+          verbStem =
+              '${verbStem.substring(0, verbStem.length - 1)}${String.fromCharCode(code - 8)}';
+        }
+      }
+      endIdx = i - 1;
+    }
+  } else if (joined.contains('거예요') ||
+      joined.contains('겁니다') ||
+      joined.contains('거야')) {
+    pattern = 'future';
+    final i = tokens.indexWhere(
+        (t) => t.endsWith('거예요') || t.endsWith('겁니다') || t.endsWith('거야'));
+    if (i > 0) {
+      verbStem = tokens[i - 1];
+      if (verbStem.isNotEmpty) {
+        final code = verbStem.codeUnitAt(verbStem.length - 1);
+        if (code >= 0xAC00 && (code - 0xAC00) % 28 == 8) {
+          verbStem =
+              '${verbStem.substring(0, verbStem.length - 1)}${String.fromCharCode(code - 8)}';
+        }
+      }
+      endIdx = i - 1;
+    }
+  } else if (last.endsWith('야 해요') ||
+      last.endsWith('야합니다') ||
+      last.endsWith('야 해') ||
+      joined.contains('야 해요') ||
+      joined.contains('야합니다')) {
+    pattern = 'obligation';
+    final i = tokens.indexWhere((t) => t.endsWith('야'));
+    if (i >= 0) {
+      verbStem = stripEnd(tokens[i], ['아야', '어야', '여야', '야']);
+      endIdx = i;
+    }
+  } else if (joined.contains('지 않')) {
+    pattern = 'present';
+    neg = true;
+    final i = tokens.indexWhere((t) => t.endsWith('지'));
+    if (i >= 0) {
+      verbStem = tokens[i].substring(0, tokens[i].length - 1);
+      endIdx = i;
+    }
+  } else if (last.endsWith('았어요') ||
+      last.endsWith('었어요') ||
+      last.endsWith('였어요') ||
+      last.endsWith('았습니다') ||
+      last.endsWith('었습니다') ||
+      last.endsWith('였') ||
+      last.endsWith('았어') ||
+      last.endsWith('었어') ||
+      last.endsWith('였어') ||
+      last.endsWith('았다') ||
+      last.endsWith('었다') ||
+      last.endsWith('였다')) {
+    pattern = 'past';
+    verbStem = stripEnd(last,
+        ['았어요', '었어요', '였어요', '았습니다', '었습니다', '았어', '었어', '였어', '았다', '었다', '였다', '았', '었', '였']);
+    endIdx = tokens.length - 1;
+  } else if (last == '있어요' || last == '있습니다' || last == '있어' ||
+      last == '없어요' || last == '없습니다' || last == '없어') {
+    pattern = 'existence';
+    neg = last.startsWith('없');
+    endIdx = tokens.length - 1;
+  } else if (last.endsWith('이에요') ||
+      last.endsWith('예요') ||
+      last.endsWith('입니다') ||
+      last.endsWith('이다')) {
+    pattern = 'copula';
+    verbStem = stripEnd(last, ['이에요', '예요', '입니다', '이다']);
+    endIdx = tokens.length - 1;
+  } else {
+    // present / plain
+    var stem = stripEnd(last, ['습니다', 'ㅂ니다', '어요', '아요', '여요', '요', '어', '아', '다']);
+    if (stem == last && last.length > 1) stem = last;
+    verbStem = stem;
+    endIdx = tokens.length - 1;
+    if (tokens.length >= 2 && tokens[tokens.length - 2] == '안') {
+      neg = true;
+      endIdx = tokens.length - 2;
+    }
+    if (tokens.length >= 2 && tokens[tokens.length - 2] == '못') {
+      pattern = 'ability';
+      neg = true;
+      endIdx = tokens.length - 2;
+    }
+  }
+
+  // complements: nouns with particles -> natural Bengali
+  final parts = <String>[];
+  if (subjectBn != null) parts.add(subjectBn);
+  for (var i = startIdx; i < endIdx; i++) {
+    var t = tokens[i];
+    if (t == '안' || t == '못') continue;
+    String? particle;
+    var base = t;
+    for (final p in particles) {
+      if (t.endsWith(p) && t.length > p.length) {
+        final cand = t.substring(0, t.length - p.length);
+        if (await _findBn(cand) != null || _pronKo.containsKey(cand)) {
+          particle = p;
+          base = cand;
+          break;
         }
       }
     }
+    var bn = _pronKo[base] ?? await _findBn(base);
     if (bn == null) {
-      final cands = <String>{
-        if (t.endsWith('요')) t.substring(0, t.length - 1),
-        if (t.endsWith('습니다')) '${t.substring(0, t.length - 3)}다',
-        if (t.endsWith('ㅂ니다')) t,
-      };
-      for (final c in cands) {
-        bn = await _findBn(c) ?? await _findBn('${_stem(c)}다');
-        if (bn != null) break;
-      }
-    }
-    if (bn != null) {
-      out.add(bn);
-    } else {
       r.weak = true;
-      out.add(t);
+      parts.add(t);
+      continue;
+    }
+    bn = bn.split(',').first.split('(').first.trim();
+    switch (particle) {
+      case '에':
+        parts.add(_bnLoc(bn));
+      case '에서':
+        parts.add('$bn থেকে');
+      case '에게':
+      case '한테':
+        parts.add('$bnকে');
+      case '으로':
+      case '로':
+        parts.add('$bn দিকে');
+      case '부터':
+        parts.add('$bn থেকে');
+      case '까지':
+        parts.add('$bn পর্যন্ত');
+      case '보다':
+        parts.add('$bn চেয়ে');
+      case '와':
+      case '과':
+        parts.add('$bn সঙ্গে');
+      case '도':
+        parts.add('$bnও');
+      case '만':
+        parts.add('শুধু $bn');
+      default:
+        parts.add(bn);
     }
   }
-  r.text = out.join(' ') + (input.contains('?') ? '?' : '');
+
+  // predicate
+  String? pred;
+  if (pattern == 'existence') {
+    pred = neg ? 'নেই' : 'আছে';
+  } else if (pattern == 'copula' && verbStem != null) {
+    final bn = await _findBn(verbStem);
+    if (bn != null) pred = bn.split(',').first.split('(').first.trim();
+  } else if (verbStem != null && verbStem.isNotEmpty) {
+    final vbn = await _bnOfKoVerb(verbStem);
+    if (vbn != null) {
+      final inf = _bnInf(vbn);
+      pred = switch (pattern) {
+        'desire' => '$inf ${switch (person) { 1 => 'চান', 2 => 'চায়', 4 => 'চাও', _ => 'চাই' }}${neg ? ' না' : ''}',
+        'progressive' => _bnProg(vbn, person),
+        'past' => _bnPast(vbn, person),
+        'future' => _bnFut(vbn, person),
+        'ability' =>
+          '$inf ${switch (person) { 1 => 'পারেন', 2 => 'পারে', 4 => 'পারো', _ => 'পারি' }}${neg ? ' না' : ''}',
+        'obligation' => '$inf হবে',
+        _ => '${_bnPres(vbn, person)}${neg ? ' না' : ''}',
+      };
+    }
+  }
+  if (pred != null) parts.add(pred);
+
+  var text = parts.join(' ').trim();
+  if (text.isEmpty) {
+    r.weak = true;
+    r.text = clean;
+    return r;
+  }
+  if (question) {
+    if (subjectBn != null && !text.contains('কি')) {
+      text = text.replaceFirst(subjectBn, '$subjectBn কি');
+    }
+    text = '$text?';
+  }
+  r.text = text;
+  r.notes.add(switch (pattern) {
+    'desire' => 'ইচ্ছা: -고 싶다',
+    'progressive' => 'চলমান: -고 있다',
+    'past' => 'অতীত কাল',
+    'future' => 'ভবিষ্যৎ: -(으)ㄹ 거예요',
+    'ability' => 'সক্ষমতা: -(으)ㄹ 수 있다',
+    'obligation' => 'বাধ্যবাধকতা: -아/어야 하다',
+    _ => 'স্বাভাবিক বাক্য',
+  });
   return r;
 }
 
@@ -1151,6 +1487,43 @@ class _TranslatorPageState extends State<TranslatorPage> {
 
   List<Widget> _textTab() {
     return [
+      Row(
+        children: [
+          const Text('কথার ধরন: ',
+              style: TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(width: 4),
+          ChoiceChip(
+            label: const Text('সাধারণ'),
+            selected: level == 0,
+            onSelected: (_) async {
+              setState(() => level = 0);
+              await AppSettings.save('trlevel', '0');
+              if (_ctl.text.trim().isNotEmpty) _translateText(_ctl.text);
+            },
+          ),
+          const SizedBox(width: 6),
+          ChoiceChip(
+            label: const Text('মার্জিত'),
+            selected: level == 1,
+            onSelected: (_) async {
+              setState(() => level = 1);
+              await AppSettings.save('trlevel', '1');
+              if (_ctl.text.trim().isNotEmpty) _translateText(_ctl.text);
+            },
+          ),
+          const SizedBox(width: 6),
+          ChoiceChip(
+            label: const Text('বন্ধুসুলভ'),
+            selected: level == 2,
+            onSelected: (_) async {
+              setState(() => level = 2);
+              await AppSettings.save('trlevel', '2');
+              if (_ctl.text.trim().isNotEmpty) _translateText(_ctl.text);
+            },
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
       Container(
         decoration: BoxDecoration(
           color: _card,

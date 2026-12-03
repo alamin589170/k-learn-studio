@@ -13,7 +13,7 @@ import 'vocab.dart';
 class AppUpdate {
   // প্রতিটি নতুন বিল্ডে এই ট্যাগ বদলাতে হবে, যাতে হাতে ইনস্টল করা
   // সংস্করণ নিজেকেই আবার আপডেট বলে না দেখায়।
-  static const _buildTag = 'b225';
+  static const _buildTag = 'b226';
   static DateTime? _lastAutoCheck;
   static const _api =
       'https://api.github.com/repos/alamin589170/k-learn-studio/releases/tags/latest';
