@@ -151,7 +151,9 @@ class _VocabPageState extends State<VocabPage> {
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (c) => SafeArea(
+        child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(
@@ -167,6 +169,14 @@ class _VocabPageState extends State<VocabPage> {
                         style: const TextStyle(
                             fontSize: 30, fontWeight: FontWeight.bold)),
                   ),
+                  IconButton(
+                      iconSize: 28,
+                      tooltip: 'সম্পাদনা',
+                      icon: const Icon(Icons.edit),
+                      onPressed: () {
+                        Navigator.pop(c);
+                        edit(w);
+                      }),
                   IconButton(
                       iconSize: 32,
                       icon: const Icon(Icons.volume_up),
@@ -260,6 +270,7 @@ class _VocabPageState extends State<VocabPage> {
             ],
           ),
         ),
+        ),
       ),
     );
   }
@@ -327,6 +338,11 @@ class _VocabPageState extends State<VocabPage> {
                               w.saved ? Icons.bookmark : Icons.bookmark_border,
                               color: w.saved ? cs.primary : null),
                           onPressed: () => toggle(w)),
+                      IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: 'সম্পাদনা',
+                          icon: const Icon(Icons.edit_outlined, size: 20),
+                          onPressed: () => edit(w)),
                     ],
                   ),
                 ],

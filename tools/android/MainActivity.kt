@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.net.Uri as AndroidUri
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -43,6 +44,48 @@ class MainActivity : FlutterActivity() {
                     "openAppSettings" -> {
                         try {
                             val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                            i.data = AndroidUri.parse("package:" + packageName)
+                            startActivity(i)
+                        } catch (e: Exception) {
+                            try {
+                                startActivity(Intent(Settings.ACTION_SETTINGS))
+                            } catch (e2: Exception) {
+                            }
+                        }
+                        result.success(null)
+                    }
+                    "installApk" -> {
+                        val path = call.argument<String>("path") ?: ""
+                        try {
+                            if (Build.VERSION.SDK_INT >= 26 &&
+                                !packageManager.canRequestPackageInstalls()
+                            ) {
+                                result.success("needPermission")
+                            } else {
+                                val file = File(path)
+                                val uri = FileProvider.getUriForFile(
+                                    this, packageName + ".fileprovider", file
+                                )
+                                val i = Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(
+                                        uri,
+                                        "application/vnd.android.package-archive"
+                                    )
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                startActivity(i)
+                                result.success("ok")
+                            }
+                        } catch (e: Exception) {
+                            result.success("error")
+                        }
+                    }
+                    "openInstallSettings" -> {
+                        try {
+                            val i = Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES
+                            )
                             i.data = AndroidUri.parse("package:" + packageName)
                             startActivity(i)
                         } catch (e: Exception) {

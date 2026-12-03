@@ -1,10 +1,13 @@
 
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'settings.dart';
 import 'ui.dart';
 import 'vocab.dart';
@@ -35,6 +38,18 @@ const Map<String, String> _phrasesBnKo = {
   'দুঃখিত': '죄송합니다',
   'আমি চেষ্টা করব': '노력하겠습니다',
   'আগামীকাল দেখা হবে': '내일 봐요',
+  'আমি ভাত খাই': '저는 밥을 먹어요',
+  'আমি এখন ভাত খাই': '저는 지금 밥을 먹어요',
+  'আমি কোরিয়ান ভাষা অধ্যয়ন করছি': '저는 한국어를 공부하고 있어요',
+  'আমি কোরিয়ান ভাষা পড়ছি': '저는 한국어를 공부하고 있어요',
+  'আমি কোরিয়ান বলতে পারি না': '저는 한국어를 할 수 없어요',
+  'আমি কাজ করছি': '저는 일하고 있어요',
+  'আমি স্কুলে যাই': '저는 학교에 가요',
+  'আমি বাড়ি যাচ্ছি': '저는 집에 가고 있어요',
+  'আপনি কেমন আছেন': '잘 지내세요?',
+  'আমি এখন কাজে যাচ্ছি': '저는 지금 일하러 가요',
+  'আমি কাল কাজে যাব': '저는 내일 일하러 가요',
+  'আমি গতকাল কাজ করেছি': '저는 어제 일했어요',
 };
 
 const Map<String, String> _pronBn = {
@@ -266,6 +281,12 @@ class _Result {
   String text = '';
   List<String> notes = [];
   bool weak = false;
+  bool verbFound = false;
+}
+
+Future<bool> _isVerbKo(String ko) async {
+  final rows = await Db.search(ko);
+  return rows.any((w) => w.ko == ko && w.ko.endsWith('다'));
 }
 
 Future<_Result> _bnToKo(String input, int level) async {
@@ -329,11 +350,31 @@ Future<_Result> _bnToKo(String input, int level) async {
   String? verbKo;
   String? subject;
   final parts = <String>[];
+  var unresolved = 0;
   const skip = {
     'না', 'কি', 'কী', 'চাই', 'চায়', 'চান', 'পারি', 'পারে', 'পারেন',
     'পারবো', 'হবে', 'দরকার', 'লাগবে', 'ইচ্ছা', 'আছে', 'ছিল', 'করে',
   };
-  for (final t in tokens) {
+  for (var i = 0; i < tokens.length; i++) {
+    final t = tokens[i];
+    // দুই/তিন শব্দের নামবাচক পদ একসাথে: কোরিয়ান ভাষা -> 한국어
+    if (i + 1 < tokens.length) {
+      String? pn;
+      var used = 0;
+      if (i + 2 < tokens.length) {
+        pn = await _findNounKo('${tokens[i]} ${tokens[i + 1]} ${tokens[i + 2]}');
+        if (pn != null) used = 2;
+      }
+      if (pn == null) {
+        pn = await _findNounKo('${tokens[i]} ${tokens[i + 1]}');
+        if (pn != null) used = 1;
+      }
+      if (pn != null) {
+        parts.add('$pn${_objParticle(pn)}');
+        i += used;
+        continue;
+      }
+    }
     final pron = _pronBn[t];
     if (pron != null) {
       if (t == 'আজ' || t == 'এখন' || t == 'গতকাল' || t == 'আগামীকাল') {
@@ -390,7 +431,22 @@ Future<_Result> _bnToKo(String input, int level) async {
           parts.add('$n${_objParticle(n)}');
       }
     } else {
-      r.weak = true;
+      unresolved++;
+    }
+  }
+  // 공부 + 하다 -> 공부하다: নামবাচক পদের সঙ্গে 하다 মিলিয়ে এক ক্রিয়া
+  if (verbKo == '하다') {
+    for (var j = 0; j < parts.length; j++) {
+      final part = parts[j];
+      String? base;
+      if (part.endsWith('을') || part.endsWith('를')) {
+        base = part.substring(0, part.length - 1);
+      }
+      if (base != null && await _isVerbKo('$base하다')) {
+        parts.removeAt(j);
+        verbKo = '$base하다';
+        break;
+      }
     }
   }
   if (verbKo == null) {
@@ -420,6 +476,8 @@ Future<_Result> _bnToKo(String input, int level) async {
     r.text = gloss.join(' ');
     return r;
   }
+  r.verbFound = true;
+  r.weak = unresolved >= 2;
   final verb = _conjugate(verbKo, level,
       tense: tense,
       neg: neg,
@@ -544,7 +602,12 @@ class _TranslatorPageState extends State<TranslatorPage> {
   final _tts = FlutterTts();
 
   bool bnToKo = true;
-  int mode = 0; // 0 Text, 1 Conversation, 2 Live Listening
+  int tab = 0; // 0 Text, 1 Live, 2 Camera, 3 Practice
+  int liveMode = 0; // 0 Listening, 1 Conversation, 2 Text only
+  bool liveActive = false;
+  bool ocrBusy = false;
+  String ocrText = '';
+  Timer? _debounce;
   int level = 0; // 0 সাধারণ, 1 সম্মানসূচক, 2 বন্ধুসুলভ
   bool autoSpeak = true;
   double speed = 0.45;
@@ -573,6 +636,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     liveOn = false;
     _stt.stop();
     _tts.stop();
@@ -655,7 +719,9 @@ class _TranslatorPageState extends State<TranslatorPage> {
     });
     try {
       var r = fromBn ? await _bnToKo(clean, level) : await _koToBn(clean);
-      if (r.weak || r.text.trim().isEmpty) {
+      // নিজের অভিধান-ইঞ্জিনের ফল থাকলে অনলাইন দিয়ে বদলানো হবে না:
+      // অফলাইনে একই ফল আসবে, কথ্য ভদ্র রূপ (해요체) ঠিক থাকবে।
+      if (r.text.trim().isEmpty || (r.weak && !r.verbFound)) {
         final on = await _online(clean, fromBn);
         if (on != null && on.isNotEmpty) {
           r.text = on;
@@ -828,306 +894,670 @@ class _TranslatorPageState extends State<TranslatorPage> {
     );
   }
 
+  void _onTextChanged(String v) {
+    _debounce?.cancel();
+    if (v.trim().isEmpty) {
+      setState(() {
+        result = '';
+        pron = '';
+        notes = [];
+      });
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 600), () {
+      if (mounted && tab == 0) _translateText(_ctl.text, bnToKo);
+    });
+  }
+
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final t = data?.text?.trim() ?? '';
+    if (t.isEmpty) return;
+    setState(() => _ctl.text = t);
+    _translateText(t, bnToKo);
+  }
+
+  Future<void> _swap() async {
+    final oldResult = result;
+    setState(() {
+      bnToKo = !bnToKo;
+      if (oldResult.isNotEmpty) {
+        _ctl.text = oldResult;
+        result = '';
+        pron = '';
+        notes = [];
+      }
+    });
+    await AppSettings.save('trdir', bnToKo ? 'bn' : 'ko');
+    if (oldResult.isNotEmpty) _translateText(oldResult, bnToKo);
+  }
+
+  Future<void> _ocr(bool camera) async {
+    try {
+      setState(() => ocrBusy = true);
+      final picker = ImagePicker();
+      final img = await picker.pickImage(
+          source: camera ? ImageSource.camera : ImageSource.gallery);
+      if (img == null) {
+        if (mounted) setState(() => ocrBusy = false);
+        return;
+      }
+      final recognizer =
+          TextRecognizer(script: TextRecognitionScript.korean);
+      final recognized =
+          await recognizer.processImage(InputImage.fromFilePath(img.path));
+      await recognizer.close();
+      final text = recognized.text.trim();
+      if (!mounted) return;
+      setState(() {
+        ocrBusy = false;
+        ocrText = text;
+      });
+      if (text.isNotEmpty) {
+        setState(() {
+          bnToKo = false;
+          _ctl.text = text;
+        });
+        await _translateText(text, false);
+      } else {
+        setState(() => status = 'ছবিতে কোরিয়ান লেখা পাওয়া যায়নি');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          ocrBusy = false;
+          status = 'ছবি পড়া যায়নি';
+        });
+      }
+    }
+  }
+
+  void _startLive() {
+    setState(() => liveActive = true);
+    if (liveMode == 0) {
+      setState(() => liveOn = true);
+      _listen(bnToKo, continuous: true);
+    }
+  }
+
+  void _stopLive() {
+    _stt.stop();
+    setState(() {
+      liveActive = false;
+      liveOn = false;
+      listening = false;
+      status = '';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    const ink = Color(0xFF1F1F1F);
     return Scaffold(
-      body: Stack(
-        children: [
-          const AnimatedBg(),
-          SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const Expanded(
-                      child: Text('Translator',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold)),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.settings),
-                      onPressed: _openSettings,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(child: _langCard(bnToKo ? 'Bengali' : 'Korean')),
-                    IconButton(
-                      icon: const Icon(Icons.swap_horiz),
-                      onPressed: () async {
-                        setState(() => bnToKo = !bnToKo);
-                        await AppSettings.save('trdir', bnToKo ? 'bn' : 'ko');
-                      },
-                    ),
-                    Expanded(child: _langCard(bnToKo ? 'Korean' : 'Bengali')),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(
-                        value: 0,
-                        icon: Icon(Icons.text_fields),
-                        label: Text('Text')),
-                    ButtonSegment(
-                        value: 1,
-                        icon: Icon(Icons.forum_outlined),
-                        label: Text('Conversation')),
-                    ButtonSegment(
-                        value: 2,
-                        icon: Icon(Icons.hearing),
-                        label: Text('Live')),
-                  ],
-                  selected: {mode},
-                  onSelectionChanged: (v) {
-                    _stt.stop();
-                    setState(() {
-                      mode = v.first;
-                      liveOn = false;
-                      listening = false;
-                    });
-                  },
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _ctl,
-                            maxLines: 4,
-                            decoration: InputDecoration(
-                              hintText:
-                                  bnToKo ? 'বাংলা লিখুন' : '한국어를 쓰세요',
-                              border: InputBorder.none,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.clear),
-                          onPressed: () => setState(() {
-                            _ctl.clear();
-                            result = '';
-                            pron = '';
-                            notes = [];
-                            lastSrc = '';
-                          }),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                if (mode == 0) ...[
-                  Row(
-                    children: [
-                      Material(
-                        color: listening
-                            ? Theme.of(context).colorScheme.error
-                            : const Color(0xFF1A73E8),
-                        shape: const CircleBorder(),
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () =>
-                              listening ? _stt.stop() : _listen(bnToKo),
-                          child: Padding(
-                            padding: const EdgeInsets.all(18),
-                            child: Icon(listening ? Icons.stop : Icons.mic,
-                                size: 30, color: Colors.white),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton(
-                          style: FilledButton.styleFrom(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 18)),
-                          onPressed:
-                              busy ? null : () => _translateText(_ctl.text, bnToKo),
-                          child: Text(busy ? 'অপেক্ষা করুন…' : 'অনুবাদ করুন'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                if (mode == 1)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 18)),
-                          icon: const Icon(Icons.mic),
-                          label: const Text('বাংলা বলুন'),
-                          onPressed: listening ? null : () => _listen(true),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 18)),
-                          icon: const Icon(Icons.mic),
-                          label: const Text('한국어 말하기'),
-                          onPressed: listening ? null : () => _listen(false),
-                        ),
-                      ),
-                    ],
-                  ),
-                if (mode == 2)
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor:
-                            liveOn ? const Color(0xFFD93025) : const Color(0xFF1A73E8),
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                      ),
-                      icon: Icon(liveOn ? Icons.pause : Icons.mic),
-                      label: Text(liveOn ? 'Stop' : 'Start Listening'),
-                      onPressed: _toggleLive,
-                    ),
-                  ),
-                if (status.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (busy || listening)
-                          const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        if (busy || listening) const SizedBox(width: 8),
-                        Text(status),
-                      ],
-                    ),
-                  ),
-                if (result.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  _resultCard(),
-                ],
-                if (mode != 0 && history.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  const Text('কথোপকথন',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  for (final t in history.take(10))
-                    Card(
-                      child: ListTile(
-                        title: Text(t.src),
-                        subtitle: Text(t.out),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.volume_up),
-                          onPressed: () => _speak(t.out, t.fromBn),
-                        ),
-                      ),
-                    ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _langCard(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-    );
-  }
-
-  Widget _resultCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
+      backgroundColor: Colors.white,
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(result,
-                style: TextStyle(
-                    fontSize: textSize, fontWeight: FontWeight.bold)),
-            if (pron.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(pron),
-            ],
-            if (notes.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              for (final n in notes) Text('• $n'),
-            ],
-            const SizedBox(height: 8),
             Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.volume_up),
-                  tooltip: 'শুনুন',
-                  onPressed: () => _speak(result, bnToKo),
+                  icon: const Icon(Icons.arrow_back, color: ink),
+                  onPressed: () => Navigator.pop(context),
+                ),
+                const Expanded(
+                  child: Text('Translator',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w600,
+                          color: ink)),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.pause),
-                  tooltip: 'থামান',
-                  onPressed: speaking
-                      ? () async {
-                          await _tts.pause();
-                          if (mounted) setState(() => speaking = false);
-                        }
-                      : null,
+                  icon: const Icon(Icons.settings_outlined, color: ink),
+                  onPressed: _openSettings,
                 ),
-                IconButton(
-                  icon: const Icon(Icons.replay),
-                  tooltip: 'আবার শুনুন',
-                  onPressed: () => _speak(result, bnToKo),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Row(
+                children: [
+                  Expanded(child: _langPill(bnToKo ? 'Bengali' : 'Korean')),
+                  IconButton(
+                    icon: const Icon(Icons.swap_horiz, color: ink),
+                    onPressed: _swap,
+                  ),
+                  Expanded(child: _langPill(bnToKo ? 'Korean' : 'Bengali')),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                children: [
+                  if (tab == 0) ..._textTab(),
+                  if (tab == 1) ..._liveTab(),
+                  if (tab == 2) ..._cameraTab(),
+                  if (tab == 3) ..._practiceTab(),
+                ],
+              ),
+            ),
+            _bottomBar(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _langPill(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFDADCE0)),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Text(label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF1F1F1F))),
+    );
+  }
+
+  List<Widget> _textTab() {
+    return [
+      Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFF0F4F9),
+          borderRadius: BorderRadius.circular(28),
+        ),
+        padding: const EdgeInsets.fromLTRB(18, 10, 10, 8),
+        child: Column(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _ctl,
+                    maxLines: 6,
+                    minLines: 3,
+                    onChanged: _onTextChanged,
+                    style: const TextStyle(
+                        fontSize: 24, color: Color(0xFF1F1F1F)),
+                    decoration: InputDecoration(
+                      hintText: bnToKo
+                          ? 'যা খুশি অনুবাদ করুন'
+                          : '무엇이든 번역하세요',
+                      hintStyle: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF1F1F1F)),
+                      border: InputBorder.none,
+                    ),
+                  ),
                 ),
+                if (_ctl.text.isNotEmpty)
+                  IconButton(
+                    icon: const Icon(Icons.clear, color: Color(0xFF5F6368)),
+                    onPressed: () => setState(() {
+                      _ctl.clear();
+                      result = '';
+                      pron = '';
+                      notes = [];
+                      lastSrc = '';
+                    }),
+                  ),
+              ],
+            ),
+            Row(
+              children: [
+                TextButton.icon(
+                  onPressed: _paste,
+                  icon: const Icon(Icons.content_paste,
+                      color: Color(0xFF1F1F1F), size: 20),
+                  label: const Text('Paste',
+                      style: TextStyle(
+                          color: Color(0xFF1F1F1F), fontSize: 15)),
+                ),
+                const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.copy),
-                  tooltip: 'কপি',
+                  icon: Icon(listening ? Icons.stop : Icons.mic,
+                      color: listening
+                          ? const Color(0xFFD93025)
+                          : const Color(0xFF1F1F1F),
+                      size: 26),
                   onPressed: () =>
-                      Clipboard.setData(ClipboardData(text: result)),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.edit),
-                  tooltip: 'সম্পাদনা',
-                  onPressed: () => setState(() => _ctl.text = lastSrc),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.share),
-                  tooltip: 'শেয়ার',
-                  onPressed: _share,
-                ),
-                IconButton(
-                  icon: Icon(_isFav ? Icons.star : Icons.star_border),
-                  tooltip: 'সংরক্ষণ',
-                  onPressed: _toggleFav,
+                      listening ? _stt.stop() : _listen(bnToKo),
                 ),
               ],
             ),
           ],
         ),
+      ),
+      if (status.isNotEmpty) _statusRow(),
+      if (result.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        _resultCard(),
+      ],
+    ];
+  }
+
+  Widget _statusRow() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (busy || listening || ocrBusy)
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          if (busy || listening || ocrBusy) const SizedBox(width: 8),
+          Text(status, style: const TextStyle(color: Color(0xFF5F6368))),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _liveTab() {
+    if (!liveActive) {
+      return [
+        const Text('Live translate',
+            style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1F1F1F))),
+        const SizedBox(height: 12),
+        _liveModeRow(0, Icons.hearing, 'Listening',
+            'এক ভাষা শুনে অন্য ভাষায় অনুবাদ'),
+        _liveModeRow(1, Icons.forum_outlined, 'Conversation',
+            'দুজন পালাক্রমে কথা বলুন'),
+        _liveModeRow(2, Icons.text_fields, 'Text only',
+            'শুধু লেখা দেখাবে, কণ্ঠ নয়'),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF1A73E8),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28)),
+            ),
+            onPressed: _startLive,
+            child: const Text('Start', style: TextStyle(fontSize: 17)),
+          ),
+        ),
+        if (status.isNotEmpty) _statusRow(),
+      ];
+    }
+    return [
+      Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back, color: Color(0xFF1F1F1F)),
+            onPressed: _stopLive,
+          ),
+          Expanded(
+            child: Text(
+              liveMode == 0
+                  ? (listening ? 'Listening…' : 'Live translate')
+                  : liveMode == 1
+                      ? 'Conversation'
+                      : 'Text only',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1F1F1F)),
+            ),
+          ),
+          const SizedBox(width: 48),
+        ],
+      ),
+      if (liveMode == 1)
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF1A73E8),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                icon: const Icon(Icons.mic),
+                label: const Text('বাংলা বলুন'),
+                onPressed: listening ? null : () => _listen(true),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF1A73E8),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                icon: const Icon(Icons.mic),
+                label: const Text('한국어 말하기'),
+                onPressed: listening ? null : () => _listen(false),
+              ),
+            ),
+          ],
+        ),
+      if (liveMode == 2) ..._textTab(),
+      if (status.isNotEmpty) _statusRow(),
+      if (result.isNotEmpty && liveMode != 2) ...[
+        const SizedBox(height: 12),
+        _resultCard(),
+      ],
+      if (history.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        const Text('কথোপকথন',
+            style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1F1F1F))),
+        const SizedBox(height: 8),
+        for (final t in history.take(10))
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0F4F9),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: ListTile(
+              title: Text(t.src,
+                  style: const TextStyle(color: Color(0xFF1F1F1F))),
+              subtitle: Text(t.out,
+                  style: const TextStyle(color: Color(0xFF5F6368))),
+              trailing: IconButton(
+                icon: const Icon(Icons.volume_up, color: Color(0xFF1A73E8)),
+                onPressed: () => _speak(t.out, t.fromBn),
+              ),
+            ),
+          ),
+      ],
+      const SizedBox(height: 12),
+      SizedBox(
+        width: double.infinity,
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFFD93025),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28)),
+          ),
+          icon: const Icon(Icons.pause),
+          label: const Text('Stop'),
+          onPressed: _stopLive,
+        ),
+      ),
+    ];
+  }
+
+  Widget _liveModeRow(int v, IconData icon, String title, String sub) {
+    final selected = liveMode == v;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: selected ? const Color(0xFFD3E3FD) : const Color(0xFFF0F4F9),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: ListTile(
+        leading: Icon(icon,
+            color: selected
+                ? const Color(0xFF0B57D0)
+                : const Color(0xFF5F6368)),
+        title: Text(title,
+            style: const TextStyle(
+                fontWeight: FontWeight.w600, color: Color(0xFF1F1F1F))),
+        subtitle:
+            Text(sub, style: const TextStyle(color: Color(0xFF5F6368))),
+        trailing: selected
+            ? const Icon(Icons.check, color: Color(0xFF0B57D0))
+            : null,
+        onTap: () => setState(() => liveMode = v),
+      ),
+    );
+  }
+
+  List<Widget> _cameraTab() {
+    return [
+      const Text('ছবি থেকে কোরিয়ান লেখা অনুবাদ করুন',
+          style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF1F1F1F))),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Expanded(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF1A73E8),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              icon: const Icon(Icons.camera_alt),
+              label: const Text('ক্যামেরা'),
+              onPressed: ocrBusy ? null : () => _ocr(true),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF1A73E8),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              icon: const Icon(Icons.photo_library),
+              label: const Text('গ্যালারি'),
+              onPressed: ocrBusy ? null : () => _ocr(false),
+            ),
+          ),
+        ],
+      ),
+      if (status.isNotEmpty) _statusRow(),
+      if (ocrText.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFF0F4F9),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          padding: const EdgeInsets.all(14),
+          child: Text(ocrText,
+              style: const TextStyle(
+                  fontSize: 18, color: Color(0xFF1F1F1F))),
+        ),
+      ],
+      if (result.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        _resultCard(),
+      ],
+    ];
+  }
+
+  List<Widget> _practiceTab() {
+    final items = _phrasesBnKo.entries.toList();
+    return [
+      const Text('প্রতিদিনের কথাবার্তা',
+          style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF1F1F1F))),
+      const SizedBox(height: 4),
+      const Text('সবসময় বলা হয় এমন বাক্য শুনুন ও অনুশীলন করুন',
+          style: TextStyle(color: Color(0xFF5F6368))),
+      const SizedBox(height: 10),
+      for (final e in items)
+        Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF0F4F9),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: ListTile(
+            title: Text(e.key,
+                style: const TextStyle(color: Color(0xFF1F1F1F))),
+            subtitle: Text(e.value,
+                style: const TextStyle(color: Color(0xFF5F6368))),
+            trailing: IconButton(
+              icon: const Icon(Icons.volume_up, color: Color(0xFF1A73E8)),
+              onPressed: () => _speak(e.value, true),
+            ),
+            onTap: () {
+              setState(() {
+                tab = 0;
+                bnToKo = true;
+                _ctl.text = e.key;
+              });
+              _translateText(e.key, true);
+            },
+          ),
+        ),
+    ];
+  }
+
+  Widget _bottomBar() {
+    Widget item(int v, IconData icon, String label) {
+      final selected = tab == v;
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () {
+            _stt.stop();
+            setState(() {
+              tab = v;
+              if (v != 1) {
+                liveActive = false;
+                liveOn = false;
+                listening = false;
+              }
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            decoration: BoxDecoration(
+              color: selected ? const Color(0xFFD3E3FD) : Colors.transparent,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon,
+                    size: 22,
+                    color: selected
+                        ? const Color(0xFF0B57D0)
+                        : const Color(0xFF5F6368)),
+                Text(label,
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: selected
+                            ? const Color(0xFF0B57D0)
+                            : const Color(0xFF5F6368))),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F4F9),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Row(
+        children: [
+          item(0, Icons.text_fields, 'Text'),
+          item(1, Icons.graphic_eq, 'Live'),
+          item(2, Icons.camera_alt_outlined, 'Camera'),
+          item(3, Icons.school_outlined, 'Practice'),
+        ],
+      ),
+    );
+  }
+
+  Widget _resultCard() {
+    const ink = Color(0xFF1F1F1F);
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8F0FE),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(result,
+              style: TextStyle(
+                  fontSize: textSize,
+                  fontWeight: FontWeight.w600,
+                  color: ink)),
+          if (pron.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(pron, style: const TextStyle(color: Color(0xFF5F6368))),
+          ],
+          if (notes.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            for (final n in notes)
+              Text('• $n',
+                  style: const TextStyle(color: Color(0xFF5F6368))),
+          ],
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.volume_up, color: ink),
+                tooltip: 'শুনুন',
+                onPressed: () => _speak(result, bnToKo),
+              ),
+              IconButton(
+                icon: const Icon(Icons.pause, color: ink),
+                tooltip: 'থামান',
+                onPressed: speaking
+                    ? () async {
+                        await _tts.pause();
+                        if (mounted) setState(() => speaking = false);
+                      }
+                    : null,
+              ),
+              IconButton(
+                icon: const Icon(Icons.replay, color: ink),
+                tooltip: 'আবার শুনুন',
+                onPressed: () => _speak(result, bnToKo),
+              ),
+              IconButton(
+                icon: const Icon(Icons.copy, color: ink),
+                tooltip: 'কপি',
+                onPressed: () =>
+                    Clipboard.setData(ClipboardData(text: result)),
+              ),
+              IconButton(
+                icon: const Icon(Icons.edit, color: ink),
+                tooltip: 'সম্পাদনা',
+                onPressed: () => setState(() => _ctl.text = lastSrc),
+              ),
+              IconButton(
+                icon: const Icon(Icons.share, color: ink),
+                tooltip: 'শেয়ার',
+                onPressed: _share,
+              ),
+              IconButton(
+                icon: Icon(_isFav ? Icons.star : Icons.star_border,
+                    color: ink),
+                tooltip: 'সংরক্ষণ',
+                onPressed: _toggleFav,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

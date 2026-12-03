@@ -430,7 +430,7 @@ class _ShellState extends State<Shell> {
               sectionTitle('APP'),
               item(Icons.settings, 'সেটিংস',
                   () => openPage(ctx, const SettingsPage())),
-              item(Icons.system_update_alt, 'অ্যাপ আপডেট পরীক্ষা', () {
+              item(Icons.system_update_alt, 'আপডেট', () {
                 key.currentState?.closeDrawer();
                 Future<void>.delayed(const Duration(milliseconds: 220), () {
                   if (mounted) AppUpdate.check(context, manual: true);
