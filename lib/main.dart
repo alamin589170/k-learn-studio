@@ -105,6 +105,7 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   // ০ শব্দ, ১ গ্রামার, ২ হোম, ৩ লাইব্রেরি, ৪ সংরক্ষিত
   int tab = 2;
+  final List<int> _tabHistory = [];
   final GlobalKey<ScaffoldState> key = GlobalKey<ScaffoldState>();
 
   static const titles = [
@@ -186,13 +187,20 @@ class _ShellState extends State<Shell> {
       default:
         return HomePage(
             key: const ValueKey('home'),
-            goTab: (i) => setState(() => tab = i),
+            goTab: _setTab,
             onMenu: openMenu);
     }
   }
 
-  void goTab(BuildContext ctx, int i) {
+  void _setTab(int i) {
+    if (i == tab) return;
+    _tabHistory.add(tab);
+    if (_tabHistory.length > 20) _tabHistory.removeAt(0);
     setState(() => tab = i);
+  }
+
+  void goTab(BuildContext ctx, int i) {
+    _setTab(i);
     key.currentState?.closeDrawer();
   }
 
@@ -459,7 +467,7 @@ class _ShellState extends State<Shell> {
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => tab = i),
+        onTap: () => _setTab(i),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -535,7 +543,7 @@ class _ShellState extends State<Shell> {
                 alignment: const Alignment(0.0, 1.0),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => tab = 2),
+                  onTap: () => _setTab(2),
                   child: SizedBox(
                     width: 74,
                     child: Column(
@@ -586,7 +594,25 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final showBar = tab == 0 || tab == 3 || tab == 4;
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (key.currentState?.isDrawerOpen ?? false) {
+          key.currentState?.closeDrawer();
+          return;
+        }
+        // ব্যাক চাপলে আগের পেজে ফিরবে, অ্যাপ বন্ধ হবে না।
+        // হোমে থাকলে তবেই অ্যাপ থেকে বের হবে।
+        if (_tabHistory.isNotEmpty) {
+          setState(() => tab = _tabHistory.removeLast());
+        } else if (tab != 2) {
+          setState(() => tab = 2);
+        } else {
+          SystemNavigator.pop();
+        }
+      },
+      child: Scaffold(
       key: key,
       appBar: showBar
           ? AppBar(
@@ -600,6 +626,7 @@ class _ShellState extends State<Shell> {
           : null,
       drawer: drawer(),
       body: SafeArea(top: false, bottom: false, child: page()),
+      ),
     );
   }
 }
