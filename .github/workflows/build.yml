@@ -83,7 +83,7 @@ jobs:
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
-        run: flutter build apk --release --dart-define=PIXABAY_KEY=$PIXABAY_KEY  --dart-define=SUPABASE_URL=$SUPABASE_URL --dart-define=SUPABASE_KEY=$SUPABASE_KEY
+        run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64,android-x64 --dart-define=PIXABAY_KEY=$PIXABAY_KEY  --dart-define=SUPABASE_URL=$SUPABASE_URL --dart-define=SUPABASE_KEY=$SUPABASE_KEY
       - name: Sign APK
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
@@ -95,17 +95,28 @@ jobs:
           fi
           echo "$KEYSTORE_B64" | base64 -d > klearn.jks
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
-          cp build/app/outputs/flutter-apk/app-release.apk K-Learn-Studio.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk K-Learn-Studio.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk K-Learn-Studio-arm32.apk
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk K-Learn-Studio-x64.apk
           $APKSIGNER sign --ks klearn.jks --ks-key-alias klearn --ks-pass env:KS_PASS --key-pass env:KS_PASS K-Learn-Studio.apk
+          $APKSIGNER sign --ks klearn.jks --ks-key-alias klearn --ks-pass env:KS_PASS --key-pass env:KS_PASS K-Learn-Studio-arm32.apk
+          $APKSIGNER sign --ks klearn.jks --ks-key-alias klearn --ks-pass env:KS_PASS --key-pass env:KS_PASS K-Learn-Studio-x64.apk
           $APKSIGNER verify --print-certs K-Learn-Studio.apk
+          ls -lh K-Learn-Studio.apk K-Learn-Studio-arm32.apk K-Learn-Studio-x64.apk
       - uses: actions/upload-artifact@v4
         with:
           name: K-Learn-Studio-APK
-          path: K-Learn-Studio.apk
+          path: |
+            K-Learn-Studio.apk
+            K-Learn-Studio-arm32.apk
+            K-Learn-Studio-x64.apk
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: K-Learn Studio (latest)
-          files: K-Learn-Studio.apk
+          files: |
+            K-Learn-Studio.apk
+            K-Learn-Studio-arm32.apk
+            K-Learn-Studio-x64.apk
 
