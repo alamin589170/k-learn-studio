@@ -151,79 +151,119 @@ class _FlipCardState extends State<FlipCard>
   }
 
   // কার্ডের গ্রেডিয়েন্ট রঙের ধরন অনুযায়ী রঙ
+  static const _palNames = [
+    'Pearl Ivory',
+    'Midnight Sapphire',
+    'Royal Violet',
+    'Emerald Luxe',
+    'Rose Gold',
+    'Ocean Deep',
+    'Sunset Amber',
+    'Charcoal Gold',
+    'Aurora Night',
+    'Crimson Noir',
+    'Sky Pearl',
+    'Mint Cream',
+  ];
+
   ({List<Color> grad, Color ink, Color sub, Color line}) _pal(int st) {
     switch (st) {
-      case 1: // Midnight Blue
+      case 1:
         return (
-          grad: const [Color(0xFF02060E), Color(0xFF0356C5)],
+          grad: const [Color(0xFF0B1226), Color(0xFF1D4ED8), Color(0xFF38BDF8)],
           ink: Colors.white,
-          sub: const Color(0xFFBFD9FF),
-          line: const Color(0xFF2E6BD8)
+          sub: const Color(0xFFBFDBFE),
+          line: const Color(0xFF3B82F6)
         );
-      case 2: // Pink-Blue Aurora
+      case 2:
         return (
-          grad: const [Color(0xFF38BDF8), Color(0xFFF472B6), Color(0xFF2563EB)],
+          grad: const [Color(0xFF2E1065), Color(0xFF7C3AED), Color(0xFFC084FC)],
           ink: Colors.white,
-          sub: const Color(0xFFE0F2FE),
-          line: const Color(0xFFF9A8D4)
+          sub: const Color(0xFFE9D5FF),
+          line: const Color(0xFFA855F7)
         );
-      case 3: // Crimson Sky
+      case 3:
         return (
-          grad: const [Color(0xFF1D4ED8), Color(0xFFDC2626), Color(0xFF111827)],
-          ink: Colors.white,
-          sub: const Color(0xFFFECDD3),
-          line: const Color(0xFF7F1D2D)
-        );
-      case 4: // Glass Night
-        return (
-          grad: const [Color(0xFF111827), Color(0xFF3B2F4A)],
-          ink: Colors.white,
-          sub: const Color(0xFFD8D3F5),
-          line: const Color(0xFF5B5170)
-        );
-      case 5: // Violet
-        return (
-          grad: const [Color(0xFF4A2FBF), Color(0xFF8B3DFF)],
-          ink: Colors.white,
-          sub: const Color(0xFFD9D2FF),
-          line: const Color(0xFF6B54D6)
-        );
-      case 6: // Emerald Night
-        return (
-          grad: const [Color(0xFF022C22), Color(0xFF059669)],
+          grad: const [Color(0xFF022C22), Color(0xFF047857), Color(0xFF34D399)],
           ink: Colors.white,
           sub: const Color(0xFFA7F3D0),
-          line: const Color(0xFF047857)
+          line: const Color(0xFF10B981)
         );
-      case 7: // Sunset
+      case 4:
         return (
-          grad: const [Color(0xFF7C2D12), Color(0xFFF97316), Color(0xFFFACC15)],
+          grad: const [Color(0xFF3B0A1E), Color(0xFF9D174D), Color(0xFFF9A8D4)],
           ink: Colors.white,
-          sub: const Color(0xFFFFEDD5),
-          line: const Color(0xFFEA580C)
+          sub: const Color(0xFFFCE7F3),
+          line: const Color(0xFFEC4899)
         );
-      case 8: // Ocean Teal
+      case 5:
         return (
-          grad: const [Color(0xFF082F49), Color(0xFF0EA5E9), Color(0xFF2DD4BF)],
+          grad: const [Color(0xFF082F49), Color(0xFF0369A1), Color(0xFF22D3EE)],
           ink: Colors.white,
           sub: const Color(0xFFCFFAFE),
-          line: const Color(0xFF0891B2)
+          line: const Color(0xFF0EA5E9)
         );
-      case 9: // Rose
+      case 6:
         return (
-          grad: const [Color(0xFF4C0519), Color(0xFFE11D48), Color(0xFFF9A8D4)],
+          grad: const [Color(0xFF431407), Color(0xFFEA580C), Color(0xFFFBBF24)],
           ink: Colors.white,
-          sub: const Color(0xFFFFE4E6),
-          line: const Color(0xFFBE123C)
+          sub: const Color(0xFFFFEDD5),
+          line: const Color(0xFFF59E0B)
         );
-      default: // স্যাম্পল সাদা
+      case 7:
         return (
-          grad: const [Colors.white, Color(0xFFFFF7ED)],
+          grad: const [Color(0xFF111111), Color(0xFF3F3F46), Color(0xFFD4AF37)],
+          ink: Colors.white,
+          sub: const Color(0xFFFDE68A),
+          line: const Color(0xFFD4AF37)
+        );
+      case 8:
+        return (
+          grad: const [Color(0xFF0F2027), Color(0xFF2C5364), Color(0xFFA855F7)],
+          ink: Colors.white,
+          sub: const Color(0xFFE0E7FF),
+          line: const Color(0xFF6366F1)
+        );
+      case 9:
+        return (
+          grad: const [Color(0xFF1A0505), Color(0xFF991B1B), Color(0xFFEF4444)],
+          ink: Colors.white,
+          sub: const Color(0xFFFECACA),
+          line: const Color(0xFFDC2626)
+        );
+      case 10:
+        return (
+          grad: const [Color(0xFFEFF6FF), Color(0xFFBFDBFE), Color(0xFF93C5FD)],
+          ink: const Color(0xFF1E3A8A),
+          sub: const Color(0xFF475569),
+          line: const Color(0xFF60A5FA)
+        );
+      case 11:
+        return (
+          grad: const [Color(0xFFECFDF5), Color(0xFFA7F3D0), Color(0xFF6EE7B7)],
+          ink: const Color(0xFF064E3B),
+          sub: const Color(0xFF475569),
+          line: const Color(0xFF34D399)
+        );
+      default:
+        return (
+          grad: const [Colors.white, Color(0xFFF5EFE6)],
           ink: const Color(0xFF1A1A2E),
           sub: const Color(0xFF6B7280),
-          line: const Color(0xFFE5E7EB)
+          line: const Color(0xFFE7DCC8)
         );
     }
+  }
+
+  Widget _cardBlurLayer() {
+    final b = AppSettings.cardBlur.value;
+    if (b <= 0) return const SizedBox.shrink();
+    return Positioned.fill(
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: b, sigmaY: b),
+        child: const SizedBox.expand(),
+      ),
+    );
   }
 
   BoxDecoration deco(int st) {
@@ -249,7 +289,7 @@ class _FlipCardState extends State<FlipCard>
     return Wrap(
       alignment: WrapAlignment.center,
       children: [
-        for (var i = 0; i < 10; i++)
+        for (var i = 0; i < 12; i++)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
             child: InkWell(
@@ -280,76 +320,121 @@ class _FlipCardState extends State<FlipCard>
   void _customize() {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('কার্ডের রঙ ও থিম',
-                    style:
-                        TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (var i = 0; i < 10; i++)
-                      InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () {
-                          AppSettings.cardStyle.value = i;
-                          AppSettings.save('cardstyle', '$i');
-                          setSheet(() {});
-                        },
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(colors: _pal(i).grad),
-                            border: Border.all(
-                                color: AppSettings.cardStyle.value == i
-                                    ? const Color(0xFFFFB020)
-                                    : Colors.black26,
-                                width:
-                                    AppSettings.cardStyle.value == i ? 3 : 1),
+        builder: (ctx, setSheet) {
+          final st = AppSettings.cardStyle.value;
+          final pal = _pal(st);
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('কার্ডের রঙ ও থিম',
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  Container(
+                    height: 84,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: pal.grad
+                              .map((c) => c.withOpacity(
+                                  AppSettings.cardOpacity.value))
+                              .toList()),
+                      border: Border.all(color: pal.line, width: 1.2),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(_palNames[st],
+                        style: TextStyle(
+                            color: pal.ink,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 12,
+                    children: [
+                      for (var i = 0; i < 12; i++)
+                        SizedBox(
+                          width: 76,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () {
+                              AppSettings.cardStyle.value = i;
+                              AppSettings.save('cardstyle', '$i');
+                              setSheet(() {});
+                            },
+                            child: Column(
+                              children: [
+                                Container(
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: _pal(i).grad),
+                                    border: Border.all(
+                                        color: st == i
+                                            ? const Color(0xFFFFB020)
+                                            : Colors.black26,
+                                        width: st == i ? 2.6 : 1),
+                                  ),
+                                  child: st == i
+                                      ? const Icon(Icons.check,
+                                          color: Colors.white, size: 20)
+                                      : null,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(_palNames[i],
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 10.5)),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Text(
-                    'স্বচ্ছতা: ${(AppSettings.cardOpacity.value * 100).round()}%'),
-                Slider(
-                  value: AppSettings.cardOpacity.value,
-                  min: 0.3,
-                  max: 1.0,
-                  onChanged: (v) {
-                    AppSettings.cardOpacity.value = v;
-                    setSheet(() {});
-                  },
-                  onChangeEnd: (v) => AppSettings.save('cardop', '$v'),
-                ),
-                Text('ছবির ব্লার: ${AppSettings.cardBlur.value.round()}'),
-                Slider(
-                  value: AppSettings.cardBlur.value,
-                  min: 0,
-                  max: 20,
-                  divisions: 20,
-                  onChanged: (v) {
-                    AppSettings.cardBlur.value = v;
-                    setSheet(() {});
-                  },
-                  onChangeEnd: (v) => AppSettings.save('cardblur', '$v'),
-                ),
-              ],
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                      'স্বচ্ছতা: ${(AppSettings.cardOpacity.value * 100).round()}%'),
+                  Slider(
+                    value: AppSettings.cardOpacity.value,
+                    min: 0.3,
+                    max: 1.0,
+                    onChanged: (v) {
+                      AppSettings.cardOpacity.value = v;
+                      setSheet(() {});
+                    },
+                    onChangeEnd: (v) => AppSettings.save('cardop', '$v'),
+                  ),
+                  Text('কার্ডের ব্লার: ${AppSettings.cardBlur.value.round()}'),
+                  Slider(
+                    value: AppSettings.cardBlur.value,
+                    min: 0,
+                    max: 24,
+                    divisions: 24,
+                    onChanged: (v) {
+                      AppSettings.cardBlur.value = v;
+                      setSheet(() {});
+                    },
+                    onChangeEnd: (v) => AppSettings.save('cardblur', '$v'),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -373,6 +458,7 @@ class _FlipCardState extends State<FlipCard>
       decoration: deco(st),
       child: Stack(
         children: [
+          _cardBlurLayer(),
           Column(
             children: [
               // ছবি: কার্ডের তিনভাগের দুইভাগ পুরোপুরি ঢেকে, স্যাম্পলের মতো
@@ -380,20 +466,7 @@ class _FlipCardState extends State<FlipCard>
                 flex: 2,
                 child: hasImg
                     ? SizedBox.expand(
-                        child: AppSettings.cardBlur.value > 0
-                            ? ImageFiltered(
-                                imageFilter: ui.ImageFilter.blur(
-                                    sigmaX: AppSettings.cardBlur.value,
-                                    sigmaY: AppSettings.cardBlur.value),
-                                child: Image.file(
-                                  File(path!),
-                                  fit: BoxFit.cover,
-                                  filterQuality: FilterQuality.high,
-                                  errorBuilder: (ctx, e, s) =>
-                                      const SizedBox(),
-                                ),
-                              )
-                            : Image.file(
+                        child: Image.file(
                                 File(path!),
                                 fit: BoxFit.cover,
                                 filterQuality: FilterQuality.high,
@@ -534,13 +607,18 @@ class _FlipCardState extends State<FlipCard>
       height: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: deco(st),
-      child: Center(
+      child: Stack(
+        children: [
+          _cardBlurLayer(),
+          Center(
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: items,
           ),
         ),
+          ),
+        ],
       ),
     );
   }

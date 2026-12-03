@@ -72,11 +72,11 @@ class AppSettings {
     final s = int.tryParse(m['animsecs'] ?? '') ?? 14;
     animSecs.value = speeds.contains(s) ? s : 14;
     final cs = int.tryParse(m['cardstyle'] ?? '') ?? 0;
-    cardStyle.value = (cs >= 0 && cs <= 9) ? cs : 0;
+    cardStyle.value = (cs >= 0 && cs <= 11) ? cs : 0;
     cardOpacity.value =
         (double.tryParse(m['cardop'] ?? '') ?? 1.0).clamp(0.3, 1.0);
     cardBlur.value =
-        (double.tryParse(m['cardblur'] ?? '') ?? 0.0).clamp(0.0, 20.0);
+        (double.tryParse(m['cardblur'] ?? '') ?? 0.0).clamp(0.0, 24.0);
     bgImage.value = m['bgimg'] ?? '';
     fabX.value = double.tryParse(m['fabx'] ?? '') ?? 0.86;
     fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;
