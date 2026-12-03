@@ -1,17 +1,16 @@
+
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:speech_to_text/speech_to_text.dart';
-import 'style.dart';
 import 'ui.dart';
 import 'vocab.dart';
 
-// বাংলা <-> কোরিয়ান ভয়েস অনুবাদক: অনলাইন ও অফলাইন দুটোতেই চলে।
-// অফলাইনের জন্য একবার ভাষার মডেল নামাতে হয় (প্রায় ৩০ MB করে)।
-// EPS ও কর্মক্ষেত্রের সাধারণ বাক্যের জন্য যাচাই করা বাক্য তালিকা আছে,
-// যেগুলো সবসময় নির্ভুল অনুবাদ দেয়।
+// বাংলা <-> কোরিয়ান ভয়েস অনুবাদক (নতুন করে তৈরি)।
+// কোনো ভাষা মডেল নামানো লাগে না: অফলাইনে অ্যাপের নিজের অভিধান,
+// ব্যাকরণ নিয়ম ও যাচাই করা বাক্য দিয়ে অনুবাদ হয়। ইন্টারনেট থাকলে
+// অনলাইন অনুবাদও ব্যবহার হয়।
 
 const Map<String, String> _phrasesBnKo = {
   'আমি কাজ করতে পারি': '저는 일할 수 있어요',
@@ -36,723 +35,722 @@ const Map<String, String> _phrasesBnKo = {
   'আগামীকাল দেখা হবে': '내일 봐요',
 };
 
-String _norm(String s) => s
-    .replaceAll(RegExp(r'[।?!.…\s]+'), '')
-    .toLowerCase();
+const Map<String, String> _pronBn = {
+  'আমি': '저', 'আমরা': '우리', 'তুমি': '너', 'আপনি': '당신',
+  'সে': '그', 'তারা': '그들', 'এটা': '이거', 'ওটা': '저거',
+  'এখানে': '여기', 'ওখানে': '저기', 'আজ': '오늘', 'এখন': '지금',
+  'গতকাল': '어제', 'আগামীকাল': '내일',
+};
 
-String? _phrase(String input, bool bnToKo) {
-  final n = _norm(input);
-  if (bnToKo) {
-    for (final e in _phrasesBnKo.entries) {
-      if (_norm(e.key) == n) return e.value;
+const Map<String, String> _pronKo = {
+  '저는': 'আমি', '나는': 'আমি', '우리는': 'আমরা', '너는': 'তুমি',
+  '그는': 'সে', '이거': 'এটা', '저거': 'ওটা', '여기': 'এখানে',
+  '저기': 'ওখানে', '오늘': 'আজ', '내일': 'আগামীকাল', '어제': 'গতকাল',
+  '지금': 'এখন', '얼마예요': 'কত দাম', '주세요': 'দিন',
+  '감사합니다': 'ধন্যবাদ', '안녕하세요': 'হ্যালো',
+};
+
+// ── কোরিয়ান ধ্বনি সাহায্য ──────────────────────────────────────────
+List<int> _parts(String syl) {
+  final x = syl.runes.first - 0xAC00;
+  return [x ~/ 588, (x % 588) ~/ 28, x % 28];
+}
+
+String _mk(int ini, int vow, int fin) =>
+    String.fromCharCode(0xAC00 + ini * 588 + vow * 28 + fin);
+
+int _batchim(String w) {
+  if (w.isEmpty) return 0;
+  final c = w.runes.last;
+  if (c < 0xAC00 || c > 0xD7A3) return 0;
+  return (c - 0xAC00) % 28;
+}
+
+String _stem(String dict) =>
+    dict.endsWith('다') ? dict.substring(0, dict.length - 1) : dict;
+
+// 아/어 মিলিয়ে stem (요 ছাড়া)
+String _aeStem(String dict) {
+  final st = _stem(dict);
+  if (st.endsWith('하')) return '${st.substring(0, st.length - 1)}해';
+  const irr = {
+    '듣다': '들', '걷다': '걸', '묻다': '물', '돕다': '도와', '춥다': '추워',
+    '덥다': '더워', '쉽다': '쉬워', '어렵다': '어려워', '낫다': '나아',
+    '짓다': '지어', '모르다': '몰라', '부르다': '불러', '빠르다': '빨라',
+    '다르다': '달라', '고르다': '골라', '마르다': '말라', '이르다': '일러',
+  };
+  final ir = irr[dict];
+  if (ir != null) return ir;
+  final last = st[st.length - 1];
+  final p = _parts(last);
+  final ini = p[0], vow = p[1], fin = p[2];
+  final bright = vow == 0 || vow == 2 || vow == 8 || vow == 12;
+  if (fin != 0) return st + (bright ? '아' : '어');
+  const contract = {
+    0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 9, 9: 9,
+    10: 10, 11: 10, 12: 12, 13: 14, 14: 14, 15: 15, 16: 16, 17: 17,
+    19: 19, 20: 6,
+  };
+  if (vow == 18) {
+    // ㅡ বাদ: আগের ধ্বনি দেখে 아/어
+    var b = false;
+    if (st.length > 1) {
+      final pv = _parts(st[st.length - 2])[1];
+      b = pv == 0 || pv == 2 || pv == 8 || pv == 12;
     }
+    return st.substring(0, st.length - 1) + _mk(ini, b ? 0 : 4, 0);
+  }
+  final nv = contract[vow] ?? vow;
+  return st.substring(0, st.length - 1) + _mk(ini, nv, 0);
+}
+
+String _pastStem(String dict) {
+  final ae = _aeStem(dict);
+  final p = _parts(ae[ae.length - 1]);
+  return ae.substring(0, ae.length - 1) + _mk(p[0], p[1], 19);
+}
+
+String _rieul(String dict) {
+  final st = _stem(dict);
+  final b = _batchim(st);
+  if (b == 8) return st;
+  if (b == 0) {
+    final p = _parts(st[st.length - 1]);
+    return st.substring(0, st.length - 1) + _mk(p[0], p[1], 8);
+  }
+  return '$st을';
+}
+
+String _formalPresent(String dict) {
+  final st = _stem(dict);
+  if (st.endsWith('하')) return '${st.substring(0, st.length - 1)}합니다';
+  final b = _batchim(st);
+  if (b == 8) {
+    final p = _parts(st[st.length - 1]);
+    return '${st.substring(0, st.length - 1)}${_mk(p[0], p[1], 17)}니다';
+  }
+  if (b == 0) {
+    final p = _parts(st[st.length - 1]);
+    return '${st.substring(0, st.length - 1)}${_mk(p[0], p[1], 17)}니다';
+  }
+  return '$st습니다';
+}
+
+// level: 0 সাধারণ(요), 1 সম্মানসূচক(습니다), 2 বন্ধুসুলভ(반말)
+String _conjugate(String dict, int level,
+    {String tense = 'present',
+    bool neg = false,
+    bool cant = false,
+    bool desire = false,
+    bool ability = false,
+    bool obligation = false,
+    bool question = false}) {
+  String core;
+  if (desire) {
+    core = level == 1
+        ? '${_stem(dict)}고 싶습니다'
+        : level == 2
+            ? '${_stem(dict)}고 싶어'
+            : '${_stem(dict)}고 싶어요';
+  } else if (ability || cant) {
+    final can = cant ? '없' : '있';
+    core = level == 1
+        ? '${_rieul(dict)} 수 $can습니다'
+        : level == 2
+            ? '${_rieul(dict)} 수 $can어'
+            : '${_rieul(dict)} 수 $can어요';
+  } else if (obligation) {
+    core = level == 1
+        ? '${_aeStem(dict)}야 합니다'
+        : level == 2
+            ? '${_aeStem(dict)}야 해'
+            : '${_aeStem(dict)}야 해요';
+  } else if (tense == 'past') {
+    core = level == 1
+        ? '${_pastStem(dict)}습니다'
+        : level == 2
+            ? '${_pastStem(dict)}어'
+            : '${_pastStem(dict)}어요';
+  } else if (tense == 'future') {
+    core = level == 1
+        ? '${_stem(dict)}겠습니다'
+        : level == 2
+            ? '${_rieul(dict)} 거야'
+            : '${_rieul(dict)} 거예요';
+  } else if (tense == 'progressive') {
+    core = level == 1
+        ? '${_stem(dict)}고 있습니다'
+        : level == 2
+            ? '${_stem(dict)}고 있어'
+            : '${_stem(dict)}고 있어요';
   } else {
-    for (final e in _phrasesBnKo.entries) {
-      if (_norm(e.value) == n) return e.key;
+    core = level == 1
+        ? _formalPresent(dict)
+        : level == 2
+            ? _aeStem(dict)
+            : '${_aeStem(dict)}요';
+  }
+  if (neg && !cant) core = '안 $core';
+  if (question) core = '$core?';
+  return core;
+}
+
+String _objParticle(String w) => _batchim(w) == 0 ? '를' : '을';
+String _topicParticle(String w) => _batchim(w) == 0 ? '는' : '은';
+String _withParticle(String w) => _batchim(w) == 0 ? '와' : '과';
+
+// ── বাংলা বিশ্লেষণ ────────────────────────────────────────────────
+const _bnEndings = [
+  'ছিলাম', 'ছিলেন', 'ছিলে', 'ছিল', 'য়েছিলাম', 'য়েছি', 'য়েছেন',
+  'য়েছে', 'েছি', 'েছেন', 'েছে', 'তেছি', 'তেছেন', 'তেছে', 'ছি',
+  'ছেন', 'ছে', 'বো', 'বেন', 'বে', 'লাম', 'লেন', 'লে', 'লো',
+  'তে', 'য়ে', 'য়', 'ি', 'ে', 'ো',
+];
+
+const _bnVerbSpecial = {
+  'দি': 'দেওয়া', 'নি': 'নেওয়া', 'খে': 'খাওয়া', 'যা': 'যাওয়া',
+  'শুন': 'শোনা', 'কিন': 'কেনা', 'হ': 'হওয়া', 'থাক': 'থাকা',
+};
+
+List<String> _bnVerbCandidates(String t) {
+  final out = <String>{t};
+  for (final e in _bnEndings) {
+    if (t.endsWith(e) && t.length > e.length) {
+      final s = t.substring(0, t.length - e.length);
+      out.add(s);
+      final sp = _bnVerbSpecial[s];
+      if (sp != null) out.add(sp);
+      out.add('$sা');
+      out.add('$sাওয়া');
+      out.add('$sওয়া');
+      out.add('$sানো');
+      if (s.endsWith('ে')) {
+        final s2 = '${s.substring(0, s.length - 1)}া';
+        out.add('$s2ওয়া');
+        out.add('$s2া');
+      }
+    }
+  }
+  return out.toList();
+}
+
+Future<String?> _findVerbKo(String token) async {
+  for (final c in _bnVerbCandidates(token)) {
+    final rows = await Db.search(c);
+    for (final w in rows) {
+      if (w.bn == c && w.ko.endsWith('다')) return w.ko;
     }
   }
   return null;
 }
 
-// ভাষার স্তর: 0 সাধারণ (요), 1 সম্মানসূচক (합니다), 2 বন্ধুসুলভ (반말)
-String _level(String ko, int level) {
-  if (level == 0) return ko;
-  var s = ko;
-  if (level == 1) {
-    const map = {
-      '해 주세요': '해 주십시오',
-      '주세요': '주십시오',
-      '이에요': '입니다',
-      '예요': '입니다',
-      '해요': '합니다',
-      '있어요': '있습니다',
-      '없어요': '없습니다',
-      '가요': '갑니다',
-      '와요': '옵니다',
-      '돼요': '됩니다',
-      '봐요': '봅니다',
-      '먹어요': '먹습니다',
-    };
-    for (final e in map.entries) {
-      s = s.replaceAll(e.key, e.value);
-    }
-    s = s.replaceAll('어요', '습니다').replaceAll('아요', '습니다');
-    return s;
+Future<String?> _findNounKo(String token) async {
+  final rows = await Db.search(token);
+  for (final w in rows) {
+    if (w.bn == token && !w.ko.endsWith('다')) return w.ko;
   }
-  // বন্ধুসুলভ
-  s = s
-      .replaceAll('해 주세요', '해 줘')
-      .replaceAll('이에요', '이야')
-      .replaceAll('예요', '야')
-      .replaceAll('해요', '해');
-  if (s.endsWith('요')) s = s.substring(0, s.length - 1);
-  return s;
+  return null;
 }
 
-
-// ---------- ব্যাকরণ ইঞ্জিন: পার্টিকেল ঠিক করা ও বাক্য ভাঙা ----------
-bool _batchim(String ch) {
-  if (ch.isEmpty) return false;
-  final c = ch.codeUnitAt(0);
-  if (c < 0xAC00 || c > 0xD7A3) return false;
-  return (c - 0xAC00) % 28 != 0;
+Future<String?> _findBn(String ko) async {
+  final rows = await Db.search(ko);
+  for (final w in rows) {
+    if (w.ko == ko) return w.bn;
+  }
+  return null;
 }
 
-bool _rieul(String ch) {
-  if (ch.isEmpty) return false;
-  final c = ch.codeUnitAt(0);
-  if (c < 0xAC00 || c > 0xD7A3) return false;
-  return (c - 0xAC00) % 28 == 8; // ㄹ 받침
+class _Result {
+  String text = '';
+  List<String> notes = [];
+  bool weak = false;
 }
 
-// শব্দের শেষ ধ্বনি অনুযায়ী পার্টিকেল ঠিক করে (을/를, 은/는, 이/가, 와/과, 으로/로)
-String _fixParticles(String ko) {
-  final toks = ko.split(' ');
-  final out = <String>[];
-  for (final t in toks) {
-    var w = t;
-    if (w.length >= 2) {
-      final stem = w.substring(0, w.length - 1);
-      final last = w[w.length - 1];
-      final prev = stem[stem.length - 1];
-      if (last == '를' && _batchim(prev)) w = '${stem}을';
-      if (last == '을' && !_batchim(prev)) w = '${stem}를';
-      if (last == '는' && _batchim(prev)) w = '${stem}은';
-      if (last == '은' && !_batchim(prev)) w = '${stem}는';
-      if (last == '가' && _batchim(prev)) w = '${stem}이';
-      if (last == '이' && !_batchim(prev) && stem.length > 1) w = '${stem}가';
-      if (last == '와' && _batchim(prev)) w = '${stem}과';
-      if (last == '과' && !_batchim(prev)) w = '${stem}와';
-    }
-    if (w.endsWith('으로') && w.length >= 3) {
-      final stem = w.substring(0, w.length - 2);
-      final prev = stem[stem.length - 1];
-      if (!_batchim(prev) || _rieul(prev)) w = '${stem}로';
-    } else if (w.endsWith('로') && w.length >= 2 && !w.endsWith('으로')) {
-      final stem = w.substring(0, w.length - 1);
-      final prev = stem[stem.length - 1];
-      if (_batchim(prev) && !_rieul(prev)) w = '${stem}으로';
-    }
-    out.add(w);
+Future<_Result> _bnToKo(String input, int level) async {
+  final r = _Result();
+  final clean = input.trim().replaceAll(RegExp(r'[।.!]+$'), '');
+  final phrase = _phrasesBnKo[clean] ?? _phrasesBnKo[input.trim()];
+  if (phrase != null) {
+    r.text = phrase;
+    r.notes.add('যাচাই করা বাক্য');
+    return r;
   }
-  return out.join(' ');
-}
-
-
-// ---------- বইয়ের ব্যাকরণ অনুযায়ী কাল/ভাব ঠিক করা ----------
-// বাংলা বাক্যের কাল বুঝে কোরিয়ান শেষাংশ ঠিক করে (EPS বইয়ের নিয়ম)
-String _grammarFix(String bn, String ko) {
-  var s = ko;
-  bool has(List<String> ms) => ms.any(bn.contains);
-  String swap(Map<String, String> m) {
-    for (final e in m.entries) {
-      if (s.contains(e.key)) return s.replaceAll(e.key, e.value);
-    }
-    return s;
+  final question = input.contains('?') ||
+      RegExp(r'(কি|কী|কোথায়|কখন|কেন|কেমন|কত|কে|কোন)').hasMatch(clean);
+  final neg = RegExp(r'(^|\s)(না|নয়|নেই|নি)(\s|$)').hasMatch(clean);
+  final desire = clean.contains('চাই') || clean.contains('চায়') ||
+      clean.contains('চান') || clean.contains('ইচ্ছা');
+  final cant = clean.contains('পারি না') || clean.contains('পারবো না') ||
+      clean.contains('পারে না') || clean.contains('পারেন না');
+  final ability = !cant &&
+      (clean.contains('পারি') || clean.contains('পারে') ||
+          clean.contains('পারেন') || clean.contains('পারবো'));
+  final obligation = clean.contains('করতে হবে') ||
+      clean.contains('যেতে হবে') || clean.contains('দরকার') ||
+      clean.contains('লাগবে') || clean.endsWith('হবে');
+  var tense = 'present';
+  if (RegExp(r'(ছিল|য়েছি|েছি|য়েছে|েছে|লাম|লেন|গেছি|এসেছি|হয়েছে)')
+      .hasMatch(clean)) {
+    tense = 'past';
+  } else if (RegExp(r'(তেছি|তেছে|তেছেন|ছি|ছে|ছেন)(\s|$)').hasMatch(clean) &&
+      !clean.contains('ছিল')) {
+    tense = 'progressive';
+  } else if (RegExp(r'(বো|বে|বেন|ব)(\s|$)').hasMatch(clean)) {
+    tense = 'future';
   }
 
-  // অতীত কাল: 았어요/었어요/했어요
-  if (has(['ছিল', 'করেছি', 'করেছিল', 'গিয়েছি', 'গিয়েছিল', 'খেয়েছি', 'হয়েছে', 'দেখেছি', 'এসেছি', 'পড়েছি', 'কিনেছি']) &&
-      !s.contains('었') && !s.contains('았') && !s.contains('했')) {
-    s = swap({'해요': '했어요', '가요': '갔어요', '와요': '왔어요', '먹어요': '먹었어요', '있어요': '있었어요', '봐요': '봤어요', '줘요': '줬어요', '돼요': '됐어요', '어요': '었어요', '아요': '았어요'});
-  }
-  // ভবিষ্যৎ কাল: ㄹ 거예요
-  else if (has(['করব', 'যাব', 'খাব', 'আসব', 'আগামী', 'হবে', 'দেব', 'নেব']) &&
-      !s.contains('거예요') && !s.contains('겠')) {
-    s = swap({'해요': '할 거예요', '가요': '갈 거예요', '와요': '올 거예요', '먹어요': '먹을 거예요', '봐요': '볼 거예요', '줘요': '줄 거예요', '어요': '을 거예요'});
-  }
-  // চলমান কাজ: 고 있어요
-  if (has(['করছি', 'যাচ্ছি', 'খাচ্ছি', 'পড়ছি', 'করছে', 'যাচ্ছে', 'খাচ্ছে']) &&
-      !s.contains('고 있')) {
-    s = swap({'해요': '하고 있어요', '가요': '가고 있어요', '와요': '오고 있어요', '먹어요': '먹고 있어요', '봐요': '보고 있어요', '읽어요': '읽고 있어요'});
-  }
-  // ইচ্ছা: 고 싶어요
-  if (has(['চাই', 'চায়', 'ইচ্ছা']) && !s.contains('싶')) {
-    s = swap({'해요': '하고 싶어요', '가요': '가고 싶어요', '먹어요': '먹고 싶어요', '봐요': '보고 싶어요', '사요': '사고 싶어요'});
-  }
-  // সক্ষমতা: 수 있어요 / 수 없어요
-  if (has(['পারি না', 'পারব না', 'পারে না']) && !s.contains('수 없')) {
-    s = swap({'해요': '할 수 없어요', '가요': '갈 수 없어요', '먹어요': '먹을 수 없어요'});
-  } else if (has(['পারি', 'পারে', 'পারব']) && !s.contains('수 있')) {
-    s = swap({'해요': '할 수 있어요', '가요': '갈 수 있어요', '먹어요': '먹을 수 있어요'});
-  }
-  // বাধ্যবাধকতা: 아야 해요
-  if (has(['করতে হবে', 'যেতে হবে', 'হতেই হবে', 'অবশ্যই']) && !s.contains('아야') && !s.contains('어야')) {
-    s = swap({'해요': '해야 해요', '가요': '가야 해요', '먹어요': '먹어야 해요'});
-  }
-  // নিষেধ: 면 안 돼요
-  if (has(['করা যাবে না', 'করলে হবে না', 'যাওয়া যাবে না']) && !s.contains('면 안')) {
-    s = swap({'해요': '하면 안 돼요', '가요': '가면 안 돼요', '먹어요': '먹으면 안 돼요'});
-  }
-  // না-বোধক: 안
-  if (has([' না', 'নি', 'নেই', 'নয়']) &&
-      !s.contains('안 ') && !s.contains('지 않') && !s.contains('없') && !s.contains('못')) {
-    final toks = s.split(' ');
-    if (toks.isNotEmpty && toks.last.endsWith('요')) {
-      toks[toks.length - 1] = '안 ${toks.last}';
-      s = toks.join(' ');
-    }
-  }
-  // প্রশ্ন
-  if (has(['কি', 'কোথায়', 'কখন', 'কেন', 'কীভাবে', 'কত', '?']) && !s.endsWith('?')) {
-    s = '$s?';
-  }
-  return s;
-}
-
-// বাক্য ভাঙা: কর্তা, কর্ম, স্থান/সময়, ক্রিয়া ও পার্টিকেল
-List<String> _breakdown(String ko) {
-  final toks = ko.replaceAll(RegExp(r'[.?!]'), '').split(' ');
-  String? subj, obj, place;
+  final tokens = clean
+      .split(RegExp(r'\s+'))
+      .where((t) => t.isNotEmpty)
+      .toList();
+  String? verbKo;
+  String? subject;
   final parts = <String>[];
-  for (final t in toks) {
-    if (t.endsWith('은') || t.endsWith('는') || t.endsWith('이') || t.endsWith('가')) {
-      subj ??= t;
-      parts.add('$t: কর্তা পার্টিকেল');
-    } else if (t.endsWith('을') || t.endsWith('를')) {
-      obj ??= t;
-      parts.add('$t: কর্ম পার্টিকেল');
-    } else if (t.endsWith('에서')) {
-      place ??= t;
-      parts.add('$t: স্থান (থেকে/তে)');
-    } else if (t.endsWith('에게') || t.endsWith('한테')) {
-      parts.add('$t: যাকে (কে)');
-    } else if (t.endsWith('에')) {
-      place ??= t;
-      parts.add('$t: স্থান/সময় (তে/য়)');
-    } else if (t.endsWith('으로') || t.endsWith('로')) {
-      parts.add('$t: দিক/উপায় (দিয়ে/দিকে)');
-    } else if (t.endsWith('와') || t.endsWith('과') || t.endsWith('하고')) {
-      parts.add('$t: সঙ্গে/এবং');
-    } else if (t.endsWith('도')) {
-      parts.add('$t: ও (also)');
+  const skip = {
+    'না', 'কি', 'কী', 'চাই', 'চায়', 'চান', 'পারি', 'পারে', 'পারেন',
+    'পারবো', 'হবে', 'দরকার', 'লাগবে', 'ইচ্ছা', 'আছে', 'ছিল', 'করে',
+  };
+  for (final t in tokens) {
+    final pron = _pronBn[t];
+    if (pron != null) {
+      if (t == 'আজ' || t == 'এখন' || t == 'গতকাল' || t == 'আগামীকাল') {
+        parts.add(pron);
+      } else if (t == 'এখানে' || t == 'ওখানে') {
+        parts.add('$pron에');
+      } else {
+        subject = '$pron${_topicParticle(pron)}';
+      }
+      continue;
+    }
+    if (skip.contains(t)) continue;
+    if (verbKo == null) {
+      final v = await _findVerbKo(t);
+      if (v != null) {
+        verbKo = v;
+        continue;
+      }
+    }
+    var nounTok = t;
+    var particle = '';
+    if (t.endsWith('কে') && t.length > 2) {
+      nounTok = t.substring(0, t.length - 2);
+      particle = 'obj';
+    } else if (t.endsWith('থেকে')) {
+      nounTok = t.substring(0, t.length - 4);
+      particle = 'from';
+    } else if (t.endsWith('সাথে')) {
+      nounTok = t.substring(0, t.length - 4);
+      particle = 'with';
+    } else if (t.endsWith('তে') && t.length > 2) {
+      nounTok = t.substring(0, t.length - 2);
+      particle = 'place';
+    } else if (t.endsWith('ে') && t.length > 2) {
+      nounTok = t.substring(0, t.length - 1);
+      particle = 'place';
+    }
+    final n = await _findNounKo(nounTok);
+    if (n != null) {
+      switch (particle) {
+        case 'obj':
+          parts.add('$n${_objParticle(n)}');
+          break;
+        case 'from':
+          parts.add('$n에서');
+          break;
+        case 'with':
+          parts.add('$n${_withParticle(n)}');
+          break;
+        case 'place':
+          parts.add('$n에');
+          break;
+        default:
+          parts.add('$n${_objParticle(n)}');
+      }
+    } else {
+      r.weak = true;
     }
   }
-  const patterns = {
-    '보다': '보다: তুলনা (চেয়ে)',
-    '때': '때: সময়ে/যখন',
-    '고 나서': '고 나서: করার পরে',
-    '때문에': '때문에: কারণে',
-    '기로': '기로 하다: সিদ্ধান্ত নেওয়া',
-    '아야': '아야 하다: করতেই হবে',
-    '어야': '어야 하다: করতেই হবে',
-    '면 안': '면 안 되다: করলে হবে না',
-    '고 있': '고 있다: চলমান কাজ',
-    '고 싶': '고 싶다: ইচ্ছা (তে চাই)',
-    '수 있': '수 있다: সক্ষমতা (পারা যায়)',
-    '수 없': '수 없다: পারা যায় না',
-    '주세요': '주세요: দয়া করে দিন/করুন',
-    '으세요': '으세요: আদেশ/অনুরোধ',
-    '세요': '세요: আদেশ/অনুরোধ',
-    '은데': '은데/는데: তবে/তাই (ভূমিকা)',
-    '는데': '은데/는데: তবে/তাই (ভূমিকা)',
-    '마다': '마다: প্রতিটি/প্রতি',
-    '거예요': 'ㄹ 거예요: ভবিষ্যৎ কাল',
-    '었어요': '었어요: অতীত কাল',
-    '았어요': '았어요: অতীত কাল',
-    '했어요': '했어요: অতীত কাল',
-    '입니다': '입니다: হয় (সম্মানসূচক)',
-    '이에요': '이에요/예요: হয় (সাধারণ)',
-    '예요': '이에요/예요: হয় (সাধারণ)',
-    '없어요': '없어요: নাই',
-    '있어요': '있어요: আছে',
-  };
-  final lines = <String>[];
-  patterns.forEach((k, v) {
-    if (ko.contains(k)) lines.add(v);
+  if (verbKo == null) {
+    // একক শব্দ হলে অভিধান থেকে সরাসরি
+    if (tokens.length == 1) {
+      final rows = await Db.search(tokens.first);
+      for (final w in rows) {
+        if (w.bn == tokens.first) {
+          r.text = w.ko;
+          return r;
+        }
+      }
+    }
+    r.weak = true;
+    r.text = parts.join(' ');
+    return r;
+  }
+  final verb = _conjugate(verbKo, level,
+      tense: tense,
+      neg: neg,
+      cant: cant,
+      desire: desire,
+      ability: ability,
+      obligation: obligation,
+      question: question);
+  final all = <String>[if (subject != null) subject, ...parts, verb];
+  r.text = all.join(' ');
+  r.notes.add('ক্রিয়া: $verbKo → $verb');
+  r.notes.add(switch (tense) {
+    'past' => 'কাল: অতীত (았/었)',
+    'future' => 'কাল: ভবিষ্যৎ ((으)ㄹ 거예요)',
+    'progressive' => 'কাল: চলমান (고 있어요)',
+    _ => 'কাল: বর্তমান',
   });
-  if (subj != null) lines.add('কর্তা: $subj');
-  if (obj != null) lines.add('কর্ম: $obj');
-  if (place != null) lines.add('স্থান/সময়: $place');
-  if (toks.isNotEmpty) lines.add('ক্রিয়া: ${toks.last}');
-  lines.addAll(parts);
-  return lines;
+  if (desire) r.notes.add('ইচ্ছা: 고 싶다');
+  if (ability) r.notes.add('সামর্থ্য: (으)ㄹ 수 있다');
+  if (cant) r.notes.add('অসামর্থ্য: (으)ㄹ 수 없다');
+  if (obligation) r.notes.add('বাধ্যবাধকতা: 아/어야 하다');
+  if (neg && !cant) r.notes.add('নেতিবাচক: 안');
+  return r;
 }
 
+Future<_Result> _koToBn(String input) async {
+  final r = _Result();
+  final clean = input.trim().replaceAll(RegExp(r'[.!]+$'), '');
+  for (final e in _phrasesBnKo.entries) {
+    if (e.value.replaceAll('?', '') == clean.replaceAll('?', '')) {
+      r.text = e.key;
+      r.notes.add('যাচাই করা বাক্য');
+      return r;
+    }
+  }
+  const particles = [
+    '에서', '으로', '에게', '한테', '부터', '까지', '처럼', '보다',
+    '은', '는', '이', '가', '을', '를', '에', '로', '와', '과', '도',
+    '만', '의',
+  ];
+  final tokens = clean.split(RegExp(r'\s+')).where((t) => t.isNotEmpty);
+  final out = <String>[];
+  for (var t in tokens) {
+    t = t.replaceAll('?', '');
+    final pron = _pronKo[t];
+    if (pron != null) {
+      out.add(pron);
+      continue;
+    }
+    var bn = await _findBn(t);
+    if (bn == null) {
+      for (final p in particles) {
+        if (t.endsWith(p) && t.length > p.length) {
+          bn = await _findBn(t.substring(0, t.length - p.length));
+          if (bn != null) break;
+        }
+      }
+    }
+    if (bn == null) {
+      final cands = <String>{
+        if (t.endsWith('요')) t.substring(0, t.length - 1),
+        if (t.endsWith('습니다')) '${t.substring(0, t.length - 3)}다',
+        if (t.endsWith('ㅂ니다')) t,
+      };
+      for (final c in cands) {
+        bn = await _findBn(c) ?? await _findBn('${_stem(c)}다');
+        if (bn != null) break;
+      }
+    }
+    if (bn != null) {
+      out.add(bn);
+    } else {
+      r.weak = true;
+      out.add(t);
+    }
+  }
+  r.text = out.join(' ') + (input.contains('?') ? '?' : '');
+  return r;
+}
+
+Future<String?> _online(String text, bool bnToKo) async {
+  try {
+    final pair = bnToKo ? 'bn|ko' : 'ko|bn';
+    final uri = Uri.parse(
+        'https://api.mymemory.translated.net/get?q=${Uri.encodeComponent(text)}&langpair=$pair');
+    final res = await http.get(uri).timeout(const Duration(seconds: 12));
+    if (res.statusCode != 200) return null;
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    final t = (data['responseData']?['translatedText'] ?? '').toString().trim();
+    if (t.isEmpty || t.toLowerCase().contains('invalid')) return null;
+    return t;
+  } catch (_) {
+    return null;
+  }
+}
+
+// ── পেজ ────────────────────────────────────────────────────────────
 class TranslatorPage extends StatefulWidget {
   const TranslatorPage({super.key});
+
   @override
   State<TranslatorPage> createState() => _TranslatorPageState();
 }
 
 class _TranslatorPageState extends State<TranslatorPage> {
-  final _input = TextEditingController();
+  final _ctl = TextEditingController();
   final _stt = SpeechToText();
   final _tts = FlutterTts();
   bool bnToKo = true;
-  int level = 0;
-  String out = '';
-  String pron = '';
-  List<String> breakdown = [];
-  bool busy = false;
   bool listening = false;
-  bool modelReady = false;
-  bool downloading = false;
-  String modelStatus = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _checkModels();
-  }
+  bool busy = false;
+  int level = 0;
+  String result = '';
+  String pron = '';
+  List<String> notes = [];
 
   @override
   void dispose() {
-    _input.dispose();
+    _ctl.dispose();
     _stt.stop();
     _tts.stop();
     super.dispose();
   }
 
-  // বাংলা<->কোরিয়ান অনুবাদে ML Kit ইংরেজিকে মাঝখানে ব্যবহার করে,
-  // তাই ইংরেজি মডেলও লাগে। তিনটাই নামানো থাকলেই অফলাইন তৈরি।
-  Future<void> _checkModels() async {
-    try {
-      final m = OnDeviceTranslatorModelManager();
-      final bn = await m.isModelDownloaded(TranslateLanguage.bengali.bcpCode);
-      final ko = await m.isModelDownloaded(TranslateLanguage.korean.bcpCode);
-      final en = await m.isModelDownloaded(TranslateLanguage.english.bcpCode);
-      if (mounted) {
-        setState(() {
-          modelReady = bn && ko && en;
-          modelStatus = modelReady
-              ? ''
-              : 'বাকি আছে: ${[!bn ? 'বাংলা' : '', !ko ? 'কোরিয়ান' : '', !en ? 'ইংরেজি' : ''].where((e) => e.isNotEmpty).join(', ')}';
-        });
-      }
-    } catch (_) {}
-  }
-
-  Future<bool> _downloadOne(OnDeviceTranslatorModelManager m, String code) async {
-    // downloadModel ব্যর্থ হলে false না দিয়ে exception ছোড়ে, তাই প্রতিবার ধরে আবার চেষ্টা
-    for (var i = 0; i < 3; i++) {
-      try {
-        final ok = await m.downloadModel(code, isWifiRequired: false);
-        if (ok) return true;
-      } catch (_) {}
-      // নষ্ট/অর্ধেক নামা মডেল থাকলে মুছে আবার চেষ্টা
-      try {
-        await m.deleteModel(code);
-      } catch (_) {}
-      await Future.delayed(const Duration(seconds: 2));
-    }
-    return false;
-  }
-
-  // অনুবাদ চালিয়েই মডেল নামানো (ML Kit-এর downloadModelIfNeeded পথ)
-  Future<void> _forceModelDownload() async {
-    for (final pair in [
-      (TranslateLanguage.bengali, TranslateLanguage.korean),
-      (TranslateLanguage.korean, TranslateLanguage.bengali),
-    ]) {
-      try {
-        final tr = OnDeviceTranslator(
-            sourceLanguage: pair.$1, targetLanguage: pair.$2);
-        await tr.translateText('test');
-        await tr.close();
-      } catch (_) {}
-    }
-  }
-
-  // মডেল ছাড়াই অফলাইন অনুবাদ: অ্যাপের নিজের অভিধান দিয়ে শব্দে শব্দে অনুবাদ।
-  // ধীর ইন্টারনেটে মডেল নামতে না পারলেও এটা সবসময় কাজ করে।
-  String _polite(String ko) {
-    const map = {
-      '가다': '가요', '오다': '와요', '보다': '봐요', '먹다': '먹어요', '자다': '자요',
-      '사다': '사요', '주다': '줘요', '마시다': '마셔요', '아프다': '아파요', '되다': '돼요',
-      '있다': '있어요', '없다': '없어요', '하다': '해요', '이다': '이에요', '알다': '알아요',
-      '모르다': '몰라요', '만들다': '만들어요', '읽다': '읽어요', '쓰다': '써요', '듣다': '들어요',
-      '걷다': '걸어요', '타다': '타요', '입다': '입어요', '앉다': '앉아요', '서다': '서요',
-    };
-    if (map.containsKey(ko)) return map[ko]!;
-    if (ko.endsWith('하다')) return '${ko.substring(0, ko.length - 2)}해요';
-    if (!ko.endsWith('다') || ko.length < 2) return ko;
-    final stem = ko.substring(0, ko.length - 1);
-    final last = stem[stem.length - 1];
-    final c = last.codeUnitAt(0);
-    if (c < 0xAC00 || c > 0xD7A3) return ko;
-    final vow = ((c - 0xAC00) % 588) ~/ 28;
-    // ㅏ/ㅗ স্বরে 아요, বাকিতে 어요
-    return (vow == 0 || vow == 8) ? '$stem아요' : '$stem어요';
-  }
-
-  Future<String?> _dictTranslate(String text, bool bnToKo) async {
-    try {
-      if (bnToKo) {
-        const pronMap = {
-          'আমি': '저는', 'তুমি': '당신은', 'আপনি': '당신은', 'সে': '그는',
-          'আমরা': '우리는', 'তারা': '그들은', 'এটা': '이거', 'ওটা': '그거',
-          'কোথায়': '어디예요', 'কখন': '언제', 'কেন': '왜', 'কী': '무엇',
-          'কত': '얼마', 'এখন': '지금', 'আজ': '오늘', 'আগামীকাল': '내일',
-          'গতকাল': '어제', 'এখানে': '여기', 'ওখানে': '저기', 'খুব': '아주',
-          'অনেক': '많이', 'না': '', 'হ্যাঁ': '네', 'ধন্যবাদ': '감사합니다',
-        };
-        final toks = text.replaceAll(RegExp(r'[।?!.]'), ' ').split(RegExp(r'\s+'));
-        final out = <String>[];
-        var found = 0;
-        for (final t in toks) {
-          if (t.isEmpty) continue;
-          if (pronMap.containsKey(t)) {
-            if (pronMap[t]!.isNotEmpty) out.add(pronMap[t]!);
-            found++;
-            continue;
-          }
-          if (['কে', 'তে', 'এ', 'এর', 'থেকে', 'দিয়ে', 'সঙ্গে', 'সাথে', 'ও', 'আর'].contains(t)) continue;
-          final hits = await Db.search(t);
-          String? ko;
-          for (final w in hits) {
-            final parts = w.bn.split(RegExp(r'[/;]')).map((e) => e.trim());
-            if (parts.contains(t)) {
-              ko = w.ko;
-              break;
-            }
-          }
-          if (ko != null) {
-            out.add(ko);
-            found++;
-          }
-        }
-        if (found == 0 || out.isEmpty) return null;
-        // শেষ ক্রিয়াকে ভদ্র বর্তমান রূপে আনা
-        final last = out.last;
-        if (last.endsWith('다')) out[out.length - 1] = _polite(last);
-        return out.join(' ');
-      } else {
-        final toks = text.replaceAll(RegExp(r'[.?!]'), ' ').split(RegExp(r'\s+'));
-        final out = <String>[];
-        var found = 0;
-        const parts = ['에서는', '에서', '에게', '한테', '으로', '부터', '까지', '은', '는', '이', '가', '을', '를', '에', '의', '와', '과', '도', '만', '로'];
-        for (final t in toks) {
-          if (t.isEmpty) continue;
-          var stem = t;
-          for (final p in parts) {
-            if (stem.endsWith(p) && stem.length > p.length) {
-              stem = stem.substring(0, stem.length - p.length);
-              break;
-            }
-          }
-          String? bn;
-          for (final q in [t, stem]) {
-            final hits = await Db.search(q);
-            for (final w in hits) {
-              if (w.ko == q) {
-                bn = w.bn.split(RegExp(r'[/;]')).first.trim();
-                break;
-              }
-            }
-            if (bn != null) break;
-          }
-          if (bn != null) {
-            out.add(bn);
-            found++;
-          }
-        }
-        if (found == 0 || out.isEmpty) return null;
-        return out.join(' ');
-      }
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Future<void> _downloadModels() async {
-    setState(() {
-      downloading = true;
-      modelStatus = 'মডেল নামছে, একটু অপেক্ষা করুন…';
-    });
-    try {
-      final m = OnDeviceTranslatorModelManager();
-      final en = await _downloadOne(m, TranslateLanguage.english.bcpCode);
-      final bn = await _downloadOne(m, TranslateLanguage.bengali.bcpCode);
-      final ko = await _downloadOne(m, TranslateLanguage.korean.bcpCode);
-      if (!(en && bn && ko)) {
-        // দ্বিতীয় পথ: অনুবাদ চালিয়ে মডেল নামানো
-        await _forceModelDownload();
-      }
-      await _checkModels();
-      if (mounted && !(en && bn && ko)) {
-        setState(() => modelStatus =
-            'মডেল নামানো যায়নি। ভালো ইন্টারনেটে আবার চেষ্টা করুন, ফোনে জায়গা আছে কিনা দেখুন।');
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => modelStatus =
-            'মডেল নামানো যায়নি। ভালো ইন্টারনেটে আবার চেষ্টা করুন, ফোনে জায়গা আছে কিনা দেখুন।');
-      }
-    }
-    if (mounted) setState(() => downloading = false);
-  }
-
-  Future<void> _translate() async {
-    final text = _input.text.trim();
-    if (text.isEmpty) return;
-    setState(() => busy = true);
-    String? result = _phrase(text, bnToKo);
-    // অ্যাপের নিজের অভিধানে শব্দ থাকলে সেটাই সবচেয়ে নির্ভুল
-    if (result == null && bnToKo && !text.contains(' ')) {
-      try {
-        final hits = await Db.search(text);
-        for (final w in hits) {
-          if (w.bn == text) {
-            result = w.ko;
-            break;
-          }
-        }
-      } catch (_) {}
-    }
-    if (result == null) {
-      try {
-        final tr = OnDeviceTranslator(
-          sourceLanguage:
-              bnToKo ? TranslateLanguage.bengali : TranslateLanguage.korean,
-          targetLanguage:
-              bnToKo ? TranslateLanguage.korean : TranslateLanguage.bengali,
-        );
-        result = await tr.translateText(text);
-        await tr.close();
-      } catch (_) {
-        result = null;
-      }
-    }
-    // মডেল না থাকলেও অ্যাপের অভিধান দিয়ে অফলাইন অনুবাদ
-    if (result == null || result.isEmpty) {
-      result = await _dictTranslate(text, bnToKo);
-    }
-    if (result == null || result.isEmpty) {
-      // অফলাইন মডেল না থাকলে অনলাইনে অনুবাদ (দ্রুত)
-      if (result == null || result.isEmpty) {
-        try {
-          final pair = bnToKo ? 'bn|ko' : 'ko|bn';
-          final uri = Uri.parse(
-              'https://api.mymemory.translated.net/get?q=${Uri.encodeComponent(text)}&langpair=$pair');
-          final r = await http.get(uri).timeout(const Duration(seconds: 12));
-          if (r.statusCode == 200) {
-            final j = jsonDecode(r.body) as Map<String, dynamic>;
-            final t = (j['responseData'] as Map?)?['translatedText'] as String?;
-            if (t != null && t.isNotEmpty) result = t;
-          }
-        } catch (_) {}
-      }
-    }
-    if (!mounted) return;
-    setState(() {
-      busy = false;
-      if (result == null || result.isEmpty) {
-        out = 'অনুবাদ করা যায়নি, ইন্টারনেট দেখুন';
-        pron = '';
-        breakdown = [];
-      } else {
-        out = bnToKo ? _fixParticles(_grammarFix(text, _level(result, level))) : result;
-        pron = bnToKo ? pronBnKo(out) : pronBnKo(text);
-        breakdown = bnToKo ? _breakdown(out) : _breakdown(text);
-      }
-    });
+  Future<void> _speak(String text, bool korean) async {
+    if (text.trim().isEmpty) return;
+    await _tts.setLanguage(korean ? 'ko-KR' : 'bn-BD');
+    await _tts.setSpeechRate(0.45);
+    await _tts.speak(text);
   }
 
   Future<void> _listen() async {
     if (listening) {
       await _stt.stop();
-      if (mounted) setState(() => listening = false);
+      setState(() => listening = false);
       return;
     }
     final ok = await _stt.initialize(
-      onStatus: (s) {
-        if ((s == 'done' || s == 'notListening') && mounted) {
-          setState(() => listening = false);
-        }
-      },
-      onError: (_) {
-        if (mounted) setState(() => listening = false);
-      },
-    );
-    if (!ok) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('মাইক্রোফোন ব্যবহার করা যাচ্ছে না')));
-      }
-      return;
-    }
+        onStatus: (s) {
+          if (s == 'done' || s == 'notListening') {
+            if (mounted) setState(() => listening = false);
+          }
+        },
+        onError: (_) {
+          if (mounted) setState(() => listening = false);
+        });
+    if (!ok) return;
     setState(() => listening = true);
     await _stt.listen(
       localeId: bnToKo ? 'bn_BD' : 'ko_KR',
-      onResult: (r) {
-        _input.text = r.recognizedWords;
-        if (r.finalResult) {
-          if (mounted) setState(() => listening = false);
+      listenFor: const Duration(seconds: 30),
+      pauseFor: const Duration(seconds: 4),
+      onResult: (res) {
+        _ctl.text = res.recognizedWords;
+        if (res.finalResult) {
+          setState(() => listening = false);
           _translate();
         }
       },
     );
   }
 
-  Future<void> _speak(String text, String lang) async {
-    if (text.isEmpty) return;
+  Future<void> _translate() async {
+    final text = _ctl.text.trim();
+    if (text.isEmpty || busy) return;
+    setState(() => busy = true);
     try {
-      await _tts.setLanguage(lang);
-      await _tts.speak(text);
-    } catch (_) {}
+      final r = bnToKo ? await _bnToKo(text, level) : await _koToBn(text);
+      var out = r.text.trim();
+      if (r.weak || out.isEmpty) {
+        final on = await _online(text, bnToKo);
+        if (on != null && on.isNotEmpty) {
+          out = on;
+          r.notes = ['অনলাইন অনুবাদ'];
+        }
+      }
+      if (out.isEmpty) out = 'অনুবাদ করা যায়নি';
+      setState(() {
+        result = out;
+        pron = bnToKo ? pronBnKo(out) : pronBnKo(text);
+        notes = r.notes;
+      });
+      await _speak(out, bnToKo);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('ভয়েস অনুবাদক')),
       body: Stack(
         children: [
-          const Positioned.fill(child: AnimatedBg()),
-          ListView(
+          const AnimatedBg(),
+          SafeArea(
+          child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: _dirBtn(true, 'বাংলা → কোরিয়ান'),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _dirBtn(false, 'কোরিয়ান → বাংলা'),
+                  const Expanded(
+                    child: Text('ভয়েস অনুবাদক',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.bold)),
                   ),
+                  const SizedBox(width: 48),
                 ],
               ),
               const SizedBox(height: 12),
-              Glass(
-                padding: const EdgeInsets.all(12),
+              Row(
+                children: [
+                  Expanded(child: _dirBtn('বাংলা → কোরিয়ান', true)),
+                  const SizedBox(width: 10),
+                  Expanded(child: _dirBtn('কোরিয়ান → বাংলা', false)),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Card(
                 child: Column(
                   children: [
                     TextField(
-                      controller: _input,
+                      controller: _ctl,
                       maxLines: 3,
                       decoration: InputDecoration(
-                        hintText:
-                            bnToKo ? 'বাংলা লিখুন বা বলুন' : 'কোরিয়ান লিখুন বা বলুন',
+                        hintText: bnToKo
+                            ? 'বাংলা লিখুন বা বলুন'
+                            : '한국어를 쓰거나 말하세요',
                         border: InputBorder.none,
                       ),
                     ),
                     Row(
                       children: [
-                        IconButton.filled(
-                          onPressed: _listen,
-                          icon: Icon(listening ? Icons.stop : Icons.mic),
+                        CircleAvatar(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          child: IconButton(
+                            icon: Icon(
+                                listening ? Icons.stop : Icons.mic,
+                                color: Colors.white),
+                            onPressed: _listen,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         IconButton(
-                          onPressed: () => _speak(_input.text,
-                              bnToKo ? 'bn-BD' : 'ko-KR'),
                           icon: const Icon(Icons.volume_up),
+                          onPressed: () => _speak(_ctl.text, !bnToKo),
                         ),
                         const Spacer(),
                         FilledButton(
                           onPressed: busy ? null : _translate,
-                          child: Text(busy ? 'অনুবাদ হচ্ছে…' : 'অনুবাদ করুন'),
+                          child: Text(busy ? 'অপেক্ষা করুন…' : 'অনুবাদ করুন'),
                         ),
                       ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
               if (bnToKo) ...[
+                const SizedBox(height: 16),
                 const Text('ভাষার স্তর',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Row(
                   children: [
-                    _levelChip(0, 'সাধারণ'),
-                    _levelChip(1, 'সম্মানসূচক'),
-                    _levelChip(2, 'বন্ধুসুলভ'),
+                    _levelChip('সাধারণ', 0),
+                    const SizedBox(width: 8),
+                    _levelChip('সম্মানসূচক', 1),
+                    const SizedBox(width: 8),
+                    _levelChip('বন্ধুসুলভ', 2),
                   ],
                 ),
-                const SizedBox(height: 12),
               ],
-              if (out.isNotEmpty)
-                Glass(
-                  padding: const EdgeInsets.all(16),
+              const SizedBox(height: 16),
+              Card(
+                child: Row(
+                  children: [
+                    const Icon(Icons.offline_bolt_outlined),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text(
+                          'মডেল নামানো লাগবে না। অফলাইনে অভিধান অনুবাদ চলবে, ইন্টারনেট থাকলে আরও ভালো অনুবাদ হবে।'),
+                    ),
+                  ],
+                ),
+              ),
+              if (result.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Card(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(out,
+                      Row(
+                        children: [
+                          const Text('অনুবাদ',
+                              style: TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.bold)),
+                          const Spacer(),
+                          IconButton(
+                            icon: const Icon(Icons.volume_up),
+                            onPressed: () => _speak(result, bnToKo),
+                          ),
+                        ],
+                      ),
+                      Text(result,
                           style: const TextStyle(
-                              fontSize: 24, fontWeight: FontWeight.bold)),
+                              fontSize: 22, fontWeight: FontWeight.bold)),
                       if (pron.isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Text(pron,
                             style: TextStyle(
-                                fontSize: 16, color: softText(context))),
+                                fontSize: 16,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant)),
                       ],
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          IconButton.filled(
-                            onPressed: () =>
-                                _speak(out, bnToKo ? 'ko-KR' : 'bn-BD'),
-                            icon: const Icon(Icons.volume_up),
-                          ),
-                          const SizedBox(width: 8),
-                          const Text('শুনুন'),
-                        ],
-                      ),
-                      if (breakdown.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        const Text('বাক্য ভাঙা',
+                      if (notes.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        const Text('ব্যাকরণ',
                             style: TextStyle(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        for (final l in breakdown) Text(l),
+                        for (final n in notes) Text('• $n'),
                       ],
                     ],
                   ),
                 ),
-              const SizedBox(height: 16),
-              Glass(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    Icon(modelReady ? Icons.check_circle : Icons.download),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(modelReady
-                          ? 'অফলাইন অনুবাদ তৈরি'
-                          : 'মডেল ছাড়াও অফলাইন অভিধান অনুবাদ চলবে। আরও ভালো অনুবাদের জন্য মডেল নামান (প্রায় ৯০ MB)${modelStatus.isEmpty ? '' : '\n$modelStatus'}'),
-                    ),
-                    if (!modelReady)
-                      FilledButton(
-                        onPressed: downloading ? null : _downloadModels,
-                        child: Text(downloading ? 'নামছে…' : 'নামান'),
-                      ),
-                  ],
-                ),
-              ),
+              ],
             ],
+          ),
           ),
         ],
       ),
     );
   }
 
-  Widget _dirBtn(bool v, String label) {
-    final sel = bnToKo == v;
-    return FilledButton.tonal(
-      onPressed: () => setState(() {
-        bnToKo = v;
-        out = '';
-        pron = '';
-      }),
+  Widget _dirBtn(String label, bool value) {
+    final selected = bnToKo == value;
+    return FilledButton(
       style: FilledButton.styleFrom(
-        backgroundColor: sel ? Theme.of(context).colorScheme.primary : null,
-        foregroundColor: sel ? Colors.white : null,
+        backgroundColor: selected
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.surfaceContainerHighest,
+        foregroundColor: selected
+            ? Colors.white
+            : Theme.of(context).colorScheme.onSurfaceVariant,
+        padding: const EdgeInsets.symmetric(vertical: 14),
       ),
+      onPressed: () => setState(() {
+        bnToKo = value;
+        result = '';
+        pron = '';
+        notes = [];
+      }),
       child: Text(label),
     );
   }
 
-  Widget _levelChip(int v, String label) {
+  Widget _levelChip(String label, int value) {
     return ChoiceChip(
       label: Text(label),
-      selected: level == v,
-      onSelected: (_) {
-        setState(() => level = v);
-        if (out.isNotEmpty) _translate();
-      },
+      selected: level == value,
+      onSelected: (_) => setState(() => level = value),
     );
   }
 }
