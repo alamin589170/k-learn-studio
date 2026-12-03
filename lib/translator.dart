@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'ui.dart';
 import 'vocab.dart';
@@ -269,7 +270,28 @@ class _Result {
 Future<_Result> _bnToKo(String input, int level) async {
   final r = _Result();
   final clean = input.trim().replaceAll(RegExp(r'[।.!]+$'), '');
-  final phrase = _phrasesBnKo[clean] ?? _phrasesBnKo[input.trim()];
+  const extra = {
+    'আসসালামু আলাইকুম': '안녕하세요',
+    'আজ কি বার': '오늘은 무슨 요일이에요?',
+    'আজ কী বার': '오늘은 무슨 요일이에요?',
+    'কেমন আছো': '잘 지내세요?',
+    'কেমন আছেন': '잘 지내세요?',
+    'আচ্ছা ঠিক আছে ধন্যবাদ': '네, 알겠습니다. 감사합니다.',
+    'ঠিক আছে ধন্যবাদ': '네, 알겠습니다. 감사합니다.',
+    'ধন্যবাদ': '감사합니다',
+    'হ্যাঁ': '네',
+    'আমি ভালো আছি': '저는 잘 지내요',
+  };
+  if (clean.startsWith('আসসালামু আলাইকুম') && clean.length > 18) {
+    final rest = clean.substring(18).trim();
+    final sub = await _bnToKo(rest, level);
+    r.text = '안녕하세요, ${sub.text}';
+    r.notes.add('শুভেচ্ছা: 안녕하세요');
+    r.notes.addAll(sub.notes);
+    r.weak = sub.weak;
+    return r;
+  }
+  final phrase = extra[clean] ?? _phrasesBnKo[clean] ?? _phrasesBnKo[input.trim()];
   if (phrase != null) {
     r.text = phrase;
     r.notes.add('যাচাই করা বাক্য');
@@ -489,6 +511,13 @@ class TranslatorPage extends StatefulWidget {
   State<TranslatorPage> createState() => _TranslatorPageState();
 }
 
+class _Turn {
+  final bool fromBn;
+  final String src;
+  final String out;
+  _Turn(this.fromBn, this.src, this.out);
+}
+
 class _TranslatorPageState extends State<TranslatorPage> {
   final _ctl = TextEditingController();
   final _stt = SpeechToText();
@@ -496,17 +525,138 @@ class _TranslatorPageState extends State<TranslatorPage> {
   bool bnToKo = true;
   bool listening = false;
   bool busy = false;
+  bool liveOn = false;
   int level = 0;
+  int mode = 1; // 0 Listening, 1 Conversation, 2 Text only
   String result = '';
   String pron = '';
   List<String> notes = [];
+  final List<_Turn> history = [];
+  bool modelReady = false;
+  bool downloading = false;
+  String modelStatus = 'ভাষার মডেল পরীক্ষা করা হচ্ছে…';
+
+  @override
+  void initState() {
+    super.initState();
+    _tts.awaitSpeakCompletion(true);
+    _checkModels(auto: true);
+  }
 
   @override
   void dispose() {
+    liveOn = false;
     _ctl.dispose();
     _stt.stop();
     _tts.stop();
     super.dispose();
+  }
+
+  Future<void> _checkModels({bool auto = false}) async {
+    try {
+      final m = OnDeviceTranslatorModelManager();
+      final en = await m.isModelDownloaded(TranslateLanguage.english.bcpCode);
+      final bn = await m.isModelDownloaded(TranslateLanguage.bengali.bcpCode);
+      final ko = await m.isModelDownloaded(TranslateLanguage.korean.bcpCode);
+      if (!mounted) return;
+      setState(() {
+        modelReady = en && bn && ko;
+        modelStatus = modelReady
+            ? 'ভাষার মডেল নামানো আছে। অফলাইন অনুবাদ চলবে।'
+            : 'ভাষার মডেল নামানো নেই।';
+      });
+      if (auto && !modelReady) _downloadModels();
+    } catch (_) {
+      if (mounted) {
+        setState(() => modelStatus =
+            'মডেল ছাড়াও অভিধান ও অনলাইন অনুবাদ চলবে।');
+      }
+    }
+  }
+
+  Future<bool> _downloadOne(
+      OnDeviceTranslatorModelManager m, String code) async {
+    for (var i = 0; i < 3; i++) {
+      try {
+        if (await m.downloadModel(code, isWifiRequired: false)) return true;
+      } catch (_) {}
+      try {
+        await m.deleteModel(code);
+      } catch (_) {}
+      await Future.delayed(const Duration(seconds: 2));
+    }
+    return false;
+  }
+
+  Future<void> _downloadModels() async {
+    if (downloading) return;
+    setState(() {
+      downloading = true;
+      modelStatus = 'ভাষার মডেল নামানো হচ্ছে…';
+    });
+    try {
+      final m = OnDeviceTranslatorModelManager();
+      await _downloadOne(m, TranslateLanguage.english.bcpCode);
+      await _downloadOne(m, TranslateLanguage.bengali.bcpCode);
+      await _downloadOne(m, TranslateLanguage.korean.bcpCode);
+      // অনুবাদ চালিয়েও মডেল নামানোর চেষ্টা
+      for (final pair in [
+        (TranslateLanguage.bengali, TranslateLanguage.korean),
+        (TranslateLanguage.korean, TranslateLanguage.bengali),
+      ]) {
+        try {
+          final tr = OnDeviceTranslator(
+              sourceLanguage: pair.$1, targetLanguage: pair.$2);
+          await tr.translateText('test');
+          await tr.close();
+        } catch (_) {}
+      }
+      await _checkModels();
+      if (mounted && !modelReady) {
+        setState(() => modelStatus =
+            'মডেল নামানো যায়নি। তবু অভিধান ও অনলাইন অনুবাদ চলবে।');
+      }
+    } finally {
+      if (mounted) setState(() => downloading = false);
+    }
+  }
+
+  Future<String?> _mlkit(String text, bool fromBn) async {
+    if (!modelReady) return null;
+    try {
+      final tr = OnDeviceTranslator(
+        sourceLanguage:
+            fromBn ? TranslateLanguage.bengali : TranslateLanguage.korean,
+        targetLanguage:
+            fromBn ? TranslateLanguage.korean : TranslateLanguage.bengali,
+      );
+      final out = await tr.translateText(text);
+      await tr.close();
+      return out.trim().isEmpty ? null : out.trim();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<_Result> _runTranslate(String text, bool fromBn) async {
+    final r = fromBn ? await _bnToKo(text, level) : await _koToBn(text);
+    if (r.weak || r.text.trim().isEmpty) {
+      final ml = await _mlkit(text, fromBn);
+      if (ml != null) {
+        r.text = ml;
+        r.notes = ['অফলাইন মডেল অনুবাদ'];
+        r.weak = false;
+      } else {
+        final on = await _online(text, fromBn);
+        if (on != null && on.isNotEmpty) {
+          r.text = on;
+          r.notes = ['অনলাইন অনুবাদ'];
+          r.weak = false;
+        }
+      }
+    }
+    if (r.text.trim().isEmpty) r.text = 'অনুবাদ করা যায়নি';
+    return r;
   }
 
   Future<void> _speak(String text, bool korean) async {
@@ -516,16 +666,28 @@ class _TranslatorPageState extends State<TranslatorPage> {
     await _tts.speak(text);
   }
 
-  Future<void> _listen() async {
-    if (listening) {
-      await _stt.stop();
-      setState(() => listening = false);
-      return;
+  Future<void> _translate() async {
+    final text = _ctl.text.trim();
+    if (text.isEmpty || busy) return;
+    setState(() => busy = true);
+    try {
+      final r = await _runTranslate(text, bnToKo);
+      setState(() {
+        result = r.text;
+        pron = bnToKo ? pronBnKo(r.text) : pronBnKo(text);
+        notes = r.notes;
+      });
+      await _speak(r.text, bnToKo);
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
+  }
+
+  Future<void> _listenOnce(bool fromBn) async {
     final ok = await _stt.initialize(
         onStatus: (s) {
-          if (s == 'done' || s == 'notListening') {
-            if (mounted) setState(() => listening = false);
+          if ((s == 'done' || s == 'notListening') && mounted) {
+            setState(() => listening = false);
           }
         },
         onError: (_) {
@@ -534,215 +696,325 @@ class _TranslatorPageState extends State<TranslatorPage> {
     if (!ok) return;
     setState(() => listening = true);
     await _stt.listen(
-      localeId: bnToKo ? 'bn_BD' : 'ko_KR',
+      localeId: fromBn ? 'bn_BD' : 'ko_KR',
       listenFor: const Duration(seconds: 30),
       pauseFor: const Duration(seconds: 4),
-      onResult: (res) {
-        _ctl.text = res.recognizedWords;
-        if (res.finalResult) {
-          setState(() => listening = false);
-          _translate();
+      onResult: (res) async {
+        if (!res.finalResult) return;
+        setState(() => listening = false);
+        final text = res.recognizedWords.trim();
+        if (text.isEmpty) {
+          if (liveOn && mode == 0) _listenOnce(fromBn);
+          return;
         }
+        setState(() => busy = true);
+        final r = await _runTranslate(text, fromBn);
+        if (!mounted) return;
+        setState(() {
+          history.add(_Turn(fromBn, text, r.text));
+          busy = false;
+        });
+        await _speak(r.text, fromBn);
+        if (liveOn && mode == 0 && mounted) _listenOnce(fromBn);
       },
     );
   }
 
-  Future<void> _translate() async {
-    final text = _ctl.text.trim();
-    if (text.isEmpty || busy) return;
-    setState(() => busy = true);
-    try {
-      final r = bnToKo ? await _bnToKo(text, level) : await _koToBn(text);
-      var out = r.text.trim();
-      if (r.weak || out.isEmpty) {
-        final on = await _online(text, bnToKo);
-        if (on != null && on.isNotEmpty) {
-          out = on;
-          r.notes = ['অনলাইন অনুবাদ'];
-        }
-      }
-      if (out.isEmpty) out = 'অনুবাদ করা যায়নি';
-      setState(() {
-        result = out;
-        pron = bnToKo ? pronBnKo(out) : pronBnKo(text);
-        notes = r.notes;
-      });
-      await _speak(out, bnToKo);
-    } finally {
-      if (mounted) setState(() => busy = false);
+  void _toggleLive() {
+    if (liveOn) {
+      setState(() => liveOn = false);
+      _stt.stop();
+      setState(() => listening = false);
+    } else {
+      setState(() => liveOn = true);
+      _listenOnce(bnToKo);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       body: Stack(
         children: [
           const AnimatedBg(),
           SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const Expanded(
-                    child: Text('ভয়েস অনুবাদক',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.bold)),
-                  ),
-                  const SizedBox(width: 48),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(child: _dirBtn('বাংলা → কোরিয়ান', true)),
-                  const SizedBox(width: 10),
-                  Expanded(child: _dirBtn('কোরিয়ান → বাংলা', false)),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Card(
-                child: Column(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Row(
                   children: [
-                    TextField(
-                      controller: _ctl,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        hintText: bnToKo
-                            ? 'বাংলা লিখুন বা বলুন'
-                            : '한국어를 쓰거나 말하세요',
-                        border: InputBorder.none,
-                      ),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          backgroundColor:
-                              Theme.of(context).colorScheme.primary,
-                          child: IconButton(
-                            icon: Icon(
-                                listening ? Icons.stop : Icons.mic,
-                                color: Colors.white),
-                            onPressed: _listen,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: const Icon(Icons.volume_up),
-                          onPressed: () => _speak(_ctl.text, !bnToKo),
-                        ),
-                        const Spacer(),
-                        FilledButton(
-                          onPressed: busy ? null : _translate,
-                          child: Text(busy ? 'অপেক্ষা করুন…' : 'অনুবাদ করুন'),
-                        ),
-                      ],
+                    const Expanded(
+                      child: Text('Live translate',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontSize: 22, fontWeight: FontWeight.bold)),
                     ),
+                    const SizedBox(width: 48),
                   ],
                 ),
-              ),
-              if (bnToKo) ...[
-                const SizedBox(height: 16),
-                const Text('ভাষার স্তর',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    _levelChip('সাধারণ', 0),
-                    const SizedBox(width: 8),
-                    _levelChip('সম্মানসূচক', 1),
-                    const SizedBox(width: 8),
-                    _levelChip('বন্ধুসুলভ', 2),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 16),
-              Card(
-                child: Row(
-                  children: [
-                    const Icon(Icons.offline_bolt_outlined),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                          'মডেল নামানো লাগবে না। অফলাইনে অভিধান অনুবাদ চলবে, ইন্টারনেট থাকলে আরও ভালো অনুবাদ হবে।'),
+                    Expanded(child: _langPill(bnToKo ? 'Bengali' : 'Korean')),
+                    IconButton(
+                      icon: const Icon(Icons.swap_horiz),
+                      onPressed: () => setState(() => bnToKo = !bnToKo),
                     ),
+                    Expanded(child: _langPill(bnToKo ? 'Korean' : 'Bengali')),
                   ],
                 ),
-              ),
-              if (result.isNotEmpty) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
+                _modeCard(0, Icons.hearing, 'Listening',
+                    'কানে ফোন ধরে সরাসরি অনুবাদ শুনুন।'),
+                _modeCard(1, Icons.forum_outlined, 'Conversation',
+                    'পালা করে বলুন। অনুবাদ শব্দে শোনা যাবে।'),
+                _modeCard(2, Icons.text_fields, 'Text only',
+                    'লেখা অনুবাদ পড়ুন। কোনো শব্দ হবে না।'),
+                const SizedBox(height: 14),
+                if (mode == 0) _listeningSection(cs),
+                if (mode == 1) _conversationSection(cs),
+                if (mode == 2) _textSection(cs),
+                const SizedBox(height: 14),
                 Card(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Text('অনুবাদ',
-                              style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.bold)),
-                          const Spacer(),
-                          IconButton(
-                            icon: const Icon(Icons.volume_up),
-                            onPressed: () => _speak(result, bnToKo),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Icon(modelReady
+                            ? Icons.download_done
+                            : Icons.download_outlined),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(modelStatus)),
+                        if (!modelReady)
+                          FilledButton(
+                            onPressed: downloading ? null : _downloadModels,
+                            child: Text(downloading ? 'নামছে…' : 'নামান'),
                           ),
-                        ],
-                      ),
-                      Text(result,
-                          style: const TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold)),
-                      if (pron.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(pron,
-                            style: TextStyle(
-                                fontSize: 16,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant)),
                       ],
-                      if (notes.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        const Text('ব্যাকরণ',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        for (final n in notes) Text('• $n'),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
+                if (bnToKo) ...[
+                  const SizedBox(height: 14),
+                  const Text('ভাষার স্তর',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      _levelChip('সাধারণ', 0),
+                      const SizedBox(width: 8),
+                      _levelChip('সম্মানসূচক', 1),
+                      const SizedBox(width: 8),
+                      _levelChip('বন্ধুসুলভ', 2),
+                    ],
+                  ),
+                ],
               ],
-            ],
-          ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _dirBtn(String label, bool value) {
-    final selected = bnToKo == value;
-    return FilledButton(
-      style: FilledButton.styleFrom(
-        backgroundColor: selected
-            ? Theme.of(context).colorScheme.primary
-            : Theme.of(context).colorScheme.surfaceContainerHighest,
-        foregroundColor: selected
-            ? Colors.white
-            : Theme.of(context).colorScheme.onSurfaceVariant,
-        padding: const EdgeInsets.symmetric(vertical: 14),
+  Widget _langPill(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(28),
       ),
-      onPressed: () => setState(() {
-        bnToKo = value;
-        result = '';
-        pron = '';
-        notes = [];
-      }),
-      child: Text(label),
+      child: Text(label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+    );
+  }
+
+  Widget _modeCard(int value, IconData icon, String title, String sub) {
+    final selected = mode == value;
+    final cs = Theme.of(context).colorScheme;
+    return Card(
+      color: selected ? cs.primaryContainer : null,
+      child: ListTile(
+        leading: Icon(icon),
+        title: Text(title,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(sub),
+        trailing: selected ? const Icon(Icons.check) : null,
+        onTap: () {
+          setState(() {
+            mode = value;
+            liveOn = false;
+          });
+          _stt.stop();
+        },
+      ),
+    );
+  }
+
+  Widget _historyList() {
+    if (history.isEmpty) return const SizedBox.shrink();
+    return Column(
+      children: [
+        for (final t in history.reversed)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t.fromBn ? 'বাংলা → কোরিয়ান' : 'কোরিয়ান → বাংলা',
+                      style: const TextStyle(fontSize: 12)),
+                  const SizedBox(height: 4),
+                  Text(t.src),
+                  const Divider(),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(t.out,
+                            style: const TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.volume_up),
+                        onPressed: () => _speak(t.out, t.fromBn),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _listeningSection(ColorScheme cs) {
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16)),
+            icon: Icon(liveOn ? Icons.stop : Icons.mic),
+            label: Text(liveOn ? 'Stop' : 'Start'),
+            onPressed: _toggleLive,
+          ),
+        ),
+        if (listening)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text('শোনা হচ্ছে…'),
+          ),
+        const SizedBox(height: 10),
+        _historyList(),
+      ],
+    );
+  }
+
+  Widget _conversationSection(ColorScheme cs) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16)),
+                icon: const Icon(Icons.mic),
+                label: const Text('বাংলা বলুন'),
+                onPressed: listening ? null : () => _listenOnce(true),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16)),
+                icon: const Icon(Icons.mic),
+                label: const Text('한국어 말하기'),
+                onPressed: listening ? null : () => _listenOnce(false),
+              ),
+            ),
+          ],
+        ),
+        if (listening)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text('শোনা হচ্ছে…'),
+          ),
+        const SizedBox(height: 10),
+        _historyList(),
+      ],
+    );
+  }
+
+  Widget _textSection(ColorScheme cs) {
+    return Column(
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _ctl,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    hintText:
+                        bnToKo ? 'বাংলা লিখুন' : '한국어를 쓰세요',
+                    border: InputBorder.none,
+                  ),
+                ),
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.volume_up),
+                      onPressed: () => _speak(_ctl.text, !bnToKo),
+                    ),
+                    const Spacer(),
+                    FilledButton(
+                      onPressed: busy ? null : _translate,
+                      child: Text(busy ? 'অপেক্ষা করুন…' : 'অনুবাদ করুন'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (result.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(result,
+                      style: const TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.bold)),
+                  if (pron.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(pron),
+                  ],
+                  if (notes.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    for (final n in notes) Text('• $n'),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 
