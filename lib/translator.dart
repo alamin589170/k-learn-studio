@@ -1,6 +1,7 @@
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
@@ -883,6 +884,15 @@ class _TranslatorPageState extends State<TranslatorPage> {
                   onPressed: downloading ? null : _downloadModels,
                   child: Text(downloading ? 'নামছে…' : 'নামান'),
                 ),
+              TextButton(
+                onPressed: () async {
+                  try {
+                    await const MethodChannel('klearn/share')
+                        .invokeMethod('openVoiceSettings');
+                  } catch (_) {}
+                },
+                child: const Text('ভয়েস প্যাক'),
+              ),
             ],
           ),
           if (bnToKo) ...[

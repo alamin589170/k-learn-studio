@@ -3,6 +3,7 @@ package com.klearn.k_learn_studio
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -36,6 +37,28 @@ class MainActivity : FlutterActivity() {
                             putExtra(Intent.EXTRA_TEXT, text)
                         }
                         startActivity(Intent.createChooser(send, "K-Learn Studio শেয়ার করুন"))
+                        result.success(null)
+                    }
+                    "openVoiceSettings" -> {
+                        try {
+                            startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))
+                        } catch (e: Exception) {
+                            try {
+                                startActivity(Intent(Settings.ACTION_SETTINGS))
+                            } catch (e2: Exception) {
+                            }
+                        }
+                        result.success(null)
+                    }
+                    "openTtsSettings" -> {
+                        try {
+                            startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+                        } catch (e: Exception) {
+                            try {
+                                startActivity(Intent(Settings.ACTION_SETTINGS))
+                            } catch (e2: Exception) {
+                            }
+                        }
                         result.success(null)
                     }
                     "clearShared" -> {
