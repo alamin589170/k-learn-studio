@@ -595,11 +595,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
       modelStatus = 'ভাষার মডেল নামানো হচ্ছে…';
     });
     try {
-      final m = OnDeviceTranslatorModelManager();
-      await _downloadOne(m, TranslateLanguage.english.bcpCode);
-      await _downloadOne(m, TranslateLanguage.bengali.bcpCode);
-      await _downloadOne(m, TranslateLanguage.korean.bcpCode);
-      // অনুবাদ চালিয়েও মডেল নামানোর চেষ্টা
+      // প্রথমে অনুবাদ চালিয়ে মডেল নামানোর চেষ্টা (Google-এর নিজস্ব পথ)
       for (final pair in [
         (TranslateLanguage.bengali, TranslateLanguage.korean),
         (TranslateLanguage.korean, TranslateLanguage.bengali),
@@ -611,6 +607,10 @@ class _TranslatorPageState extends State<TranslatorPage> {
           await tr.close();
         } catch (_) {}
       }
+      final m = OnDeviceTranslatorModelManager();
+      await _downloadOne(m, TranslateLanguage.english.bcpCode);
+      await _downloadOne(m, TranslateLanguage.bengali.bcpCode);
+      await _downloadOne(m, TranslateLanguage.korean.bcpCode);
       await _checkModels();
       if (mounted && !modelReady) {
         setState(() => modelStatus =
@@ -739,8 +739,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
         children: [
           const AnimatedBg(),
           SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
+            child: Column(
               children: [
                 Row(
                   children: [
@@ -757,64 +756,25 @@ class _TranslatorPageState extends State<TranslatorPage> {
                     const SizedBox(width: 48),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(child: _langPill(bnToKo ? 'Bengali' : 'Korean')),
-                    IconButton(
-                      icon: const Icon(Icons.swap_horiz),
-                      onPressed: () => setState(() => bnToKo = !bnToKo),
-                    ),
-                    Expanded(child: _langPill(bnToKo ? 'Korean' : 'Bengali')),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                _modeCard(0, Icons.hearing, 'Listening',
-                    'কানে ফোন ধরে সরাসরি অনুবাদ শুনুন।'),
-                _modeCard(1, Icons.forum_outlined, 'Conversation',
-                    'পালা করে বলুন। অনুবাদ শব্দে শোনা যাবে।'),
-                _modeCard(2, Icons.text_fields, 'Text only',
-                    'লেখা অনুবাদ পড়ুন। কোনো শব্দ হবে না।'),
-                const SizedBox(height: 14),
-                if (mode == 0) _listeningSection(cs),
-                if (mode == 1) _conversationSection(cs),
-                if (mode == 2) _textSection(cs),
-                const SizedBox(height: 14),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        Icon(modelReady
-                            ? Icons.download_done
-                            : Icons.download_outlined),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(modelStatus)),
-                        if (!modelReady)
-                          FilledButton(
-                            onPressed: downloading ? null : _downloadModels,
-                            child: Text(downloading ? 'নামছে…' : 'নামান'),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (bnToKo) ...[
-                  const SizedBox(height: 14),
-                  const Text('ভাষার স্তর',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Row(
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                     children: [
-                      _levelChip('সাধারণ', 0),
-                      const SizedBox(width: 8),
-                      _levelChip('সম্মানসূচক', 1),
-                      const SizedBox(width: 8),
-                      _levelChip('বন্ধুসুলভ', 2),
+                      if (mode == 2) _textInputCard(),
+                      if (mode == 2 && result.isNotEmpty) _resultCard(),
+                      if (mode != 2) _historyList(),
+                      if (mode != 2 && history.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 24),
+                          child: Text(
+                            'নিচের মাইক বাটনে চাপ দিয়ে বলুন। অনুবাদ এখানে দেখা যাবে আর শব্দে শোনা যাবে।',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                     ],
                   ),
-                ],
+                ),
+                _bottomPanel(cs),
               ],
             ),
           ),
@@ -823,9 +783,215 @@ class _TranslatorPageState extends State<TranslatorPage> {
     );
   }
 
+  Widget _bottomPanel(ColorScheme cs) {
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surface.withOpacity(0.92),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(child: _langPill(bnToKo ? 'Bengali' : 'Korean')),
+              IconButton(
+                icon: const Icon(Icons.swap_horiz),
+                onPressed: () => setState(() => bnToKo = !bnToKo),
+              ),
+              Expanded(child: _langPill(bnToKo ? 'Korean' : 'Bengali')),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _modeBtn(0, Icons.hearing, 'Listening'),
+              _modeBtn(1, Icons.forum_outlined, 'Conversation'),
+              _modeBtn(2, Icons.text_fields, 'Text only'),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (mode == 0) _bigMic(),
+          if (mode == 1)
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16)),
+                    icon: const Icon(Icons.mic),
+                    label: const Text('বাংলা বলুন'),
+                    onPressed: listening ? null : () => _listenOnce(true),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16)),
+                    icon: const Icon(Icons.mic),
+                    label: const Text('한국어 말하기'),
+                    onPressed: listening ? null : () => _listenOnce(false),
+                  ),
+                ),
+              ],
+            ),
+          if (mode == 2)
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16)),
+                onPressed: busy ? null : _translate,
+                child: Text(busy ? 'অপেক্ষা করুন…' : 'অনুবাদ করুন'),
+              ),
+            ),
+          if (listening)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('শোনা হচ্ছে…'),
+            ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(modelReady ? Icons.download_done : Icons.download_outlined,
+                  size: 18),
+              const SizedBox(width: 6),
+              Expanded(
+                  child: Text(modelStatus,
+                      style: const TextStyle(fontSize: 12))),
+              if (!modelReady)
+                TextButton(
+                  onPressed: downloading ? null : _downloadModels,
+                  child: Text(downloading ? 'নামছে…' : 'নামান'),
+                ),
+            ],
+          ),
+          if (bnToKo) ...[
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _levelChip('সাধারণ', 0),
+                const SizedBox(width: 8),
+                _levelChip('সম্মানসূচক', 1),
+                const SizedBox(width: 8),
+                _levelChip('বন্ধুসুলভ', 2),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _modeBtn(int value, IconData icon, String label) {
+    final selected = mode == value;
+    final cs = Theme.of(context).colorScheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () {
+        setState(() {
+          mode = value;
+          liveOn = false;
+        });
+        _stt.stop();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? cs.primaryContainer : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: selected ? cs.primary : null),
+            const SizedBox(height: 2),
+            Text(label,
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _bigMic() {
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        Material(
+          color: liveOn ? cs.error : cs.primary,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: _toggleLive,
+            child: Padding(
+              padding: const EdgeInsets.all(26),
+              child: Icon(liveOn ? Icons.stop : Icons.mic,
+                  size: 40, color: Colors.white),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(liveOn ? 'Stop' : 'Start'),
+      ],
+    );
+  }
+
+  Widget _textInputCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: TextField(
+          controller: _ctl,
+          maxLines: 3,
+          decoration: InputDecoration(
+            hintText: bnToKo ? 'বাংলা লিখুন' : '한국어를 쓰세요',
+            border: InputBorder.none,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _resultCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(result,
+                      style: const TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.bold)),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.volume_up),
+                  onPressed: () => _speak(result, bnToKo),
+                ),
+              ],
+            ),
+            if (pron.isNotEmpty) Text(pron),
+            if (notes.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              for (final n in notes) Text('• $n'),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _langPill(String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(28),
@@ -833,28 +999,6 @@ class _TranslatorPageState extends State<TranslatorPage> {
       child: Text(label,
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-    );
-  }
-
-  Widget _modeCard(int value, IconData icon, String title, String sub) {
-    final selected = mode == value;
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      color: selected ? cs.primaryContainer : null,
-      child: ListTile(
-        leading: Icon(icon),
-        title: Text(title,
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(sub),
-        trailing: selected ? const Icon(Icons.check) : null,
-        onTap: () {
-          setState(() {
-            mode = value;
-            liveOn = false;
-          });
-          _stt.stop();
-        },
-      ),
     );
   }
 
@@ -891,129 +1035,6 @@ class _TranslatorPageState extends State<TranslatorPage> {
               ),
             ),
           ),
-      ],
-    );
-  }
-
-  Widget _listeningSection(ColorScheme cs) {
-    return Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16)),
-            icon: Icon(liveOn ? Icons.stop : Icons.mic),
-            label: Text(liveOn ? 'Stop' : 'Start'),
-            onPressed: _toggleLive,
-          ),
-        ),
-        if (listening)
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text('শোনা হচ্ছে…'),
-          ),
-        const SizedBox(height: 10),
-        _historyList(),
-      ],
-    );
-  }
-
-  Widget _conversationSection(ColorScheme cs) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16)),
-                icon: const Icon(Icons.mic),
-                label: const Text('বাংলা বলুন'),
-                onPressed: listening ? null : () => _listenOnce(true),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16)),
-                icon: const Icon(Icons.mic),
-                label: const Text('한국어 말하기'),
-                onPressed: listening ? null : () => _listenOnce(false),
-              ),
-            ),
-          ],
-        ),
-        if (listening)
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text('শোনা হচ্ছে…'),
-          ),
-        const SizedBox(height: 10),
-        _historyList(),
-      ],
-    );
-  }
-
-  Widget _textSection(ColorScheme cs) {
-    return Column(
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: [
-                TextField(
-                  controller: _ctl,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    hintText:
-                        bnToKo ? 'বাংলা লিখুন' : '한국어를 쓰세요',
-                    border: InputBorder.none,
-                  ),
-                ),
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.volume_up),
-                      onPressed: () => _speak(_ctl.text, !bnToKo),
-                    ),
-                    const Spacer(),
-                    FilledButton(
-                      onPressed: busy ? null : _translate,
-                      child: Text(busy ? 'অপেক্ষা করুন…' : 'অনুবাদ করুন'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (result.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(result,
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold)),
-                  if (pron.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(pron),
-                  ],
-                  if (notes.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    for (final n in notes) Text('• $n'),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
