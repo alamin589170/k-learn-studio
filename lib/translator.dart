@@ -311,6 +311,28 @@ Future<bool> _isVerbKo(String ko) async {
 }
 
 Future<_Result> _bnToKo(String input, int level) async {
+  final clauses = input
+      .split(RegExp(r'[,।]'))
+      .map((c) => c.trim())
+      .where((c) => c.isNotEmpty)
+      .toList();
+  if (clauses.length > 1) {
+    final r = _Result();
+    final outs = <String>[];
+    for (final c in clauses) {
+      final one = await _bnToKoOne(c, level);
+      if (one.text.isNotEmpty) outs.add(one.text.replaceAll(RegExp(r'[.?!]+$'), ''));
+      r.weak = r.weak || one.weak;
+      r.verbFound = r.verbFound || one.verbFound;
+      r.notes.addAll(one.notes);
+    }
+    r.text = outs.isEmpty ? '' : '${outs.join('. ')}.';
+    return r;
+  }
+  return _bnToKoOne(input, level);
+}
+
+Future<_Result> _bnToKoOne(String input, int level) async {
   final r = _Result();
   final clean = input.trim().replaceAll(RegExp(r'[।.!]+$'), '');
   const extra = {
@@ -1199,6 +1221,8 @@ class _TranslatorPageState extends State<TranslatorPage> {
         if (text.isEmpty) {
           if (continuous && liveOn && mounted) {
             _listen(fromBn, continuous: true);
+          } else if (liveMode == 1 && liveOn && mounted) {
+            _listen(fromBn);
           }
           return;
         }
@@ -1206,6 +1230,9 @@ class _TranslatorPageState extends State<TranslatorPage> {
         await _translateText(text, fromBn);
         if (continuous && liveOn && mounted) {
           _listen(fromBn, continuous: true);
+        } else if (liveMode == 1 && liveOn && mounted) {
+          // Conversation: এক পক্ষ শেষ হলে অন্য পক্ষের কথা নিজে থেকে শুনুন
+          _listen(!fromBn);
         }
       },
     );
@@ -1398,6 +1425,9 @@ class _TranslatorPageState extends State<TranslatorPage> {
     if (liveMode == 0) {
       setState(() => liveOn = true);
       _listen(bnToKo, continuous: true);
+    } else if (liveMode == 1) {
+      setState(() => liveOn = true);
+      _listen(true);
     }
   }
 
@@ -2146,6 +2176,20 @@ class _TranslatorSettingsPage extends StatelessWidget {
             subtitle: const Text(
                 'অফলাইনে শোনার জন্য বাংলা ও কোরিয়ান ভয়েস প্যাক ফোনে একবার নামান'),
             onTap: () async {
+              await showDialog<void>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('ভয়েস প্যাক নামানোর নিয়ম'),
+                  content: const Text(
+                      'পরের পেজে Google voice typing / ভয়েস ইনপুট খুলুন, তারপর Offline speech recognition-এ বাংলা (বাংলাদেশ) ও 한국어 নামান। নামানো শেষ হলে অ্যাপে ফিরে আসুন; অফলাইনে ভয়েস চলবে।'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('ঠিক আছে'),
+                    ),
+                  ],
+                ),
+              );
               try {
                 await const MethodChannel('klearn/share')
                     .invokeMethod('openVoiceSettings');

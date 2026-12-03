@@ -1665,7 +1665,7 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
       children: [
         _infoCard(sel, lesson, cs),
         const SizedBox(height: 10),
-        _structureCard(cs),
+        _structureCard(sel, lesson, cs),
         const SizedBox(height: 10),
         _serialCard(sel, cs),
         for (var ci = 0; ci < cats.length; ci++)
@@ -1778,15 +1778,81 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
     );
   }
 
-  Widget _structureCard(ColorScheme cs) {
-    const parts = [
-      ['저는', 'কর্তা (আমি)'],
-      ['오늘', 'সময় (আজ)'],
-      ['학교에서', 'স্থান (স্কুলে)'],
-      ['친구와', 'সঙ্গী (বন্ধুর সঙ্গে)'],
-      ['한국어를', 'কর্ম (কোরিয়ান ভাষা)'],
-      ['공부해요', 'ক্রিয়া (পড়াশোনা করি)'],
-    ];
+  Widget _structureCard(Word sel, Lesson lesson, ColorScheme cs) {
+    final ko = sel.ko.trim();
+    final bn = sel.bn.trim();
+    final b = ko.isNotEmpty && (ko.runes.last - 0xAC00) % 28 != 0;
+    final iga = b ? '이' : '가';
+    final eul = b ? '을' : '를';
+    String sentence;
+    String sentenceBn;
+    List<List<String>> parts;
+    final present = lesson.entries.where(
+        (e) => e.name.contains('বর্তমান কাল (ভদ্র)') && e.ko.isNotEmpty);
+    final presentForm = present.isNotEmpty ? present.first.ko : '';
+    if (ko.endsWith('다') && _verbFrames.containsKey(ko)) {
+      final f = _verbFrames[ko]!;
+      final verb = presentForm.isNotEmpty ? presentForm : ko;
+      if (f.subjectFrame) {
+        sentence = '오늘 ${f.comp} $verb.';
+        sentenceBn = 'আজ ${f.compBn} $bn।';
+        parts = [
+          ['오늘', 'সময় (আজ)'],
+          [f.comp, f.role],
+          [verb, 'ক্রিয়া ($bn)'],
+        ];
+      } else {
+        sentence = '저는 오늘 ${f.comp} $verb.';
+        sentenceBn = 'আমি আজ ${f.compBn} $bn।';
+        parts = [
+          ['저는', 'কর্তা (আমি)'],
+          ['오늘', 'সময় (আজ)'],
+          [f.comp, f.role],
+          [verb, 'ক্রিয়া ($bn)'],
+        ];
+      }
+    } else if (ko.endsWith('다') && _adjFrames.containsKey(ko)) {
+      final f = _adjFrames[ko]!;
+      final verb = presentForm.isNotEmpty ? presentForm : ko;
+      sentence = '오늘 ${f.subj} $verb.';
+      sentenceBn = 'আজ ${f.subjBn} $bn।';
+      parts = [
+        ['오늘', 'সময় (আজ)'],
+        [f.subj, 'কর্তা (${f.subjBn})'],
+        [verb, 'বিশেষণ ($bn)'],
+      ];
+    } else if (ko.endsWith('다')) {
+      final verb = presentForm.isNotEmpty ? presentForm : ko;
+      sentence = '저는 오늘 $verb.';
+      sentenceBn = 'আমি আজ $bn।';
+      parts = [
+        ['저는', 'কর্তা (আমি)'],
+        ['오늘', 'সময় (আজ)'],
+        [verb, 'ক্রিয়া ($bn)'],
+      ];
+    } else {
+      // বিশেষ্য: শব্দটিকেই বাক্যের কেন্দ্রে রাখুন
+      const places = ['학교', '병원', '시장', '회사', '집', '식당', '역', '공항', '은행', '가게', '공원', '도서관', '공장', '도시', '마을', '호텔', '대학교', '사무실', '약국', '교실', '카페', '마트', '학원'];
+      if (places.contains(ko)) {
+        sentence = '저는 오늘 $ko에 가요.';
+        sentenceBn = 'আমি আজ $bn-তে যাই।';
+        parts = [
+          ['저는', 'কর্তা (আমি)'],
+          ['오늘', 'সময় (আজ)'],
+          ['$ko에', 'স্থান ($bn)'],
+          ['가요', 'ক্রিয়া (যাই)'],
+        ];
+      } else {
+        sentence = '저는 오늘 $ko$eul 봐요.';
+        sentenceBn = 'আমি আজ $bn দেখি।';
+        parts = [
+          ['저는', 'কর্তা (আমি)'],
+          ['오늘', 'সময় (আজ)'],
+          ['$ko$eul', 'কর্ম ($bn)'],
+          ['봐요', 'ক্রিয়া (দেখি)'],
+        ];
+      }
+    }
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -1796,13 +1862,14 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
             const Text('বাক্যের গঠন',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            const Text('কর্তা + সময় + স্থান + সঙ্গী + কর্ম + ক্রিয়া'),
+            const Text('কর্তা + সময় + স্থান/কর্ম + ক্রিয়া'),
             const SizedBox(height: 6),
-            const Text('저는 오늘 학교에서 친구와 한국어를 공부해요.',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            Text('উচ্চারণ: ${pronBn('저는 오늘 학교에서 친구와 한국어를 공부해요.')}',
+            Text(sentence,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w600)),
+            Text('উচ্চারণ: ${pronBn(sentence)}',
                 style: TextStyle(color: cs.onSurfaceVariant)),
-            const Text('অর্থ: আমি আজ স্কুলে বন্ধুর সঙ্গে কোরিয়ান ভাষা পড়াশোনা করি।'),
+            Text('অর্থ: $sentenceBn'),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,
