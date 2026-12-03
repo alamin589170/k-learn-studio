@@ -243,7 +243,7 @@ const _bnInfMap = {
   'থামতে': 'থামা', 'হাসতে': 'হাসা', 'কাঁদতে': 'কাঁদা', 'ধরতে': 'ধরা',
   'ছাড়তে': 'ছাড়া', 'রাখতে': 'রাখা', 'নামতে': 'নামা', 'ঢুকতে': 'ঢোকা',
   'বানাতে': 'বানানো', 'চালাতে': 'চালানো', 'পড়াতে': 'পড়ানো',
-  'শেখাতে': 'শেখানো', 'রাঁধতে': 'রান্না করা', 'কিনতে': 'কেনা',
+  'শেখাতে': 'শেখানো', 'রাঁধতে': 'রান্না করা', 
   'বেচতে': 'বেচা', 'দৌড়তে': 'দৌড়ানো', 'ফিরতে': 'ফেরা',
   'মরতে': 'মরা', 'বাঁচতে': 'বাঁচা', 'তুলতে': 'তোলা',
 };
@@ -1498,7 +1498,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
             onSelected: (_) async {
               setState(() => level = 0);
               await AppSettings.save('trlevel', '0');
-              if (_ctl.text.trim().isNotEmpty) _translateText(_ctl.text);
+              if (_ctl.text.trim().isNotEmpty) _translateText(_ctl.text, bnToKo);
             },
           ),
           const SizedBox(width: 6),
@@ -1508,7 +1508,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
             onSelected: (_) async {
               setState(() => level = 1);
               await AppSettings.save('trlevel', '1');
-              if (_ctl.text.trim().isNotEmpty) _translateText(_ctl.text);
+              if (_ctl.text.trim().isNotEmpty) _translateText(_ctl.text, bnToKo);
             },
           ),
           const SizedBox(width: 6),
@@ -1518,7 +1518,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
             onSelected: (_) async {
               setState(() => level = 2);
               await AppSettings.save('trlevel', '2');
-              if (_ctl.text.trim().isNotEmpty) _translateText(_ctl.text);
+              if (_ctl.text.trim().isNotEmpty) _translateText(_ctl.text, bnToKo);
             },
           ),
         ],
