@@ -1768,6 +1768,30 @@ class _TranslatorSettingsPage extends StatelessWidget {
             onChanged: onSpeed,
           ),
           ListTile(
+            leading: const Icon(Icons.download_outlined),
+            title: const Text('ভয়েস প্যাক নামান'),
+            subtitle: const Text(
+                'অফলাইনে শোনার জন্য বাংলা ও কোরিয়ান ভয়েস প্যাক ফোনে একবার নামান'),
+            onTap: () async {
+              try {
+                await const MethodChannel('klearn/share')
+                    .invokeMethod('openVoiceSettings');
+              } catch (_) {}
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.record_voice_over_outlined),
+            title: const Text('কণ্ঠের ভয়েস নামান'),
+            subtitle: const Text(
+                'ভালো উচ্চারণের জন্য বাংলা ও কোরিয়ান TTS ভয়েস নামান'),
+            onTap: () async {
+              try {
+                await const MethodChannel('klearn/share')
+                    .invokeMethod('openTtsSettings');
+              } catch (_) {}
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.mic),
             title: const Text('Microphone Permission'),
             subtitle: const Text('ফোনের সেটিংসে মাইক অনুমতি দেখুন'),
