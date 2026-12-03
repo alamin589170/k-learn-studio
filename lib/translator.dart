@@ -9,6 +9,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'settings.dart';
+import 'style.dart';
 import 'ui.dart';
 import 'vocab.dart';
 
@@ -617,6 +618,16 @@ class _TranslatorPageState extends State<TranslatorPage> {
   bool busy = false;
   bool speaking = false;
   String status = '';
+  String _partial = '';
+  int _listenSeq = 0;
+  bool _listenFromBn = true;
+  Timer? _listenTimeout;
+
+  Color get _ink => Theme.of(context).colorScheme.onSurface;
+  Color get _soft => palOf(context).soft;
+  Color get _accent => Theme.of(context).colorScheme.primary;
+  Color get _card => palOf(context).card;
+  Color get _border => palOf(context).border;
   String result = '';
   String pron = '';
   String lastSrc = '';
@@ -637,6 +648,8 @@ class _TranslatorPageState extends State<TranslatorPage> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _listenTimeout?.cancel();
+    _listenSeq++;
     liveOn = false;
     _stt.stop();
     _tts.stop();
@@ -737,8 +750,17 @@ class _TranslatorPageState extends State<TranslatorPage> {
         notes = r.notes;
         lastSrc = clean;
         status = '';
-        history.insert(
-            0, _Turn(clean, r.text, fromBn, DateTime.now().millisecondsSinceEpoch));
+        final nowMs = DateTime.now().millisecondsSinceEpoch;
+        final turn = _Turn(clean, r.text, fromBn, nowMs);
+        if (history.isNotEmpty &&
+            history.first.fromBn == fromBn &&
+            nowMs - history.first.ts < 15000 &&
+            (clean.startsWith(history.first.src) ||
+                history.first.src.startsWith(clean))) {
+          history[0] = turn;
+        } else {
+          history.insert(0, turn);
+        }
         if (history.length > 100) history.removeLast();
       });
       await _saveTurns();
@@ -750,44 +772,94 @@ class _TranslatorPageState extends State<TranslatorPage> {
     }
   }
 
+  Future<String> _localeFor(bool fromBn) async {
+    try {
+      final locales = await _stt.locales();
+      final ids = locales.map((l) => l.localeId).toList();
+      if (fromBn) {
+        if (ids.contains('bn_BD')) return 'bn_BD';
+        if (ids.contains('bn_IN')) return 'bn_IN';
+        for (final id in ids) {
+          if (id.startsWith('bn')) return id;
+        }
+        return 'bn_BD';
+      }
+      if (ids.contains('ko_KR')) return 'ko_KR';
+      for (final id in ids) {
+        if (id.startsWith('ko')) return id;
+      }
+      return 'ko_KR';
+    } catch (_) {
+      return fromBn ? 'bn_BD' : 'ko_KR';
+    }
+  }
+
   Future<void> _listen(bool fromBn,
       {bool offlineFirst = true, bool continuous = false}) async {
+    final seq = ++_listenSeq;
+    _listenFromBn = fromBn;
     final ok = await _stt.initialize(
       onStatus: (s) {
-        if ((s == 'done' || s == 'notListening') && mounted) {
+        if (seq != _listenSeq || !mounted) return;
+        if (s == 'done' || s == 'notListening') {
+          _listenTimeout?.cancel();
           setState(() {
             listening = false;
             if (status == 'শোনা হচ্ছে…') status = '';
           });
         }
       },
-      onError: (_) {
-        if (!mounted) return;
+      onError: (e) {
+        if (seq != _listenSeq || !mounted) return;
+        _listenTimeout?.cancel();
         setState(() => listening = false);
         if (offlineFirst) {
           _listen(fromBn, offlineFirst: false, continuous: continuous);
         } else {
-          setState(() => status = 'শোনা যায়নি, মাইক অনুমতি দেখুন');
+          setState(() => status =
+              'শোনা যায়নি। অফলাইনে ফোনে বাংলা/কোরিয়ান ভয়েস প্যাক থাকতে হবে');
         }
       },
     );
+    if (seq != _listenSeq || !mounted) return;
     if (!ok) {
-      if (mounted) setState(() => status = 'মাইক অনুমতি দরকার');
+      setState(() => status = 'মাইক অনুমতি দরকার');
       return;
     }
+    final locale = await _localeFor(fromBn);
+    if (seq != _listenSeq || !mounted) return;
     setState(() {
       listening = true;
+      _partial = '';
       status = 'শোনা হচ্ছে…';
+    });
+    _listenTimeout?.cancel();
+    _listenTimeout = Timer(const Duration(seconds: 35), () {
+      if (seq != _listenSeq || !mounted) return;
+      _stt.stop();
+      setState(() {
+        listening = false;
+        if (status == 'শোনা হচ্ছে…') status = '';
+      });
     });
     await _stt.listen(
       onDevice: offlineFirst,
-      localeId: fromBn ? 'bn_BD' : 'ko_KR',
+      localeId: locale,
       listenFor: const Duration(seconds: 30),
-      pauseFor: const Duration(seconds: 4),
+      pauseFor: const Duration(seconds: 3),
+      partialResults: true,
       onResult: (res) async {
-        if (!res.finalResult) return;
-        setState(() => listening = false);
+        if (seq != _listenSeq || !mounted) return;
         final text = res.recognizedWords.trim();
+        if (!res.finalResult) {
+          if (text.isNotEmpty) setState(() => _partial = text);
+          return;
+        }
+        _listenTimeout?.cancel();
+        setState(() {
+          listening = false;
+          _partial = '';
+        });
         if (text.isEmpty) {
           if (continuous && liveOn && mounted) {
             _listen(fromBn, continuous: true);
@@ -801,6 +873,19 @@ class _TranslatorPageState extends State<TranslatorPage> {
         }
       },
     );
+  }
+
+  void _stopListening() {
+    _listenSeq++;
+    _listenTimeout?.cancel();
+    _stt.stop();
+    if (mounted) {
+      setState(() {
+        listening = false;
+        _partial = '';
+        if (status == 'শোনা হচ্ছে…') status = '';
+      });
+    }
   }
 
   void _toggleLive() {
@@ -981,30 +1066,28 @@ class _TranslatorPageState extends State<TranslatorPage> {
   }
 
   void _stopLive() {
-    _stt.stop();
+    _stopListening();
     setState(() {
       liveActive = false;
       liveOn = false;
-      listening = false;
       status = '';
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF1F1F1F);
+    final ink = _ink;
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
             Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.arrow_back, color: ink),
+                  icon: Icon(Icons.arrow_back, color: ink),
                   onPressed: () => Navigator.pop(context),
                 ),
-                const Expanded(
+                Expanded(
                   child: Text('Translator',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -1013,7 +1096,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
                           color: ink)),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.settings_outlined, color: ink),
+                  icon: Icon(Icons.settings_outlined, color: ink),
                   onPressed: _openSettings,
                 ),
               ],
@@ -1024,7 +1107,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
                 children: [
                   Expanded(child: _langPill(bnToKo ? 'Bengali' : 'Korean')),
                   IconButton(
-                    icon: const Icon(Icons.swap_horiz, color: ink),
+                    icon: Icon(Icons.swap_horiz, color: ink),
                     onPressed: _swap,
                   ),
                   Expanded(child: _langPill(bnToKo ? 'Korean' : 'Bengali')),
@@ -1053,16 +1136,16 @@ class _TranslatorPageState extends State<TranslatorPage> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 13),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFDADCE0)),
+        color: _card,
+        border: Border.all(color: _border),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Text(label,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF1F1F1F))),
+              color: _ink)),
     );
   }
 
@@ -1070,7 +1153,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
     return [
       Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF0F4F9),
+          color: _card,
           borderRadius: BorderRadius.circular(28),
         ),
         padding: const EdgeInsets.fromLTRB(18, 10, 10, 8),
@@ -1085,23 +1168,23 @@ class _TranslatorPageState extends State<TranslatorPage> {
                     maxLines: 6,
                     minLines: 3,
                     onChanged: _onTextChanged,
-                    style: const TextStyle(
-                        fontSize: 24, color: Color(0xFF1F1F1F)),
+                    style: TextStyle(
+                        fontSize: 24, color: _ink),
                     decoration: InputDecoration(
                       hintText: bnToKo
                           ? 'যা খুশি অনুবাদ করুন'
                           : '무엇이든 번역하세요',
-                      hintStyle: const TextStyle(
+                      hintStyle: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1F1F1F)),
+                          color: _ink),
                       border: InputBorder.none,
                     ),
                   ),
                 ),
                 if (_ctl.text.isNotEmpty)
                   IconButton(
-                    icon: const Icon(Icons.clear, color: Color(0xFF5F6368)),
+                    icon: Icon(Icons.clear, color: _soft),
                     onPressed: () => setState(() {
                       _ctl.clear();
                       result = '';
@@ -1116,21 +1199,21 @@ class _TranslatorPageState extends State<TranslatorPage> {
               children: [
                 TextButton.icon(
                   onPressed: _paste,
-                  icon: const Icon(Icons.content_paste,
-                      color: Color(0xFF1F1F1F), size: 20),
-                  label: const Text('Paste',
+                  icon: Icon(Icons.content_paste,
+                      color: _ink, size: 20),
+                  label: Text('Paste',
                       style: TextStyle(
-                          color: Color(0xFF1F1F1F), fontSize: 15)),
+                          color: _ink, fontSize: 15)),
                 ),
                 const Spacer(),
                 IconButton(
                   icon: Icon(listening ? Icons.stop : Icons.mic,
                       color: listening
                           ? const Color(0xFFD93025)
-                          : const Color(0xFF1F1F1F),
+                          : _ink,
                       size: 26),
                   onPressed: () =>
-                      listening ? _stt.stop() : _listen(bnToKo),
+                      listening ? _stopListening() : _listen(bnToKo),
                 ),
               ],
             ),
@@ -1158,7 +1241,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
           if (busy || listening || ocrBusy) const SizedBox(width: 8),
-          Text(status, style: const TextStyle(color: Color(0xFF5F6368))),
+          Text(status, style: TextStyle(color: _soft)),
         ],
       ),
     );
@@ -1167,11 +1250,11 @@ class _TranslatorPageState extends State<TranslatorPage> {
   List<Widget> _liveTab() {
     if (!liveActive) {
       return [
-        const Text('Live translate',
+        Text('Live translate',
             style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1F1F1F))),
+                color: _ink)),
         const SizedBox(height: 12),
         _liveModeRow(0, Icons.hearing, 'Listening',
             'এক ভাষা শুনে অন্য ভাষায় অনুবাদ'),
@@ -1184,13 +1267,13 @@ class _TranslatorPageState extends State<TranslatorPage> {
           width: double.infinity,
           child: FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF1A73E8),
+              backgroundColor: _accent,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(28)),
             ),
             onPressed: _startLive,
-            child: const Text('Start', style: TextStyle(fontSize: 17)),
+            child: Text('Start', style: TextStyle(fontSize: 17)),
           ),
         ),
         if (status.isNotEmpty) _statusRow(),
@@ -1200,7 +1283,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
       Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back, color: Color(0xFF1F1F1F)),
+            icon: Icon(Icons.arrow_back, color: _ink),
             onPressed: _stopLive,
           ),
           Expanded(
@@ -1211,10 +1294,10 @@ class _TranslatorPageState extends State<TranslatorPage> {
                       ? 'Conversation'
                       : 'Text only',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1F1F1F)),
+                  color: _ink),
             ),
           ),
           const SizedBox(width: 48),
@@ -1226,29 +1309,54 @@ class _TranslatorPageState extends State<TranslatorPage> {
             Expanded(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A73E8),
+                  backgroundColor: _accent,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
-                icon: const Icon(Icons.mic),
-                label: const Text('বাংলা বলুন'),
-                onPressed: listening ? null : () => _listen(true),
+                icon: Icon(listening && _listenFromBn
+                    ? Icons.stop
+                    : Icons.mic),
+                label: Text(listening && _listenFromBn
+                    ? 'থামান'
+                    : 'বাংলা বলুন'),
+                onPressed: () => (listening && _listenFromBn)
+                    ? _stopListening()
+                    : _listen(true),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A73E8),
+                  backgroundColor: _accent,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
-                icon: const Icon(Icons.mic),
-                label: const Text('한국어 말하기'),
-                onPressed: listening ? null : () => _listen(false),
+                icon: Icon(listening && !_listenFromBn
+                    ? Icons.stop
+                    : Icons.mic),
+                label: Text(listening && !_listenFromBn
+                    ? 'থামান'
+                    : '한국어 말하기'),
+                onPressed: () => (listening && !_listenFromBn)
+                    ? _stopListening()
+                    : _listen(false),
               ),
             ),
           ],
         ),
       if (liveMode == 2) ..._textTab(),
+      if (_partial.isNotEmpty)
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(top: 10),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: _card,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: _border),
+          ),
+          child: Text(_partial,
+              style: TextStyle(fontSize: 17, color: _ink)),
+        ),
       if (status.isNotEmpty) _statusRow(),
       if (result.isNotEmpty && liveMode != 2) ...[
         const SizedBox(height: 12),
@@ -1256,26 +1364,26 @@ class _TranslatorPageState extends State<TranslatorPage> {
       ],
       if (history.isNotEmpty) ...[
         const SizedBox(height: 16),
-        const Text('কথোপকথন',
+        Text('কথোপকথন',
             style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1F1F1F))),
+                color: _ink)),
         const SizedBox(height: 8),
         for (final t in history.take(10))
           Container(
             margin: const EdgeInsets.only(bottom: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F4F9),
+              color: _card,
               borderRadius: BorderRadius.circular(16),
             ),
             child: ListTile(
               title: Text(t.src,
-                  style: const TextStyle(color: Color(0xFF1F1F1F))),
+                  style: TextStyle(color: _ink)),
               subtitle: Text(t.out,
-                  style: const TextStyle(color: Color(0xFF5F6368))),
+                  style: TextStyle(color: _soft)),
               trailing: IconButton(
-                icon: const Icon(Icons.volume_up, color: Color(0xFF1A73E8)),
+                icon: Icon(Icons.volume_up, color: _accent),
                 onPressed: () => _speak(t.out, t.fromBn),
               ),
             ),
@@ -1291,8 +1399,8 @@ class _TranslatorPageState extends State<TranslatorPage> {
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28)),
           ),
-          icon: const Icon(Icons.pause),
-          label: const Text('Stop'),
+          icon: Icon(Icons.pause),
+          label: Text('Stop'),
           onPressed: _stopLive,
         ),
       ),
@@ -1304,21 +1412,21 @@ class _TranslatorPageState extends State<TranslatorPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: selected ? const Color(0xFFD3E3FD) : const Color(0xFFF0F4F9),
+        color: selected ? _accent.withOpacity(0.28) : _card,
         borderRadius: BorderRadius.circular(16),
       ),
       child: ListTile(
         leading: Icon(icon,
             color: selected
-                ? const Color(0xFF0B57D0)
-                : const Color(0xFF5F6368)),
+                ? _accent
+                : _soft),
         title: Text(title,
-            style: const TextStyle(
-                fontWeight: FontWeight.w600, color: Color(0xFF1F1F1F))),
+            style: TextStyle(
+                fontWeight: FontWeight.w600, color: _ink)),
         subtitle:
-            Text(sub, style: const TextStyle(color: Color(0xFF5F6368))),
+            Text(sub, style: TextStyle(color: _soft)),
         trailing: selected
-            ? const Icon(Icons.check, color: Color(0xFF0B57D0))
+            ? Icon(Icons.check, color: _accent)
             : null,
         onTap: () => setState(() => liveMode = v),
       ),
@@ -1327,22 +1435,22 @@ class _TranslatorPageState extends State<TranslatorPage> {
 
   List<Widget> _cameraTab() {
     return [
-      const Text('ছবি থেকে কোরিয়ান লেখা অনুবাদ করুন',
+      Text('ছবি থেকে কোরিয়ান লেখা অনুবাদ করুন',
           style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF1F1F1F))),
+              color: _ink)),
       const SizedBox(height: 12),
       Row(
         children: [
           Expanded(
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF1A73E8),
+                backgroundColor: _accent,
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
-              icon: const Icon(Icons.camera_alt),
-              label: const Text('ক্যামেরা'),
+              icon: Icon(Icons.camera_alt),
+              label: Text('ক্যামেরা'),
               onPressed: ocrBusy ? null : () => _ocr(true),
             ),
           ),
@@ -1350,11 +1458,11 @@ class _TranslatorPageState extends State<TranslatorPage> {
           Expanded(
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF1A73E8),
+                backgroundColor: _accent,
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
-              icon: const Icon(Icons.photo_library),
-              label: const Text('গ্যালারি'),
+              icon: Icon(Icons.photo_library),
+              label: Text('গ্যালারি'),
               onPressed: ocrBusy ? null : () => _ocr(false),
             ),
           ),
@@ -1365,13 +1473,13 @@ class _TranslatorPageState extends State<TranslatorPage> {
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFF0F4F9),
+            color: _card,
             borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.all(14),
           child: Text(ocrText,
-              style: const TextStyle(
-                  fontSize: 18, color: Color(0xFF1F1F1F))),
+              style: TextStyle(
+                  fontSize: 18, color: _ink)),
         ),
       ],
       if (result.isNotEmpty) ...[
@@ -1384,29 +1492,29 @@ class _TranslatorPageState extends State<TranslatorPage> {
   List<Widget> _practiceTab() {
     final items = _phrasesBnKo.entries.toList();
     return [
-      const Text('প্রতিদিনের কথাবার্তা',
+      Text('প্রতিদিনের কথাবার্তা',
           style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF1F1F1F))),
+              color: _ink)),
       const SizedBox(height: 4),
-      const Text('সবসময় বলা হয় এমন বাক্য শুনুন ও অনুশীলন করুন',
-          style: TextStyle(color: Color(0xFF5F6368))),
+      Text('সবসময় বলা হয় এমন বাক্য শুনুন ও অনুশীলন করুন',
+          style: TextStyle(color: _soft)),
       const SizedBox(height: 10),
       for (final e in items)
         Container(
           margin: const EdgeInsets.only(bottom: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFFF0F4F9),
+            color: _card,
             borderRadius: BorderRadius.circular(16),
           ),
           child: ListTile(
             title: Text(e.key,
-                style: const TextStyle(color: Color(0xFF1F1F1F))),
+                style: TextStyle(color: _ink)),
             subtitle: Text(e.value,
-                style: const TextStyle(color: Color(0xFF5F6368))),
+                style: TextStyle(color: _soft)),
             trailing: IconButton(
-              icon: const Icon(Icons.volume_up, color: Color(0xFF1A73E8)),
+              icon: Icon(Icons.volume_up, color: _accent),
               onPressed: () => _speak(e.value, true),
             ),
             onTap: () {
@@ -1429,7 +1537,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
           onTap: () {
-            _stt.stop();
+            _stopListening();
             setState(() {
               tab = v;
               if (v != 1) {
@@ -1442,7 +1550,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 7),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFFD3E3FD) : Colors.transparent,
+              color: selected ? _accent.withOpacity(0.28) : Colors.transparent,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
@@ -1451,14 +1559,14 @@ class _TranslatorPageState extends State<TranslatorPage> {
                 Icon(icon,
                     size: 22,
                     color: selected
-                        ? const Color(0xFF0B57D0)
-                        : const Color(0xFF5F6368)),
+                        ? _accent
+                        : _soft),
                 Text(label,
                     style: TextStyle(
                         fontSize: 12,
                         color: selected
-                            ? const Color(0xFF0B57D0)
-                            : const Color(0xFF5F6368))),
+                            ? _accent
+                            : _soft)),
               ],
             ),
           ),
@@ -1470,7 +1578,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F4F9),
+        color: _card,
         borderRadius: BorderRadius.circular(28),
       ),
       child: Row(
@@ -1485,10 +1593,10 @@ class _TranslatorPageState extends State<TranslatorPage> {
   }
 
   Widget _resultCard() {
-    const ink = Color(0xFF1F1F1F);
+    final ink = _ink;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F0FE),
+        color: _accent.withOpacity(0.16),
         borderRadius: BorderRadius.circular(20),
       ),
       padding: const EdgeInsets.all(16),
@@ -1502,24 +1610,24 @@ class _TranslatorPageState extends State<TranslatorPage> {
                   color: ink)),
           if (pron.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(pron, style: const TextStyle(color: Color(0xFF5F6368))),
+            Text(pron, style: TextStyle(color: _soft)),
           ],
           if (notes.isNotEmpty) ...[
             const SizedBox(height: 8),
             for (final n in notes)
               Text('• $n',
-                  style: const TextStyle(color: Color(0xFF5F6368))),
+                  style: TextStyle(color: _soft)),
           ],
           const SizedBox(height: 6),
           Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.volume_up, color: ink),
+                icon: Icon(Icons.volume_up, color: ink),
                 tooltip: 'শুনুন',
                 onPressed: () => _speak(result, bnToKo),
               ),
               IconButton(
-                icon: const Icon(Icons.pause, color: ink),
+                icon: Icon(Icons.pause, color: ink),
                 tooltip: 'থামান',
                 onPressed: speaking
                     ? () async {
@@ -1529,23 +1637,23 @@ class _TranslatorPageState extends State<TranslatorPage> {
                     : null,
               ),
               IconButton(
-                icon: const Icon(Icons.replay, color: ink),
+                icon: Icon(Icons.replay, color: ink),
                 tooltip: 'আবার শুনুন',
                 onPressed: () => _speak(result, bnToKo),
               ),
               IconButton(
-                icon: const Icon(Icons.copy, color: ink),
+                icon: Icon(Icons.copy, color: ink),
                 tooltip: 'কপি',
                 onPressed: () =>
                     Clipboard.setData(ClipboardData(text: result)),
               ),
               IconButton(
-                icon: const Icon(Icons.edit, color: ink),
+                icon: Icon(Icons.edit, color: ink),
                 tooltip: 'সম্পাদনা',
                 onPressed: () => setState(() => _ctl.text = lastSrc),
               ),
               IconButton(
-                icon: const Icon(Icons.share, color: ink),
+                icon: Icon(Icons.share, color: ink),
                 tooltip: 'শেয়ার',
                 onPressed: _share,
               ),

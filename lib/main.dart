@@ -32,10 +32,12 @@ class KLearnApp extends StatefulWidget {
 
 final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
 
-class _KLearnAppState extends State<KLearnApp> {
+class _KLearnAppState extends State<KLearnApp>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     AppSettings.load().catchError((_) {});
     Catalog.autoOnce();
     SyncService.autoOnce();
@@ -43,6 +45,20 @@ class _KLearnAppState extends State<KLearnApp> {
       final ctx = _navKey.currentContext;
       if (ctx != null) AppUpdate.check(ctx);
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      final ctx = _navKey.currentContext;
+      if (ctx != null) AppUpdate.check(ctx);
+    }
   }
 
   @override

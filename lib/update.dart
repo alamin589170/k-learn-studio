@@ -11,18 +11,24 @@ import 'vocab.dart';
 // (অগ্রগতি দেখায়), তারপর ইনস্টল শুরু হয়। ব্রাউজার পেজে যায় না।
 // Android-এর নিয়মে ইনস্টলের সময় একবার অনুমতি চাপ দিতে হয়।
 class AppUpdate {
+  // প্রতিটি নতুন বিল্ডে এই ট্যাগ বদলাতে হবে, যাতে হাতে ইনস্টল করা
+  // সংস্করণ নিজেকেই আবার আপডেট বলে না দেখায়।
+  static const _buildTag = 'b223';
+  static DateTime? _lastAutoCheck;
   static const _api =
       'https://api.github.com/repos/alamin589170/k-learn-studio/releases/tags/latest';
   static const _fallbackUrl =
       'https://github.com/alamin589170/k-learn-studio/releases/download/latest/K-Learn-Studio.apk';
 
-  static Future<String?> _storedId() async {
+  static Future<String?> _storedId() => _stored('relid');
+
+  static Future<String?> _stored(String k) async {
     try {
       final db = await Db.get();
       await db.execute(
           'CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)');
       final rows =
-          await db.query('settings', where: 'k = ?', whereArgs: ['relid']);
+          await db.query('settings', where: 'k = ?', whereArgs: [k]);
       if (rows.isEmpty) return null;
       return rows.first['v'] as String;
     } catch (_) {
@@ -73,12 +79,30 @@ class AppUpdate {
 
   static Future<void> check(BuildContext context,
       {bool manual = false}) async {
+    if (!manual) {
+      final now = DateTime.now();
+      if (_lastAutoCheck != null &&
+          now.difference(_lastAutoCheck!) < const Duration(minutes: 30)) {
+        return;
+      }
+      _lastAutoCheck = now;
+    }
     final found = await _latest();
     final latest = found?.$1;
     if (latest == null) {
       if (manual && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text('আপডেট পরীক্ষা করা যায়নি, ইন্টারনেট দেখুন')));
+      }
+      return;
+    }
+    final tag = await _stored('buildtag');
+    if (tag != _buildTag) {
+      await AppSettings.save('buildtag', _buildTag);
+      await AppSettings.save('relid', latest);
+      if (manual && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('অ্যাপ হালনাগাদ আছে')));
       }
       return;
     }
@@ -98,7 +122,12 @@ class AppUpdate {
       }
       return;
     }
+    if (!manual) {
+      final notified = await _stored('relnotified');
+      if (notified == latest) return;
+    }
     if (!context.mounted) return;
+    await AppSettings.save('relnotified', latest);
     final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -116,44 +145,66 @@ class AppUpdate {
       ),
     );
     if (go == true && context.mounted) {
-      await _downloadAndInstall(context, found!.$2, latest);
+      await _downloadInBackground(context, found!.$2, latest);
     }
   }
 
-  static Future<void> _downloadAndInstall(
+  static Future<void> _downloadInBackground(
       BuildContext context, String url, String latestId) async {
     final progress = ValueNotifier<double?>(null);
     var cancelled = false;
-    if (!context.mounted) return;
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: const Text('আপডেট ডাউনলোড হচ্ছে'),
-        content: ValueListenableBuilder<double?>(
-          valueListenable: progress,
-          builder: (_, v, __) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              LinearProgressIndicator(value: v),
-              const SizedBox(height: 10),
-              Text(v == null
-                  ? 'শুরু হচ্ছে…'
-                  : '${(v * 100).round()}% ডাউনলোড হয়েছে'),
-            ],
+    OverlayEntry? entry;
+    void removeEntry() {
+      entry?.remove();
+      entry = null;
+    }
+
+    if (context.mounted) {
+      entry = OverlayEntry(
+        builder: (_) => Positioned(
+          left: 16,
+          right: 16,
+          bottom: 24,
+          child: Material(
+            elevation: 6,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ValueListenableBuilder<double?>(
+                      valueListenable: progress,
+                      builder: (_, v, __) => Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('আপডেট ডাউনলোড হচ্ছে'),
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(value: v),
+                          const SizedBox(height: 6),
+                          Text(v == null
+                              ? 'শুরু হচ্ছে…'
+                              : '${(v * 100).round()}% ডাউনলোড হয়েছে'),
+                        ],
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      cancelled = true;
+                      removeEntry();
+                    },
+                    child: const Text('বাতিল'),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              cancelled = true;
-              Navigator.pop(ctx);
-            },
-            child: const Text('বাতিল'),
-          ),
-        ],
-      ),
-    );
+      );
+      Overlay.of(context).insert(entry!);
+    }
     try {
       final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/klearn-update.apk');
@@ -172,9 +223,9 @@ class AppUpdate {
       }
       await sink.close();
       client.close();
+      removeEntry();
       if (cancelled) return;
       if (!context.mounted) return;
-      Navigator.pop(context);
       if (await file.length() < 1024 * 1024) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text('ডাউনলোড সম্পূর্ণ হয়নি, আবার চেষ্টা করুন')));
@@ -209,8 +260,8 @@ class AppUpdate {
         }
       }
     } catch (_) {
+      removeEntry();
       if (context.mounted) {
-        Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text('ডাউনলোড হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন')));
       }
