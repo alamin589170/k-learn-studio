@@ -30,8 +30,6 @@ class AppSettings {
   // ভাসমান অনুবাদক বোতামের জায়গা (স্ক্রিনের অনুপাতে)
   static final ValueNotifier<double> fabX = ValueNotifier(0.86);
   static final ValueNotifier<double> fabY = ValueNotifier(0.72);
-  // নতুন ডিজাইন প্রিভিউ প্রোফাইল (বন্ধ থাকলে বর্তমান ডিজাইন)
-  static final ValueNotifier<bool> newDesign = ValueNotifier(false);
 
   // 0 মানে থিমের নিজস্ব রঙ
   static const List<int> accents = [
@@ -82,7 +80,6 @@ class AppSettings {
     bgImage.value = m['bgimg'] ?? '';
     fabX.value = double.tryParse(m['fabx'] ?? '') ?? 0.86;
     fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;
-    newDesign.value = (m['newdesign'] ?? '0') == '1';
   }
 
   static Future<void> save(String k, String v) async {
@@ -105,11 +102,6 @@ class AppSettings {
   // সূর্য/চাঁদ বাটন: রাত হলে দিনের থিমে, দিন হলে রাতের থিমে
   static Future<void> toggleDayNight(bool nowDark) =>
       setPreset(nowDark ? lastLight : lastDark);
-
-  static Future<void> setNewDesign(bool v) async {
-    newDesign.value = v;
-    await save('newdesign', v ? '1' : '0');
-  }
 
   static Future<void> setAccent(int c) async {
     accent.value = c;
