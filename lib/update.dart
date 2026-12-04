@@ -13,7 +13,7 @@ import 'vocab.dart';
 class AppUpdate {
   // প্রতিটি নতুন বিল্ডে এই ট্যাগ বদলাতে হবে, যাতে হাতে ইনস্টল করা
   // সংস্করণ নিজেকেই আবার আপডেট বলে না দেখায়।
-  static const _buildTag = 'b229';
+  static const _buildTag = 'b230';
   static DateTime? _lastAutoCheck;
   static const _api =
       'https://api.github.com/repos/alamin589170/k-learn-studio/releases/tags/latest';
@@ -239,8 +239,28 @@ class AppUpdate {
       Overlay.of(context).insert(entry!);
     }
     try {
-      final dir = await getApplicationDocumentsDirectory();
+      final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/klearn-update.apk');
+      // আগের ডাউনলোড সম্পূর্ণ থাকলে আবার নামাবেন না, সরাসরি ইনস্টল করুন
+      final prevRel = await _stored('dlrelid') ?? '';
+      final prevSize = int.tryParse(await _stored('dlsize') ?? '') ?? 0;
+      if (prevRel == latestId &&
+          prevSize > 1024 * 1024 &&
+          await file.exists() &&
+          await file.length() == prevSize) {
+        removeEntry();
+        if (!context.mounted) return;
+        final r = await const MethodChannel('klearn/share')
+            .invokeMethod<String>('installApk', {'path': file.path});
+        if (r == 'ok') {
+          await AppSettings.save('relid', latestId);
+        } else if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text(
+                  'ইনস্টল শুরু হয়নি। সাইড মেনু থেকে আবার "আপডেট" চাপুন')));
+        }
+        return;
+      }
       final client = http.Client();
       final req = http.Request('GET', Uri.parse(url));
       final res = await client.send(req);
@@ -259,16 +279,19 @@ class AppUpdate {
       removeEntry();
       if (cancelled) return;
       if (!context.mounted) return;
-      if (await file.length() < 1024 * 1024) {
+      final len = await file.length();
+      if (len < 1024 * 1024) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text('ডাউনলোড সম্পূর্ণ হয়নি, আবার চেষ্টা করুন')));
         return;
       }
+      await AppSettings.save('dlrelid', latestId);
+      await AppSettings.save('dlsize', '$len');
       final r = await const MethodChannel('klearn/share')
           .invokeMethod<String>('installApk', {'path': file.path});
       if (r == 'ok') {
         await AppSettings.save('relid', latestId);
-      } else if (r == 'error' && context.mounted) {
+      } else if (r != null && r.startsWith('error') && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text(
                 'ইনস্টল শুরু হয়নি। সাইড মেনু থেকে আবার "আপডেট" চাপুন')));

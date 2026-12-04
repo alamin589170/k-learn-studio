@@ -84,7 +84,7 @@ class MainActivity : FlutterActivity() {
                                 result.success("ok")
                             }
                         } catch (e: Exception) {
-                            result.success("error")
+                            result.success("error:" + (e.message ?: e.javaClass.simpleName))
                         }
                     }
                     "openInstallSettings" -> {
