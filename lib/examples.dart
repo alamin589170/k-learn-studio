@@ -1,6 +1,19 @@
+
 import 'examples_data.dart';
 import 'vocab.dart';
 import 'verb_transform.dart';
+
+String _dictForm(String ko) {
+  if (ko.endsWith('해요')) return '${ko.substring(0, ko.length - 2)}하다';
+  if (ko.endsWith('입니다')) return '${ko.substring(0, ko.length - 3)}이다';
+  for (final end in ['었어요', '았어요', '였어요', '어요', '아요', '여요', '세요', '니다', '요']) {
+    if (ko.endsWith(end) && ko.length > end.length) {
+      return '${ko.substring(0, ko.length - end.length)}다';
+    }
+  }
+  return ko;
+}
+
 
 class WordExample {
   final String ko;
@@ -41,7 +54,7 @@ List<WordExample> examplesFor(Word w) {
   final loc = _bnLoc(bn);
 
   // অভিধানের আসল উদাহরণ থাকলে সেটাই আগে
-  final curated = curatedExamples[ko];
+  final curated = curatedExamples[ko] ?? curatedExamples[_dictForm(ko)];
   if (curated != null && curated.isNotEmpty) {
     return curated.map((e) => WordExample(e[0], e[1])).toList();
   }
