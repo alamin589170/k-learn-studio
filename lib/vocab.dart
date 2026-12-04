@@ -118,6 +118,11 @@ String _pronWordBn(String word) {
       ini[k + 1] = grp == 'ক' ? 15 : (grp == 'ত' ? 16 : 17);
       continue;
     }
+    if (grp == 'ক' && ni == 3) {
+      // 먹다 = মগদা: ㄱ বাচিমের পর ㄷ থাকলে গ + দ (মত্তা নয়)
+      finSound[k] = 'গ';
+      continue;
+    }
     if ((grp == 'ক' || grp == 'ত' || grp == 'প') && _tenseOf.containsKey(ni)) {
       finSound[k] = '';
       ini[k + 1] = _tenseOf[ni]!;
@@ -157,7 +162,7 @@ String _pronWordBn(String word) {
         vs = 'য়া';
       }
       if (v == 12 && k > 0 && finSound[k - 1].isEmpty) {
-        vs = vow[k - 1] == 4 ? 'োয়ো' : 'য়ো';
+        vs = 'য়ো';
       }
       out.write(vs);
     } else {
@@ -308,7 +313,7 @@ class Db {
     }
     if (any) await batch.commit(noResult: true);
     // পুরনো ইনস্টলে বইয়ের নিয়ম অনুযায়ী উচ্চারণ ঠিক করা (একবার)।
-    if (!doneSet.contains('__pron_v4__')) {
+    if (!doneSet.contains('__pron_v5__')) {
       final seedKeys = <String>{};
       for (final r in allWords) {
         seedKeys.add(keyOf(r[0], r[2]));
@@ -327,7 +332,7 @@ class Db {
               where: 'id = ?', whereArgs: [m['id']]);
         }
       }
-      fix.insert('seed_state_v2', {'k': '__pron_v4__'},
+      fix.insert('seed_state_v2', {'k': '__pron_v5__'},
           conflictAlgorithm: ConflictAlgorithm.ignore);
       await fix.commit(noResult: true);
       if (fixAny) {}
