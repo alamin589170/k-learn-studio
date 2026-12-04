@@ -452,6 +452,11 @@ class _ShellState extends State<Shell> {
                   () => openPage(ctx, const ConnectedPage())),
               const Divider(),
               sectionTitle('APP'),
+              item(Icons.auto_awesome, AppSettings.newDesign.value ? 'নতুন ডিজাইন: চালু' : 'নতুন ডিজাইন প্রিভিউ', () async {
+                await AppSettings.setNewDesign(!AppSettings.newDesign.value);
+                key.currentState?.closeDrawer();
+                _setTab(2);
+              }),
               item(Icons.settings, 'সেটিংস',
                   () => openPage(ctx, const SettingsPage())),
               item(Icons.system_update_alt, 'আপডেট', () {

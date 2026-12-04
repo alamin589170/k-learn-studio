@@ -7,6 +7,7 @@ import 'library.dart';
 import 'quiz.dart';
 import 'style.dart';
 import 'notices.dart';
+import 'settings.dart';
 import 'verb_transform.dart';
 import 'translator.dart';
 
@@ -153,6 +154,76 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: AppSettings.newDesign,
+      builder: (context, nd, _) => nd ? previewHome(context) : classicHome(context),
+    );
+  }
+
+  Widget previewHome(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    Widget card({required Color bg, required IconData icon, required String title, required String sub, required VoidCallback onTap, Color fg = const Color(0xFF263238)}) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        child: Material(
+          color: bg,
+          borderRadius: BorderRadius.circular(28),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(28),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(children: [
+                CircleAvatar(radius: 28, backgroundColor: Colors.white.withOpacity(0.85), child: Icon(icon, color: fg, size: 28)),
+                const SizedBox(width: 14),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: fg)),
+                  const SizedBox(height: 3),
+                  Text(sub, style: TextStyle(fontSize: 14, color: fg.withOpacity(0.75))),
+                ])),
+                Icon(Icons.chevron_right, color: fg),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
+    return Container(
+      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF4F7FF), Color(0xFFE8F6F3)])),
+      child: ListView(padding: const EdgeInsets.only(bottom: 30), children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(12, top + 10, 12, 6),
+          child: Row(children: [
+            IconButton(icon: const Icon(Icons.menu, color: Color(0xFF263238)), onPressed: widget.onMenu),
+            ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset('assets/logo.png', height: 42, fit: BoxFit.contain)),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('K-Learn Studio', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF263238)))),
+            LangBadge(onTap: () => push(const TranslatorPage())),
+          ]),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 14),
+          child: Text('নতুন ডিজাইন প্রিভিউ', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF263238))),
+        ),
+        card(bg: const Color(0xFFE3F2FD), icon: Icons.dashboard, title: 'Dashboard', sub: 'শব্দভাণ্ডার ও সংরক্ষিত শব্দ', onTap: () => widget.goTab(0)),
+        card(bg: const Color(0xFFE0F2F1), icon: Icons.record_voice_over, title: 'Translator', sub: 'বাংলা ও কোরিয়ান মুখে বললেই অনুবাদ', onTap: () => push(const TranslatorPage())),
+        card(bg: const Color(0xFF7C4DFF), icon: Icons.style, title: 'Flashcards', sub: 'সোয়াইপ করে শব্দ শিখুন', onTap: () => push(const FlashcardPage()), fg: Colors.white),
+        card(bg: const Color(0xFFFFF3E0), icon: Icons.menu_book, title: 'Learning', sub: 'ব্যাকরণ, ক্রিয়া রূপ ও বই', onTap: () => widget.goTab(1)),
+        card(bg: const Color(0xFFFCE4EC), icon: Icons.library_books, title: 'বইয়ের সংগ্রহ', sub: 'EPS বই ও PDF পড়ুন', onTap: () => widget.goTab(3)),
+        card(bg: const Color(0xFFF1F8E9), icon: Icons.quiz, title: 'কুইজ ও টেস্ট', sub: 'নিজেকে যাচাই করুন', onTap: () => push(const QuizPage())),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: OutlinedButton.icon(
+            onPressed: () => AppSettings.setNewDesign(false),
+            icon: const Icon(Icons.undo),
+            label: const Text('আগের ডিজাইনে ফিরুন'),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget classicHome(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return RefreshIndicator(
       onRefresh: () => BoeslNotices.ensure(force: true),
