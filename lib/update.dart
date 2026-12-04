@@ -13,7 +13,7 @@ import 'vocab.dart';
 class AppUpdate {
   // প্রতিটি নতুন বিল্ডে এই ট্যাগ বদলাতে হবে, যাতে হাতে ইনস্টল করা
   // সংস্করণ নিজেকেই আবার আপডেট বলে না দেখায়।
-  static const _buildTag = 'b236';
+  static const _buildTag = 'b237';
   static DateTime? _lastAutoCheck;
   static const _api =
       'https://api.github.com/repos/alamin589170/k-learn-studio/releases/tags/latest';
@@ -128,23 +128,7 @@ class AppUpdate {
     }
     if (!context.mounted) return;
     await AppSettings.save('relnotified', latest);
-    final go = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('নতুন আপডেট এসেছে'),
-        content: const Text(
-            'আপডেট অ্যাপের ভেতরেই ডাউনলোড হবে। ডাউনলোড শেষ হলে ইনস্টল শুরু হবে।'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('পরে')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('আপডেট করুন')),
-        ],
-      ),
-    );
-    if (go == true && context.mounted) {
+    if (context.mounted) {
       var canInstall = true;
       try {
         canInstall = await const MethodChannel('klearn/share')

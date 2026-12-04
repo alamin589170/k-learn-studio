@@ -147,12 +147,33 @@ class _VocabPageState extends State<VocabPage> {
     }
   }
 
-  void detail(Word w) {
+  void detail(Word start) {
+    var list = words.isEmpty ? all : words;
+    var idx = list.indexWhere((e) => e.id != null && e.id == start.id);
+    if (idx < 0) {
+      idx = list.indexWhere((e) => e.ko == start.ko && e.bn == start.bn);
+    }
+    if (idx < 0) {
+      list = [start];
+      idx = 0;
+    }
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (c) => SafeArea(
+      builder: (c) => StatefulBuilder(
+        builder: (c, setSheet) {
+          final w = list[idx];
+          return GestureDetector(
+            onHorizontalDragEnd: (d) {
+              final v = d.primaryVelocity ?? 0;
+              if (v < -250 && idx < list.length - 1) {
+                setSheet(() => idx++);
+              } else if (v > 250 && idx > 0) {
+                setSheet(() => idx--);
+              }
+            },
+            child: SafeArea(
         child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
@@ -208,6 +229,8 @@ class _VocabPageState extends State<VocabPage> {
               const SizedBox(height: 14),
               const Text('উদাহরণ বাক্য',
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              const Text('ডানে/বামে সোয়াইপ করলে আগের/পরের শব্দ আসবে',
+                  style: TextStyle(fontSize: 12)),
               const SizedBox(height: 6),
               for (final ex in examplesFor(w))
                 Container(
@@ -271,6 +294,8 @@ class _VocabPageState extends State<VocabPage> {
           ),
         ),
         ),
+      ));
+        },
       ),
     );
   }
