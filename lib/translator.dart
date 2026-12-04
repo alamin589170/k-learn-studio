@@ -11,6 +11,7 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'settings.dart';
 import 'style.dart';
 import 'ui.dart';
+import 'offline_voice.dart';
 import 'vocab.dart';
 
 // বাংলা <-> কোরিয়ান ভয়েস অনুবাদক (নতুন করে তৈরি)।
@@ -958,6 +959,8 @@ class _Turn {
 class _TranslatorPageState extends State<TranslatorPage> {
   final _ctl = TextEditingController();
   final _stt = SpeechToText();
+  final _offline = OfflineVoice();
+  VoiceSession? _session;
   final _tts = FlutterTts();
 
   bool bnToKo = true;
@@ -1156,6 +1159,68 @@ class _TranslatorPageState extends State<TranslatorPage> {
       {bool offlineFirst = false, bool continuous = false}) async {
     final seq = ++_listenSeq;
     _listenFromBn = fromBn;
+    // অ্যাপের নিজের ভয়েস প্যাক থাকলে ফোনেই শুনুন (অফলাইন)
+    if (await VoicePack.ready(fromBn)) {
+      if (seq != _listenSeq || !mounted) return;
+      final session = await _offline.start(
+        bnOnly: fromBn,
+        onPartial: (t, fb) {
+          if (seq != _listenSeq || !mounted) return;
+          if (t.trim().isNotEmpty) setState(() => _partial = t.trim());
+        },
+        onText: (t, fb) async {
+          if (seq != _listenSeq || !mounted) return;
+          _listenTimeout?.cancel();
+          await _session?.stop();
+          _session = null;
+          setState(() {
+            listening = false;
+            _partial = '';
+          });
+          final text = t.trim();
+          if (text.isEmpty) {
+            if (continuous && liveOn && mounted) {
+              _listen(fromBn, continuous: true);
+            } else if (liveMode == 1 && liveOn && mounted) {
+              _listen(fromBn);
+            }
+            return;
+          }
+          setState(() => _ctl.text = text);
+          await _translateText(text, fromBn);
+          if (continuous && liveOn && mounted) {
+            _listen(fromBn, continuous: true);
+          } else if (liveMode == 1 && liveOn && mounted) {
+            _listen(!fromBn);
+          }
+        },
+      );
+      if (session != null) {
+        if (seq != _listenSeq || !mounted) {
+          await session.stop();
+          return;
+        }
+        _session = session;
+        setState(() {
+          listening = true;
+          _partial = '';
+          status = 'শোনা হচ্ছে…';
+        });
+        _listenTimeout?.cancel();
+        _listenTimeout = Timer(const Duration(seconds: 25), () {
+          if (seq != _listenSeq || !mounted) return;
+          _session?.stop();
+          _session = null;
+          setState(() {
+            listening = false;
+            if (status == 'শোনা হচ্ছে…') {
+              status = 'কিছু শোনা যায়নি, আবার বলুন';
+            }
+          });
+        });
+        return;
+      }
+    }
     final ok = await _stt.initialize(
       onStatus: (s) {
         if (seq != _listenSeq || !mounted) return;
@@ -1246,6 +1311,8 @@ class _TranslatorPageState extends State<TranslatorPage> {
   void _stopListening() {
     _listenSeq++;
     _listenTimeout?.cancel();
+    _session?.stop();
+    _session = null;
     _stt.stop();
     if (mounted) {
       setState(() {
@@ -2181,24 +2248,55 @@ class _TranslatorSettingsPage extends StatelessWidget {
             subtitle: const Text(
                 'অফলাইনে শোনার জন্য বাংলা ও কোরিয়ান ভয়েস প্যাক ফোনে একবার নামান'),
             onTap: () async {
+              var msg = 'নামানো শুরু হচ্ছে…';
+              var prog = 0.0;
+              var done = false;
               await showDialog<void>(
                 context: context,
-                builder: (ctx) => AlertDialog(
-                  title: const Text('ভয়েস প্যাক নামানোর নিয়ম'),
-                  content: const Text(
-                      'পরের পেজে Google voice typing / ভয়েস ইনপুট খুলুন, তারপর Offline speech recognition-এ বাংলা (বাংলাদেশ) ও 한국어 নামান। নামানো শেষ হলে অ্যাপে ফিরে আসুন; অফলাইনে ভয়েস চলবে।'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: const Text('ঠিক আছে'),
-                    ),
-                  ],
+                barrierDismissible: false,
+                builder: (ctx) => StatefulBuilder(
+                  builder: (ctx, setD) {
+                    if (!done) {
+                      done = true;
+                      VoicePack.ensure((st, pr) {
+                        if (ctx.mounted) {
+                          setD(() {
+                            msg = st;
+                            prog = pr;
+                          });
+                        }
+                      }).then((ok) {
+                        if (ctx.mounted) {
+                          setD(() {
+                            msg = ok
+                                ? 'ভয়েস প্যাক নামানো শেষ। এখন অফলাইনেও ভয়েস চলবে।'
+                                : 'নামানো যায়নি। ভালো ইন্টারনেটে আবার চেষ্টা করুন।';
+                            prog = ok ? 1 : prog;
+                          });
+                        }
+                      });
+                    }
+                    return AlertDialog(
+                      title: const Text('ভয়েস প্যাক নামানো'),
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          LinearProgressIndicator(
+                              value: prog > 0 ? prog : null),
+                          const SizedBox(height: 12),
+                          Text(msg),
+                        ],
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: const Text('বন্ধ করুন'),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               );
-              try {
-                await const MethodChannel('klearn/share')
-                    .invokeMethod('openVoiceSettings');
-              } catch (_) {}
             },
           ),
           ListTile(

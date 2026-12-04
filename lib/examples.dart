@@ -413,6 +413,38 @@ List<WordExample> examplesFor(Word w) {
     ];
   }
 
+  // পোশাক / পরার জিনিস
+  if (_any(ko, ['옷', '바지', '치마', '신발', '모자', '양말', '장갑', '코트', '셔츠', '원피스', '넥타이', '안경', '가방', '시계', '반지', '목걸이', '귀걸이', '우산', '수건', '잠옷', '운동화', '구두', '벨트', '스카프']) ||
+      _any(en, ['clothes', 'pants', 'skirt', 'shoes', 'hat', 'socks', 'gloves', 'coat', 'shirt', 'dress', 'tie', 'glasses', 'bag', 'watch', 'ring', 'necklace', 'earring', 'umbrella', 'towel', 'belt', 'scarf']) ||
+      _any(bn, ['পোশাক', 'প্যান্ট', 'স্কার্ট', 'জুতা', 'টুপি', 'মোজা', 'গ্লাভস', 'কোট', 'শার্ট', 'পোশাক', 'টাই', 'চশমা', 'ব্যাগ', 'ঘড়ি', 'আংটি', 'হার', 'কানের দুল', 'ছাতা', 'তোয়ালে', 'বেল্ট', 'ওড়না'])) {
+    final verb = _any(ko, ['신발', '운동화', '구두', '양말'])
+        ? '신어요'
+        : _any(ko, ['모자', '안경', '시계', '반지', '목걸이', '귀걸이', '장갑'])
+            ? '써요'
+            : '입어요';
+    final verbBn = verb == '신어요'
+        ? 'পরি'
+        : verb == '써요'
+            ? 'পরি'
+            : 'পরি';
+    return [
+      WordExample('저는 $ko$eul $verb.', 'আমি $bn $verbBn।'),
+      WordExample('$ko$iga 예뻐요.', '$bn সুন্দর।'),
+      WordExample('저는 $ko$eul 샀어요.', 'আমি $bn কিনেছি।'),
+    ];
+  }
+
+  // যানবাহন
+  if (_any(ko, ['버스', '지하철', '택시', '비행기', '배', '자전거', '오토바이', '기차', '자동차', '트럭', '전철', 'KTX']) ||
+      _any(en, ['bus', 'subway', 'taxi', 'airplane', 'ship', 'bicycle', 'motorcycle', 'train', 'car', 'truck', 'boat']) ||
+      _any(bn, ['বাস', 'পাতালরেল', 'ট্যাক্সি', 'বিমান', 'জাহাজ', 'সাইকেল', 'মোটরসাইকেল', 'ট্রেন', 'গাড়ি', 'ট্রাক', 'নৌকা'])) {
+    return [
+      WordExample('저는 $ko$eul 타요.', 'আমি $bn-তে চড়ি।'),
+      WordExample('$ko$iga 빨라요.', '$bn দ্রুত।'),
+      WordExample('$ko$iga 커요.', '$bn বড়।'),
+    ];
+  }
+
   // সাধারণ বিশেষ্য
   return [
     WordExample('$ko$iga 중요해요.', '$bn গুরুত্বপূর্ণ।'),
