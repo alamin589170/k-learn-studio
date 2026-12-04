@@ -1,3 +1,4 @@
+import 'examples_data.dart';
 import 'vocab.dart';
 import 'verb_transform.dart';
 
@@ -38,6 +39,12 @@ List<WordExample> examplesFor(Word w) {
   final iga = b ? '이' : '가';
   final eul = b ? '을' : '를';
   final loc = _bnLoc(bn);
+
+  // অভিধানের আসল উদাহরণ থাকলে সেটাই আগে
+  final curated = curatedExamples[ko];
+  if (curated != null && curated.isNotEmpty) {
+    return curated.map((e) => WordExample(e[0], e[1])).toList();
+  }
 
   // অভিবাদন / নির্দিষ্ট অভিব্যক্তি
   if (_any(en, ['hello', 'thank', 'sorry', 'goodbye', 'welcome', 'congratulation']) ||
