@@ -1778,6 +1778,26 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
     );
   }
 
+
+// বাংলা ক্রিয়ার অভিধান রূপ থেকে বর্তমান প্রথম পুরুষ রূপ (খাওয়া→খাই, করা→করি)
+String _bnPres1(String bn) {
+  final t = bn.trim();
+  const special = {
+    'দেওয়া': 'দিই', 'নেওয়া': 'নিই', 'হওয়া': 'হই', 'থাকা': 'থাকি',
+    'আসা': 'আসি', 'বসা': 'বসি', 'দেখা': 'দেখি', 'শেখা': 'শিখি',
+    'বোঝা': 'বুঝি', 'শোনা': 'শুনি', 'ঘুমানো': 'ঘুমাই', 'খাওয়া': 'খাই',
+    'যাওয়া': 'যাই', 'পাওয়া': 'পাই', 'চাওয়া': 'চাই', 'গাওয়া': 'গাই',
+    'খেলা': 'খেলি', 'বলা': 'বলি', 'চলা': 'চলি', 'পড়া': 'পড়ি',
+    'লেখা': 'লিখি', 'কেনা': 'কিনি', 'বেচা': 'বেচি', 'ধরা': 'ধরি',
+    'করা': 'করি', 'হাঁটা': 'হাঁটি', 'দৌড়ানো': 'দৌড়াই', 'সাঁতার কাটা': 'সাঁতার কাটি',
+  };
+  if (special.containsKey(t)) return special[t]!;
+  if (t.endsWith('ানো')) return '${t.substring(0, t.length - 3)}াই';
+  if (t.endsWith('ওয়া')) return '${t.substring(0, t.length - 3)}ই';
+  if (t.endsWith('া')) return '${t.substring(0, t.length - 1)}ি';
+  return t;
+}
+
   Widget _structureCard(Word sel, Lesson lesson, ColorScheme cs) {
     final ko = sel.ko.trim();
     final bn = sel.bn.trim();
@@ -1795,20 +1815,20 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
       final verb = presentForm.isNotEmpty ? presentForm : ko;
       if (f.subjectFrame) {
         sentence = '오늘 ${f.comp} $verb.';
-        sentenceBn = 'আজ ${f.compBn} $bn।';
+        sentenceBn = 'আজ ${f.compBn} ${_bnPres1(bn)}।';
         parts = [
           ['오늘', 'সময় (আজ)'],
           [f.comp, f.role],
-          [verb, 'ক্রিয়া ($bn)'],
+          [verb, 'ক্রিয়া (${_bnPres1(bn)})'],
         ];
       } else {
         sentence = '저는 오늘 ${f.comp} $verb.';
-        sentenceBn = 'আমি আজ ${f.compBn} $bn।';
+        sentenceBn = 'আমি আজ ${f.compBn} ${_bnPres1(bn)}।';
         parts = [
           ['저는', 'কর্তা (আমি)'],
           ['오늘', 'সময় (আজ)'],
           [f.comp, f.role],
-          [verb, 'ক্রিয়া ($bn)'],
+          [verb, 'ক্রিয়া (${_bnPres1(bn)})'],
         ];
       }
     } else if (ko.endsWith('다') && _adjFrames.containsKey(ko)) {
@@ -1824,11 +1844,11 @@ class _VerbTransformPageState extends State<VerbTransformPage> {
     } else if (ko.endsWith('다')) {
       final verb = presentForm.isNotEmpty ? presentForm : ko;
       sentence = '저는 오늘 $verb.';
-      sentenceBn = 'আমি আজ $bn।';
+      sentenceBn = 'আমি আজ ${_bnPres1(bn)}।';
       parts = [
         ['저는', 'কর্তা (আমি)'],
         ['오늘', 'সময় (আজ)'],
-        [verb, 'ক্রিয়া ($bn)'],
+        [verb, 'ক্রিয়া (${_bnPres1(bn)})'],
       ];
     } else {
       // বিশেষ্য: শব্দটিকেই বাক্যের কেন্দ্রে রাখুন

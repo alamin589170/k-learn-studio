@@ -1153,7 +1153,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
   }
 
   Future<void> _listen(bool fromBn,
-      {bool offlineFirst = true, bool continuous = false}) async {
+      {bool offlineFirst = false, bool continuous = false}) async {
     final seq = ++_listenSeq;
     _listenFromBn = fromBn;
     final ok = await _stt.initialize(
@@ -1171,17 +1171,17 @@ class _TranslatorPageState extends State<TranslatorPage> {
         if (seq != _listenSeq || !mounted) return;
         _listenTimeout?.cancel();
         setState(() => listening = false);
-        if (offlineFirst) {
-          _listen(fromBn, offlineFirst: false, continuous: continuous);
+        if (!offlineFirst) {
+          _listen(fromBn, offlineFirst: true, continuous: continuous);
         } else {
           setState(() => status =
-              'শোনা যায়নি। অফলাইনে ফোনে বাংলা/কোরিয়ান ভয়েস প্যাক থাকতে হবে');
+              'শোনা যায়নি। মাইকের অনুমতি ও ইন্টারনেট বা বাংলা/কোরিয়ান ভয়েস প্যাক দেখুন');
         }
       },
     );
     if (seq != _listenSeq || !mounted) return;
     if (!ok) {
-      setState(() => status = 'মাইক অনুমতি দরকার');
+      setState(() => status = 'মাইকের অনুমতি দিন: ফোনের সেটিংসে অ্যাপের মাইক অনুমতি চালু করুন');
       return;
     }
     final locale = await _localeFor(fromBn);
@@ -1197,7 +1197,9 @@ class _TranslatorPageState extends State<TranslatorPage> {
       _stt.stop();
       setState(() {
         listening = false;
-        if (status == 'শোনা হচ্ছে…') status = '';
+        if (status == 'শোনা হচ্ছে…') {
+          status = 'কিছু শোনা যায়নি, আবার বলুন';
+        }
       });
     });
     await _stt.listen(
@@ -1219,6 +1221,9 @@ class _TranslatorPageState extends State<TranslatorPage> {
           _partial = '';
         });
         if (text.isEmpty) {
+          if (!liveOn) {
+            setState(() => status = 'কিছু শোনা যায়নি, আবার বলুন');
+          }
           if (continuous && liveOn && mounted) {
             _listen(fromBn, continuous: true);
           } else if (liveMode == 1 && liveOn && mounted) {
