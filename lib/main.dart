@@ -6,6 +6,7 @@ import 'wordimg.dart';
 import 'about.dart';
 import 'catalog.dart';
 import 'connected.dart';
+import 'conversations.dart';
 import 'flashcards.dart';
 import 'grammar.dart';
 import 'home.dart';
@@ -444,6 +445,8 @@ class _ShellState extends State<Shell> {
                   () => openPage(ctx, const QuizPage())),
               item(Icons.style, '3D ফ্ল্যাশকার্ড',
                   () => openPage(ctx, const FlashcardPage())),
+              item(Icons.forum, 'দৈনন্দিন কথাবার্তা',
+                  () => openPage(ctx, const ConversationPage())),
               const Divider(),
               sectionTitle('LINKS'),
               item(Icons.language, 'ওয়েবসাইট হাব',

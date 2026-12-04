@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'connected.dart';
+import 'conversations.dart';
 import 'flags.dart';
 import 'flashcards.dart';
 import 'hub.dart';
@@ -170,6 +171,8 @@ class _HomePageState extends State<HomePage> {
               '가다 বা যাওয়া লিখলেই সব রূপ', () => push(const VerbTransformPage())),
           tile(Icons.record_voice_over, const Color(0xFFD6336C), 'ভয়েস অনুবাদক',
               'বাংলা ও কোরিয়ান মুখে বললেই অনুবাদ', () => push(const TranslatorPage())),
+          tile(Icons.forum, const Color(0xFF2E7D6B), 'দৈনন্দিন কথাবার্তা',
+              'কর্মক্ষেত্র, বাজার, হাসপাতালের কথা', () => push(const ConversationPage())),
           tile(Icons.menu_book, const Color(0xFF2F6DB5), 'গ্রামার',
               'ব্যাকরণ, পাঠ ও PDF', () => widget.goTab(1)),
           tile(Icons.quiz, const Color(0xFF6A55C8), 'কুইজ ও টেস্ট',

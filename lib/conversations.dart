@@ -1,0 +1,181 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'settings.dart';
+import 'style.dart';
+import 'vocab.dart';
+
+// দৈনন্দিন কথাবার্তা: বিষয় ও বাক্য সার্ভারের data/conversations.json থেকে আসে।
+// নতুন টেক্সট সেখানে যোগ হলেই ইন্টারনেট থাকলে সব ব্যবহারকারী পেয়ে যাবেন,
+// নতুন APK লাগবে না। শেষ সফল ডেটা ফোনে জমা থাকে, অফলাইনেও দেখা যায়।
+class ConversationPage extends StatefulWidget {
+  const ConversationPage({super.key});
+  @override
+  State<ConversationPage> createState() => _ConversationPageState();
+}
+
+class _ConversationPageState extends State<ConversationPage> {
+  static const _url =
+      'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/conversations.json';
+  List<Map<String, dynamic>> topics = [];
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  List<Map<String, dynamic>> _parse(String body) {
+    try {
+      final d = jsonDecode(body);
+      if (d is Map && d['topics'] is List) {
+        return [
+          for (final t in d['topics'] as List)
+            if (t is Map) Map<String, dynamic>.from(t),
+        ];
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  Future<String?> _cached() async {
+    try {
+      final db = await Db.get();
+      await db.execute(
+          'CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+      final rows =
+          await db.query('settings', where: 'k = ?', whereArgs: ['convjson']);
+      if (rows.isEmpty) return null;
+      return rows.first['v'] as String;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> load() async {
+    final cached = await _cached();
+    if (cached != null && mounted) {
+      setState(() {
+        topics = _parse(cached);
+        loading = false;
+      });
+    }
+    try {
+      final r = await http
+          .get(Uri.parse('$_url?t=${DateTime.now().millisecondsSinceEpoch}'))
+          .timeout(const Duration(seconds: 12));
+      if (r.statusCode == 200) {
+        final body = utf8.decode(r.bodyBytes);
+        await AppSettings.save('convjson', body);
+        if (mounted) {
+          setState(() {
+            topics = _parse(body);
+            loading = false;
+          });
+        }
+        return;
+      }
+    } catch (_) {}
+    if (mounted) setState(() => loading = false);
+  }
+
+  Widget _line(Map<String, dynamic> l) {
+    final ko = (l['ko'] ?? '').toString();
+    final bn = (l['bn'] ?? '').toString();
+    var pron = (l['pron'] ?? '').toString();
+    if (pron.isEmpty && ko.isNotEmpty) pron = pronBnKo(ko);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      decoration: BoxDecoration(
+        color: Theme.of(context)
+            .colorScheme
+            .surfaceContainerHighest
+            .withOpacity(0.45),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (ko.isNotEmpty)
+                  Text(ko,
+                      style: const TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.bold)),
+                if (pron.isNotEmpty)
+                  Text(pron,
+                      style: const TextStyle(
+                          fontSize: 14, fontStyle: FontStyle.italic)),
+                if (bn.isNotEmpty)
+                  Text(bn, style: const TextStyle(fontSize: 15)),
+              ],
+            ),
+          ),
+          if (ko.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.volume_up),
+              onPressed: () => speakKorean(ko),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _topic(Map<String, dynamic> t) {
+    final title = (t['title'] ?? '').toString();
+    final sub = (t['sub'] ?? '').toString();
+    final lines = t['lines'] is List
+        ? [
+            for (final l in t['lines'] as List)
+              if (l is Map) Map<String, dynamic>.from(l),
+          ]
+        : <Map<String, dynamic>>[];
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      decoration: flatDeco(context, 24),
+      child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
+        leading: const Icon(Icons.forum),
+        title: Text(title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        subtitle: sub.isEmpty ? null : Text(sub),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        children: [for (final l in lines) _line(l)],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('দৈনন্দিন কথাবার্তা')),
+      body: RefreshIndicator(
+        onRefresh: load,
+        child: loading
+            ? const Center(child: CircularProgressIndicator())
+            : topics.isEmpty
+                ? ListView(
+                    children: const [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(24, 80, 24, 24),
+                        child: Text(
+                          'শীঘ্রই আসছে।\nইন্টারনেট চালু থাকলে নতুন কথাবার্তা নিজে থেকেই এখানে আসবে।',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    ],
+                  )
+                : ListView(
+                    padding: const EdgeInsets.only(top: 12, bottom: 24),
+                    children: [for (final t in topics) _topic(t)],
+                  ),
+      ),
+    );
+  }
+}
