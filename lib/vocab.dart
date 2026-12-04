@@ -9,7 +9,7 @@ import 'settings.dart';
 // ㄱ শব্দের শুরুতে খ, মাঝে গ, নিচে (বাচিম) ক — বাকি নিয়মও বই অনুযায়ী।
 const _vowI = ['আ','অ্যা','ইয়া','ইয়্যা','অ','এ','ইয়','ইয়ে','ও','ওয়া','ওয়্যা','ওয়ে','ইয়ো','উ','উয়','উয়ে','উই','ইয়ু','উ','উই','ই'];
 const _vowS = ['া','্যা','িয়া','িয়্যা','','ে','িয়','িয়ে','ো','োয়া','োয়্যা','োয়ে','িয়ো','ু','ুয়','ুয়ে','ুই','িয়ু','ু','ুই','ি'];
-const _finSound = ['','ক','ক','ক','ন','ন','ন','ত','ল','ল','ম','ল','ল','ল','ল','ল','ম','প','প','ত','ত','ং','ত','ত','ক','ত','প','ত'];
+const _finSound = ['','ক','ক','ক','ন','ন','ন','ত','ল','ল','ল','ল','ল','ল','ল','ল','ম','প','প','ত','ত','ং','ত','ত','ক','ত','প','ত'];
 const _finMove = [-1,0,1,0,2,2,2,3,5,5,6,5,5,5,5,5,6,7,7,9,10,-1,12,14,15,16,17,18];
 const _finSecond = [-1,-1,-1,10,-1,12,18,-1,-1,0,-1,7,9,16,17,18,-1,-1,10,-1,-1,-1,-1,-1,-1,-1,-1,-1];
 const _doubleFin = {3,5,6,9,10,11,12,13,14,15,18};
@@ -71,6 +71,10 @@ String _pronWordBn(String word) {
         // ং stays
       } else if (f == 27) {
         finSound[k] = '';
+      } else if (f == 6 || f == 15) {
+        // 끊어요 = 끄너요, 싫어하다 = 시러하다: প্রথম বর্ণ উঠে যায়, ㅎ বাদ
+        finSound[k] = '';
+        ini[k + 1] = f == 6 ? 2 : 5;
       } else if (_doubleFin.contains(f)) {
         final second = _finSecond[f];
         if (second != 18 && second >= 0) {
@@ -82,7 +86,8 @@ String _pronWordBn(String word) {
       } else {
         finSound[k] = '';
         var mv = _finMove[f];
-        if ((mv == 3 || mv == 16) && nv == 20) mv = 14;
+        if (mv == 3 && nv == 20) mv = 12;
+        if (mv == 16 && nv == 20) mv = 14;
         ini[k + 1] = mv;
       }
       continue;
@@ -108,6 +113,16 @@ String _pronWordBn(String word) {
       ini[k + 1] = 5;
       continue;
     }
+    if (ni == 18 && f == 8) {
+      finSound[k] = '';
+      ini[k + 1] = 5;
+      continue;
+    }
+    if (ni == 18 && f == 4 && nv == 20) {
+      finSound[k] = '';
+      ini[k + 1] = 2;
+      continue;
+    }
     if (f == 27 && _aspirOf.containsKey(ni)) {
       finSound[k] = '';
       ini[k + 1] = _aspirOf[ni]!;
@@ -118,17 +133,61 @@ String _pronWordBn(String word) {
       ini[k + 1] = grp == 'ক' ? 15 : (grp == 'ত' ? 16 : 17);
       continue;
     }
+    if (_doubleFin.contains(f)) {
+      if (f == 9) finSound[k] = 'ক';
+      if (f == 10) finSound[k] = 'ম';
+      if (f == 14) finSound[k] = 'প';
+      if (ni == 3 && (f == 5 || f == 6 || f == 9 || f == 11 || f == 13 || f == 14 || f == 15)) {
+        ini[k + 1] = 4;
+        mergeNext[k] = true;
+        continue;
+      }
+      if (f == 9 && ni == 9) {
+        ini[k + 1] = 10;
+        mergeNext[k] = true;
+        continue;
+      }
+    }
     if (grp == 'ক' && ni == 3) {
       // 먹다 = মগদা: ㄱ বাচিমের পর ㄷ থাকলে গ + দ (মত্তা নয়)
       finSound[k] = 'গ';
       continue;
     }
     if ((grp == 'ক' || grp == 'ত' || grp == 'প') && _tenseOf.containsKey(ni)) {
-      finSound[k] = '';
-      ini[k + 1] = _tenseOf[ni]!;
+      if (grp == 'ক' && ni == 0) {
+        // 학교 = হাক্কিও
+        finSound[k] = '';
+        ini[k + 1] = 1;
+      } else if (grp == 'ত' && ni == 0) {
+        // 못 가요 = মোঙ্কাইও
+        finSound[k] = 'ঙ';
+        ini[k + 1] = 1;
+        mergeNext[k] = true;
+      } else if (grp == 'ত' && ni == 3) {
+        // 듣다 = থুতা
+        finSound[k] = '';
+        ini[k + 1] = 4;
+        mergeNext[k] = true;
+      } else if (grp == 'ত' && ni == 12) {
+        // 맞지 = মাজ্জি
+        finSound[k] = 'জ্';
+      } else if (grp == 'ত' && ni == 9) {
+        // 있습니다 = ইস্সুমনিদা
+        finSound[k] = '';
+        ini[k + 1] = 10;
+      } else {
+        // 국밥 = 국빱, 학생 = 학쌩, 없다 = 업따: বাচিম থাকে, পরের বর্ণ জোরালো হয়
+        finSound[k] = grp;
+        ini[k + 1] = _tenseOf[ni]!;
+        mergeNext[k] = true;
+      }
       continue;
     }
   }
+
+  if (fin[n - 1] == 9) finSound[n - 1] = 'ক';
+  if (fin[n - 1] == 10) finSound[n - 1] = 'ম';
+  if (fin[n - 1] == 14) finSound[n - 1] = 'প';
 
   final out = StringBuffer();
   for (var k = 0; k < n; k++) {
@@ -313,7 +372,7 @@ class Db {
     }
     if (any) await batch.commit(noResult: true);
     // পুরনো ইনস্টলে বইয়ের নিয়ম অনুযায়ী উচ্চারণ ঠিক করা (একবার)।
-    if (!doneSet.contains('__pron_v5__')) {
+    if (!doneSet.contains('__pron_v6__')) {
       final seedKeys = <String>{};
       for (final r in allWords) {
         seedKeys.add(keyOf(r[0], r[2]));
@@ -332,7 +391,7 @@ class Db {
               where: 'id = ?', whereArgs: [m['id']]);
         }
       }
-      fix.insert('seed_state_v2', {'k': '__pron_v5__'},
+      fix.insert('seed_state_v2', {'k': '__pron_v6__'},
           conflictAlgorithm: ConflictAlgorithm.ignore);
       await fix.commit(noResult: true);
       if (fixAny) {}
