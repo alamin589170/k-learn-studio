@@ -14,6 +14,7 @@ import 'hub.dart';
 import 'library.dart';
 import 'quiz.dart';
 import 'settings.dart';
+import 'stats.dart';
 import 'update.dart';
 import 'style.dart';
 import 'report.dart';
@@ -40,6 +41,7 @@ class _KLearnAppState extends State<KLearnApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AppSettings.load().catchError((_) {});
+    StatsPing.start();
     Catalog.autoOnce();
     SyncService.autoOnce();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -432,8 +434,8 @@ class _ShellState extends State<Shell> {
                   selected: tab == 0),
               item(Icons.swap_horiz, 'Verb Conjugation',
                   () => openPage(ctx, const VerbTransformPage())),
-              item(Icons.menu_book, 'গ্রামার', () => goTab(ctx, 1),
-                  selected: tab == 1),
+              item(Icons.menu_book, 'গ্রামার বই',
+                  () => openPage(ctx, const GrammarBooksPage())),
               item(Icons.library_books, 'লাইব্রেরি (PDF বই)',
                   () => goTab(ctx, 3),
                   selected: tab == 3),
@@ -472,6 +474,14 @@ class _ShellState extends State<Shell> {
                   }),
               item(Icons.info_outline, 'অ্যাপ ও ডেভেলপার',
                   () => openPage(ctx, const AboutPage())),
+              // শুধু ডেভেলপারের ফোনে (GitHub টোকেন থাকলে) দেখা যায়
+              FutureBuilder<bool>(
+                future: DevSync.hasToken(),
+                builder: (c, s) => s.data == true
+                    ? item(Icons.bar_chart, 'ব্যবহারকারীর তথ্য',
+                        () => openPage(ctx, const StatsPage()))
+                    : const SizedBox.shrink(),
+              ),
             ],
           );
         },

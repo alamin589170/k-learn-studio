@@ -193,14 +193,36 @@ Future<bool> addBookDialog(BuildContext context) async {
   return true;
 }
 
+// বইয়ের ক্যাটাগরি: ক্রম ও বাংলা শিরোনাম
+const List<String> kBookCatOrder = [
+  'EPS-TOPIK Book Old and new',
+  'Basic book',
+  'Grammar',
+  'ভোকাবুলারি',
+  'মডেল টেস্ট',
+  'SKILL TEST',
+  'TRAINING BOOK AUDIO FILE 너도 나도',
+];
+const Map<String, String> kBookCatBn = {
+  'EPS-TOPIK Book Old and new': 'EPS-TOPIK বই (পুরনো ও নতুন)',
+  'Basic book': 'বেসিক বই',
+  'Grammar': 'গ্রামার বই',
+  'ভোকাবুলারি': 'ভোকাবুলারি',
+  'মডেল টেস্ট': 'মডেল টেস্ট',
+  'SKILL TEST': 'স্কিল টেস্ট',
+  'TRAINING BOOK AUDIO FILE 너도 나도': 'ট্রেনিং বুক (너도 나도)',
+};
+
 class BookShelf extends StatefulWidget {
   final int? limit;
   final bool? cloud;
+  final String? category;
   final String emptyText;
   const BookShelf(
       {super.key,
       this.limit,
       this.cloud,
+      this.category,
       this.emptyText = 'এখনো কোনো বই নেই।'});
   @override
   State<BookShelf> createState() => BookShelfState();
@@ -235,6 +257,9 @@ class BookShelfState extends State<BookShelf> {
     List<Map<String, Object?>> r = [];
     try {
       r = await BookDb.books(cloud: widget.cloud);
+      if (widget.category != null) {
+        r = r.where((b) => '${b['cat'] ?? ''}' == widget.category).toList();
+      }
     } catch (_) {}
     if (!mounted) return;
     setState(() {
@@ -411,6 +436,31 @@ class LibraryPage extends StatefulWidget {
 class _LibraryPageState extends State<LibraryPage> {
   final GlobalKey<BookShelfState> mine = GlobalKey<BookShelfState>();
   bool busy = false;
+  List<String> cats = [];
+
+  @override
+  void initState() {
+    super.initState();
+    Catalog.changed.addListener(_loadCats);
+    _loadCats();
+  }
+
+  @override
+  void dispose() {
+    Catalog.changed.removeListener(_loadCats);
+    super.dispose();
+  }
+
+  Future<void> _loadCats() async {
+    try {
+      final r = await BookDb.books(cloud: true);
+      final s = <String>{for (final b in r) '${b['cat'] ?? ''}'}
+        ..remove('');
+      if (!mounted) return;
+      setState(() =>
+          cats = [for (final c in kBookCatOrder) if (s.contains(c)) c]);
+    } catch (_) {}
+  }
 
   Future<void> add() async {
     final done = await addBookDialog(context);
@@ -460,18 +510,27 @@ class _LibraryPageState extends State<LibraryPage> {
           if (busy) const LinearProgressIndicator(),
           head(
             'অ্যাপের বই',
-            'সবার জন্য। চাপলে প্রথমবার ডাউনলোড হয়ে ফোনে সেভ হবে।',
+            'ক্যাটাগরি অনুযায়ী সাজানো। চাপলে প্রথমবার ডাউনলোড হয়ে ফোনে সেভ হবে।',
             IconButton(
               icon: const Icon(Icons.sync),
               tooltip: 'নতুন বই আনুন',
               onPressed: refresh,
             ),
           ),
-          const BookShelf(
-            cloud: true,
-            emptyText:
-                'এখনো কোনো বই আসেনি। ইন্টারনেট চালু করে এই পাতা নিচে টেনে রিফ্রেশ করুন।',
-          ),
+          if (cats.isEmpty)
+            const BookShelf(
+              cloud: true,
+              emptyText:
+                  'এখনো কোনো বই আসেনি। ইন্টারনেট চালু করে এই পাতা নিচে টেনে রিফ্রেশ করুন।',
+            ),
+          for (final c in cats) ...[
+            head(kBookCatBn[c] ?? c, 'এই ক্যাটাগরির বই', null),
+            BookShelf(
+              cloud: true,
+              category: c,
+              emptyText: 'এই ক্যাটাগরিতে এখনো বই আসেনি।',
+            ),
+          ],
           head(
             'আমার নিজের বই',
             'ফোন থেকে বা লিংক দিয়ে নিজের PDF যোগ করুন।',
@@ -485,6 +544,33 @@ class _LibraryPageState extends State<LibraryPage> {
             key: mine,
             cloud: false,
             emptyText: 'এখনো নিজের কোনো বই যোগ করেননি।',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// সাইড মেনুর "গ্রামার" থেকে: শুধু গ্রামার ক্যাটাগরির বই
+class GrammarBooksPage extends StatelessWidget {
+  const GrammarBooksPage({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('গ্রামার বই')),
+      body: ListView(
+        padding: const EdgeInsets.only(top: 8, bottom: 40),
+        children: const [
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 6, 16, 12),
+            child: Text(
+                'গ্রামারের সব বই। চাপলে প্রথমবার ডাউনলোড হয়ে ফোনে সেভ হবে।'),
+          ),
+          BookShelf(
+            cloud: true,
+            category: 'Grammar',
+            emptyText:
+                'এখনো গ্রামার বই আসেনি। ইন্টারনেট চালু করে লাইব্রেরি পাতা রিফ্রেশ করুন।',
           ),
         ],
       ),

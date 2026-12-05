@@ -80,6 +80,7 @@ class AppSettings {
     bgImage.value = m['bgimg'] ?? '';
     fabX.value = double.tryParse(m['fabx'] ?? '') ?? 0.86;
     fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;
+    fbOldStyle.value = (m['fbold'] ?? '0') == '1';
   }
 
   static Future<void> save(String k, String v) async {
@@ -87,6 +88,25 @@ class AppSettings {
     final db = await Db.get();
     await db.rawInsert(
         'INSERT OR REPLACE INTO settings(k, v) VALUES(?,?)', [k, v]);
+  }
+
+  static Future<String?> get(String k) async {
+    try {
+      await _ensure();
+      final db = await Db.get();
+      final r = await db.query('settings', where: 'k = ?', whereArgs: [k]);
+      return r.isEmpty ? null : '${r.first['v']}';
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // ফেসবুক বক্স: true হলে আগের স্ক্রলিং লেখার স্টাইল, false হলে নতুন কার্ড স্টাইল
+  static final ValueNotifier<bool> fbOldStyle = ValueNotifier(false);
+
+  static Future<void> setFbOldStyle(bool old) async {
+    fbOldStyle.value = old;
+    await save('fbold', old ? '1' : '0');
   }
 
   static Future<void> setPreset(int i) async {

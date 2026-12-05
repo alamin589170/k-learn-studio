@@ -6,11 +6,12 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'settings.dart';
 import 'style.dart';
 
 class Notice {
-  final String title, url;
-  const Notice(this.title, this.url);
+  final String title, url, img;
+  const Notice(this.title, this.url, [this.img = '']);
 }
 
 class NewsSource {
@@ -116,7 +117,7 @@ class BoeslNotices {
       if (bn < 10) continue;
       if (RegExp(r'mobile|number or|email|password|log in|forgot|create account|sign up', caseSensitive: false).hasMatch(t)) continue;
       if (t.length > 180) t = t.substring(0, 180);
-      if (seen.add(t)) out.add(Notice(t, n.url));
+      if (seen.add(t)) out.add(Notice(t, n.url, n.img));
     }
     return out;
   }
@@ -133,7 +134,9 @@ class BoeslNotices {
       if (raw is! List) return [];
       return _fbClean([
         for (final e in raw)
-          Notice('${(e as Map)['t']}', '${e['u'] ?? 'https://www.facebook.com/boesl.gov.bd'}')
+          Notice('${(e as Map)['t']}',
+              '${e['u'] ?? 'https://www.facebook.com/boesl.gov.bd'}',
+              '${e['img'] ?? ''}')
       ]);
     } catch (_) {
       return [];
@@ -182,7 +185,8 @@ class BoeslNotices {
       final fbRaw = m['facebook'];
       if (fbRaw is List && fbRaw.isNotEmpty) {
         facebook.value = _fbClean(fbRaw
-            .map((e) => Notice('${(e as Map)['t']}', '${e['u']}'))
+            .map((e) => Notice(
+                '${(e as Map)['t']}', '${e['u']}', '${e['img'] ?? ''}'))
             .toList());
       }
       final ts = int.tryParse('${m['ts']}');
@@ -268,7 +272,8 @@ class BoeslNotices {
               for (final n in lists[s.key]!.value) {'t': n.title, 'u': n.url}
             ],
           'facebook': [
-            for (final n in facebook.value) {'t': n.title, 'u': n.url}
+            for (final n in facebook.value)
+              {'t': n.title, 'u': n.url, if (n.img.isNotEmpty) 'img': n.img}
           ],
         }));
         _lastTry = DateTime.now();
@@ -543,6 +548,146 @@ class _NewsBoxState extends State<NewsBox> {
 
   @override
   Widget build(BuildContext context) {
+    // ফেসবুক বক্স: নতুন কার্ড স্টাইল (ডিফল্ট) বা আগের স্ক্রলিং লেখা (ব্যাকআপ)
+    if (widget.source.key == 'facebook') {
+      return ValueListenableBuilder<bool>(
+        valueListenable: AppSettings.fbOldStyle,
+        builder: (c, old, _) => old ? _ticker(context) : _cards(context),
+      );
+    }
+    return _ticker(context);
+  }
+
+  Widget _styleToggle(bool old) => GestureDetector(
+        onTap: () => AppSettings.setFbOldStyle(!old),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: widget.accent.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: widget.accent.withOpacity(0.5)),
+          ),
+          child: Text(old ? 'নতুন স্টাইল' : 'আগের স্টাইল',
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+        ),
+      );
+
+  Widget _thumb(Notice n) {
+    if (n.img.isNotEmpty) {
+      return Image.network(
+        n.img,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _thumbPlaceholder(),
+      );
+    }
+    return _thumbPlaceholder();
+  }
+
+  Widget _thumbPlaceholder() => Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF1877F2), Color(0xFF0D47A1)],
+          ),
+        ),
+        child: const Center(
+          child: Icon(Icons.facebook, color: Colors.white, size: 34),
+        ),
+      );
+
+  // ফেসবুক পোস্টের মতো ছোট থাম্বনেইল কার্ড (পাশাপাশি স্ক্রল)
+  Widget _cards(BuildContext context) {
+    final l = data.value;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: widget.accent.withOpacity(0.55)),
+        color: widget.accent.withOpacity(0.08),
+      ),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: widget.accent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child:
+                    const Icon(Icons.facebook, size: 17, color: Colors.white),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text('BOESL ফেসবুক পেজ',
+                    style:
+                        TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+              ),
+              _styleToggle(false),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (l.isEmpty)
+            GestureDetector(
+              onTap: () => open(widget.source.url),
+              child: const Text('ফেসবুক পোস্ট লোড হচ্ছে… পেজ খুলতে চাপুন',
+                  style: TextStyle(fontSize: 13.5)),
+            )
+          else
+            SizedBox(
+              height: 132,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: l.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (c, i) {
+                  final n = l[i];
+                  return GestureDetector(
+                    onTap: () => open(n.url),
+                    child: Container(
+                      width: 190,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                            color: widget.accent.withOpacity(0.35)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: 64,
+                            width: double.infinity,
+                            child: ClipRRect(
+                              borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(12)),
+                              child: _thumb(n),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Text(n.title,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 12.5)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ticker(BuildContext context) {
     final l = data.value;
     final empty = l.isEmpty;
     final Notice n = empty
@@ -608,6 +753,10 @@ class _NewsBoxState extends State<NewsBox> {
                 ),
               ),
             ),
+            if (widget.source.key == 'facebook') ...[
+              const SizedBox(width: 8),
+              _styleToggle(true),
+            ],
           ],
         ),
       ),

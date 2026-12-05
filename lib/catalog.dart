@@ -30,7 +30,7 @@ Future<Database> openBookDb() async {
   if (!_tablesOk) {
     await db.execute(
         'CREATE TABLE IF NOT EXISTS pdf_books(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, path TEXT, url TEXT, chapters INTEGER NOT NULL DEFAULT 60, ts INTEGER NOT NULL, cid TEXT, thumb TEXT)');
-    for (final col in ['cid TEXT', 'thumb TEXT', 'ord INTEGER']) {
+    for (final col in ['cid TEXT', 'thumb TEXT', 'ord INTEGER', 'cat TEXT']) {
       try {
         await db.execute('ALTER TABLE pdf_books ADD COLUMN $col');
       } catch (_) {}
@@ -108,6 +108,7 @@ class Catalog {
         var th = '${e['cover'] ?? e['thumb'] ?? ''}'.trim();
         if (th == 'drive') th = driveThumb(id);
         final thumb = th;
+        final categ = '${e['category'] ?? ''}'.trim();
         final ex = await db.query('pdf_books',
             columns: ['id'], where: 'cid = ?', whereArgs: [id]);
         int bid;
@@ -119,11 +120,12 @@ class Catalog {
             'cid': id,
             'thumb': thumb,
             'ord': ordIdx,
+            'cat': categ,
           });
         } else {
           bid = ex.first['id'] as int;
           await db.update(
-              'pdf_books', {'title': title, 'chapters': count, 'thumb': thumb, 'ord': ordIdx},
+              'pdf_books', {'title': title, 'chapters': count, 'thumb': thumb, 'ord': ordIdx, 'cat': categ},
               where: 'id = ?', whereArgs: [bid]);
         }
         if (cl is List) {
