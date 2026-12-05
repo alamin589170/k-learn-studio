@@ -120,13 +120,18 @@ jobs:
               const out = [], seen = {};
               const cl = t => (t||'').replace(/https?:\/\/\S+/gi,' ').replace(/\s+/g,' ').trim();
               const daysAgo = t => { t = cl(t); let m = t.match(/(\d+)\s*(m|min|h|hr|ঘণ্টা|মিনিট)/i); if (m) return 0; m = t.match(/(\d+)\s*(d|day|days|দিন)/i); if (m) return +m[1]; m = t.match(/(\d+)\s*(w|week|সপ্তাহ)/i); if (m) return +m[1]*7; return -1; };
-              const good = t => { t = cl(t); if (t.length < 15) return false; if (/mobile|number or|email|password|log in|forgot|create account|sign up|see more|like|comment|share|follow/i.test(t)) return false; const bn = (t.match(/[\u0980-\u09FF]/g)||[]).length; if (bn < 10) return false; if (t.split(' ').length < 3) return false; return true; };
-              const headline = txt => { for (const L of (txt||'').split('\n')) { const c = cl(L); if (good(c)) return c.slice(0,180); } return ''; };
-              document.querySelectorAll('[role="article"]').forEach(a => {
-                if (daysAgo(a.innerText) > 5) return;
-                const h = headline(a.innerText); if (!h || seen[h]) return; seen[h] = 1;
-                out.push({ t: h, u: 'https://www.facebook.com/boesl.gov.bd' });
-              });
+              const good = t => { t = cl(t); if (t.length < 12) return false; if (/mobile|number or|email|password|log in|forgot|create account|sign up|see more|like|comment|share|follow|watch|views/i.test(t)) return false; const bn = (t.match(/[ঀ-৿]/g)||[]).length; if (bn < 8) return false; if (t.split(' ').length < 3) return false; return true; };
+              const headline = txt => { for (const L of (txt||'').split('\\n')) { const c = cl(L); if (good(c)) return c.slice(0,180); } return ''; };
+              const addFrom = txt => { const h = headline(txt); if (!h || seen[h]) return; seen[h] = 1; out.push({ t: h, u: 'https://www.facebook.com/boesl.gov.bd' }); };
+              document.querySelectorAll('[role="article"]').forEach(a => { if (daysAgo(a.innerText) > 5) return; addFrom(a.innerText); });
+              if (!out.length) {
+                document.querySelectorAll('div').forEach(a => {
+                  const txt = a.innerText || '';
+                  if (txt.length < 40 || txt.length > 4000) return;
+                  if (daysAgo(txt) > 5) return;
+                  addFrom(txt);
+                });
+              }
               return out.slice(0, 12);
             };
             let posts = [];
@@ -134,7 +139,7 @@ jobs:
               const page = await ctx.newPage();
               try {
                 await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-                await page.waitForTimeout(8000);
+                await page.waitForTimeout(12000);
                 await page.mouse.wheel(0, 3000).catch(()=>{});
                 await page.waitForTimeout(3000);
                 posts = await page.evaluate(extract);
@@ -144,6 +149,7 @@ jobs:
             }
             await browser.close();
             fs.mkdirSync('data', { recursive: true });
+            fs.writeFileSync('data/fb_debug.json', JSON.stringify({ at: new Date().toISOString(), found: posts.length, sample: posts.slice(0,3) }, null, 1));
             if (posts.length) {
               fs.writeFileSync('data/facebook.json', JSON.stringify({ updated: new Date().toISOString(), posts }, null, 1));
             }
@@ -155,5 +161,5 @@ jobs:
         run: |
           git config user.name "notice-bot"
           git config user.email "notice-bot@users.noreply.github.com"
-          git add data/notices.json data/boesl_debug.json data/facebook.json
+          git add data/notices.json data/boesl_debug.json data/facebook.json data/fb_debug.json
           git diff --cached --quiet || (git commit -m "Update BOESL notices [skip ci]" && git push)
