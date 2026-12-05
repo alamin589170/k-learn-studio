@@ -120,18 +120,10 @@ jobs:
               const out = [], seen = {};
               const cl = t => (t||'').replace(/https?:\/\/\S+/gi,' ').replace(/\s+/g,' ').trim();
               const daysAgo = t => { t = cl(t); let m = t.match(/(\d+)\s*(m|min|h|hr|ঘণ্টা|মিনিট)/i); if (m) return 0; m = t.match(/(\d+)\s*(d|day|days|দিন)/i); if (m) return +m[1]; m = t.match(/(\d+)\s*(w|week|সপ্তাহ)/i); if (m) return +m[1]*7; return -1; };
-              const good = t => { t = cl(t); if (t.length < 12) return false; if (/mobile|number or|email|password|log in|forgot|create account|sign up|see more|like|comment|share|follow|watch|views/i.test(t)) return false; const bn = (t.match(/[ঀ-৿]/g)||[]).length; if (bn < 8) return false; if (t.split(' ').length < 3) return false; return true; };
+              const good = t => { t = cl(t); if (t.length < 12) return false; if (/mobile|number or|email|password|log in|forgot|create account|sign up|see more|like|comment|share|follow|watch|views|লগইন|লগ ইন|পাসওয়ার্ড|QR|স্ক্যান|সাইন আপ|অ্যাকাউন্ট তৈরি|Messenger|Meta|ইমেইল|মোবাইল নম্বর|ভুলে গেছেন|প্রাইভেসি/i.test(t)) return false; const bn = (t.match(/[ঀ-৿]/g)||[]).length; if (bn < 8) return false; if (t.split(' ').length < 3) return false; return true; };
               const headline = txt => { for (const L of (txt||'').split('\\n')) { const c = cl(L); if (good(c)) return c.slice(0,180); } return ''; };
               const addFrom = txt => { const h = headline(txt); if (!h || seen[h]) return; seen[h] = 1; out.push({ t: h, u: 'https://www.facebook.com/boesl.gov.bd' }); };
               document.querySelectorAll('[role="article"]').forEach(a => { if (daysAgo(a.innerText) > 5) return; addFrom(a.innerText); });
-              if (!out.length) {
-                document.querySelectorAll('div').forEach(a => {
-                  const txt = a.innerText || '';
-                  if (txt.length < 40 || txt.length > 4000) return;
-                  if (daysAgo(txt) > 5) return;
-                  addFrom(txt);
-                });
-              }
               return out.slice(0, 12);
             };
             let posts = [];
