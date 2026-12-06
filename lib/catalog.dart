@@ -30,7 +30,7 @@ Future<Database> openBookDb() async {
   if (!_tablesOk) {
     await db.execute(
         'CREATE TABLE IF NOT EXISTS pdf_books(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, path TEXT, url TEXT, chapters INTEGER NOT NULL DEFAULT 60, ts INTEGER NOT NULL, cid TEXT, thumb TEXT)');
-    for (final col in ['cid TEXT', 'thumb TEXT', 'ord INTEGER', 'cat TEXT', 'size INTEGER', 'modified TEXT']) {
+    for (final col in ['cid TEXT', 'thumb TEXT', 'ord INTEGER', 'cat TEXT', 'size INTEGER', 'modified TEXT', 'avail INTEGER', 'avail_ts INTEGER']) {
       try {
         await db.execute('ALTER TABLE pdf_books ADD COLUMN $col');
       } catch (_) {}
@@ -83,7 +83,82 @@ class Catalog {
       return false;
     }
     changed.value++;
+    // Drive থেকে মুছে যাওয়া বই যাচাই (পেছনে চলবে, অ্যাপ ধীর হবে না)
+    checkAvailability();
     return true;
+  }
+
+  static bool _checking = false;
+
+  // Drive ফাইল আছে কিনা যাচাই: 404/410 হলে বইটি সরিয়ে দেওয়া হয়।
+  // ফলাফল ৬ ঘণ্টা ক্যাশ থাকে; অফলাইনে আগের অবস্থাই থাকে।
+  static Future<void> checkAvailability() async {
+    if (_checking) return;
+    _checking = true;
+    try {
+      final db = await openBookDb();
+      final now = DateTime.now().millisecondsSinceEpoch;
+      const ttl = 6 * 60 * 60 * 1000;
+      final rows = await db.query('pdf_books',
+          columns: ['id', 'cid', 'avail', 'avail_ts'],
+          where: 'cid IS NOT NULL');
+      final stale = rows.where((r) {
+        final ts = (r['avail_ts'] as int?) ?? 0;
+        return now - ts > ttl;
+      }).toList();
+      var changedAny = false;
+      for (var i = 0; i < stale.length; i += 8) {
+        final batch = stale.skip(i).take(8);
+        await Future.wait(batch.map((r) async {
+          final cid = '${r['cid']}';
+          try {
+            final res = await http
+                .get(Uri.parse(
+                    'https://drive.google.com/thumbnail?id=$cid&sz=w100'))
+                .timeout(const Duration(seconds: 8));
+            int? avail;
+            if (res.statusCode == 200) {
+              avail = 1;
+            } else if (res.statusCode == 404 || res.statusCode == 410) {
+              avail = 0;
+            }
+            if (avail != null) {
+              if (((r['avail'] as int?) ?? 1) != avail) changedAny = true;
+              await db.update('pdf_books',
+                  {'avail': avail, 'avail_ts': now},
+                  where: 'id = ?', whereArgs: [r['id']]);
+            }
+          } catch (_) {
+            // অফলাইন/ত্রুটি: আগের অবস্থা থাকবে
+          }
+        }));
+      }
+      if (changedAny) changed.value++;
+    } catch (_) {
+    } finally {
+      _checking = false;
+    }
+  }
+
+  static Future<void> markRemoved(String cid) async {
+    try {
+      final db = await openBookDb();
+      await db.update('pdf_books',
+          {'avail': 0, 'avail_ts': DateTime.now().millisecondsSinceEpoch},
+          where: 'cid = ?', whereArgs: [cid]);
+      changed.value++;
+    } catch (_) {}
+  }
+
+  static Future<bool> wasRemoved(String cid) async {
+    try {
+      final db = await openBookDb();
+      final r = await db.query('pdf_books',
+          columns: ['avail'], where: 'cid = ?', whereArgs: [cid]);
+      return r.isNotEmpty && ((r.first['avail'] as int?) ?? 1) == 0;
+    } catch (_) {
+      return false;
+    }
   }
 
   static Future<void> _apply(Map<String, dynamic> d) async {
@@ -305,7 +380,9 @@ Future<String?> downloadDrivePdf(
         Uri.parse(
             'https://drive.usercontent.google.com/download?id=$cid&export=download&confirm=t'));
     final res = await client.send(req).timeout(const Duration(seconds: 30));
-    if (res.statusCode == 200) {
+    if (res.statusCode == 404 || res.statusCode == 410) {
+      await Catalog.markRemoved(cid);
+    } else if (res.statusCode == 200) {
       final total = res.contentLength ?? 0;
       var got = 0;
       final tmp = File('$dest.part');

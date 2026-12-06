@@ -13,9 +13,12 @@ class BookDb {
 
   static Future<List<Map<String, Object?>>> books({bool? cloud}) async {
     final db = await _db();
+    final availOk = '(b.cid IS NULL OR COALESCE(b.avail, 1) = 1)';
     final where = cloud == null
-        ? ''
-        : (cloud ? 'WHERE b.cid IS NOT NULL' : 'WHERE b.cid IS NULL');
+        ? 'WHERE $availOk'
+        : (cloud
+            ? 'WHERE b.cid IS NOT NULL AND $availOk'
+            : 'WHERE b.cid IS NULL');
     return db.rawQuery(
         'SELECT b.*, (SELECT COUNT(*) FROM book_chapters c WHERE c.book_id = b.id AND c.done = 1 AND c.no <= b.chapters) AS donec FROM pdf_books b $where ORDER BY b.cid IS NULL, COALESCE(b.ord, 9999), b.id');
   }
@@ -509,6 +512,8 @@ class _LibraryPageState extends State<LibraryPage> {
       sortAsc = a != '0';
     });
     await _load();
+    // পাতা খুললেই সার্ভার থেকে নতুন তালিকা আনা হয় (নতুন বই নিজে থেকে আসবে)
+    Catalog.sync();
   }
 
   Future<void> _load() async {
@@ -1048,6 +1053,11 @@ class _BookPageState extends State<BookPage> {
       final got = await downloadDrivePdf(context, cid, title);
       if (!mounted) return;
       if (got == null) {
+        if (await Catalog.wasRemoved(cid)) {
+          if (mounted) Navigator.pop(context);
+          return;
+        }
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text(
                 'ডাউনলোড হয়নি। ইন্টারনেট দেখুন। ফাইলটি Google Drive-এ "Anyone with the link" করা আছে কিনা দেখুন।')));
