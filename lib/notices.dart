@@ -500,6 +500,9 @@ class NewsBox extends StatefulWidget {
 class _NewsBoxState extends State<NewsBox> {
   int idx = 0;
   int round = 0;
+  int fbPage = 0;
+  PageController? fbCtrl;
+  Timer? fbTimer;
   late final ValueNotifier<List<Notice>> data = widget.combined
       ? BoeslNotices.combined
       : widget.source.key == 'facebook'
@@ -513,6 +516,18 @@ class _NewsBoxState extends State<NewsBox> {
     BoeslNotices.failed.addListener(_changed);
     BoeslNotices.ensure();
     BoeslNotices.startAuto();
+    if (widget.source.key == 'facebook') {
+      fbCtrl = PageController();
+      fbTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+        final n = data.value.length;
+        if (!mounted || n < 2 || fbCtrl == null || !fbCtrl!.hasClients) {
+          return;
+        }
+        fbCtrl!.animateToPage((fbPage + 1) % n,
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.easeInOut);
+      });
+    }
   }
 
   void _changed() {
@@ -535,6 +550,8 @@ class _NewsBoxState extends State<NewsBox> {
 
   @override
   void dispose() {
+    fbTimer?.cancel();
+    fbCtrl?.dispose();
     data.removeListener(_changed);
     BoeslNotices.failed.removeListener(_changed);
     super.dispose();
@@ -596,7 +613,7 @@ class _NewsBoxState extends State<NewsBox> {
         ),
       );
 
-  // ফেসবুক পোস্টের মতো ছোট থাম্বনেইল কার্ড (পাশাপাশি স্ক্রল)
+  // ফেসবুক নোটিশ: মিনি থাম্বনেইলসহ অটো-স্লাইডিং ক্যারোসেল
   Widget _cards(BuildContext context) {
     final l = data.value;
     return Container(
@@ -605,7 +622,7 @@ class _NewsBoxState extends State<NewsBox> {
         border: Border.all(color: widget.accent.withOpacity(0.55)),
         color: widget.accent.withOpacity(0.08),
       ),
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -637,44 +654,44 @@ class _NewsBoxState extends State<NewsBox> {
               child: const Text('ফেসবুক পোস্ট লোড হচ্ছে… পেজ খুলতে চাপুন',
                   style: TextStyle(fontSize: 13.5)),
             )
-          else
+          else ...[
             SizedBox(
-              height: 132,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
+              height: 76,
+              child: PageView.builder(
+                controller: fbCtrl,
                 itemCount: l.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                onPageChanged: (i) => setState(() => fbPage = i),
                 itemBuilder: (c, i) {
                   final n = l[i];
                   return GestureDetector(
                     onTap: () => open(n.url),
                     child: Container(
-                      width: 190,
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                             color: widget.accent.withOpacity(0.35)),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      padding: const EdgeInsets.all(8),
+                      child: Row(
                         children: [
-                          SizedBox(
-                            height: 64,
-                            width: double.infinity,
-                            child: ClipRRect(
-                              borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(12)),
-                              child: _thumb(n),
-                            ),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(9),
+                            child: SizedBox(
+                                width: 60, height: 60, child: _thumb(n)),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.all(8),
+                          const SizedBox(width: 10),
+                          Expanded(
                             child: Text(n.title,
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12.5)),
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.25)),
                           ),
+                          const Icon(Icons.chevron_right, size: 18),
                         ],
                       ),
                     ),
@@ -682,6 +699,24 @@ class _NewsBoxState extends State<NewsBox> {
                 },
               ),
             ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < l.length; i++)
+                  Container(
+                    width: i == fbPage ? 14 : 6,
+                    height: 6,
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    decoration: BoxDecoration(
+                      color: widget.accent
+                          .withOpacity(i == fbPage ? 0.95 : 0.35),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

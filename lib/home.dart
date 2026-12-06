@@ -113,36 +113,36 @@ class _HomePageState extends State<HomePage> {
   Widget tile(IconData icon, Color color, String title, String sub,
       VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Glass(
-        radius: 26,
+        radius: 22,
         blur: 14,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(22),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               child: Row(
                 children: [
-                  IconCircle(icon: icon, color: color, size: 56),
-                  const SizedBox(width: 14),
+                  IconCircle(icon: icon, color: color, size: 42),
+                  const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title,
                             style: const TextStyle(
-                                fontSize: 19, fontWeight: FontWeight.bold)),
+                                fontSize: 16.5, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 2),
                         Text(sub,
                             style: TextStyle(
-                                fontSize: 14, color: softText(context))),
+                                fontSize: 12.5, color: softText(context))),
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right),
+                  const Icon(Icons.chevron_right, size: 20),
                 ],
               ),
             ),
