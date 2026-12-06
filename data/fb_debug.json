@@ -1,5 +1,79 @@
 {
- "at": "2026-12-06T01:00:17.677Z",
+ "at": "2026-12-06T02:18:50.537Z",
  "found": 0,
- "sample": []
+ "sample": [],
+ "diag": [
+  {
+   "url": "https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fboesl.gov.bd&tabs=timeline&width=500&height=1600&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false",
+   "title": "Facebook-এ লগ ইন করুন",
+   "finalUrl": "https://www.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2Fplugins%2Fpage.php%3Fhref%3Dhttps%253A%252F%252Fwww.facebook.com%252Fboesl.gov.bd%26tabs%3Dtimeline%26width%3D500%26height%3D1600%26small_header%3Dtrue%26adapt_container_width%3Dtrue%26hide_cover%3Dfalse%26show_facepile%3Dfalse",
+   "articles": 0,
+   "feedUnits": 0,
+   "postLinks": 0,
+   "elements": 0,
+   "accepted": 0,
+   "rejected": {
+    "noHeadline": 0,
+    "tooOld": 0,
+    "unknownDate": 0,
+    "duplicate": 0
+   },
+   "hasPassword": true,
+   "textLength": 639
+  },
+  {
+   "url": "https://mbasic.facebook.com/boesl.gov.bd?v=timeline",
+   "title": "Facebook - লগ ইন করুন অথবা নিবন্ধন করুন",
+   "finalUrl": "https://m.facebook.com/?next=https%3A%2F%2Fmbasic.facebook.com%2Fboesl.gov.bd%3Fv%3Dtimeline&refsrc=deprecated&wtsid=rdr_0HDVRA0VaGTvZQagW",
+   "articles": 0,
+   "feedUnits": 0,
+   "postLinks": 0,
+   "elements": 0,
+   "accepted": 0,
+   "rejected": {
+    "noHeadline": 0,
+    "tooOld": 0,
+    "unknownDate": 0,
+    "duplicate": 0
+   },
+   "hasPassword": true,
+   "textLength": 184
+  },
+  {
+   "url": "https://m.facebook.com/boesl.gov.bd",
+   "title": "Facebook - লগ ইন করুন অথবা নিবন্ধন করুন",
+   "finalUrl": "https://m.facebook.com/?next=https%3A%2F%2Fm.facebook.com%2Fboesl.gov.bd&wtsid=rdr_0mHxBzoRlzBlpMiSe",
+   "articles": 0,
+   "feedUnits": 0,
+   "postLinks": 0,
+   "elements": 0,
+   "accepted": 0,
+   "rejected": {
+    "noHeadline": 0,
+    "tooOld": 0,
+    "unknownDate": 0,
+    "duplicate": 0
+   },
+   "hasPassword": true,
+   "textLength": 184
+  },
+  {
+   "url": "https://www.facebook.com/boesl.gov.bd",
+   "title": "Facebook - লগ ইন করুন অথবা নিবন্ধন করুন",
+   "finalUrl": "https://m.facebook.com/?next=https%3A%2F%2Fwww.facebook.com%2Fboesl.gov.bd&wtsid=rdr_0wsELaxbOF2SJ42e6",
+   "articles": 0,
+   "feedUnits": 0,
+   "postLinks": 0,
+   "elements": 0,
+   "accepted": 0,
+   "rejected": {
+    "noHeadline": 0,
+    "tooOld": 0,
+    "unknownDate": 0,
+    "duplicate": 0
+   },
+   "hasPassword": true,
+   "textLength": 184
+  }
+ ]
 }
