@@ -1,5 +1,5 @@
 {
- "rev": 10,
+ "rev": 11,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1",
@@ -396,15 +396,6 @@
    "category": "Basic book",
    "size": 204604439,
    "modified": "2026-12-05T11:37:14.017Z"
-  },
-  {
-   "title": "BKTC-book",
-   "drive": "https://drive.google.com/file/d/1ZOLBIy_tqPKj0qsefXu9w8IADaTPxLAT/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "Basic book",
-   "size": 32473625,
-   "modified": "2026-12-05T11:37:14.919Z"
   },
   {
    "title": "KLC Basic Book Standard Version-05",
