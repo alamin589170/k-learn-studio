@@ -110,41 +110,214 @@ jobs:
           cat > fb_fetch.js <<'EOF'
           const { chromium } = require('playwright');
           const fs = require('fs');
+
+          const PAGE_URL = 'https://www.facebook.com/boesl.gov.bd';
+          const URLS = [
+            'https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fboesl.gov.bd&tabs=timeline&width=500&height=1600&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false',
+            'https://mbasic.facebook.com/boesl.gov.bd?v=timeline',
+            'https://m.facebook.com/boesl.gov.bd',
+            PAGE_URL,
+          ];
+
+          // Node-side validation mirror: never write login-page text into facebook.json.
+          const BLOCKED = /log in|login|password|forgot|create account|sign up|mobile number|email or|qr code|scan the code|লগইন|লগ ইন|পাসওয়ার্ড|স্ক্যান|সাইন আপ|অ্যাকাউন্ট তৈরি|মোবাইল নম্বর|ভুলে গেছেন|প্রাইভেসি|cookie/i;
+
+          function extractInPage() {
+            const PAGE = 'https://www.facebook.com/boesl.gov.bd';
+            const bnDigits = s => (s || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+            const cl = t => (t || '').replace(/https?:\/\/\S+/gi, ' ').replace(/\s+/g, ' ').trim();
+            const blocked = /log in|login|password|forgot|create account|sign up|mobile number|email or|qr code|scan the code|লগইন|লগ ইন|পাসওয়ার্ড|স্ক্যান|সাইন আপ|অ্যাকাউন্ট তৈরি|মোবাইল নম্বর|ভুলে গেছেন|প্রাইভেসি|cookie/i;
+            const uiOnly = /^(like|comment|share|follow|watch|see more|more|লাইক|কমেন্ট|শেয়ার|আরও দেখুন|আরো দেখুন|boesl|bangladesh overseas employment.*)$/i;
+
+            const goodLine = t => {
+              t = cl(t);
+              if (t.length < 12) return false;
+              if (blocked.test(t) || uiOnly.test(t)) return false;
+              if (t.split(' ').length < 3) return false;
+              const letters = (t.match(/[ঀ-৿A-Za-z]/g) || []).length;
+              if (letters < 8) return false;
+              const bn = (t.match(/[ঀ-৿]/g) || []).length;
+              if (bn >= 6) return true;
+              return t.split(' ').length >= 4 && /(notice|job|eps|boesl|recruitment|নোটিশ|নিয়োগ|বিজ্ঞপ্তি)/i.test(t);
+            };
+
+            const MONTHS = { 'জানুয়ারি': 'January', 'ফেব্রুয়ারি': 'February', 'মার্চ': 'March', 'এপ্রিল': 'April', 'মে': 'May', 'জুন': 'June', 'জুলাই': 'July', 'আগস্ট': 'August', 'সেপ্টেম্বর': 'September', 'অক্টোবর': 'October', 'নভেম্বর': 'November', 'ডিসেম্বর': 'December' };
+            const ageFromText = raw => {
+              let t = bnDigits(cl(raw)).toLowerCase();
+              if (!t) return -1;
+              if (/just now|এইমাত্র/.test(t)) return 0;
+              let m = t.match(/(\d+)\s*(m|min|mins|minute|minutes|মিনিট)/);
+              if (m) return 0;
+              m = t.match(/(\d+)\s*(h|hr|hrs|hour|hours|ঘণ্টা)/);
+              if (m) return Math.floor(+m[1] / 24);
+              m = t.match(/(\d+)\s*(d|day|days|দিন)/);
+              if (m) return +m[1];
+              m = t.match(/(\d+)\s*(w|week|weeks|সপ্তাহ)/);
+              if (m) return +m[1] * 7;
+              m = t.match(/(\d+)\s*(mo|month|months|মাস)/);
+              if (m) return +m[1] * 30;
+              m = t.match(/(\d+)\s*(y|year|years|বছর)/);
+              if (m) return +m[1] * 365;
+              let s = cl(raw);
+              for (const k of Object.keys(MONTHS)) s = s.split(k).join(MONTHS[k]);
+              s = bnDigits(s).replace(/\bat\b/i, ' ');
+              const d = Date.parse(s);
+              if (!isNaN(d)) return Math.floor((Date.now() - d) / 86400000);
+              return -1;
+            };
+
+            const ageOf = el => {
+              const ut = el.querySelector('abbr[data-utime], [data-utime]');
+              if (ut) {
+                const v = +(ut.getAttribute('data-utime') || 0);
+                if (v > 0) return Math.floor((Date.now() - v * 1000) / 86400000);
+              }
+              const tm = el.querySelector('time[datetime]');
+              if (tm) {
+                const d = Date.parse(tm.getAttribute('datetime'));
+                if (!isNaN(d)) return Math.floor((Date.now() - d) / 86400000);
+              }
+              const cands = [];
+              el.querySelectorAll('a[href*="/posts/"], a[href*="story_fbid"], a[href*="/permalink/"], a[href*="story.php"], abbr, time').forEach(a => {
+                cands.push(a.getAttribute('aria-label') || '', a.getAttribute('title') || '', a.innerText || '');
+              });
+              (el.innerText || '').split(/\n+/).forEach(L => {
+                const c = cl(L);
+                if (c && c.length <= 40 && /(ago|ঘণ্টা|দিন|মিনিট|সপ্তাহ|মাস|বছর|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)/i.test(c)) cands.push(c);
+              });
+              for (const c of cands) {
+                const a = ageFromText(c);
+                if (a >= 0) return a;
+              }
+              return -1;
+            };
+
+            const messageTexts = el => {
+              const texts = [];
+              el.querySelectorAll('[data-ad-preview="message"], [data-ad-comet-preview="message"], [data-testid="post_message"]').forEach(n => texts.push(n.innerText || ''));
+              if (!texts.length) el.querySelectorAll('div[dir="auto"]').forEach(n => texts.push(n.innerText || ''));
+              if (!texts.length) texts.push(el.innerText || '');
+              return texts;
+            };
+
+            const headlineOf = el => {
+              for (const txt of messageTexts(el)) {
+                for (const L of (txt || '').split(/\n+/)) {
+                  const c = cl(L);
+                  if (goodLine(c)) return c.slice(0, 180);
+                }
+              }
+              return '';
+            };
+
+            const imgOf = el => {
+              let best = '', bw = 0;
+              el.querySelectorAll('img').forEach(im => {
+                const s = im.currentSrc || im.src || '';
+                if (!/^https?:\/\//.test(s)) return;
+                if (!/scontent|fbcdn/.test(s)) return;
+                if (/emoji|profile|static\.|rsrc/.test(s)) return;
+                const w = im.naturalWidth || im.width || 0;
+                if (w >= bw) { bw = w; best = s; }
+              });
+              return bw >= 120 ? best : '';
+            };
+
+            const els = [], seenEl = new Set();
+            const pushEl = e => { if (e && !seenEl.has(e)) { seenEl.add(e); els.push(e); } };
+            document.querySelectorAll('[role="article"]').forEach(pushEl);
+            document.querySelectorAll('div[data-pagelet^="FeedUnit"]').forEach(pushEl);
+            const postLinks = document.querySelectorAll('a[href*="/posts/"], a[href*="story_fbid"], a[href*="/permalink/"], a[href*="/photos/"], a[href*="/videos/"], a[href*="story.php"]');
+            postLinks.forEach(a => {
+              let e = a.closest('[role="article"], div[data-pagelet^="FeedUnit"]');
+              if (!e) {
+                e = a;
+                for (let i = 0; i < 8 && e.parentElement; i++) {
+                  e = e.parentElement;
+                  const t = e.innerText || '';
+                  if (t.length > 80 && (e.querySelector('[data-ad-preview="message"], [data-ad-comet-preview="message"], div[dir="auto"]') || t.length > 200)) break;
+                }
+              }
+              pushEl(e);
+            });
+
+            const out = [], seen = {};
+            const rejected = { noHeadline: 0, tooOld: 0, unknownDate: 0, duplicate: 0 };
+            els.forEach((el, idx) => {
+              const h = headlineOf(el);
+              if (!h) { rejected.noHeadline++; return; }
+              if (seen[h]) { rejected.duplicate++; return; }
+              const age = ageOf(el);
+              if (age > 5) { rejected.tooOld++; return; }
+              const hasPermalink = !!el.querySelector('a[href*="/posts/"], a[href*="story_fbid"], a[href*="/permalink/"], a[href*="story.php"]');
+              if (age < 0 && !(hasPermalink && idx < 8)) { rejected.unknownDate++; return; }
+              seen[h] = 1;
+              const p = { t: h, u: PAGE };
+              const im = imgOf(el);
+              if (im) p.img = im;
+              out.push(p);
+            });
+
+            return {
+              posts: out.slice(0, 12),
+              diag: {
+                title: document.title,
+                finalUrl: location.href,
+                articles: document.querySelectorAll('[role="article"]').length,
+                feedUnits: document.querySelectorAll('div[data-pagelet^="FeedUnit"]').length,
+                postLinks: postLinks.length,
+                elements: els.length,
+                accepted: out.length,
+                rejected,
+                hasPassword: !!document.querySelector('input[type="password"]'),
+                textLength: (document.body.innerText || '').length,
+              },
+            };
+          }
+
           (async () => {
             const browser = await chromium.launch();
             const ctx = await browser.newContext({
               locale: 'bn-BD',
-              userAgent: 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36',
+              userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36',
             });
-            const extract = () => {
-              const out = [], seen = {};
-              const cl = t => (t||'').replace(/https?:\/\/\S+/gi,' ').replace(/\s+/g,' ').trim();
-              const daysAgo = t => { t = cl(t); let m = t.match(/(\d+)\s*(m|min|h|hr|ঘণ্টা|মিনিট)/i); if (m) return 0; m = t.match(/(\d+)\s*(d|day|days|দিন)/i); if (m) return +m[1]; m = t.match(/(\d+)\s*(w|week|সপ্তাহ)/i); if (m) return +m[1]*7; return -1; };
-              const good = t => { t = cl(t); if (t.length < 12) return false; if (/mobile|number or|email|password|log in|forgot|create account|sign up|see more|like|comment|share|follow|watch|views|লগইন|লগ ইন|পাসওয়ার্ড|QR|স্ক্যান|সাইন আপ|অ্যাকাউন্ট তৈরি|Messenger|Meta|ইমেইল|মোবাইল নম্বর|ভুলে গেছেন|প্রাইভেসি/i.test(t)) return false; const bn = (t.match(/[ঀ-৿]/g)||[]).length; if (bn < 8) return false; if (t.split(' ').length < 3) return false; return true; };
-              const headline = txt => { for (const L of (txt||'').split('\\n')) { const c = cl(L); if (good(c)) return c.slice(0,180); } return ''; };
-              const imgOf = el => { let best = '', bw = 0; el.querySelectorAll('img').forEach(im => { const s = im.currentSrc || im.src || ''; if (!/^https?:\/\//.test(s)) return; const w = im.naturalWidth || im.width || 0; if (w >= bw) { bw = w; best = s; } }); return bw >= 80 ? best : ''; };
-              const addFrom = (txt, el) => { const h = headline(txt); if (!h || seen[h]) return; seen[h] = 1; const p = { t: h, u: 'https://www.facebook.com/boesl.gov.bd' }; const im = el ? imgOf(el) : ''; if (im) p.img = im; out.push(p); };
-              document.querySelectorAll('[role="article"]').forEach(a => { if (daysAgo(a.innerText) > 5) return; addFrom(a.innerText, a); });
-              return out.slice(0, 12);
-            };
             let posts = [];
-            for (const url of ['https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fboesl.gov.bd&tabs=timeline&width=500&height=1600', 'https://www.facebook.com/boesl.gov.bd', 'https://mbasic.facebook.com/boesl.gov.bd']) {
+            const diags = [];
+            for (const url of URLS) {
               const page = await ctx.newPage();
               try {
                 await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-                await page.waitForTimeout(12000);
-                await page.mouse.wheel(0, 3000).catch(()=>{});
-                await page.waitForTimeout(3000);
-                posts = await page.evaluate(extract);
-              } catch (e) {}
-              await page.close();
-              if (posts.length) break;
+                await page.waitForTimeout(6000);
+                for (const sel of ['[aria-label="Close"]', 'button:has-text("Not now")', 'button:has-text("Allow all cookies")', 'button:has-text("Accept")', '[data-testid="cookie-policy-manage-dialog-accept-button"]']) {
+                  await page.click(sel, { timeout: 1000 }).catch(() => {});
+                }
+                await page.waitForSelector('[role="article"], a[href*="/posts/"], a[href*="story_fbid"]', { timeout: 15000 }).catch(() => {});
+                for (let i = 0; i < 3; i++) {
+                  await page.mouse.wheel(0, 2500).catch(() => {});
+                  await page.waitForTimeout(1500);
+                }
+                const res = await page.evaluate(extractInPage);
+                diags.push({ url, ...res.diag });
+                if (res.posts.length) { posts = res.posts; await page.close(); break; }
+              } catch (e) {
+                diags.push({ url, error: String(e).slice(0, 200) });
+              }
+              await page.close().catch(() => {});
             }
             await browser.close();
+
+            const valid = posts.filter(p => p && typeof p.t === 'string' && p.t.length >= 12 && !BLOCKED.test(p.t));
             fs.mkdirSync('data', { recursive: true });
-            fs.writeFileSync('data/fb_debug.json', JSON.stringify({ at: new Date().toISOString(), found: posts.length, sample: posts.slice(0,3) }, null, 1));
-            if (posts.length) {
-              fs.writeFileSync('data/facebook.json', JSON.stringify({ updated: new Date().toISOString(), posts }, null, 1));
+            fs.writeFileSync('data/fb_debug.json', JSON.stringify({ at: new Date().toISOString(), found: valid.length, sample: valid.slice(0, 3), diag: diags }, null, 1));
+            if (valid.length) {
+              let old = null;
+              try { old = JSON.parse(fs.readFileSync('data/facebook.json', 'utf8')); } catch (e) {}
+              const oldTitles = old && Array.isArray(old.posts) ? old.posts.map(p => p.t) : [];
+              const newTitles = valid.map(p => p.t);
+              const same = oldTitles.length === newTitles.length && oldTitles.every((t, i) => t === newTitles[i]);
+              if (!same) {
+                fs.writeFileSync('data/facebook.json', JSON.stringify({ updated: new Date().toISOString(), posts: valid }, null, 1));
+              }
             }
           })();
           EOF
