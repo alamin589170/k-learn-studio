@@ -5,6 +5,7 @@ import 'catalog.dart';
 import 'covers.dart';
 import 'filters.dart';
 import 'reader.dart';
+import 'settings.dart';
 import 'style.dart';
 
 class BookDb {
@@ -427,44 +428,106 @@ class BookShelfState extends State<BookShelf> {
   }
 }
 
+// বাংলা সংখ্যা
+String bnNum(Object v) {
+  const d = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+  return '$v'.split('').map((c) {
+    final i = int.tryParse(c);
+    return i == null ? c : d[i];
+  }).join();
+}
+
+String bnSize(int bytes) {
+  if (bytes <= 0) return '';
+  if (bytes < 1024 * 1024) return '${bnNum((bytes / 1024).round())} KB';
+  return '${bnNum((bytes / (1024 * 1024)).toStringAsFixed(1))} MB';
+}
+
+String bnDate(String iso) {
+  final dt = DateTime.tryParse(iso);
+  if (dt == null) return '';
+  const m = [
+    'জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+    'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'
+  ];
+  return '${bnNum(dt.day)} ${m[dt.month - 1]} ${bnNum(dt.year)}';
+}
+
+// ভিউ মোড: 0-2 আইকন (বড়/মাঝারি/ছোট), 3-5 তালিকা, 6-8 বিস্তারিত
+const List<String> kBookViewNames = [
+  'বড় আইকন', 'মাঝারি আইকন', 'ছোট আইকন',
+  'বড় তালিকা', 'মাঝারি তালিকা', 'ছোট তালিকা',
+  'বড় বিস্তারিত', 'মাঝারি বিস্তারিত', 'ছোট বিস্তারিত',
+];
+const List<IconData> kBookViewIcons = [
+  Icons.grid_view, Icons.grid_on, Icons.apps,
+  Icons.view_list, Icons.list, Icons.format_list_bulleted,
+  Icons.view_agenda, Icons.view_headline, Icons.reorder,
+];
+// সর্ট: 0 স্বাভাবিক ক্রম, 1 নাম, 2 ধরন, 3 সাইজ, 4 তারিখ
+const List<String> kBookSortNames = ['স্বাভাবিক ক্রম', 'নাম', 'ধরন', 'সাইজ', 'তারিখ'];
+
 class LibraryPage extends StatefulWidget {
-  const LibraryPage({super.key});
+  final String? initialCategory;
+  const LibraryPage({super.key, this.initialCategory});
   @override
   State<LibraryPage> createState() => _LibraryPageState();
 }
 
 class _LibraryPageState extends State<LibraryPage> {
-  final GlobalKey<BookShelfState> mine = GlobalKey<BookShelfState>();
   bool busy = false;
-  List<String> cats = [];
+  bool loading = true;
+  List<Map<String, Object?>> cloud = [];
+  List<Map<String, Object?>> mine = [];
+  String? filter;
+  int view = 1;
+  int sort = 0;
+  bool sortAsc = true;
 
   @override
   void initState() {
     super.initState();
-    Catalog.changed.addListener(_loadCats);
-    _loadCats();
+    filter = widget.initialCategory;
+    Catalog.changed.addListener(_load);
+    _init();
   }
 
   @override
   void dispose() {
-    Catalog.changed.removeListener(_loadCats);
+    Catalog.changed.removeListener(_load);
     super.dispose();
   }
 
-  Future<void> _loadCats() async {
+  Future<void> _init() async {
+    final v = int.tryParse(await AppSettings.get('bookview') ?? '');
+    final s = int.tryParse(await AppSettings.get('booksort') ?? '');
+    final a = await AppSettings.get('booksortasc');
+    if (!mounted) return;
+    setState(() {
+      if (v != null && v >= 0 && v < 9) view = v;
+      if (s != null && s >= 0 && s < 5) sort = s;
+      sortAsc = a != '0';
+    });
+    await _load();
+  }
+
+  Future<void> _load() async {
     try {
-      final r = await BookDb.books(cloud: true);
-      final s = <String>{for (final b in r) '${b['cat'] ?? ''}'}
-        ..remove('');
+      final all = await BookDb.books();
       if (!mounted) return;
-      setState(() =>
-          cats = [for (final c in kBookCatOrder) if (s.contains(c)) c]);
-    } catch (_) {}
+      setState(() {
+        cloud = all.where((b) => b['cid'] != null).toList();
+        mine = all.where((b) => b['cid'] == null).toList();
+        loading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => loading = false);
+    }
   }
 
   Future<void> add() async {
     final done = await addBookDialog(context);
-    if (done) mine.currentState?.reload();
+    if (done) _load();
   }
 
   Future<void> refresh() async {
@@ -479,101 +542,459 @@ class _LibraryPageState extends State<LibraryPage> {
     }
   }
 
-  Widget head(String t, String sub, Widget? trailing) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-        child: Row(
+  Future<void> open(Map<String, Object?> b) async {
+    await Navigator.push(
+        context, MaterialPageRoute(builder: (_) => BookPage(book: b)));
+    _load();
+  }
+
+  int bookSize(Map<String, Object?> b) {
+    final s = (b['size'] as int?) ?? 0;
+    if (s > 0) return s;
+    final path = (b['path'] as String?) ?? '';
+    if (path.isNotEmpty) {
+      try {
+        return File(path).lengthSync();
+      } catch (_) {}
+    }
+    return 0;
+  }
+
+  String bookDate(Map<String, Object?> b) {
+    final m = '${b['modified'] ?? ''}';
+    if (m.isNotEmpty) return m;
+    final ts = (b['ts'] as int?) ?? 0;
+    return ts > 0
+        ? DateTime.fromMillisecondsSinceEpoch(ts).toIso8601String()
+        : '';
+  }
+
+  List<Map<String, Object?>> sorted(List<Map<String, Object?>> src) {
+    final r = [...src];
+    int cmp(Map<String, Object?> a, Map<String, Object?> b) {
+      switch (sort) {
+        case 1:
+          return '${a['title']}'.toLowerCase().compareTo('${b['title']}'.toLowerCase());
+        case 2:
+          final ca = kBookCatOrder.indexOf('${a['cat'] ?? ''}');
+          final cb = kBookCatOrder.indexOf('${b['cat'] ?? ''}');
+          if (ca != cb) return ca.compareTo(cb);
+          return ((a['ord'] as int?) ?? 9999).compareTo((b['ord'] as int?) ?? 9999);
+        case 3:
+          return bookSize(a).compareTo(bookSize(b));
+        case 4:
+          return bookDate(a).compareTo(bookDate(b));
+        default:
+          return ((a['ord'] as int?) ?? 9999).compareTo((b['ord'] as int?) ?? 9999);
+      }
+    }
+
+    r.sort((a, b) => sortAsc ? cmp(a, b) : cmp(b, a));
+    return r;
+  }
+
+  List<String> get cats {
+    final s = <String>{for (final b in cloud) '${b['cat'] ?? ''}'}..remove('');
+    final out = [for (final c in kBookCatOrder) if (s.contains(c)) c];
+    for (final c in s) {
+      if (!out.contains(c)) out.add(c);
+    }
+    return out;
+  }
+
+  int catCount(String c) =>
+      cloud.where((b) => '${b['cat'] ?? ''}' == c).length;
+
+  Widget thumb(Map<String, Object?> b, double w, double h) {
+    final id = (b['id'] as int?) ?? 0;
+    final col = _covers[id % _covers.length];
+    final path = (b['path'] as String?) ?? '';
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: SizedBox(
+        width: w,
+        height: h,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(t,
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold)),
-                  Text(sub,
-                      style: TextStyle(fontSize: 13, color: softText(context))),
-                ],
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: col),
               ),
             ),
-            if (trailing != null) trailing,
+            BookCoverImage(thumb: (b['thumb'] as String?) ?? '', colors: col),
+            Positioned(
+              top: 4,
+              right: 4,
+              child: Icon(
+                path.isNotEmpty
+                    ? Icons.download_done
+                    : (b['cid'] != null
+                        ? Icons.cloud_download_outlined
+                        : Icons.phone_android),
+                size: 14,
+                color: Colors.white70,
+              ),
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  String metaLine(Map<String, Object?> b, {bool withCat = false}) {
+    final parts = <String>[];
+    final sz = bnSize(bookSize(b));
+    if (sz.isNotEmpty) parts.add(sz);
+    final dt = bnDate(bookDate(b));
+    if (dt.isNotEmpty) parts.add(dt);
+    if (withCat) {
+      final c = kBookCatBn['${b['cat'] ?? ''}'];
+      if (c != null) parts.add(c);
+    }
+    return parts.join(' • ');
+  }
+
+  Widget gridItem(Map<String, Object?> b) {
+    final fs = view == 0 ? 14.0 : (view == 1 ? 12.5 : 11.0);
+    return GestureDetector(
+      onTap: () => open(b),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: thumb(b, double.infinity, double.infinity)),
+          const SizedBox(height: 6),
+          Text('${b['title']}',
+              maxLines: view == 2 ? 1 : 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+
+  Widget rowItem(Map<String, Object?> b) {
+    final detail = view >= 6;
+    final lvl = view % 3; // 0 বড়, 1 মাঝারি, 2 ছোট
+    final tw = lvl == 0 ? 62.0 : (lvl == 1 ? 48.0 : 36.0);
+    final th = tw * 1.35;
+    final fs = lvl == 0 ? 16.0 : (lvl == 1 ? 14.0 : 12.5);
+    final meta = metaLine(b, withCat: detail && lvl == 0);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => open(b),
+          child: Container(
+            decoration: cardDeco(context, 16),
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              children: [
+                thumb(b, tw, th),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${b['title']}',
+                          maxLines: detail ? 2 : 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: fs, fontWeight: FontWeight.w600)),
+                      if (detail && meta.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(meta,
+                            style: TextStyle(
+                                fontSize: fs - 2.5, color: softText(context))),
+                      ],
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, size: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget sectionBooks(List<Map<String, Object?>> books) {
+    final list = sorted(books);
+    if (view <= 2) {
+      final cols = view == 0 ? 2 : (view == 1 ? 3 : 4);
+      return GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: cols,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 12,
+          childAspectRatio: view == 0 ? 0.62 : 0.6,
+        ),
+        itemCount: list.length,
+        itemBuilder: (_, i) => gridItem(list[i]),
       );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Column(children: [for (final b in list) rowItem(b)]),
+    );
+  }
+
+  Widget catHead(String title, int n) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: Text('$title (${bnNum(n)}টি)',
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+      );
+
+  void viewSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('ভিউ বাছুন',
+                    style:
+                        TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 10),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 8,
+                    childAspectRatio: 1.15,
+                  ),
+                  itemCount: 9,
+                  itemBuilder: (_, i) {
+                    final sel = view == i;
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () {
+                        setState(() => view = i);
+                        set(() {});
+                        AppSettings.save('bookview', '$i');
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: sel
+                                ? Theme.of(context).colorScheme.primary
+                                : Theme.of(context).dividerColor,
+                            width: sel ? 2 : 1,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(kBookViewIcons[i], size: 26),
+                            const SizedBox(height: 5),
+                            Text(kBookViewNames[i],
+                                style: const TextStyle(fontSize: 12.5)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                const Text('সাজান (সর্ট)',
+                    style:
+                        TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (var i = 0; i < kBookSortNames.length; i++)
+                      ChoiceChip(
+                        label: Text(kBookSortNames[i]),
+                        selected: sort == i,
+                        onSelected: (_) {
+                          setState(() => sort = i);
+                          set(() {});
+                          AppSettings.save('booksort', '$i');
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    ChoiceChip(
+                      label: const Text('ছোট থেকে বড় ↑'),
+                      selected: sortAsc,
+                      onSelected: (_) {
+                        setState(() => sortAsc = true);
+                        set(() {});
+                        AppSettings.save('booksortasc', '1');
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: const Text('বড় থেকে ছোট ↓'),
+                      selected: !sortAsc,
+                      onSelected: (_) {
+                        setState(() => sortAsc = false);
+                        set(() {});
+                        AppSettings.save('booksortasc', '0');
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final visibleCats =
+        filter == null ? cats : cats.where((c) => c == filter).toList();
     return RefreshIndicator(
       onRefresh: refresh,
       child: ListView(
         padding: const EdgeInsets.only(top: 4, bottom: 40),
         children: [
           if (busy) const LinearProgressIndicator(),
-          head(
-            'অ্যাপের বই',
-            'ক্যাটাগরি অনুযায়ী সাজানো। চাপলে প্রথমবার ডাউনলোড হয়ে ফোনে সেভ হবে।',
-            IconButton(
-              icon: const Icon(Icons.sync),
-              tooltip: 'নতুন বই আনুন',
-              onPressed: refresh,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 8, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          widget.initialCategory == null
+                              ? 'বইয়ের সংগ্রহ'
+                              : (kBookCatBn[widget.initialCategory] ??
+                                  'বইয়ের সংগ্রহ'),
+                          style: const TextStyle(
+                              fontSize: 22, fontWeight: FontWeight.bold)),
+                      Text(
+                          'ক্যাটাগরি অনুযায়ী সাজানো। চাপলে প্রথমবার ডাউনলোড হয়ে ফোনে সেভ হবে।',
+                          style: TextStyle(
+                              fontSize: 13, color: softText(context))),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.grid_view),
+                  tooltip: 'ভিউ ও সর্ট',
+                  onPressed: viewSheet,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.sync),
+                  tooltip: 'নতুন বই আনুন',
+                  onPressed: refresh,
+                ),
+              ],
             ),
           ),
-          if (cats.isEmpty)
-            const BookShelf(
-              cloud: true,
-              emptyText:
-                  'এখনো কোনো বই আসেনি। ইন্টারনেট চালু করে এই পাতা নিচে টেনে রিফ্রেশ করুন।',
-            ),
-          for (final c in cats) ...[
-            head(kBookCatBn[c] ?? c, 'এই ক্যাটাগরির বই', null),
-            BookShelf(
-              cloud: true,
-              category: c,
-              emptyText: 'এই ক্যাটাগরিতে এখনো বই আসেনি।',
-            ),
-          ],
-          head(
-            'আমার নিজের বই',
-            'ফোন থেকে বা লিংক দিয়ে নিজের PDF যোগ করুন।',
-            FilledButton.icon(
-              onPressed: add,
-              icon: const Icon(Icons.add),
-              label: const Text('বই যোগ'),
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text('সব বই (${bnNum(cloud.length)}টি)'),
+                    selected: filter == null,
+                    onSelected: (_) => setState(() => filter = null),
+                  ),
+                ),
+                for (final c in cats)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(
+                          '${kBookCatBn[c] ?? c} (${bnNum(catCount(c))}টি)'),
+                      selected: filter == c,
+                      onSelected: (_) => setState(() => filter = c),
+                    ),
+                  ),
+              ],
             ),
           ),
-          BookShelf(
-            key: mine,
-            cloud: false,
-            emptyText: 'এখনো নিজের কোনো বই যোগ করেননি।',
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (cloud.isEmpty)
+            Container(
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
+              decoration: cardDeco(context, 24),
+              child: const Text(
+                  'এখনো কোনো বই আসেনি। ইন্টারনেট চালু করে এই পাতা নিচে টেনে রিফ্রেশ করুন।'),
+            )
+          else
+            for (final c in visibleCats) ...[
+              catHead(kBookCatBn[c] ?? c, catCount(c)),
+              sectionBooks(
+                  cloud.where((b) => '${b['cat'] ?? ''}' == c).toList()),
+            ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text('আমার নিজের বই',
+                      style:
+                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                ),
+                FilledButton.icon(
+                  onPressed: add,
+                  icon: const Icon(Icons.add),
+                  label: const Text('বই যোগ'),
+                ),
+              ],
+            ),
           ),
+          if (mine.isEmpty)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.all(20),
+              decoration: cardDeco(context, 24),
+              child: const Text('এখনো নিজের কোনো বই যোগ করেননি।'),
+            )
+          else
+            sectionBooks(mine),
         ],
       ),
     );
   }
 }
 
-// সাইড মেনুর "গ্রামার" থেকে: শুধু গ্রামার ক্যাটাগরির বই
+// সাইড মেনুর "গ্রামার বই" থেকে: একই পাতা, গ্রামার ক্যাটাগরি আগে বাছাই করা
 class GrammarBooksPage extends StatelessWidget {
   const GrammarBooksPage({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('গ্রামার বই')),
-      body: ListView(
-        padding: const EdgeInsets.only(top: 8, bottom: 40),
-        children: const [
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, 6, 16, 12),
-            child: Text(
-                'গ্রামারের সব বই। চাপলে প্রথমবার ডাউনলোড হয়ে ফোনে সেভ হবে।'),
-          ),
-          BookShelf(
-            cloud: true,
-            category: 'Grammar',
-            emptyText:
-                'এখনো গ্রামার বই আসেনি। ইন্টারনেট চালু করে লাইব্রেরি পাতা রিফ্রেশ করুন।',
-          ),
-        ],
-      ),
+      body: const LibraryPage(initialCategory: 'Grammar'),
     );
   }
 }
