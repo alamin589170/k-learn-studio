@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart';
 import 'catalog.dart';
+import 'devsync.dart';
 import 'covers.dart';
 import 'filters.dart';
 import 'reader.dart';
@@ -486,6 +488,39 @@ class _LibraryPageState extends State<LibraryPage> {
   int view = 1;
   int sort = 0;
   bool sortAsc = true;
+  // ডেভেলপার টোকেন থাকলে সার্ভারের সাজানো দেখা/বদলানো হয়;
+  // না থাকলে নিজের ফোনের সাজানো (pers) সার্ভারের ওপরে বসে।
+  bool isDev = false;
+  Map<String, List<Object?>> pers = {};
+
+  String effCat(Map<String, Object?> b) {
+    final server = '${b['cat'] ?? ''}';
+    if (isDev) return server;
+    final p = pers['${b['cid']}'];
+    return p != null ? '${p[0]}' : server;
+  }
+
+  int? persPos(Map<String, Object?> b) {
+    if (isDev) return null;
+    final p = pers['${b['cid']}'];
+    return p != null && p.length > 1 ? int.tryParse('${p[1]}') : null;
+  }
+
+  Future<void> _loadPers() async {
+    isDev = await DevSync.enabled();
+    pers = {};
+    try {
+      final raw = await AppSettings.get('bookarrange');
+      if (raw != null && raw.isNotEmpty) {
+        final d = jsonDecode(raw);
+        if (d is Map) {
+          d.forEach((k, v) {
+            if (v is List && v.isNotEmpty) pers['$k'] = List<Object?>.from(v);
+          });
+        }
+      }
+    } catch (_) {}
+  }
 
   @override
   void initState() {
@@ -505,6 +540,7 @@ class _LibraryPageState extends State<LibraryPage> {
     final v = int.tryParse(await AppSettings.get('bookview') ?? '');
     final s = int.tryParse(await AppSettings.get('booksort') ?? '');
     final a = await AppSettings.get('booksortasc');
+    await _loadPers();
     if (!mounted) return;
     setState(() {
       if (v != null && v >= 0 && v < 9) view = v;
@@ -553,6 +589,22 @@ class _LibraryPageState extends State<LibraryPage> {
     _load();
   }
 
+  Future<void> openOrganizer() async {
+    final done = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+            builder: (_) => BookOrganizerPage(
+                  books: cloud,
+                  isDev: isDev,
+                  pers: pers,
+                )));
+    if (done == true) {
+      await _loadPers();
+      if (mounted) setState(() {});
+      _load();
+    }
+  }
+
   int bookSize(Map<String, Object?> b) {
     final s = (b['size'] as int?) ?? 0;
     if (s > 0) return s;
@@ -581,8 +633,8 @@ class _LibraryPageState extends State<LibraryPage> {
         case 1:
           return '${a['title']}'.toLowerCase().compareTo('${b['title']}'.toLowerCase());
         case 2:
-          final ca = kBookCatOrder.indexOf('${a['cat'] ?? ''}');
-          final cb = kBookCatOrder.indexOf('${b['cat'] ?? ''}');
+          final ca = kBookCatOrder.indexOf(effCat(a));
+          final cb = kBookCatOrder.indexOf(effCat(b));
           if (ca != cb) return ca.compareTo(cb);
           return ((a['ord'] as int?) ?? 9999).compareTo((b['ord'] as int?) ?? 9999);
         case 3:
@@ -590,6 +642,12 @@ class _LibraryPageState extends State<LibraryPage> {
         case 4:
           return bookDate(a).compareTo(bookDate(b));
         default:
+          // স্বাভাবিক ক্রম: নিজের সাজানো থাকলে সেটাই আগে, নতুন বই পরে
+          final pa = persPos(a);
+          final pb = persPos(b);
+          if (pa != null && pb != null) return pa.compareTo(pb);
+          if (pa != null) return -1;
+          if (pb != null) return 1;
           return ((a['ord'] as int?) ?? 9999).compareTo((b['ord'] as int?) ?? 9999);
       }
     }
@@ -599,7 +657,7 @@ class _LibraryPageState extends State<LibraryPage> {
   }
 
   List<String> get cats {
-    final s = <String>{for (final b in cloud) '${b['cat'] ?? ''}'}..remove('');
+    final s = <String>{for (final b in cloud) effCat(b)}..remove('');
     final out = [for (final c in kBookCatOrder) if (s.contains(c)) c];
     for (final c in s) {
       if (!out.contains(c)) out.add(c);
@@ -607,8 +665,7 @@ class _LibraryPageState extends State<LibraryPage> {
     return out;
   }
 
-  int catCount(String c) =>
-      cloud.where((b) => '${b['cat'] ?? ''}' == c).length;
+  int catCount(String c) => cloud.where((b) => effCat(b) == c).length;
 
   Widget thumb(Map<String, Object?> b, double w, double h) {
     final id = (b['id'] as int?) ?? 0;
@@ -657,7 +714,7 @@ class _LibraryPageState extends State<LibraryPage> {
     final dt = bnDate(bookDate(b));
     if (dt.isNotEmpty) parts.add(dt);
     if (withCat) {
-      final c = kBookCatBn['${b['cat'] ?? ''}'];
+      final c = kBookCatBn[effCat(b)];
       if (c != null) parts.add(c);
     }
     return parts.join(' • ');
@@ -902,6 +959,11 @@ class _LibraryPageState extends State<LibraryPage> {
                   ),
                 ),
                 IconButton(
+                  icon: const Icon(Icons.reorder),
+                  tooltip: 'বই সাজান',
+                  onPressed: openOrganizer,
+                ),
+                IconButton(
                   icon: const Icon(Icons.grid_view),
                   tooltip: 'ভিউ ও সর্ট',
                   onPressed: viewSheet,
@@ -957,8 +1019,7 @@ class _LibraryPageState extends State<LibraryPage> {
           else
             for (final c in visibleCats) ...[
               catHead(kBookCatBn[c] ?? c, catCount(c)),
-              sectionBooks(
-                  cloud.where((b) => '${b['cat'] ?? ''}' == c).toList()),
+              sectionBooks(cloud.where((b) => effCat(b) == c).toList()),
             ],
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -987,6 +1048,220 @@ class _LibraryPageState extends State<LibraryPage> {
           else
             sectionBooks(mine),
         ],
+      ),
+    );
+  }
+}
+
+// বই সাজানোর পাতা: ক্যাটাগরি বদল ও ওপরে-নিচে ক্রম।
+// ডেভেলপার টোকেন থাকলে সেভ সার্ভারে যায় (সবার জন্য); না থাকলে
+// সাজানো শুধু এই ফোনে থাকে।
+class BookOrganizerPage extends StatefulWidget {
+  final List<Map<String, Object?>> books;
+  final bool isDev;
+  final Map<String, List<Object?>> pers;
+  const BookOrganizerPage(
+      {super.key, required this.books, required this.isDev, required this.pers});
+  @override
+  State<BookOrganizerPage> createState() => _BookOrganizerPageState();
+}
+
+class _BookOrganizerPageState extends State<BookOrganizerPage> {
+  // ক্যাটাগরি -> বইয়ের তালিকা (ক্রমে)
+  final Map<String, List<Map<String, Object?>>> byCat = {};
+  bool saving = false;
+
+  List<String> get catOrder {
+    final out = [for (final c in kBookCatOrder) if (byCat.containsKey(c)) c];
+    for (final c in byCat.keys) {
+      if (!out.contains(c)) out.add(c);
+    }
+    return out;
+  }
+
+  String catOf(Map<String, Object?> b) {
+    final server = '${b['cat'] ?? ''}';
+    if (widget.isDev) return server;
+    final p = widget.pers['${b['cid']}'];
+    return p != null ? '${p[0]}' : server;
+  }
+
+  int posOf(Map<String, Object?> b) {
+    if (!widget.isDev) {
+      final p = widget.pers['${b['cid']}'];
+      if (p != null && p.length > 1) {
+        final v = int.tryParse('${p[1]}');
+        if (v != null) return v;
+      }
+      return 100000 + ((b['ord'] as int?) ?? 9999);
+    }
+    return (b['ord'] as int?) ?? 9999;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    for (final b in widget.books) {
+      byCat.putIfAbsent(catOf(b), () => []).add(b);
+    }
+    for (final l in byCat.values) {
+      l.sort((a, b) => posOf(a).compareTo(posOf(b)));
+    }
+  }
+
+  void move(String cat, int i, int dir) {
+    final l = byCat[cat]!;
+    final j = i + dir;
+    if (j < 0 || j >= l.length) return;
+    setState(() {
+      final t = l[i];
+      l[i] = l[j];
+      l[j] = t;
+    });
+  }
+
+  void toCat(String from, int i, String to) {
+    if (from == to) return;
+    setState(() {
+      final b = byCat[from]!.removeAt(i);
+      byCat.putIfAbsent(to, () => []).add(b);
+    });
+  }
+
+  Future<void> save() async {
+    if (saving) return;
+    setState(() => saving = true);
+    String msg;
+    if (widget.isDev) {
+      final entries = <List<String>>[
+        for (final c in catOrder)
+          for (final b in byCat[c]!) ['${b['cid']}', c],
+      ];
+      msg = await DevSync.pushArrangement(entries);
+      if (msg.contains('✔')) await Catalog.sync();
+    } else {
+      final out = <String, List<Object?>>{};
+      for (final c in catOrder) {
+        final l = byCat[c]!;
+        for (var i = 0; i < l.length; i++) {
+          out['${l[i]['cid']}'] = [c, i];
+        }
+      }
+      await AppSettings.save('bookarrange', jsonEncode(out));
+      msg = 'আপনার সাজানো এই ফোনে সেভ হয়েছে ✔';
+    }
+    if (!mounted) return;
+    setState(() => saving = false);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(msg)));
+    if (msg.contains('✔')) Navigator.pop(context, true);
+  }
+
+  Future<void> resetMine() async {
+    await AppSettings.save('bookarrange', '');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('সার্ভারের সাজানো ফিরিয়ে আনা হয়েছে')));
+    Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('বই সাজান'),
+        actions: [
+          if (!widget.isDev)
+            IconButton(
+              icon: const Icon(Icons.restart_alt),
+              tooltip: 'সার্ভারের সাজানো ফিরিয়ে আনুন',
+              onPressed: saving ? null : resetMine,
+            ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 90),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Text(
+              widget.isDev
+                  ? 'ডেভেলপার মোড: সেভ করলে সবার অ্যাপে এই সাজানোই যাবে।'
+                  : 'আমার সাজানো: এই সাজানো শুধু আপনার ফোনেই থাকবে।',
+              style: TextStyle(fontSize: 13, color: softText(context)),
+            ),
+          ),
+          for (final c in catOrder) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+              child: Text(
+                  '${c.isEmpty ? 'অন্যান্য বই' : (kBookCatBn[c] ?? c)} (${bnNum(byCat[c]!.length)}টি)',
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold)),
+            ),
+            for (var i = 0; i < byCat[c]!.length; i++)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Container(
+                  decoration: cardDeco(context, 16),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text('${byCat[c]![i]['title']}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w600)),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.arrow_upward, size: 20),
+                        tooltip: 'ওপরে',
+                        onPressed: i == 0 ? null : () => move(c, i, -1),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.arrow_downward, size: 20),
+                        tooltip: 'নিচে',
+                        onPressed: i == byCat[c]!.length - 1
+                            ? null
+                            : () => move(c, i, 1),
+                      ),
+                      PopupMenuButton<String>(
+                        icon: const Icon(Icons.drive_file_move_outline,
+                            size: 20),
+                        tooltip: 'ক্যাটাগরি বদলান',
+                        onSelected: (to) => toCat(c, i, to),
+                        itemBuilder: (_) => [
+                          for (final t in catOrder)
+                            if (t != c)
+                              PopupMenuItem(
+                                value: t,
+                                child: Text(
+                                    t.isEmpty ? 'অন্যান্য বই' : (kBookCatBn[t] ?? t)),
+                              ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: FilledButton.icon(
+            onPressed: saving ? null : save,
+            icon: saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.save),
+            label: Text(widget.isDev ? 'সার্ভারে সেভ করুন' : 'আমার সাজানো সেভ করুন'),
+          ),
+        ),
       ),
     );
   }
