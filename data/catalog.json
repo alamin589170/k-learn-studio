@@ -1,9 +1,9 @@
 {
- "rev": 9,
+ "rev": 10,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1",
-   "drive": "https://drive.google.com/file/d/1fnDKl6vMfhDPLJTkrUzn6ErWUlF8eVRP/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1SfP5BYKfVRWugu-5HHyToW9J1VIIVcX0/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/eps1.jpg",
    "category": "EPS-TOPIK Book Old and new",
@@ -12,7 +12,7 @@
   },
   {
    "title": "NEW EPS Topik BOOK 2",
-   "drive": "https://drive.google.com/file/d/1XAMoVwu1LX7ass8-q8yeQtZpaKRk5A4g/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1fvr1oL17b5teAahbhFAJ1nbJCTzRnoK5/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/eps2.jpg",
    "category": "EPS-TOPIK Book Old and new",
@@ -21,7 +21,7 @@
   },
   {
    "title": "Old EPS TOPIK Book 1",
-   "drive": "https://drive.google.com/file/d/1qbrJfbjrEj_ETHEvx6L0a4eIVDoV7BmL/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1VQ-heHAq_x4RcVpR1yZFnXXNMfy2Dizx/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "EPS-TOPIK Book Old and new",
@@ -30,7 +30,7 @@
   },
   {
    "title": "Old EPS TOPIK Book 2",
-   "drive": "https://drive.google.com/file/d/1BrGoTloOvygG0vMUMa5sytC5uk1KHCQ4/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1XeZF6RLe8iyqoJ6nCODCWUaO-J-b58ti/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "EPS-TOPIK Book Old and new",
@@ -42,7 +42,7 @@
    "drive": "https://drive.google.com/file/d/1rqg6D9jQiZzNgRGfeMM0ysKC6oWCX5UG/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 5970431,
    "modified": "2026-12-05T15:59:42.037Z"
   },
@@ -51,7 +51,7 @@
    "drive": "https://drive.google.com/file/d/1ffOZgx_RavoWwPoRxCbJ81T8u0CgVhXD/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 26432682,
    "modified": "2026-12-05T15:59:43.857Z"
   },
@@ -60,7 +60,7 @@
    "drive": "https://drive.google.com/file/d/1A9UiGe_JJq1WDLgFYrQKlEyI7QhxeOyw/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 812261,
    "modified": "2026-12-05T15:59:44.800Z"
   },
@@ -69,7 +69,7 @@
    "drive": "https://drive.google.com/file/d/1IC3SkIrvioQq-MmmWbhqZdNFbb9sz6OT/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 7528518,
    "modified": "2026-12-05T15:59:47.667Z"
   },
@@ -87,7 +87,7 @@
    "drive": "https://drive.google.com/file/d/1mplDSVqRUgu1r-JAnw97elnC02dtsZze/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 2247020,
    "modified": "2026-12-05T15:59:53.134Z"
   },
@@ -96,27 +96,9 @@
    "drive": "https://drive.google.com/file/d/1fla--gboaaJyYPymlwLrUhQjXGfbbxt-/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 7601726,
    "modified": "2026-12-05T15:59:55.443Z"
-  },
-  {
-   "title": "EPS Text Book [ 06- 50 ]",
-   "drive": "https://drive.google.com/file/d/1qs02sH3FTZuk31OlAaEvPjdT1ll7brae/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
-   "size": 16648417,
-   "modified": "2026-12-05T12:33:49.875Z"
-  },
-  {
-   "title": "EPS Text Book ওয়ার্ড বাই ওয়ার্ড 06 50",
-   "drive": "https://drive.google.com/file/d/1i5eo08rdwd_7F-wHVpReYWvvm8ek-C0x/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
-   "size": 16648417,
-   "modified": "2026-12-05T12:33:50.458Z"
   },
   {
    "title": "EPS Text Book ওয়ার্ড বাই ওয়ার্ড [ 06- 50 ]",
@@ -132,7 +114,7 @@
    "drive": "https://drive.google.com/file/d/1zFHr2LlhsCCOVghAG2afmnmpx4oQa7Kk/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 8029944,
    "modified": "2026-12-05T15:59:57.714Z"
   },
@@ -141,7 +123,7 @@
    "drive": "https://drive.google.com/file/d/1R_7e5N-xNU0bJ2W7JJcnh05xRRrnLVev/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 3021147,
    "modified": "2026-12-05T16:00:02.288Z"
   },
@@ -150,7 +132,7 @@
    "drive": "https://drive.google.com/file/d/1f-SOmz23CIgccqbNqs0sfSBqtz4Yel7G/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 1695720,
    "modified": "2026-12-05T16:00:03.300Z"
   },
@@ -159,7 +141,7 @@
    "drive": "https://drive.google.com/file/d/1uPk2-e6QAgKNCwpe-71hN_kGk9crJulp/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 500155,
    "modified": "2026-12-05T16:00:04.310Z"
   },
@@ -168,7 +150,7 @@
    "drive": "https://drive.google.com/file/d/1zqtC0A06BuIsUv0yYvhoQtQiLgc2luZQ/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 4579905,
    "modified": "2026-12-05T16:00:06.586Z"
   },
@@ -177,7 +159,7 @@
    "drive": "https://drive.google.com/file/d/1uC3tdipdT7Z0kj6JRTlUT0aLJredme_o/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 3222213,
    "modified": "2026-12-05T16:00:07.638Z"
   },
@@ -195,7 +177,7 @@
    "drive": "https://drive.google.com/file/d/1T6tGOckGFBbCTA967QwRTpSVxyRgi4WM/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 1072596,
    "modified": "2026-12-05T16:00:08.837Z"
   },
@@ -204,7 +186,7 @@
    "drive": "https://drive.google.com/file/d/19wm1dXRiSlXB2zUJpPSuaC-wa1pqz7ze/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 5411723,
    "modified": "2026-12-05T16:00:10.409Z"
   },
@@ -222,7 +204,7 @@
    "drive": "https://drive.google.com/file/d/1isLPRjai3ROOduUhEtQfR7XmNkTsIOfD/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 1953057,
    "modified": "2026-12-05T16:00:15.260Z"
   },
@@ -231,7 +213,7 @@
    "drive": "https://drive.google.com/file/d/15R5SMdKbq5sZGLcWYEvAC0SNWWQ5yKYz/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 19725201,
    "modified": "2026-12-05T16:00:16.924Z"
   },
@@ -285,7 +267,7 @@
    "drive": "https://drive.google.com/file/d/1m_JHvWMxfmLrntTqLLgNm0Sj9J3_fkPl/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 1612319,
    "modified": "2026-12-05T16:00:19.239Z"
   },
@@ -303,7 +285,7 @@
    "drive": "https://drive.google.com/file/d/16kbcS4cnD9nq3iU_r_tUFClBl4E0IzO9/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 1610230,
    "modified": "2026-12-05T16:00:20.406Z"
   },
@@ -312,7 +294,7 @@
    "drive": "https://drive.google.com/file/d/1S2sXFS3At4mANXaxQepIdQYTSHlAPw1P/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 251026,
    "modified": "2026-12-05T16:00:21.460Z"
   },
@@ -330,7 +312,7 @@
    "drive": "https://drive.google.com/file/d/1sGeH67k4ayOw-Rj-B4-tQJ34o2ECL804/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 622422,
    "modified": "2026-12-05T16:00:22.543Z"
   },
@@ -339,7 +321,7 @@
    "drive": "https://drive.google.com/file/d/1aRbZFwfjH0iSF4qhP8c5FMSfqC01Hxjr/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 395090,
    "modified": "2026-12-05T16:00:24.755Z"
   },
@@ -348,7 +330,7 @@
    "drive": "https://drive.google.com/file/d/1ttJm9abzAohsZB8-yfox8pFrJTRj4toz/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 25152333,
    "modified": "2026-12-05T15:59:49.944Z"
   },
@@ -357,7 +339,7 @@
    "drive": "https://drive.google.com/file/d/1P858WvXek4fEO8pVuyo_fTpJxzs0KuDt/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 4190485,
    "modified": "2026-12-05T15:59:51.050Z"
   },
@@ -372,12 +354,12 @@
   },
   {
    "title": "বেসিক কোরিয়ান ভাষা শিক্ষা আনাস কোচিং",
-   "drive": "https://drive.google.com/file/d/1N3EX2_TrTTxCLB1-GgQl_lp5FwkhnwYc/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/14mVhqtb2ygUakKHgkvGk5OBBVfnOsip-/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "Basic book",
    "size": 9676869,
-   "modified": "2026-12-02T05:48:53.091Z"
+   "modified": "2026-12-05T11:37:17.101Z"
   },
   {
    "title": "BASIC BOOK(BIJOY ১৩৯ পেজ)",
@@ -462,7 +444,7 @@
   },
   {
    "title": "Short Grammar",
-   "drive": "https://drive.google.com/file/d/1G1bTgJJ1nOzo7usi8s8YwI4_npMj7dYi/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1UWNNHRgQUN7kjc4TcMI66ZztCUaN5FoG/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "Grammar",
@@ -471,7 +453,7 @@
   },
   {
    "title": "Full Textbook Grammar",
-   "drive": "https://drive.google.com/file/d/1GiXqAR6awVMu2gPOJAj-b-JVBsyfa5Rx/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1nWjyw6ZYK9ns4hj-SKNxmj_zwC4wxt_o/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "Grammar",
@@ -543,7 +525,7 @@
   },
   {
    "title": "New Woori Word Book",
-   "drive": "https://drive.google.com/file/d/1ThR4E8cwz5isrEX63V0twUSJ2eJjlPdu/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1pFWhvOc-QhOr2yvwR0YWqn41POHO5IOs/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "ভোকাবুলারি",
@@ -552,12 +534,12 @@
   },
   {
    "title": "Old Woori Vocabulary",
-   "drive": "https://drive.google.com/file/d/1UNVPkXtMO0RZxk80T9pqZyMzjaB_wHex/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1GEFbbb2wJp8qgjsJwYa0luiZuMZOglYs/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "ভোকাবুলারি",
-   "size": 101268102,
-   "modified": "2026-12-02T05:40:18.773Z"
+   "size": 101217824,
+   "modified": "2026-12-05T12:06:33.250Z"
   },
   {
    "title": "New Word book Hana Academy",
@@ -588,7 +570,7 @@
   },
   {
    "title": "উরি মডেল টেস্ট ২৫ সেট",
-   "drive": "https://drive.google.com/file/d/1Y_oB_RzhFDCQGpHq_O8kSpHG7UanlVyD/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1nK6pY7LTrc8S0N7jtA30nwinmrO3v025/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "মডেল টেস্ট",
@@ -597,7 +579,7 @@
   },
   {
    "title": "হলি মিশন ৩০ সেট মডেল টেস্ট",
-   "drive": "https://drive.google.com/file/d/1arByOlmHtJafc7bahQD8_4h_CARXt1HW/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1VRRmvaSzoB9iJf78qAvj_5Kl8CfmISkf/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "মডেল টেস্ট",
@@ -732,12 +714,12 @@
   },
   {
    "title": "একুশ কোচিং স্কীল টেস্ট - ভাইভা",
-   "drive": "https://drive.google.com/file/d/1b7h6cgoph9jPdk2B_Oaz4h7a_DUghtXL/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1UsK7x2ANNM_WAOHj1l4pq6BwwbXE94ai/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "SKILL TEST",
    "size": 35511886,
-   "modified": "2026-12-02T05:21:48.278Z"
+   "modified": "2026-12-05T15:26:33.864Z"
   },
   {
    "title": "skill- wait",
