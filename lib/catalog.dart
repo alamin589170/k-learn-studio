@@ -90,13 +90,24 @@ class Catalog {
 
   static bool _checking = false;
 
-  // Drive ফাইল আছে কিনা যাচাই: 404/410 হলে বইটি সরিয়ে দেওয়া হয়।
+  // Drive ফাইল আছে কিনা যাচাই: ডাউনলোড এন্ডপয়েন্টে 404/410 হলেই বইটি
+  // সরিয়ে দেওয়া হয়। থাম্বনেইল ব্যর্থ হলে বই লুকায় না (শুধু কভার প্লেসহোল্ডার)।
   // ফলাফল ৬ ঘণ্টা ক্যাশ থাকে; অফলাইনে আগের অবস্থাই থাকে।
   static Future<void> checkAvailability() async {
     if (_checking) return;
     _checking = true;
     try {
       final db = await openBookDb();
+      // পুরনো (থাম্বনেইল-ভিত্তিক) ক্যাশ একবার রিসেট: ভুল করে লুকানো বই ফিরে আসবে
+      final ver = await db.query('hub_meta',
+          where: 'k = ?', whereArgs: ['availver']);
+      if (ver.isEmpty || '${ver.first['v']}' != '2') {
+        await db.update('pdf_books', {'avail': 1, 'avail_ts': 0},
+            where: 'cid IS NOT NULL');
+        await db.insert('hub_meta', {'k': 'availver', 'v': '2'},
+            conflictAlgorithm: ConflictAlgorithm.replace);
+        changed.value++;
+      }
       final now = DateTime.now().millisecondsSinceEpoch;
       const ttl = 6 * 60 * 60 * 1000;
       final rows = await db.query('pdf_books',
@@ -111,15 +122,22 @@ class Catalog {
         final batch = stale.skip(i).take(8);
         await Future.wait(batch.map((r) async {
           final cid = '${r['cid']}';
+          final client = http.Client();
           try {
-            final res = await http
-                .get(Uri.parse(
-                    'https://drive.google.com/thumbnail?id=$cid&sz=w100'))
-                .timeout(const Duration(seconds: 8));
+            final req = http.Request(
+                'GET',
+                Uri.parse(
+                    'https://drive.usercontent.google.com/download?id=$cid&export=download&confirm=t'))
+              ..headers['Range'] = 'bytes=0-0';
+            final res =
+                await client.send(req).timeout(const Duration(seconds: 10));
+            final code = res.statusCode;
+            // বডি না নামিয়ে সংযোগ ছেড়ে দেওয়া হয়
+            await res.stream.listen((_) {}).cancel();
             int? avail;
-            if (res.statusCode == 200) {
+            if (code == 200 || code == 206) {
               avail = 1;
-            } else if (res.statusCode == 404 || res.statusCode == 410) {
+            } else if (code == 404 || code == 410) {
               avail = 0;
             }
             if (avail != null) {
@@ -130,6 +148,8 @@ class Catalog {
             }
           } catch (_) {
             // অফলাইন/ত্রুটি: আগের অবস্থা থাকবে
+          } finally {
+            client.close();
           }
         }));
       }
