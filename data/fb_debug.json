@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T10:03:03.875Z",
+ "at": "2026-12-09T11:50:05.249Z",
  "found": 0,
  "sample": [],
  "diag": [
@@ -19,12 +19,12 @@
     "duplicate": 0
    },
    "hasPassword": true,
-   "textLength": 651
+   "textLength": 613
   },
   {
    "url": "https://mbasic.facebook.com/boesl.gov.bd?v=timeline",
    "title": "Facebook - লগ ইন করুন অথবা নিবন্ধন করুন",
-   "finalUrl": "https://m.facebook.com/?next=https%3A%2F%2Fmbasic.facebook.com%2Fboesl.gov.bd%3Fv%3Dtimeline&refsrc=deprecated&wtsid=rdr_03amGpUfvbRonwTRa",
+   "finalUrl": "https://m.facebook.com/?next=https%3A%2F%2Fmbasic.facebook.com%2Fboesl.gov.bd%3Fv%3Dtimeline&refsrc=deprecated&wtsid=rdr_0OHtpXiyXnwwk0M9w",
    "articles": 0,
    "feedUnits": 0,
    "postLinks": 0,
@@ -37,12 +37,12 @@
     "duplicate": 0
    },
    "hasPassword": true,
-   "textLength": 417
+   "textLength": 184
   },
   {
    "url": "https://m.facebook.com/boesl.gov.bd",
-   "title": "Facebook -এ লগ ইন করুন | Facebook",
-   "finalUrl": "https://m.facebook.com/login/?next=https%3A%2F%2Fm.facebook.com%2Fboesl.gov.bd#",
+   "title": "Facebook - লগ ইন করুন অথবা নিবন্ধন করুন",
+   "finalUrl": "https://m.facebook.com/?next=https%3A%2F%2Fm.facebook.com%2Fboesl.gov.bd&wtsid=rdr_0Pa1cy05jBeOCTQT8",
    "articles": 0,
    "feedUnits": 0,
    "postLinks": 0,
@@ -55,12 +55,12 @@
     "duplicate": 0
    },
    "hasPassword": true,
-   "textLength": 438
+   "textLength": 184
   },
   {
    "url": "https://www.facebook.com/boesl.gov.bd",
-   "title": "Facebook -এ লগ ইন করুন | Facebook",
-   "finalUrl": "https://m.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2Fboesl.gov.bd#",
+   "title": "Facebook - লগ ইন করুন অথবা নিবন্ধন করুন",
+   "finalUrl": "https://m.facebook.com/?next=https%3A%2F%2Fwww.facebook.com%2Fboesl.gov.bd&wtsid=rdr_0OVOmonUsxAss0wn5",
    "articles": 0,
    "feedUnits": 0,
    "postLinks": 0,
@@ -73,7 +73,7 @@
     "duplicate": 0
    },
    "hasPassword": true,
-   "textLength": 438
+   "textLength": 184
   }
  ]
 }
