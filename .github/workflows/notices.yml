@@ -2,7 +2,7 @@ name: Update BOESL notices
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -103,7 +103,7 @@ jobs:
             fs.writeFileSync('data/boesl_debug.json', JSON.stringify(debug, null, 1));
           })();
           EOF
-          node boesl_fetch.js
+          node boesl_fetch.js || true
 
       - name: Read BOESL Facebook posts
         run: |
