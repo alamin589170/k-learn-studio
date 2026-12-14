@@ -3,7 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'about.dart';
 import 'sync.dart';
 
-// ব্যবহারকারী ভুল জানাবে: হোয়াটসঅ্যাপ বা ইমেইলে ডেভেলপারের কাছে যাবে
+// ব্যবহারকারী ভুল জানাবে: অ্যাপে বা ইমেইলে ডেভেলপারের কাছে যাবে
 // ctx = কোথায় ভুল (যেমন "ফ্ল্যাশকার্ড #281: 안녕 — হ্যালো")
 Future<void> showReportDialog(BuildContext context, String ctx) async {
   final ctl = TextEditingController();
@@ -40,22 +40,10 @@ Future<void> showReportDialog(BuildContext context, String ctx) async {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   content: Text(ok
                       ? 'রিপোর্ট পাঠানো হয়েছে'
-                      : 'অ্যাপে পাঠানো যায়নি, হোয়াটসঅ্যাপ ব্যবহার করুন')));
+                      : 'অ্যাপে পাঠানো যায়নি, ইমেইল ব্যবহার করুন')));
             }
           },
           child: const Text('অ্যাপে পাঠান'),
-        ),
-        TextButton(
-          onPressed: () async {
-            final m = Uri.encodeComponent(
-                'K-Learn Studio — ভুল রিপোর্ট\n$ctx\n\n${ctl.text}');
-            Navigator.pop(c);
-            try {
-              await launchUrl(Uri.parse('https://wa.me/8801923589170?text=$m'),
-                  mode: LaunchMode.externalApplication);
-            } catch (_) {}
-          },
-          child: const Text('হোয়াটসঅ্যাপ'),
         ),
         TextButton(
           onPressed: () async {

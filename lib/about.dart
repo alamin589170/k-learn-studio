@@ -10,9 +10,7 @@ class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
   static const String devName = 'MD Alamin Shagor';
-  static const String devAddress = 'Khulna, Bangladesh';
   static const String devEmail = 'Alamin589170@gmail.com';
-  static const String devWhatsapp = '+8801923589170';
   static const String devFacebook =
       'https://www.facebook.com/share/1EGtVdRzKz/';
 
@@ -158,8 +156,6 @@ class AboutPage extends StatelessWidget {
                         SizedBox(height: 2),
                         Text('Developer & Designer',
                             style: TextStyle(fontSize: 14)),
-                        SizedBox(height: 2),
-                        Text(devAddress, style: TextStyle(fontSize: 13)),
                       ],
                     ),
                   ),
@@ -167,12 +163,6 @@ class AboutPage extends StatelessWidget {
               ),
             ),
             const Divider(indent: 16, endIndent: 16),
-            _row(context, Icons.chat, const Color(0xFF25A244), 'WhatsApp',
-                devWhatsapp,
-                onTap: () => _open(
-                    context,
-                    Uri.parse('https://wa.me/8801923589170'),
-                    devWhatsapp)),
             _row(context, Icons.facebook, const Color(0xFF1877F2), 'Facebook',
                 'MD Alamin Shagor',
                 onTap: () =>
