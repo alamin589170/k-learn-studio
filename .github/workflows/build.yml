@@ -156,23 +156,20 @@ jobs:
             K-Learn-Studio-arm32.apk
             K-Learn-Studio-x64.apk
 
-        # Migration step 3 (2026-12-15): dual publish the same APKs to the
-        # distribution repo. After the rename swap, change the repo below
-        # from k-learn-studio-dist to k-learn-studio.
   - name: Publish APK to dist repo (dual publish)
-            env:
-                GH_TOKEN: ${{ secrets.DIST_PAT }}
-          run: |
-            set -euo pipefail
-            if [ -z "${GH_TOKEN}" ]; then
-              echo "ERROR: DIST_PAT secret is missing"
-              exit 1
-            fi
-            if ! gh release view latest --repo alamin589170/k-learn-studio-dist >/dev/null 2>&1; then
-              gh release create latest --repo alamin589170/k-learn-studio-dist \
-                --title "K-Learn Studio (latest)" \
-                --notes "K-Learn Studio APK"
-            fi
-            gh release upload latest --repo alamin589170/k-learn-studio-dist --clobber \
-              K-Learn-Studio.apk K-Learn-Studio-arm32.apk K-Learn-Studio-x64.apk
-            echo "dual publish to dist done"
+              env:
+                  GH_TOKEN: ${{ secrets.DIST_PAT }}
+            run: |
+              set -euo pipefail
+              if [ -z "${GH_TOKEN}" ]; then
+                echo "ERROR: DIST_PAT secret is missing"
+                exit 1
+              fi
+              if ! gh release view latest --repo alamin589170/k-learn-studio-dist >/dev/null 2>&1; then
+                gh release create latest --repo alamin589170/k-learn-studio-dist \
+                  --title "K-Learn Studio (latest)" \
+                  --notes "K-Learn Studio APK"
+              fi
+              gh release upload latest --repo alamin589170/k-learn-studio-dist --clobber \
+                K-Learn-Studio.apk K-Learn-Studio-arm32.apk K-Learn-Studio-x64.apk
+              echo "dual publish to dist done"
