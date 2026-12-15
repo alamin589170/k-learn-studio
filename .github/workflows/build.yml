@@ -37,16 +37,16 @@ jobs:
           s = p.read_text()
           if 'android.intent.action.SEND' not in s:
               filters = (
-                  '            <intent-filter>\n'
-                  '                <action android:name="android.intent.action.SEND"/>\n'
-                  '                <category android:name="android.intent.category.DEFAULT"/>\n'
-                  '                <data android:mimeType="image/*"/>\n'
-                  '            </intent-filter>\n'
-                  '            <intent-filter>\n'
-                  '                <action android:name="android.intent.action.SEND"/>\n'
-                  '                <category android:name="android.intent.category.DEFAULT"/>\n'
-                  '                <data android:mimeType="text/plain"/>\n'
-                  '            </intent-filter>\n'
+                  '        <intent-filter>\n'
+                  '            <action android:name="android.intent.action.SEND"/>\n'
+                  '            <category android:name="android.intent.category.DEFAULT"/>\n'
+                  '            <data android:mimeType="image/*"/>\n'
+                  '        </intent-filter>\n'
+                  '        <intent-filter>\n'
+                  '            <action android:name="android.intent.action.SEND"/>\n'
+                  '            <category android:name="android.intent.category.DEFAULT"/>\n'
+                  '            <data android:mimeType="text/plain"/>\n'
+                  '        </intent-filter>\n'
               )
               i = s.find('android:name=".MainActivity"')
               j = s.find('</activity>', i)
@@ -95,11 +95,11 @@ jobs:
           mkdir -p ~/.gradle/init.d
           cat > ~/.gradle/init.d/nolint.gradle <<'EOF'
           allprojects {
-            tasks.configureEach { t ->
-              if (t.name.startsWith('lintVital') || t.name.startsWith('lintAnalyze') || t.name == 'lintRelease') {
-                t.enabled = false
+              tasks.configureEach { t ->
+                  if (t.name.startsWith('lintVital') || t.name.startsWith('lintAnalyze') || t.name == 'lintRelease') {
+                      t.enabled = false
+                  }
               }
-            }
           }
           EOF
       - name: Show android files
@@ -155,21 +155,20 @@ jobs:
             K-Learn-Studio.apk
             K-Learn-Studio-arm32.apk
             K-Learn-Studio-x64.apk
-
-  - name: Publish APK to dist repo (dual publish)
-              env:
-                  GH_TOKEN: ${{ secrets.DIST_PAT }}
-            run: |
-              set -euo pipefail
-              if [ -z "${GH_TOKEN}" ]; then
-                echo "ERROR: DIST_PAT secret is missing"
-                exit 1
-              fi
-              if ! gh release view latest --repo alamin589170/k-learn-studio-dist >/dev/null 2>&1; then
-                gh release create latest --repo alamin589170/k-learn-studio-dist \
-                  --title "K-Learn Studio (latest)" \
-                  --notes "K-Learn Studio APK"
-              fi
-              gh release upload latest --repo alamin589170/k-learn-studio-dist --clobber \
-                K-Learn-Studio.apk K-Learn-Studio-arm32.apk K-Learn-Studio-x64.apk
-              echo "dual publish to dist done"
+      - name: Publish APK to dist repo (dual publish)
+        env:
+          GH_TOKEN: ${{ secrets.DIST_PAT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "ERROR: DIST_PAT secret is missing"
+            exit 1
+          fi
+          if ! gh release view latest --repo alamin589170/k-learn-studio-dist >/dev/null 2>&1; then
+            gh release create latest --repo alamin589170/k-learn-studio-dist \
+              --title "K-Learn Studio (latest)" \
+              --notes "K-Learn Studio APK"
+          fi
+          gh release upload latest --repo alamin589170/k-learn-studio-dist --clobber \
+            K-Learn-Studio.apk K-Learn-Studio-arm32.apk K-Learn-Studio-x64.apk
+          echo "dual publish to dist done"
