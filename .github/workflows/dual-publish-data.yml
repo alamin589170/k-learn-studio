@@ -1,10 +1,8 @@
 name: Dual publish data to dist
 
-# Mirrors data/ to alamin589170/k-learn-studio-dist so the dist site (GitHub
-# Pages) serves the same JSON as Netlify. Triggered by admin commits to
-# data/ (and by the covers generator), because GitHub only fires push
-# workflows on the repo that received the push - the dist repo's own
-# data-publish workflow never sees these commits. See docs/DUAL_DEPLOY.md.
+# Migration step 1 (2026-12-15): this workflow replaces the dist repo's
+# data-publish workflow. After the rename swap, change the repo below
+# from k-learn-studio-dist to k-learn-studio. See docs/DUAL_DEPLOY.md.
 on:
   workflow_dispatch:
   push:
@@ -29,42 +27,41 @@ jobs:
         env:
           DIST_PAT: ${{ secrets.DIST_PAT }}
         run: |
-          set -e
-          if [ -z "$DIST_PAT" ]; then
-            echo "ERROR: DIST_PAT secret is not set - cannot sync to dist repo"
+          set -euo pipefail
+          if [ -z "${DIST_PAT}" ]; then
+            echo "ERROR: DIST_PAT secret is missing"
             exit 1
           fi
-          git clone --depth 1 "https://x-access-token:${DIST_PAT}@github.com/alamin589170/k-learn-studio-dist.git" dist
+          git clone --depth 1 --branch main "https://x-access-token:${DIST_PAT}@github.com/alamin589170/k-learn-studio-dist.git" dist
           python3 - <<'PYEOF'
-          import json, pathlib, shutil
+          import json, pathlib, re, shutil
 
-          src = pathlib.Path('data')
-          dst = pathlib.Path('dist/data')
+          src = pathlib.Path('.')
+          dst = pathlib.Path('dist')
 
-          # Part directories declared in subjects.json (single source of truth)
-          # must be mirrored wholesale - and stale part dirs pruned.
+          # Subject part dirs: mirror wholesale, prune stale ones.
           part_dirs = set()
-          for s in json.loads((src / 'subjects.json').read_text()):
-              part_dirs.update(p['dir'] for p in s.get('parts', []))
+          for subject in json.loads((src / 'data' / 'subjects.json').read_text()):
+              text = json.dumps(subject)
+              part_dirs.update(re.findall(r'data/([A-Za-z0-9._-]+)/part-', text))
           print('part dirs:', sorted(part_dirs))
 
-          dst.mkdir(parents=True, exist_ok=True)
-          for f in src.glob('*.json'):
-              shutil.copy2(f, dst / f.name)
+          (dst / 'data').mkdir(parents=True, exist_ok=True)
+          for f in (src / 'data').glob('*.json'):
+              shutil.copy2(f, dst / 'data' / f.name)
 
-          # Subject part dirs: replace wholly so deleted questions don't linger.
-          for d in list(dst.iterdir()):
-              if d.is_dir() and d.name.startswith('part'):
-                  shutil.rmtree(d)
           for name in part_dirs:
-              target = dst / name
-              if target.exists():
-                  shutil.rmtree(target)
-              shutil.copytree(src / name, target)
+              for d in sorted((src / 'data' / name).glob('part-*')):
+                  if not d.is_dir():
+                      continue
+                  target = dst / 'data' / name / d.name
+                  if target.exists():
+                      shutil.rmtree(target)
+                  shutil.copytree(d, target)
 
-          if pathlib.Path('covers').exists():
-              shutil.rmtree('dist/covers', ignore_errors=True)
-              shutil.copytree('covers', 'dist/covers')
+          if (src / 'covers').exists():
+              shutil.rmtree(dst / 'covers', ignore_errors=True)
+              shutil.copytree(src / 'covers', dst / 'covers')
           print('data sync staged')
           PYEOF
           cd dist
@@ -86,4 +83,3 @@ jobs:
           done
           echo "ERROR: could not push to dist repo"
           exit 1
-
