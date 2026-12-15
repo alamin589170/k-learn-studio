@@ -156,3 +156,24 @@ jobs:
             K-Learn-Studio-arm32.apk
             K-Learn-Studio-x64.apk
 
+
+      # Append this step at the END of k-learn-studio/.github/workflows/build.yml
+      # (after the existing "Publish to GitHub Release" step). It mirrors the
+      # same APK to the dist repo's latest release. See docs/DUAL_DEPLOY.md.
+      - name: Dual-publish APK to dist repo
+        env:
+          GH_TOKEN: ${{ secrets.DIST_PAT }}
+        run: |
+          set -e
+          if [ -z "$GH_TOKEN" ]; then
+            echo "ERROR: DIST_PAT secret is not set - cannot dual-publish APK"
+            exit 1
+          fi
+          if ! gh release view latest --repo alamin589170/k-learn-studio-dist >/dev/null 2>&1; then
+            gh release create latest --repo alamin589170/k-learn-studio-dist \
+              --title "K-Learn Studio" \
+              --notes "Latest K-Learn Studio APK (dual-published from k-learn-studio)."
+          fi
+          gh release upload latest --repo alamin589170/k-learn-studio-dist --clobber \
+            build/app/outputs/flutter-apk/app-release.apk
+          echo "Dual-published APK to k-learn-studio-dist"
