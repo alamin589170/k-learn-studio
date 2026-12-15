@@ -37,16 +37,16 @@ jobs:
           s = p.read_text()
           if 'android.intent.action.SEND' not in s:
               filters = (
-                  '        <intent-filter>\n'
-                  '            <action android:name="android.intent.action.SEND"/>\n'
-                  '            <category android:name="android.intent.category.DEFAULT"/>\n'
-                  '            <data android:mimeType="image/*"/>\n'
-                  '        </intent-filter>\n'
-                  '        <intent-filter>\n'
-                  '            <action android:name="android.intent.action.SEND"/>\n'
-                  '            <category android:name="android.intent.category.DEFAULT"/>\n'
-                  '            <data android:mimeType="text/plain"/>\n'
-                  '        </intent-filter>\n'
+                  '            <intent-filter>\n'
+                  '                <action android:name="android.intent.action.SEND"/>\n'
+                  '                <category android:name="android.intent.category.DEFAULT"/>\n'
+                  '                <data android:mimeType="image/*"/>\n'
+                  '            </intent-filter>\n'
+                  '            <intent-filter>\n'
+                  '                <action android:name="android.intent.action.SEND"/>\n'
+                  '                <category android:name="android.intent.category.DEFAULT"/>\n'
+                  '                <data android:mimeType="text/plain"/>\n'
+                  '            </intent-filter>\n'
               )
               i = s.find('android:name=".MainActivity"')
               j = s.find('</activity>', i)
