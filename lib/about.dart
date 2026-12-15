@@ -1,20 +1,12 @@
-import 'dart:convert';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'dev_photo.dart';
 import 'style.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
-  static const String devName = 'MD Alamin Shagor';
   static const String devEmail = 'Alamin589170@gmail.com';
-  static const String devFacebook =
-      'https://www.facebook.com/share/1EGtVdRzKz/';
-
-  static final Uint8List _photo = base64Decode(kDevPhotoB64);
 
   Future<void> _open(BuildContext context, Uri uri, String copyText) async {
     var ok = false;
@@ -122,55 +114,20 @@ class AboutPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          // ডেভেলপার
-          _head('ডেভেলপার'),
+          // যোগাযোগ
+          _head('যোগাযোগ'),
           _card(context, [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: cs.primary, width: 2),
-                    ),
-                    child: ClipOval(
-                      child: Image.memory(
-                        _photo,
-                        width: 72,
-                        height: 72,
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(devName,
-                            style: TextStyle(
-                                fontSize: 19, fontWeight: FontWeight.bold)),
-                        SizedBox(height: 2),
-                        Text('Developer & Designer',
-                            style: TextStyle(fontSize: 14)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(indent: 16, endIndent: 16),
-            _row(context, Icons.facebook, const Color(0xFF1877F2), 'Facebook',
-                'MD Alamin Shagor',
-                onTap: () =>
-                    _open(context, Uri.parse(devFacebook), devFacebook)),
             _row(context, Icons.email, const Color(0xFFD14836), 'ইমেইল',
                 devEmail,
                 onTap: () => _open(context,
                     Uri(scheme: 'mailto', path: devEmail), devEmail)),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 14),
+              child: Text(
+                'কোনো ভুল পেলে বা মতামত থাকলে অ্যাপের ভিতরে “ভুল জানান / মতামত” থেকে জানান, অথবা উপরের ইমেইলে জানান। যাচাই হলে সংশোধন সবার অ্যাপে নিজে থেকে চলে আসবে ইনশাআল্লাহ।',
+                style: TextStyle(fontSize: 14, height: 1.6),
+              ),
+            ),
           ]),
           _head('অ্যাপের বৈশিষ্ট্য'),
           _card(context, [
@@ -190,7 +147,7 @@ class AboutPage extends StatelessWidget {
             Padding(
               padding: EdgeInsets.all(16),
               child: Text(
-                'অ্যাপের ধারণা, ডিজাইন ও বিষয়বস্তু নির্ধারণ করেছেন MD Alamin Shagor। শব্দভাণ্ডার, ফ্ল্যাশকার্ড, গ্রামার ও PDF বই এক জায়গায় রেখে কোরিয়ান ভাষা শেখা সহজ করাই এর লক্ষ্য।\n\nএই অ্যাপের বই, শব্দ ও সংশোধন সবার জন্য। কেউ ভুল খুঁজে পেলে বা নতুন PDF দিতে চাইলে ডেভেলপারকে জানাতে পারেন। যাচাই হলে নতুন বই ও সংশোধন সবার অ্যাপে নিজে থেকে চলে আসবে।',
+                'শব্দভাণ্ডার, ফ্ল্যাশকার্ড, গ্রামার ও PDF বই এক জায়গায় রেখে কোরিয়ান ভাষা শেখা সহজ করাই এই অ্যাপের লক্ষ্য।\n\nএই অ্যাপের বই, শব্দ ও সংশোধন সবার জন্য। কেউ ভুল খুঁজে পেলে বা নতুন PDF দিতে চাইলে অ্যাপের ভিতরে “ভুল জানান / মতামত” থেকে অথবা ইমেইলে জানাতে পারেন। যাচাই হলে নতুন বই ও সংশোধন সবার অ্যাপে নিজে থেকে চলে আসবে।',
                 style: TextStyle(fontSize: 15, height: 1.6),
               ),
             ),
@@ -209,7 +166,7 @@ class AboutPage extends StatelessWidget {
           Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text('© 2026 MD Alamin Shagor. সর্বস্বত্ব সংরক্ষিত।',
+              child: Text('© 2026 K-Learn Studio. সর্বস্বত্ব সংরক্ষিত।',
                   style: TextStyle(fontSize: 13, color: softText(context))),
             ),
           ),

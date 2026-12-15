@@ -344,7 +344,7 @@ class _ShellState extends State<Shell> {
                                     color: Colors.white,
                                     fontSize: 19,
                                     fontWeight: FontWeight.bold)),
-                            Text('MD Alamin Shagor',
+                            Text('বাংলা থেকে কোরিয়ান শিখুন',
                                 style: TextStyle(
                                     color: Color(0xFFB9B3D9), fontSize: 13)),
                           ],
@@ -472,7 +472,7 @@ class _ShellState extends State<Shell> {
                       if (mounted) showReportDialog(context, 'সাধারণ মতামত');
                     });
                   }),
-              item(Icons.info_outline, 'অ্যাপ ও ডেভেলপার',
+              item(Icons.info_outline, 'অ্যাপ সম্পর্কে',
                   () => openPage(ctx, const AboutPage())),
               // শুধু ডেভেলপারের ফোনে (GitHub টোকেন থাকলে) দেখা যায়
               FutureBuilder<bool>(
