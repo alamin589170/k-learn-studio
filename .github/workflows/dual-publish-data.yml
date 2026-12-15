@@ -1,8 +1,10 @@
 name: Dual publish data to dist
 
-# Migration step 1 (2026-12-15): this workflow replaces the dist repo's
-# data-publish workflow. After the rename swap, change the repo below
-# from k-learn-studio-dist to k-learn-studio. See docs/DUAL_DEPLOY.md.
+# Migration step 3 (2026-12-15): keep k-learn-studio-dist data/covers in
+# sync with this repo until the rename swap. After the swap this workflow
+# must be removed/disabled in the source repo, because cron jobs then push
+# data directly to the public repo and this sync would overwrite newer data
+# with stale source data.
 on:
   workflow_dispatch:
   push:
@@ -23,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Sync data to dist repo
+      - name: Sync data and covers to dist repo
         env:
           DIST_PAT: ${{ secrets.DIST_PAT }}
         run: |
@@ -32,37 +34,39 @@ jobs:
             echo "ERROR: DIST_PAT secret is missing"
             exit 1
           fi
-          git clone --depth 1 --branch main "https://x-access-token:${DIST_PAT}@github.com/alamin589170/k-learn-studio-dist.git" dist
+          git clone --depth 1 "https://x-access-token:${DIST_PAT}@github.com/alamin589170/k-learn-studio-dist.git" dist
           python3 - <<'PYEOF'
           import json, pathlib, re, shutil
 
           src = pathlib.Path('.')
           dst = pathlib.Path('dist')
 
-          # Subject part dirs: mirror wholesale, prune stale ones.
+          # Current update-part directories, taken from the manifests so a
+          # version bump syncs the new parts automatically.
           part_dirs = set()
-          for subject in json.loads((src / 'data' / 'subjects.json').read_text()):
-              text = json.dumps(subject)
+          for name in ('ftp-update.json', 'ftp-launcher-update.json', 'rx-update.json'):
+              text = (src / 'data' / name).read_text()
               part_dirs.update(re.findall(r'data/([A-Za-z0-9._-]+)/part-', text))
-          print('part dirs:', sorted(part_dirs))
+          print('current part dirs:', sorted(part_dirs))
 
-          (dst / 'data').mkdir(parents=True, exist_ok=True)
+          (dst / 'data').mkdir(exist_ok=True)
           for f in (src / 'data').glob('*.json'):
               shutil.copy2(f, dst / 'data' / f.name)
 
+          # Remove stale part dirs in dist, copy current ones fresh.
+          for d in (dst / 'data').iterdir():
+              if d.is_dir() and d.name not in part_dirs:
+                  shutil.rmtree(d)
           for name in part_dirs:
-              for d in sorted((src / 'data' / name).glob('part-*')):
-                  if not d.is_dir():
-                      continue
-                  target = dst / 'data' / name / d.name
-                  if target.exists():
-                      shutil.rmtree(target)
-                  shutil.copytree(d, target)
+              target = dst / 'data' / name
+              if target.exists():
+                  shutil.rmtree(target)
+              shutil.copytree(src / 'data' / name, target)
 
-          if (src / 'covers').exists():
-              shutil.rmtree(dst / 'covers', ignore_errors=True)
-              shutil.copytree(src / 'covers', dst / 'covers')
-          print('data sync staged')
+          if (dst / 'covers').exists():
+              shutil.rmtree(dst / 'covers')
+          shutil.copytree(src / 'covers', dst / 'covers')
+          print('sync copy done')
           PYEOF
           cd dist
           git config user.name "github-actions[bot]"
