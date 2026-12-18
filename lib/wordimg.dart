@@ -49,27 +49,36 @@ class WordImg {
   // ছবি আছে কি না দেখে, না থাকলে লাইনে দাঁড়িয়ে খোঁজে (একটার পর একটা)
   static Map<String, dynamic>? _serverImgs;
   static int _serverRev = -1;
+  static Future<void>? _serverLoading;
 
   // সার্ভার থেকে কার্টুন ছবি বসানোর ব্যবস্থা: data/word-images.json-এ
   // {rev, images: {শব্দ-id: ছবির URL}} দিলেই আপডেট ছাড়া অটোমেটিক
   // বদলে যাবে (নিজের বাছা manual ছবি ছোঁয়া হবে না)।
-  static Future<void> _loadServerImgs(Directory d) async {
-    if (_serverRev >= 0) return;
-    _serverRev = 0;
-    try {
-      final r = await http
-          .get(Uri.parse(
-              'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/word-images.json'))
-          .timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) {
-        final j = jsonDecode(r.body) as Map;
-        _serverRev = (j['rev'] as num?)?.toInt() ?? 0;
-        final imgs = j['images'];
-        if (imgs is Map) {
-          _serverImgs = imgs.map((k, v) => MapEntry('$k', v));
-        }
+  // সব কার্ড একই ডাউনলোডের জন্য অপেক্ষা করে — আগে প্রথম কার্ড ছাড়া
+  // বাকিগুলো তালিকা আসার আগেই এগিয়ে যেত, তাই ছবি বসত না।
+  static Future<void> _loadServerImgs(Directory d) {
+    if (_serverRev >= 0) return Future<void>.value();
+    return _serverLoading ??= () async {
+      for (var attempt = 0; attempt < 3; attempt++) {
+        try {
+          final r = await http
+              .get(Uri.parse(
+                  'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/word-images.json?t=${DateTime.now().millisecondsSinceEpoch}'))
+              .timeout(const Duration(seconds: 15));
+          if (r.statusCode == 200) {
+            final j = jsonDecode(r.body) as Map;
+            _serverRev = (j['rev'] as num?)?.toInt() ?? 0;
+            final imgs = j['images'];
+            if (imgs is Map) {
+              _serverImgs = imgs.map((k, v) => MapEntry('$k', v));
+            }
+            return;
+          }
+        } catch (_) {}
+        await Future.delayed(Duration(seconds: 1 + attempt * 2));
       }
-    } catch (_) {}
+      _serverLoading = null; // ব্যর্থ হলে পরেরবার আবার চেষ্টা হবে
+    }();
   }
 
   static Future<File?> _serverImage(int id, Directory d, File f) async {
@@ -81,19 +90,34 @@ class WordImg {
       final mark = File('${d.path}/${id}_hq.srv');
       final cur = await mark.exists() ? await mark.readAsString() : '';
       if (cur == '$_serverRev|$url' && await f.exists()) return f;
-      final r = await http
-          .get(Uri.parse(url), headers: _ua)
-          .timeout(const Duration(seconds: 20));
-      if (r.statusCode != 200) return null;
-      final bytes = url.endsWith('.b64')
-          ? base64Decode(r.body.replaceAll(RegExp(r'\s'), ''))
-          : r.bodyBytes;
-      if (bytes.length < 2000) return null;
-      await f.writeAsBytes(bytes);
-      await mark.writeAsString('$_serverRev|$url');
-      await _rm('${d.path}/${id}_hq.none');
-      imageCache.clear();
-      return f;
+      for (var attempt = 0; attempt < 3; attempt++) {
+        try {
+          final r = await http
+              .get(Uri.parse(url), headers: _ua)
+              .timeout(const Duration(seconds: 25));
+          if (r.statusCode != 200) continue;
+          final bytes = url.endsWith('.b64')
+              ? base64Decode(r.body.replaceAll(RegExp(r'\s'), ''))
+              : r.bodyBytes;
+          if (bytes.length < 2000 ||
+              bytes[0] != 0xFF ||
+              bytes[1] != 0xD8) {
+            continue;
+          }
+          final tmp = File('${f.path}.part');
+          await tmp.writeAsBytes(bytes, flush: true);
+          await tmp.rename(f.path);
+          await mark.writeAsString('$_serverRev|$url');
+          await _rm('${d.path}/${id}_hq.none');
+          imageCache.clear();
+          imageCache.clearLiveImages();
+          return f;
+        } catch (_) {}
+        await Future.delayed(Duration(seconds: 1 + attempt * 2));
+      }
+      // সার্ভারে ছবি আছে কিন্তু নামানো যায়নি — পুরনো ছবি থাকলে সেটাই,
+      // না থাকলে null (ভুল করে 'ছবি নেই' চিহ্ন বসানো হয় না)
+      return await f.exists() ? f : null;
     } catch (_) {
       return null;
     }

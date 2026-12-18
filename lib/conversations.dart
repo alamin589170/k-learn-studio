@@ -19,6 +19,7 @@ class _ConversationPageState extends State<ConversationPage> {
   static const _url =
       'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/conversations.json';
   List<Map<String, dynamic>> topics = [];
+  Map<String, Map<String, dynamic>> storyById = {};
   bool loading = true;
 
   @override
@@ -55,6 +56,14 @@ class _ConversationPageState extends State<ConversationPage> {
   }
 
   Future<void> load() async {
+    loadStoriesList().then((stories) {
+      if (!mounted) return;
+      setState(() {
+        storyById = {
+          for (final st in stories) (st['id'] ?? '').toString(): st
+        };
+      });
+    });
     final cached = await _cached();
     if (cached != null && mounted) {
       setState(() {
@@ -139,7 +148,16 @@ class _ConversationPageState extends State<ConversationPage> {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       decoration: flatDeco(context, 24),
       child: ListTile(
-        leading: const Icon(Icons.forum),
+        leading: () {
+          final st =
+              storyById['conv-${(index + 1).toString().padLeft(2, '0')}'];
+          if (st == null) return const Icon(Icons.forum);
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+                width: 56, height: 56, child: storyImageWidget(st, 56)),
+          );
+        }(),
         title: Text(title,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         subtitle: sub.isEmpty ? null : Text(sub),

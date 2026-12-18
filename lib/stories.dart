@@ -47,6 +47,7 @@ List<Map<String, dynamic>> _parseStories(String body) {
         if (id.isNotEmpty && !seen.add(id)) continue;
         out.add(m);
       }
+      out.sort((a, b) => storySerial(a).compareTo(storySerial(b)));
       return out;
     }
   } catch (_) {}
@@ -89,23 +90,40 @@ Future<File?> _storyImageFile(String id, String url) =>
     _downloadOnce('img:$url', () => _storyImageFileInner(id, url));
 
 Future<File?> _storyImageFileInner(String id, String url) async {
+  if (url.isEmpty) return null;
   try {
     final dir = await getApplicationDocumentsDirectory();
-    final f = File('${dir.path}/story_${id}_${_urlTag(url)}.jpg');
-    if (await f.exists() && await f.length() > 1000) return f;
-    if (url.isEmpty) return null;
-    final r = await http
-        .get(Uri.parse(url))
-        .timeout(const Duration(seconds: 20));
-    if (r.statusCode == 200 && r.bodyBytes.length > 1000) {
-      // ছবি সার্ভারে base64 টেক্সট হিসেবে থাকে, নামিয়ে ছবিতে রূপ দেওয়া হয়
-      final bytes = url.endsWith('.b64')
-          ? base64Decode(utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
-          : r.bodyBytes;
-      final tmp = File('${f.path}.part');
-      await tmp.writeAsBytes(bytes);
-      await tmp.rename(f.path);
-      return f;
+    // স্থায়ী নাম: অ্যাপ আবার খুললেও একই ক্যাশ ফাইল পাওয়া যাবে
+    final safeId = id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+    final f = File('${dir.path}/story_$safeId.jpg');
+    if (await f.exists() && await f.length() > 1000) {
+      final head = await f.openRead(0, 3).first;
+      if (head.length >= 2 && head[0] == 0xFF && head[1] == 0xD8) return f;
+      await f.delete(); // নষ্ট ক্যাশ মুছে আবার নামানো হবে
+    }
+    // নেট ধীর হলে একবারে হাল ছাড়া নয় — ৩ বার চেষ্টা
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        final r = await http.get(Uri.parse(url), headers: const {
+          'User-Agent': 'KLearnStudio/1.0 (Flutter learning app)'
+        }).timeout(const Duration(seconds: 30));
+        if (r.statusCode == 200 && r.bodyBytes.length > 1000) {
+          final bytes = url.endsWith('.b64')
+              ? base64Decode(
+                  utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
+              : r.bodyBytes;
+          if (bytes.length < 1000 ||
+              bytes[0] != 0xFF ||
+              bytes[1] != 0xD8) {
+            continue;
+          }
+          final tmp = File('${f.path}.part');
+          await tmp.writeAsBytes(bytes, flush: true);
+          await tmp.rename(f.path);
+          return f;
+        }
+      } catch (_) {}
+      await Future.delayed(Duration(seconds: 1 + attempt * 2));
     }
   } catch (_) {}
   return null;
@@ -138,34 +156,84 @@ Future<File?> _storyAudioFileInner(String url) async {
   return null;
 }
 
-Widget _storyImage(Map<String, dynamic> s, double height) {
-  final id = (s['id'] ?? '').toString();
-  final url = (s['img'] ?? '').toString();
-  return FutureBuilder<File?>(
-    future: _storyImageFile(id, url),
-    builder: (context, snap) {
-      final f = snap.data;
-      if (f != null) {
-        return Image.file(f,
-            height: height, width: double.infinity, fit: BoxFit.cover);
-      }
-      if (url.isNotEmpty) {
-        return Image.network(url,
-            height: height,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => _imgPlaceholder(height));
-      }
-      return _imgPlaceholder(height);
-    },
-  );
+Widget _storyImage(Map<String, dynamic> s, double height) =>
+    _StoryImage(story: s, height: height);
+
+// কথোপকথন তালিকা থেকেও ছবিসহ দেখানোর জন্য
+Widget storyImageWidget(Map<String, dynamic> s, double height) =>
+    _StoryImage(story: s, height: height);
+
+class _StoryImage extends StatefulWidget {
+  final Map<String, dynamic> story;
+  final double height;
+  const _StoryImage({required this.story, required this.height});
+  @override
+  State<_StoryImage> createState() => _StoryImageState();
 }
 
-Widget _imgPlaceholder(double height) => Container(
+class _StoryImageState extends State<_StoryImage> {
+  File? _file;
+  bool _tried = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(_StoryImage old) {
+    super.didUpdateWidget(old);
+    if (old.story['id'] != widget.story['id']) {
+      _file = null;
+      _tried = false;
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    final id = (widget.story['id'] ?? '').toString();
+    final url = (widget.story['img'] ?? '').toString();
+    final f = await _storyImageFile(id, url);
+    if (!mounted) return;
+    setState(() {
+      _file = f;
+      _tried = true;
+    });
+    // প্রথমবার না পেলে কিছুক্ষণ পর নিজে থেকে আবার চেষ্টা
+    if (f == null) {
+      await Future.delayed(const Duration(seconds: 5));
+      if (mounted && _file == null) _load();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final f = _file;
+    if (f != null) {
+      return Image.file(f,
+          height: widget.height,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _imgPlaceholder(widget.height));
+    }
+    // ছবি নামার সময় জায়গাটা ধরে রাখা হয়; .b64 লিংক সরাসরি
+    // Image.network-এ দিলে ছবি আসে না, তাই সেটা করা হয় না।
+    return _imgPlaceholder(widget.height, loading: !_tried);
+  }
+}
+
+Widget _imgPlaceholder(double height, {bool loading = false}) => Container(
       height: height,
       width: double.infinity,
       color: const Color(0xFFF3E2C7),
-      child: const Icon(Icons.auto_stories, size: 48, color: _brownLight),
+      child: loading
+          ? const Center(
+              child: SizedBox(
+                  width: 26,
+                  height: 26,
+                  child: CircularProgressIndicator(strokeWidth: 3)))
+          : const Icon(Icons.auto_stories, size: 48, color: _brownLight),
     );
 
 bool _fontsReady = false;
