@@ -23,6 +23,7 @@ import 'ui.dart';
 import 'vocabulary.dart';
 import 'verb_transform.dart';
 import 'translator.dart';
+import 'theme_remote.dart';
 
 void main() => runApp(const KLearnApp());
 
@@ -41,6 +42,7 @@ class _KLearnAppState extends State<KLearnApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AppSettings.load().catchError((_) {});
+    ThemeRemote.start();
     StatsPing.start();
     Catalog.autoOnce();
     SyncService.autoOnce();
@@ -68,7 +70,7 @@ class _KLearnAppState extends State<KLearnApp>
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge(
-          [AppSettings.preset, AppSettings.accent, AppSettings.textScale]),
+          [AppSettings.preset, AppSettings.accent, AppSettings.textScale, ThemeRemote.rev]),
       builder: (context, _) => MaterialApp(
         title: 'K-Learn Studio',
         navigatorKey: _navKey,

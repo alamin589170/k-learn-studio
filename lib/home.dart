@@ -11,6 +11,7 @@ import 'style.dart';
 import 'notices.dart';
 import 'verb_transform.dart';
 import 'translator.dart';
+import 'theme_remote.dart';
 
 class HomePage extends StatefulWidget {
   final void Function(int tab) goTab;
@@ -86,12 +87,12 @@ class _HomePageState extends State<HomePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('K-Learn Studio v2.0.3',
+              Text(ThemeRemote.appName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       color: on,
-                      fontSize: 14,
+                      fontSize: ThemeRemote.appNameSize,
                       fontWeight: FontWeight.w600)),
               Text('বাংলা থেকে কোরিয়ান, সহজে শিখুন',
                   maxLines: 1,
@@ -153,7 +154,7 @@ class _HomePageState extends State<HomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('আজও মজা করে',
+                  Text(ThemeRemote.heroLine1,
                       maxLines: 1,
                       style: TextStyle(
                           color: titleCol,
@@ -166,7 +167,7 @@ class _HomePageState extends State<HomePage> {
                                       blurRadius: 8)
                                 ]
                               : null)),
-                  Text('কোরিয়ান শিখি!',
+                  Text(ThemeRemote.heroLine2,
                       maxLines: 1,
                       style: TextStyle(
                           color: accentCol,
@@ -179,7 +180,7 @@ class _HomePageState extends State<HomePage> {
                                 blurRadius: 4)
                           ])),
                   const SizedBox(height: 2),
-                  Text('গল্প • শব্দ • বই',
+                  Text(ThemeRemote.heroSub,
                       style: TextStyle(
                           color: darkScene
                               ? const Color(0xFFBFEFFF)
@@ -195,11 +196,11 @@ class _HomePageState extends State<HomePage> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(999),
                       onTap: () => widget.goTab(0),
-                      child: const Padding(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        child: Text('শুরু করি ›',
-                            style: TextStyle(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 6),
+                        child: Text(ThemeRemote.heroButton,
+                            style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800)),
@@ -345,7 +346,7 @@ class _HomePageState extends State<HomePage> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(ThemeRemote.plateRadius),
         onTap: m.onTap,
         child: Ink(
           decoration: BoxDecoration(
@@ -358,7 +359,7 @@ class _HomePageState extends State<HomePage> {
                     p.head2.withOpacity(dark ? 0.20 : 0.12), p.card),
               ],
             ),
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(ThemeRemote.plateRadius),
             border: Border.all(
                 color: m.color.withOpacity(dark ? 0.75 : 0.50), width: 1.8),
             boxShadow: [

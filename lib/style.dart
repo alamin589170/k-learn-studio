@@ -18,7 +18,8 @@ class Preset {
 const Color _gDark = Color(0x1FFFFFFF);
 const Color _gLight = Color(0xA8FFFFFF);
 
-const List<Preset> kPresets = [
+// সার্ভার থিম (theme_remote) এই তালিকার রঙ বদলাতে পারে
+List<Preset> kPresets = [
   // রেফারেন্স স্ক্রিনশটের থিম: গাঢ় নেভি + বেগুনি/গোলাপি আভা + কাচের কার্ড
   Preset('Studio Night', true, Color(0xFF0F152B), Color(0xFF1B2047), Color(0x1AFFFFFF),
       Color(0xFF8B7BFF), Color(0xFF5B4BDB), Color(0xFFB65CFF),
