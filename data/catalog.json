@@ -1,5 +1,5 @@
 {
- "rev": 12,
+ "rev": 13,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1",
@@ -23,7 +23,7 @@
    "title": "Old EPS TOPIK Book 1",
    "drive": "https://drive.google.com/file/d/1VQ-heHAq_x4RcVpR1yZFnXXNMfy2Dizx/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://drive.google.com/thumbnail?id=1hkGfwd0iZ_UkolgDkLVKCj5olQ1EET01&sz=w600",
    "category": "EPS-TOPIK Book Old and new",
    "size": 271015138,
    "modified": "2026-12-05T12:34:18.233Z"
@@ -32,7 +32,7 @@
    "title": "Old EPS TOPIK Book 2",
    "drive": "https://drive.google.com/file/d/1XeZF6RLe8iyqoJ6nCODCWUaO-J-b58ti/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://drive.google.com/thumbnail?id=1a3I1wXlNjxbwqz-domhhnqaPnCbRx4Mz&sz=w600",
    "category": "EPS-TOPIK Book Old and new",
    "size": 270125745,
    "modified": "2026-12-05T12:34:10.106Z"
