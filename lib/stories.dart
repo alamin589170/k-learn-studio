@@ -256,7 +256,7 @@ Future<File?> _storyAudioFileInner(String url) async {
       }
       await f.delete(); // নষ্ট ক্যাশ মুছে আবার নামানো হবে
     }
-    // v2.0.5: সব গল্পের অডিও অ্যাপের ভিতরেই বান্ডল (প্রথম ৫ গল্পের
+    // v2.0.6: সব গল্পের অডিও অ্যাপের ভিতরেই বান্ডল (প্রথম ৫ গল্পের
     // প্রসেস) — ইনস্টল করলেই ভয়েস, নেট থেকে নামার অপেক্ষায়
     // "ভয়েস লোড হচ্ছে…" আটকে থাকবে না। নতুন গল্পের অডিও
     // (বান্ডলে নেই) সার্ভার থেকে নামবে।
@@ -677,12 +677,6 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   double speed = 1.0; // 0.8 ধীর, 1.0 স্বাভাবিক, 1.25 দ্রুত
   int _run = 0;
   bool _autoStarted = false;
-  String voiceStatus = 'ভয়েস লোড হচ্ছে…';
-
-  void _voiceStatus(String s) {
-    if (!mounted || voiceStatus == s) return;
-    setState(() => voiceStatus = s);
-  }
 
   @override
   void initState() {
@@ -700,24 +694,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           ]
         : [];
     _keys = [for (var i = 0; i < lines.length; i++) GlobalKey()];
-    // v2.0.5: setAudioContext(isSpeakerphoneOn) সরানো হয়েছে — ওই
-    // সেটিংয়ের পর থেকেই কিছু ফোনে (MIUI) গল্পের ভয়েস শোনা যাচ্ছিল
-    // না (কমিউনিকেশন রুটে চলে যাওয়া)। ডিফল্ট মিডিয়া রুটেই বাজবে,
-    // যেভাবে প্রথম ৫ গল্পে ঠিকঠাক শোনা গিয়েছিল।
-    () async {
-      try {
-        await _player.setVolume(1.0);
-        await _player.setReleaseMode(ReleaseMode.stop);
-      } catch (_) {}
-    }();
     _initTts();
-    // পেজ খুললেই অটো-প্লে — একবারই। TTS তৈরির অপেক্ষায় রাখা হয় না:
-    // ফোনের TTS আটকে গেলে আগে অটো-প্লেই শুরু হতো না।
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_autoStarted || !mounted) return;
-      _autoStarted = true;
-      _playFrom(0);
-    });
     // সব বাক্যের অডিও পেছনে নামিয়ে রাখা হয়, যাতে বিরতি ছাড়া চলে
     // ও পরে অফলাইনেও শোনা যায়।
     () async {
@@ -732,23 +709,17 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   }
 
   Future<void> _initTts() async {
-    // শুধু ব্যাকআপ কণ্ঠের প্রস্তুতি; এটা আটকে গেলেও গল্পের অডিও চলবে
     try {
-      await _tts
-          .setLanguage('ko-KR')
-          .timeout(const Duration(seconds: 3), onTimeout: () => 0);
-      await _tts
-          .awaitSpeakCompletion(true)
-          .timeout(const Duration(seconds: 3), onTimeout: () => 0);
+      await _tts.setLanguage('ko-KR');
+      await _tts.awaitSpeakCompletion(true);
     } catch (_) {}
-  }
-
-  // TTS থামানোতে আটকে থাকা যাবে না — সর্বোচ্চ অল্প অপেক্ষা, তারপর এগিয়ে
-  Future<void> _stopTts() async {
-    try {
-      await _tts.stop().timeout(const Duration(milliseconds: 700),
-          onTimeout: () => 0);
-    } catch (_) {}
+    // পেজ খুললেই অটো-প্লে শুরু — একবারই, ডবল ট্রিগার নয়
+    // (প্রথম ৫ গল্পের প্রসেস হুবহু)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_autoStarted || !mounted) return;
+      _autoStarted = true;
+      _playFrom(0);
+    });
   }
 
   @override
@@ -763,7 +734,6 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   // সার্ভারের তৈরি অডিও চালানো হয় (চরিত্র অনুযায়ী আলাদা সুন্দর কণ্ঠ,
   // বিষয় অনুযায়ী ভাবসহ)। অডিও না পেলে ফোনের কোরিয়ান কণ্ঠে পড়া হয়।
   bool _audioBusy = false;
-  int _audioToken = 0;
 
   // ---- শব্দ ধরে হাইলাইট (কারাওকে) ----
   List<String> _koWords(Map<String, dynamic> l) =>
@@ -832,142 +802,52 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     setState(() => currentWord = wordIndex);
   }
 
-  // true = কোরিয়ান অডিও বেজেছে (একবারই)। false = একদমই শুরু হয়নি,
-  // তখনই কেবল ডাকার পক্ষ ফোনের কোরিয়ান কণ্ঠে একবার পড়তে পারে —
-  // দুটো কখনো একসঙ্গে/পরপর বাজে না, বাংলা কখনো মুখে পড়া হয় না।
+  // প্রথম ৫ গল্পের প্রসেস হুবহু: ফাইল নামিয়ে setSource ->
+  // getDuration -> setPlaybackRate -> resume, complete পর্যন্ত অপেক্ষা।
+  // পরের বদল (play(), টাইমআউট, স্ট্যাটাস, position যাচাই) সরানো হয়েছে।
   Future<bool> _playAudioUrl(String url,
       {int? run,
       void Function(Duration pos, Duration? dur)? onProgress}) async {
     if (url.isEmpty) return false;
+    final f = await _storyAudioFile(url);
+    if (f == null) return false; // অডিও নেই — তখনই কেবল TTS ব্যাকআপ
     if (_audioBusy) {
-      // আগেরটা থামিয়ে তারপর নতুনটা; দুটো একসঙ্গে বাজবে না
-      try {
-        await _player.stop().timeout(const Duration(seconds: 2),
-            onTimeout: () {});
-      } catch (_) {}
+      try { await _player.stop(); } catch (_) {}
+      try { await _tts.stop(); } catch (_) {}
     }
-    await _stopTts();
     _audioBusy = true;
-    final token = ++_audioToken;
+    var started = false;
+    StreamSubscription<Duration>? posSub;
     try {
-      // প্রথম চেষ্টা ব্যর্থ হলে ক্যাশ মুছে টাটকা নামিয়ে আরেকবার —
-      // নষ্ট ক্যাশে আটকে চুপ করে থাকা নয়।
-      for (var attempt = 0; attempt < 2; attempt++) {
-        final f = await _storyAudioFile(url);
-        // নামানোই যায়নি (ভেতরে ৩ বার চেষ্টা হয়েছে) — আর অপেক্ষা নয়
-        if (f == null) return false;
-        var started = false;
-        final done = Completer<void>();
-        final sub = _player.onPlayerComplete.listen((_) {
-          if (!done.isCompleted) done.complete();
+      await _tts.stop();
+      await _player.stop();
+      await _player.setSource(DeviceFileSource(f.path));
+      final dur = await _player.getDuration();
+      await _player.setPlaybackRate(speed);
+      final sw = Stopwatch()..start();
+      final done = _player.onPlayerComplete.first;
+      if (onProgress != null) {
+        posSub = _player.onPositionChanged.listen((pos) {
+          if (run == null || run == _run) onProgress(pos, dur);
         });
-        try {
-          final sw = Stopwatch()..start();
-          // বান্ডল/ক্যাশ ফাইল থেকে সরাসরি বাজানো হয়।
-          final bytes = await f.readAsBytes();
-          if (!_isMp3(bytes)) {
-            try {
-              await f.delete();
-            } catch (_) {}
-            continue;
-          }
-          await _player.stop().timeout(const Duration(seconds: 2),
-              onTimeout: () {});
-          // v2.0.5: ফাইল থেকে সরাসরি play(), প্রতিটা ধাপে টাইমআউট —
-          // কোনো ধাপ আটকে গেলে লোডিংয়ে ঝুলে না থেকে ব্যাকআপ
-          // কোরিয়ান কণ্ঠে যাবে।
-          await _player
-              .play(DeviceFileSource(f.path))
-              .timeout(const Duration(seconds: 3), onTimeout: () {});
-          if (speed != 1.0) {
-            try {
-              await _player
-                  .setPlaybackRate(speed)
-                  .timeout(const Duration(seconds: 1), onTimeout: () {});
-            } catch (_) {}
-          }
-          // সত্যিই বাজছে কিনা যাচাই: ১.৫ সেকেন্ডে position না এগোলে
-          // আর শেষও না হলে এটা ব্যর্থ ধরা হয়, তখন ফোনের কোরিয়ান
-          // কণ্ঠে একবার পড়া হবে — চুপ করে থাকা নয়, ডবলও নয়।
-          var heard = false;
-          for (var i = 0; i < 15 && !done.isCompleted; i++) {
-            await Future.delayed(const Duration(milliseconds: 100));
-            try {
-              final p = await _player.getCurrentPosition().timeout(
-                  const Duration(milliseconds: 300),
-                  onTimeout: () => null);
-              if (p != null && p.inMilliseconds > 60) {
-                heard = true;
-                break;
-              }
-            } catch (_) {}
-          }
-          if (!heard && !done.isCompleted) {
-            try {
-              await _player.stop().timeout(const Duration(seconds: 2),
-                  onTimeout: () {});
-            } catch (_) {}
-            return false;
-          }
-          started = true;
-          _voiceStatus('🔊 কোরিয়ান ভয়েস বাজছে');
-          Duration? dur;
-          try {
-            dur = await _player
-                .getDuration()
-                .timeout(const Duration(seconds: 2), onTimeout: () => null);
-          } catch (_) {}
-          // শেষ হওয়া পর্যন্ত অপেক্ষা; মাঝে বিরতি/অন্য বাক্যে গেলে
-          // (run বদলালে) সঙ্গে সঙ্গে ছেড়ে দেওয়া হয়।
-          while (!done.isCompleted && sw.elapsedMilliseconds < 60000) {
-            if (run != null && (run != _run || !mounted)) return true;
-            if (onProgress != null) {
-              // অডিওর আসল position ধরে শব্দ হাইলাইট এগোয়;
-              // position না পেলে বেজে যাওয়া সময়ই ধরা হয়।
-              Duration? pos;
-              try {
-                pos = await _player.getCurrentPosition().timeout(
-                    const Duration(milliseconds: 300),
-                    onTimeout: () => null);
-              } catch (_) {}
-              dur ??= await _player
-                  .getDuration()
-                  .timeout(const Duration(milliseconds: 300),
-                      onTimeout: () => null)
-                  .catchError((_) => null);
-              onProgress(
-                  pos ??
-                      Duration(
-                          milliseconds:
-                              (sw.elapsedMilliseconds * speed).round()),
-                  dur);
-            }
-            await Future.any(
-                [done.future, Future.delayed(const Duration(milliseconds: 90))]);
-          }
-          if (onProgress != null && dur != null) onProgress(dur, dur);
-          // পুরনো complete ইভেন্টে বাক্য কেটে গেলে বাকি সময়টা ধরে
-          // রাখা হয়, নইলে পরের বাক্য আগেরটার উপর চেপে ডবল শোনায়।
-          final minMs = dur == null
-              ? 600
-              : (dur.inMilliseconds / speed * 0.75).round();
-          final remain = minMs - sw.elapsedMilliseconds;
-          if (remain > 0 && (run == null || run == _run)) {
-            await Future.delayed(Duration(milliseconds: remain));
-          }
-          return true;
-        } catch (_) {
-          if (started) return true; // বেজেছে — আর দ্বিতীয়বার নয়
-          try {
-            await f.delete(); // নষ্ট ফাইল মুছে টাটকা নামবে
-          } catch (_) {}
-        } finally {
-          await sub.cancel();
-        }
       }
-      return false;
+      await _player.resume();
+      started = true;
+      final minMs = dur == null
+          ? 600
+          : (dur.inMilliseconds / speed * 0.75).round();
+      await done.timeout(const Duration(seconds: 60), onTimeout: () {});
+      final remain = minMs - sw.elapsedMilliseconds;
+      if (remain > 0) {
+        await Future.delayed(Duration(milliseconds: remain));
+      }
+      if (onProgress != null && dur != null) onProgress(dur, dur);
+      return true;
+    } catch (_) {
+      return started;
     } finally {
-      if (token == _audioToken) _audioBusy = false;
+      await posSub?.cancel();
+      _audioBusy = false;
     }
   }
 
@@ -987,8 +867,14 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                 })) {
         return;
       }
-      if (run != null && run != _run) return;
-      _voiceStatus('সার্ভার ভয়েস পাওয়া যায়নি — ফোনের কোরিয়ান কণ্ঠে পড়ছে');
+      await _playAudioUrl(audioUrl, run: run,
+          onProgress: lineIndex < 0
+              ? null
+              : (pos, dur) {
+                  final idx = _wordIndexAt(l, pos, dur);
+                  if (idx >= 0) _setWord(lineIndex, idx);
+                });
+      return;
     }
     final female = (l['voice'] ?? 'f').toString() != 'm';
     final mood = (l['mood'] ?? '').toString();
@@ -1014,15 +900,9 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         break;
     }
     try {
-      await _tts
-          .setLanguage('ko-KR')
-          .timeout(const Duration(seconds: 2), onTimeout: () => 0);
-      await _tts
-          .setPitch(pitch.clamp(0.5, 2.0))
-          .timeout(const Duration(seconds: 2), onTimeout: () => 0);
-      await _tts
-          .setSpeechRate(rate.clamp(0.1, 1.0))
-          .timeout(const Duration(seconds: 2), onTimeout: () => 0);
+      await _tts.setLanguage('ko-KR');
+      await _tts.setPitch(pitch.clamp(0.5, 2.0));
+      await _tts.setSpeechRate(rate.clamp(0.1, 1.0));
       // ফোনের কণ্ঠেও শব্দ ধরে হাইলাইট: ইঞ্জিনের progress খবর
       // পেলে হুবহু শব্দ, না পেলে অক্ষর-ওজন ধরে আনুমানিক তাল।
       final koText = (l['ko'] ?? '').toString();
@@ -1064,9 +944,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         });
       }
       // শুধু কোরিয়ান বাক্যটাই, একবার; আটকে গেলে লুপ থেমে থাকবে না
-      await _tts
-          .speak(koText)
-          .timeout(const Duration(seconds: 20), onTimeout: () => 0);
+      await _tts.speak(koText);
       estimate?.cancel();
     } catch (_) {}
   }
@@ -1084,25 +962,16 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
 
   Future<void> _playFrom(int start) async {
     final run = ++_run;
-    // প্লে টিপলেই সঙ্গে সঙ্গে চালু দেখাবে; থামানোর অপেক্ষায় আটকে নয়
-    if (mounted) {
-      setState(() {
-        playing = true;
-        showWords = false;
-        voiceStatus = '🔊 কোরিয়ান ভয়েস চালু হচ্ছে…';
-      });
-    }
-    // আগের লুপের কণ্ঠ থামানো হয়, যাতে দুটো লুপ একসঙ্গে না বাজে
-    await _stopTts();
-    try {
-      await _player.stop().timeout(const Duration(seconds: 2),
-          onTimeout: () {});
-    } catch (_) {}
+    try { await _tts.stop(); } catch (_) {}
+    try { await _player.stop(); } catch (_) {}
     if (!mounted || run != _run) return;
+    setState(() {
+      playing = true;
+      showWords = false;
+    });
     if (start == 0) {
       await _playAudioUrl((widget.story['titleAudio'] ?? '').toString(),
-              run: run)
-          .timeout(const Duration(seconds: 8), onTimeout: () => false);
+          run: run);
       if (!mounted || run != _run || !playing) return;
       await Future.delayed(const Duration(milliseconds: 700));
     }
@@ -1138,10 +1007,9 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       playing = false;
       currentWord = -1;
     });
-    await _stopTts();
     try {
-      await _player.stop().timeout(const Duration(seconds: 2),
-          onTimeout: () {});
+      await _tts.stop();
+      await _player.stop();
     } catch (_) {}
   }
 
@@ -1414,14 +1282,6 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                 if (showWords) _wordsWidget(),
               ],
             ),
-          ),
-          Container(
-            color: const Color(0xFFFFEFD8),
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(voiceStatus,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontFamily: 'BalooDa2', fontSize: 12, color: _brownLight)),
           ),
           Container(
             color: const Color(0xFFFFEFD8),

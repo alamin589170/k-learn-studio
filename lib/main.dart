@@ -582,7 +582,7 @@ class _ShellState extends State<Shell> {
   }
 
   Widget bottomNav() {
-    // v2.0.5: নিচের বার পরিষ্কার ৫ ভাগে — শব্দ, Conjugation, হোম
+    // v2.0.6: নিচের বার পরিষ্কার ৫ ভাগে — শব্দ, Conjugation, হোম
     // (মাঝখানে নিজের জায়গায়), গ্রামার, লাইব্রেরি। হোম বাটন আর
     // অন্য লেবেলের গায়ে চেপে বসে না, লেবেল এক লাইনে থাকে।
     final cs = Theme.of(context).colorScheme;
@@ -700,7 +700,6 @@ class _ShellState extends State<Shell> {
             )
           : null,
       drawer: drawer(),
-      bottomNavigationBar: bottomNav(),
       body: SafeArea(top: false, bottom: false, child: page()),
       ),
     );
