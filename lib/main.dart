@@ -538,12 +538,17 @@ class _ShellState extends State<Shell> {
             children: [
               Icon(icon, color: col, size: 26),
               const SizedBox(height: 3),
-              Text(label,
-                  style: TextStyle(
-                      fontSize: 12,
-                      color: col,
-                      fontWeight:
-                          sel ? FontWeight.bold : FontWeight.normal)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: col,
+                        fontWeight:
+                            sel ? FontWeight.bold : FontWeight.normal)),
+              ),
             ],
           ),
         ),
@@ -563,7 +568,13 @@ class _ShellState extends State<Shell> {
           children: [
             Icon(icon, color: col, size: 26),
             const SizedBox(height: 3),
-            Text(label, style: TextStyle(fontSize: 12, color: col)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(fontSize: 12, color: col)),
+            ),
           ],
         ),
       ),
@@ -571,112 +582,85 @@ class _ShellState extends State<Shell> {
   }
 
   Widget bottomNav() {
+    // v2.0.5: নিচের বার পরিষ্কার ৫ ভাগে — শব্দ, Conjugation, হোম
+    // (মাঝখানে নিজের জায়গায়), গ্রামার, লাইব্রেরি। হোম বাটন আর
+    // অন্য লেবেলের গায়ে চেপে বসে না, লেবেল এক লাইনে থাকে।
     final cs = Theme.of(context).colorScheme;
     final selHome = tab == 2;
-    return SafeArea(
-      top: false,
-      child: SizedBox(
-        height: 108,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: 14,
-              right: 14,
-              bottom: 12,
-              height: 70,
-              child: isCartoon(context)
-                  ? Container(
-                      decoration: BoxDecoration(
-                        color: palOf(context).sheet,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                            color: palOf(context)
-                                .primary
-                                .withOpacity(0.45),
-                            width: 1.8),
-                        boxShadow: softShadow(context),
-                      ),
-                      child: Row(
-                        children: [
-                          navItem(0, Icons.translate, 'শব্দ'),
-                          navPushItem(Icons.swap_horiz, 'Conjugation',
-                              const VerbTransformPage()),
-                          navItem(1, Icons.menu_book, 'গ্রামার'),
-                          const Expanded(child: SizedBox()),
-                          navItem(3, Icons.library_books, 'লাইব্রেরি'),
-                        ],
-                      ),
-                    )
-                  : Glass(
-                      radius: 30,
-                      blur: 20,
-                      child: Row(
-                  children: [
-                    navItem(0, Icons.translate, 'শব্দ'),
-                    navPushItem(Icons.swap_horiz, 'Conjugation',
-                        const VerbTransformPage()),
-                    navItem(1, Icons.menu_book, 'গ্রামার'),
-                    const Expanded(child: SizedBox()),
-                    navItem(3, Icons.library_books, 'লাইব্রেরি'),
+    Widget homeItem() {
+      return Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _setTab(2),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  borderRadius:
+                      BorderRadius.circular(isCartoon(context) ? 999 : 18),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [cs.primary, head2(context)],
+                  ),
+                  border: Border.all(color: Colors.white.withOpacity(0.55)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: cs.primary.withOpacity(0.5),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
                   ],
                 ),
+                child: const Icon(Icons.home_rounded,
+                    color: Colors.white, size: 30),
               ),
-            ),
-            Positioned(
-              bottom: 18,
-              left: 0,
-              right: 0,
-              child: Align(
-                // রূপান্তর বাটন যোগ হওয়ায় খালি জায়গাটা মাঝখান থেকে একটু ডানে,
-                // হোম বাটনটা সেই খালি জায়গার ওপরেই থাকে
-                alignment: const Alignment(0.0, 1.0),
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _setTab(2),
-                  child: SizedBox(
-                    width: 74,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 62,
-                          height: 62,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(
-                                isCartoon(context) ? 999 : 22),
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [cs.primary, head2(context)],
-                            ),
-                            border: Border.all(
-                                color: Colors.white.withOpacity(0.55)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: cs.primary.withOpacity(0.5),
-                                blurRadius: 18,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(Icons.home_rounded,
-                              color: Colors.white, size: 34),
-                        ),
-                        const SizedBox(height: 3),
-                        Text('হোম',
-                            style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color:
-                                    selHome ? cs.primary : softText(context))),
-                      ],
-                    ),
+              const SizedBox(height: 2),
+              Text('হোম',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: selHome ? cs.primary : softText(context))),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final row = Row(
+      children: [
+        navItem(0, Icons.translate, 'শব্দ'),
+        navPushItem(
+            Icons.swap_horiz, 'Conjugation', const VerbTransformPage()),
+        homeItem(),
+        navItem(1, Icons.menu_book, 'গ্রামার'),
+        navItem(3, Icons.library_books, 'লাইব্রেরি'),
+      ],
+    );
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+        child: SizedBox(
+          height: 78,
+          child: isCartoon(context)
+              ? Container(
+                  decoration: BoxDecoration(
+                    color: palOf(context).sheet,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                        color: palOf(context).primary.withOpacity(0.45),
+                        width: 1.8),
+                    boxShadow: softShadow(context),
                   ),
-                ),
-              ),
-            ),
-          ],
+                  child: row,
+                )
+              : Glass(radius: 30, blur: 20, child: row),
         ),
       ),
     );

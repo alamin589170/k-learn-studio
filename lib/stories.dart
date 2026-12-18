@@ -256,12 +256,30 @@ Future<File?> _storyAudioFileInner(String url) async {
       }
       await f.delete(); // নষ্ট ক্যাশ মুছে আবার নামানো হবে
     }
-    // নেট ধীর হলে একবারে হাল ছাড়া নয় — ৩ বার চেষ্টা (ছবির মতোই)
-    for (var attempt = 0; attempt < 3; attempt++) {
+    // v2.0.5: সব গল্পের অডিও অ্যাপের ভিতরেই বান্ডল (প্রথম ৫ গল্পের
+    // প্রসেস) — ইনস্টল করলেই ভয়েস, নেট থেকে নামার অপেক্ষায়
+    // "ভয়েস লোড হচ্ছে…" আটকে থাকবে না। নতুন গল্পের অডিও
+    // (বান্ডলে নেই) সার্ভার থেকে নামবে।
+    if (url.contains('/data/stories-audio/')) {
+      try {
+        final data = await rootBundle
+            .loadString('data/stories-audio/$name.b64')
+            .timeout(const Duration(seconds: 3));
+        final bytes = base64Decode(data.replaceAll(RegExp(r'\s'), ''));
+        if (_isMp3(bytes)) {
+          final tmp = File('${f.path}.part');
+          await tmp.writeAsBytes(bytes, flush: true);
+          await tmp.rename(f.path);
+          return f;
+        }
+      } catch (_) {}
+    }
+    // নেট ধীর হলে একবারে হাল ছাড়া নয় — ২ বার চেষ্টা, অল্প সময়ে
+    for (var attempt = 0; attempt < 2; attempt++) {
       try {
         final r = await http.get(Uri.parse(url), headers: const {
           'User-Agent': 'KLearnStudio/1.0 (Flutter learning app)'
-        }).timeout(const Duration(seconds: 15));
+        }).timeout(const Duration(seconds: 8));
         if (r.statusCode == 200 && r.bodyBytes.length > 1000) {
           final bytes = url.endsWith('.b64')
               ? base64Decode(
@@ -682,7 +700,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           ]
         : [];
     _keys = [for (var i = 0; i < lines.length; i++) GlobalKey()];
-    // v2.0.4: setAudioContext(isSpeakerphoneOn) সরানো হয়েছে — ওই
+    // v2.0.5: setAudioContext(isSpeakerphoneOn) সরানো হয়েছে — ওই
     // সেটিংয়ের পর থেকেই কিছু ফোনে (MIUI) গল্পের ভয়েস শোনা যাচ্ছিল
     // না (কমিউনিকেশন রুটে চলে যাওয়া)। ডিফল্ট মিডিয়া রুটেই বাজবে,
     // যেভাবে প্রথম ৫ গল্পে ঠিকঠাক শোনা গিয়েছিল।
@@ -845,8 +863,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         });
         try {
           final sw = Stopwatch()..start();
-          // v2.0.4: ফাইলের পথ নয়, মেমরি থেকে সরাসরি বাজানো হয়
-          // (BytesSource) — ফাইল পথ/ক্যাশের ঝামেলায় ভয়েস আটকাবে না।
+          // বান্ডল/ক্যাশ ফাইল থেকে সরাসরি বাজানো হয়।
           final bytes = await f.readAsBytes();
           if (!_isMp3(bytes)) {
             try {
@@ -856,13 +873,19 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           }
           await _player.stop().timeout(const Duration(seconds: 2),
               onTimeout: () {});
-          await _player.setSource(BytesSource(bytes));
+          // v2.0.5: ফাইল থেকে সরাসরি play(), প্রতিটা ধাপে টাইমআউট —
+          // কোনো ধাপ আটকে গেলে লোডিংয়ে ঝুলে না থেকে ব্যাকআপ
+          // কোরিয়ান কণ্ঠে যাবে।
+          await _player
+              .play(DeviceFileSource(f.path))
+              .timeout(const Duration(seconds: 3), onTimeout: () {});
           if (speed != 1.0) {
             try {
-              await _player.setPlaybackRate(speed);
+              await _player
+                  .setPlaybackRate(speed)
+                  .timeout(const Duration(seconds: 1), onTimeout: () {});
             } catch (_) {}
           }
-          await _player.resume();
           // সত্যিই বাজছে কিনা যাচাই: ১.৫ সেকেন্ডে position না এগোলে
           // আর শেষও না হলে এটা ব্যর্থ ধরা হয়, তখন ফোনের কোরিয়ান
           // কণ্ঠে একবার পড়া হবে — চুপ করে থাকা নয়, ডবলও নয়।
@@ -1066,6 +1089,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       setState(() {
         playing = true;
         showWords = false;
+        voiceStatus = '🔊 কোরিয়ান ভয়েস চালু হচ্ছে…';
       });
     }
     // আগের লুপের কণ্ঠ থামানো হয়, যাতে দুটো লুপ একসঙ্গে না বাজে
@@ -1077,7 +1101,8 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     if (!mounted || run != _run) return;
     if (start == 0) {
       await _playAudioUrl((widget.story['titleAudio'] ?? '').toString(),
-          run: run);
+              run: run)
+          .timeout(const Duration(seconds: 8), onTimeout: () => false);
       if (!mounted || run != _run || !playing) return;
       await Future.delayed(const Duration(milliseconds: 700));
     }
