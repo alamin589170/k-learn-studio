@@ -127,7 +127,13 @@ class _ConversationPageState extends State<ConversationPage> {
   }
 
   Widget _topic(Map<String, dynamic> t, int index) {
-    final title = (t['title'] ?? '').toString();
+    // সিরিয়াল: ১০০ গল্পের পর পুরনো কথোপকথন ১০১–১৪৬
+    final serial = (100 + index + 1)
+        .toString()
+        .replaceAllMapped(
+            RegExp(r'[0-9]'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m.group(0)!)]);
+    final rawTitle = (t['title'] ?? '').toString();
+    final title = '$serial. ${rawTitle.replaceFirst(RegExp(r'^[০-৯0-9]+[.।)]\s*'), '')}';
     final sub = (t['sub'] ?? '').toString();
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),

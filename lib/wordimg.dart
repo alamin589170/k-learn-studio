@@ -47,11 +47,65 @@ class WordImg {
   }
 
   // ছবি আছে কি না দেখে, না থাকলে লাইনে দাঁড়িয়ে খোঁজে (একটার পর একটা)
+  static Map<String, dynamic>? _serverImgs;
+  static int _serverRev = -1;
+
+  // সার্ভার থেকে কার্টুন ছবি বসানোর ব্যবস্থা: data/word-images.json-এ
+  // {rev, images: {শব্দ-id: ছবির URL}} দিলেই আপডেট ছাড়া অটোমেটিক
+  // বদলে যাবে (নিজের বাছা manual ছবি ছোঁয়া হবে না)।
+  static Future<void> _loadServerImgs(Directory d) async {
+    if (_serverRev >= 0) return;
+    _serverRev = 0;
+    try {
+      final r = await http
+          .get(Uri.parse(
+              'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/word-images.json'))
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) {
+        final j = jsonDecode(r.body) as Map;
+        _serverRev = (j['rev'] as num?)?.toInt() ?? 0;
+        final imgs = j['images'];
+        if (imgs is Map) {
+          _serverImgs = imgs.map((k, v) => MapEntry('$k', v));
+        }
+      }
+    } catch (_) {}
+  }
+
+  static Future<File?> _serverImage(int id, Directory d, File f) async {
+    try {
+      if (await File('${d.path}/${id}_hq.manual').exists()) return null;
+      await _loadServerImgs(d);
+      final url = _serverImgs?['$id']?.toString() ?? '';
+      if (url.isEmpty) return null;
+      final mark = File('${d.path}/${id}_hq.srv');
+      final cur = await mark.exists() ? await mark.readAsString() : '';
+      if (cur == '$_serverRev|$url' && await f.exists()) return f;
+      final r = await http
+          .get(Uri.parse(url), headers: _ua)
+          .timeout(const Duration(seconds: 20));
+      if (r.statusCode != 200) return null;
+      final bytes = url.endsWith('.b64')
+          ? base64Decode(r.body.replaceAll(RegExp(r'\s'), ''))
+          : r.bodyBytes;
+      if (bytes.length < 2000) return null;
+      await f.writeAsBytes(bytes);
+      await mark.writeAsString('$_serverRev|$url');
+      await _rm('${d.path}/${id}_hq.none');
+      imageCache.clear();
+      return f;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<File?> fetch(Word w, {bool Function()? alive}) async {
     final id = w.id;
     if (id == null) return null;
     final d = await dir();
     final f = File('${d.path}/${id}_hq.jpg');
+    final srv = await _serverImage(id, d, f);
+    if (srv != null) return srv;
     if (await f.exists()) return f;
     if (await File('${d.path}/${id}_hq.none').exists()) return null;
     final job = _last.then<File?>((_) async {

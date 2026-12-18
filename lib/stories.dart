@@ -27,6 +27,12 @@ const _brownLight = Color(0xFF9A7B66);
 const _teal = Color(0xFF0E7C86);
 const _purple = Color(0xFF6A1B9A); // বাংলা অর্থের রঙ (উচ্চারণ টিল)
 
+String _bnNum(int n) => n.toString().replaceAllMapped(
+    RegExp(r'[0-9]'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m.group(0)!)]);
+
+int storySerial(Map<String, dynamic> s) =>
+    (s['serial'] as num?)?.toInt() ?? 0;
+
 List<Map<String, dynamic>> _parseStories(String body) {
   try {
     final d = jsonDecode(body);
@@ -312,7 +318,7 @@ class _StoryListPageState extends State<StoryListPage> {
                               ClipRRect(
                                 borderRadius: const BorderRadius.vertical(
                                     top: Radius.circular(24)),
-                                child: _storyImage(s, 140),
+                                child: _storyImage(s, 120),
                               ),
                               Padding(
                                 padding:
@@ -342,19 +348,18 @@ class _StoryListPageState extends State<StoryListPage> {
                                                           .isEmpty
                                                       ? 'BalooDa2'
                                                       : 'Maplestory',
-                                                  fontSize: 21,
+                                                  fontSize: 18,
                                                   fontWeight: FontWeight.bold,
                                                   color: _brown)),
                                           Text(
                                               (s['category'] ?? '')
                                                       .toString()
                                                       .isEmpty
-                                                  ? (s['titleBn'] ?? '')
-                                                      .toString()
-                                                  : '${(s['titleBn'] ?? '').toString()} · ${(s['category'] ?? '').toString()}',
+                                                  ? '${_bnNum(storySerial(s))}. ${(s['titleBn'] ?? '').toString()}'
+                                                  : '${_bnNum(storySerial(s))}. ${(s['titleBn'] ?? '').toString()} · ${(s['category'] ?? '').toString()}',
                                               style: const TextStyle(
                                                   fontFamily: 'BalooDa2',
-                                                  fontSize: 14,
+                                                  fontSize: 11,
                                                   fontWeight: FontWeight.bold,
                                                   color: _brownLight)),
                                         ],
@@ -495,7 +500,14 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   }
 
   Future<void> _speakLine(Map<String, dynamic> l) async {
-    if (await _playAudioUrl((l['audio'] ?? '').toString())) return;
+    final audioUrl = (l['audio'] ?? '').toString();
+    if (audioUrl.isNotEmpty) {
+      // সার্ভার অডিও থাকলে শুধু কোরিয়ান একবারই বাজবে; ফোনের TTS
+      // ব্যাকআপ বাজবে না, বাংলা উচ্চারণ/অর্থ মুখে পড়া হবে না।
+      if (await _playAudioUrl(audioUrl)) return;
+      await _playAudioUrl(audioUrl); // ডাউনলোড ব্যর্থ হলে একবার আবার চেষ্টা
+      return;
+    }
     final female = (l['voice'] ?? 'f').toString() != 'm';
     final mood = (l['mood'] ?? '').toString();
     var pitch = female ? 1.15 : 0.85;
@@ -636,15 +648,15 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                   Text((l['ko'] ?? '').toString(),
                       style: TextStyle(
                           fontFamily: 'Maplestory',
-                          fontSize: 21,
-                          height: 1.25,
+                          fontSize: 17,
+                          height: 1.2,
                           color: active ? _brown : _brownLight)),
                   if (active) ...[
                     RichText(
                       text: TextSpan(
                         style: const TextStyle(
                             fontFamily: 'BalooDa2',
-                            fontSize: 14,
+                            fontSize: 12.5,
                             fontWeight: FontWeight.bold),
                         children: [
                           TextSpan(
@@ -662,7 +674,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
               ),
             ),
             Text((l['icon'] ?? '').toString(),
-                style: const TextStyle(fontSize: 20)),
+                style: const TextStyle(fontSize: 16)),
           ],
         ),
       ),
@@ -679,7 +691,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           const Text('মূল শব্দ',
               style: TextStyle(
                   fontFamily: 'BalooDa2',
-                  fontSize: 19,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: _brown)),
           const SizedBox(height: 8),
@@ -691,14 +703,14 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                   Text((w['ko'] ?? '').toString(),
                       style: const TextStyle(
                           fontFamily: 'Maplestory',
-                          fontSize: 20,
+                          fontSize: 16,
                           color: _brown)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: RichText(
                       text: TextSpan(
                         style: const TextStyle(
-                            fontFamily: 'BalooDa2', fontSize: 14),
+                            fontFamily: 'BalooDa2', fontSize: 12.5),
                         children: [
                           TextSpan(
                               text: (w['pron'] ?? '').toString(),
@@ -716,8 +728,10 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                   IconButton(
                     icon: const Icon(Icons.volume_up, color: _teal),
                     onPressed: () async {
-                      if (!await _playAudioUrl(
-                          (w['audio'] ?? '').toString())) {
+                      final wa = (w['audio'] ?? '').toString();
+                      if (wa.isNotEmpty) {
+                        await _playAudioUrl(wa);
+                      } else {
                         speakKorean((w['ko'] ?? '').toString());
                       }
                     },
@@ -740,7 +754,9 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       child: Scaffold(
       backgroundColor: _cream,
       appBar: AppBar(
-          title: Text((s['titleBn'] ?? 'গল্প পড়া').toString()),
+          title: Text(storySerial(s) > 0
+              ? '${_bnNum(storySerial(s))}. ${(s['titleBn'] ?? 'গল্প পড়া').toString()}'
+              : (s['titleBn'] ?? 'গল্প পড়া').toString()),
           backgroundColor: _cream,
           foregroundColor: _brown),
       body: Column(
@@ -750,7 +766,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
-              child: _storyImage(s, 150),
+              child: _storyImage(s, 125),
             ),
           ),
           Padding(
@@ -758,7 +774,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('🇰🇷', style: TextStyle(fontSize: 24)),
+                const Text('🇰🇷', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 12),
                 Flexible(
                   child: Text(
@@ -770,7 +786,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                           fontFamily: (s['titleKo'] ?? '').toString().isEmpty
                               ? 'BalooDa2'
                               : 'Maplestory',
-                          fontSize: 30,
+                          fontSize: 22,
                           fontWeight: FontWeight.bold,
                           color: _brown)),
                 ),
