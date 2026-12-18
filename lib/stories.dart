@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -14,6 +15,10 @@ import 'vocab.dart';
 // যোগ হলেই ইন্টারনেট থাকলে সব ব্যবহারকারী অটোমেটিক পেয়ে যাবেন, নতুন
 // APK লাগবে না। শেষ সফল ডেটা ও ছবি ফোনে জমা থাকে, অফলাইনেও চলে।
 // অডিওতে শুধু কোরিয়ান কণ্ঠ; বাংলা উচ্চারণ ও অর্থ শুধু লেখা।
+// প্রতিটা বাক্যের কণ্ঠ সার্ভারে তৈরি অডিও (চরিত্র অনুযায়ী আলাদা কণ্ঠ),
+// stories.json-এ লিংক থাকে; নতুন গল্প+অডিও যোগ হলেই অ্যাপ আপডেট ছাড়াই
+// সবাই পেয়ে যাবেন। অডিও একবার নামলে ফোনে জমা থাকে, অফলাইনেও চলে।
+// অডিও না পেলে ফোনের কোরিয়ান কণ্ঠে পড়ে শোনানো হয়।
 const _storiesUrl =
     'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories.json';
 const _cream = Color(0xFFFFF6E9);
@@ -60,6 +65,28 @@ Future<File?> _storyImageFile(String id, String url) async {
         .timeout(const Duration(seconds: 20));
     if (r.statusCode == 200 && r.bodyBytes.length > 1000) {
       // ছবি সার্ভারে base64 টেক্সট হিসেবে থাকে, নামিয়ে ছবিতে রূপ দেওয়া হয়
+      final bytes = url.endsWith('.b64')
+          ? base64Decode(utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
+          : r.bodyBytes;
+      await f.writeAsBytes(bytes);
+      return f;
+    }
+  } catch (_) {}
+  return null;
+}
+
+// বাক্যের অডিও একবার নামিয়ে ফোনে রেখে দেওয়া হয়, পরে অফলাইনেও চলে।
+Future<File?> _storyAudioFile(String url) async {
+  if (url.isEmpty) return null;
+  try {
+    final dir = await getApplicationDocumentsDirectory();
+    final name = url.split('/').last.replaceAll('.b64', '');
+    final f = File('${dir.path}/storyaudio_$name');
+    if (await f.exists() && await f.length() > 1000) return f;
+    final r = await http
+        .get(Uri.parse(url))
+        .timeout(const Duration(seconds: 25));
+    if (r.statusCode == 200 && r.bodyBytes.length > 1000) {
       final bytes = url.endsWith('.b64')
           ? base64Decode(utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
           : r.bodyBytes;
@@ -283,6 +310,7 @@ class StoryPlayerPage extends StatefulWidget {
 
 class _StoryPlayerPageState extends State<StoryPlayerPage> {
   final _tts = FlutterTts();
+  final _player = AudioPlayer();
   final _scroll = ScrollController();
   late final List<Map<String, dynamic>> lines;
   late final List<Map<String, dynamic>> words;
@@ -310,6 +338,17 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         : [];
     _keys = [for (var i = 0; i < lines.length; i++) GlobalKey()];
     _initTts();
+    // সব বাক্যের অডিও পেছনে নামিয়ে রাখা হয়, যাতে বিরতি ছাড়া চলে
+    // ও পরে অফলাইনেও শোনা যায়।
+    () async {
+      await _storyAudioFile((widget.story['titleAudio'] ?? '').toString());
+      for (final l in lines) {
+        await _storyAudioFile((l['audio'] ?? '').toString());
+      }
+      for (final w in words) {
+        await _storyAudioFile((w['audio'] ?? '').toString());
+      }
+    }();
   }
 
   Future<void> _initTts() async {
@@ -325,14 +364,30 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   void dispose() {
     _run++;
     _tts.stop();
+    _player.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
-  // চরিত্র অনুযায়ী কণ্ঠের টোন ও বিষয় অনুযায়ী ভাব:
-  // মেয়ে কণ্ঠ একটু উঁচু, ছেলে কণ্ঠ একটু নিচু; ব্যথায় ধীর-নিচু,
-  // তাড়ায় একটু দ্রুত, খুশিতে উজ্জ্বল।
+  // সার্ভারের তৈরি অডিও চালানো হয় (চরিত্র অনুযায়ী আলাদা সুন্দর কণ্ঠ,
+  // বিষয় অনুযায়ী ভাবসহ)। অডিও না পেলে ফোনের কোরিয়ান কণ্ঠে পড়া হয়।
+  Future<bool> _playAudioUrl(String url) async {
+    final f = await _storyAudioFile(url);
+    if (f == null) return false;
+    try {
+      await _player.stop();
+      await _player.setPlaybackRate(speed);
+      final done = _player.onPlayerComplete.first;
+      await _player.play(DeviceFileSource(f.path));
+      await done.timeout(const Duration(seconds: 60), onTimeout: () {});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _speakLine(Map<String, dynamic> l) async {
+    if (await _playAudioUrl((l['audio'] ?? '').toString())) return;
     final female = (l['voice'] ?? 'f').toString() != 'm';
     final mood = (l['mood'] ?? '').toString();
     var pitch = female ? 1.15 : 0.85;
@@ -380,6 +435,11 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       playing = true;
       showWords = false;
     });
+    if (start == 0) {
+      await _playAudioUrl((widget.story['titleAudio'] ?? '').toString());
+      if (!mounted || run != _run || !playing) return;
+      await Future.delayed(const Duration(milliseconds: 700));
+    }
     for (var i = start; i < lines.length; i++) {
       if (!mounted || run != _run || !playing) return;
       setState(() => current = i);
@@ -407,6 +467,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     setState(() => playing = false);
     try {
       await _tts.stop();
+      await _player.stop();
     } catch (_) {}
   }
 
@@ -521,7 +582,12 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.volume_up, color: _teal),
-                    onPressed: () => speakKorean((w['ko'] ?? '').toString()),
+                    onPressed: () async {
+                      if (!await _playAudioUrl(
+                          (w['audio'] ?? '').toString())) {
+                        speakKorean((w['ko'] ?? '').toString());
+                      }
+                    },
                   ),
                 ],
               ),

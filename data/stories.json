@@ -1,486 +1,550 @@
 {
-  "rev": 1,
-  "stories": [
+ "rev": 2,
+ "stories": [
+  {
+   "id": "hospital",
+   "titleKo": "병원에서",
+   "titleBn": "হাসপাতালে",
+   "img": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-img/hospital.jpg.b64",
+   "lines": [
     {
-      "id": "hospital",
-      "titleKo": "병원에서",
-      "titleBn": "হাসপাতালে",
-      "img": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-img/hospital.jpg.b64",
-      "lines": [
-        {
-          "who": "রোগী",
-          "voice": "m",
-          "mood": "pain",
-          "ko": "선생님, 저는 아파요.",
-          "pron": "ছনসেংনিম, জনুন আফায়ো।",
-          "bn": "ডাক্তার সাহেব, আমি অসুস্থ।",
-          "icon": "🤒"
-        },
-        {
-          "who": "ডাক্তার",
-          "voice": "f",
-          "mood": "calm",
-          "ko": "어디가 아파요?",
-          "pron": "অদিগা আফায়ো?",
-          "bn": "কোথায় ব্যথা করছে?",
-          "icon": "🩺"
-        },
-        {
-          "who": "রোগী",
-          "voice": "m",
-          "mood": "pain",
-          "ko": "머리가 아파요.",
-          "pron": "মরিগা আফায়ো।",
-          "bn": "মাথা ব্যথা করছে।",
-          "icon": "🤕"
-        },
-        {
-          "who": "রোগী",
-          "voice": "m",
-          "mood": "pain",
-          "ko": "열도 있어요.",
-          "pron": "ইঅলদো ইছছয়ো।",
-          "bn": "জ্বরও আছে।",
-          "icon": "🌡️"
-        },
-        {
-          "who": "ডাক্তার",
-          "voice": "f",
-          "mood": "calm",
-          "ko": "괜찮아요. 약을 드릴게요.",
-          "pron": "খোয়েনছানায়ো। ইয়াগুল দুরিলক্কেয়ো।",
-          "bn": "ঠিক আছে, ওষুধ দিচ্ছি।",
-          "icon": "💊"
-        },
-        {
-          "who": "রোগী",
-          "voice": "m",
-          "mood": "relief",
-          "ko": "네, 감사합니다.",
-          "pron": "নে, খামসাহামনিদা।",
-          "bn": "হ্যাঁ, ধন্যবাদ।",
-          "icon": "🙏"
-        },
-        {
-          "who": "ডাক্তার",
-          "voice": "f",
-          "mood": "calm",
-          "ko": "집에서 푹 쉬세요.",
-          "pron": "জিবেসঅ ফুক শুইসেয়ো।",
-          "bn": "বাড়িতে ভালো করে বিশ্রাম নিন।",
-          "icon": "🏠"
-        },
-        {
-          "who": "রোগী",
-          "voice": "m",
-          "mood": "relief",
-          "ko": "네, 푹 쉴게요.",
-          "pron": "নে, ফুক শুইলক্কেয়ো।",
-          "bn": "হ্যাঁ, ভালো করে বিশ্রাম নেব।",
-          "icon": "😌"
-        }
-      ],
-      "words": [
-        {
-          "ko": "병원",
-          "pron": "ফিয়ংওন",
-          "bn": "হাসপাতাল"
-        },
-        {
-          "ko": "의사",
-          "pron": "উইজা",
-          "bn": "ডাক্তার"
-        },
-        {
-          "ko": "머리",
-          "pron": "মরি",
-          "bn": "মাথা"
-        },
-        {
-          "ko": "열",
-          "pron": "ইঅল",
-          "bn": "জ্বর"
-        },
-        {
-          "ko": "약",
-          "pron": "ইয়াক",
-          "bn": "ওষুধ"
-        },
-        {
-          "ko": "집",
-          "pron": "জিপ",
-          "bn": "বাড়ি"
-        }
-      ]
+     "who": "রোগী",
+     "voice": "f",
+     "mood": "pain",
+     "ko": "선생님, 저는 아파요.",
+     "pron": "ছনসেংনিম, জনুন আফায়ো।",
+     "bn": "ডাক্তার সাহেব, আমি অসুস্থ।",
+     "icon": "🤒",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-0.mp3.b64"
     },
     {
-      "id": "market",
-      "titleKo": "시장에서",
-      "titleBn": "বাজারে",
-      "img": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-img/market.jpg.b64",
-      "lines": [
-        {
-          "who": "ক্রেতা",
-          "voice": "m",
-          "mood": "calm",
-          "ko": "안녕하세요. 사과 있어요?",
-          "pron": "আননিয়ংহাসেয়ো। ছাগোয়া ইছছয়ো?",
-          "bn": "আসসালামু আলাইকুম/হ্যালো। আপেল আছে?",
-          "icon": "🍎"
-        },
-        {
-          "who": "দোকানদার",
-          "voice": "f",
-          "mood": "happy",
-          "ko": "네, 있어요.",
-          "pron": "নে, ইছছয়ো।",
-          "bn": "হ্যাঁ, আছে।",
-          "icon": "😊"
-        },
-        {
-          "who": "ক্রেতা",
-          "voice": "m",
-          "mood": "calm",
-          "ko": "사과 얼마예요?",
-          "pron": "ছাগোয়া অলমায়েয়ো?",
-          "bn": "আপেলের দাম কত?",
-          "icon": "💰"
-        },
-        {
-          "who": "দোকানদার",
-          "voice": "f",
-          "mood": "calm",
-          "ko": "오천 원이에요.",
-          "pron": "ওছন ওনিয়েয়ো।",
-          "bn": "পাঁচ হাজার ওন।",
-          "icon": "💵"
-        },
-        {
-          "who": "ক্রেতা",
-          "voice": "m",
-          "mood": "nervous",
-          "ko": "조금 비싸요.",
-          "pron": "জোগুম ফিস্সায়ো।",
-          "bn": "একটু দামি।",
-          "icon": "😮"
-        },
-        {
-          "who": "দোকানদার",
-          "voice": "f",
-          "mood": "happy",
-          "ko": "그래도 맛있어요.",
-          "pron": "খুরেদো মাছিছছয়ো।",
-          "bn": "তবু মজা।",
-          "icon": "😋"
-        },
-        {
-          "who": "ক্রেতা",
-          "voice": "m",
-          "mood": "happy",
-          "ko": "네, 사과를 사요.",
-          "pron": "নে, ছাগোয়ারুল ছায়ো।",
-          "bn": "ঠিক আছে, আপেল কিনি।",
-          "icon": "🛍️"
-        },
-        {
-          "who": "ক্রেতা",
-          "voice": "m",
-          "mood": "happy",
-          "ko": "집에 가서 먹어요. 기분이 좋아요.",
-          "pron": "জিবে খাছঅ মগয়ো। খিবুনি জোয়ায়ো।",
-          "bn": "বাড়ি গিয়ে খাই। মন ভালো লাগে।",
-          "icon": "🏠"
-        }
-      ],
-      "words": [
-        {
-          "ko": "시장",
-          "pron": "শিজাং",
-          "bn": "বাজার"
-        },
-        {
-          "ko": "사과",
-          "pron": "ছাগোয়া",
-          "bn": "আপেল"
-        },
-        {
-          "ko": "얼마",
-          "pron": "অলমা",
-          "bn": "কত (দাম)"
-        },
-        {
-          "ko": "비싸다",
-          "pron": "ফিস্সাদা",
-          "bn": "দামি"
-        },
-        {
-          "ko": "사다",
-          "pron": "ছাদা",
-          "bn": "কেনা"
-        }
-      ]
+     "who": "ডাক্তার",
+     "voice": "m",
+     "mood": "calm",
+     "ko": "어디가 아파요?",
+     "pron": "অদিগা আফায়ো?",
+     "bn": "কোথায় ব্যথা করছে?",
+     "icon": "🩺",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-1.mp3.b64"
     },
     {
-      "id": "factory",
-      "titleKo": "공장에서 첫날",
-      "titleBn": "কারখানায় প্রথম দিন",
-      "img": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-img/factory.jpg.b64",
-      "lines": [
-        {
-          "who": "সুপারভাইজার",
-          "voice": "f",
-          "mood": "calm",
-          "ko": "안녕하세요. 처음이에요?",
-          "pron": "আননিয়ংহাসেয়ো। ছঅউমিয়েয়ো?",
-          "bn": "হ্যালো। প্রথম দিন?",
-          "icon": "👋"
-        },
-        {
-          "who": "নতুন কর্মী",
-          "voice": "m",
-          "mood": "nervous",
-          "ko": "네, 오늘이 처음이에요.",
-          "pron": "নে, ওনুরি ছঅউমিয়েয়ো।",
-          "bn": "হ্যাঁ, আজই প্রথম।",
-          "icon": "🙂"
-        },
-        {
-          "who": "সুপারভাইজার",
-          "voice": "f",
-          "mood": "calm",
-          "ko": "안전모를 쓰세요.",
-          "pron": "আনজনমোরুল ছুসেয়ো।",
-          "bn": "নিরাপত্তা হেলমেট পরুন।",
-          "icon": "⛑️"
-        },
-        {
-          "who": "নতুন কর্মী",
-          "voice": "m",
-          "mood": "nervous",
-          "ko": "네, 조심할게요.",
-          "pron": "নে, জোশিমহালক্কেয়ো।",
-          "bn": "হ্যাঁ, সাবধানে থাকব।",
-          "icon": "⚠️"
-        },
-        {
-          "who": "সুপারভাইজার",
-          "voice": "f",
-          "mood": "calm",
-          "ko": "일을 시작해요.",
-          "pron": "ইরুল শিজাখেয়ো।",
-          "bn": "কাজ শুরু করুন।",
-          "icon": "🏭"
-        },
-        {
-          "who": "নতুন কর্মী",
-          "voice": "m",
-          "mood": "pain",
-          "ko": "일이 조금 힘들어요.",
-          "pron": "ইরি জোগুম হিমদুরয়ো।",
-          "bn": "কাজ একটু কষ্টের।",
-          "icon": "😓"
-        },
-        {
-          "who": "নতুন কর্মী",
-          "voice": "m",
-          "mood": "happy",
-          "ko": "그래도 기분이 좋아요.",
-          "pron": "খুরেদো খিবুনি জোয়ায়ো।",
-          "bn": "তবু মন ভালো লাগে।",
-          "icon": "😊"
-        }
-      ],
-      "words": [
-        {
-          "ko": "공장",
-          "pron": "খোংজাং",
-          "bn": "কারখানা"
-        },
-        {
-          "ko": "처음",
-          "pron": "ছঅউম",
-          "bn": "প্রথম"
-        },
-        {
-          "ko": "반장님",
-          "pron": "ফানজাংনিম",
-          "bn": "সুপারভাইজার"
-        },
-        {
-          "ko": "안전모",
-          "pron": "আনজনমো",
-          "bn": "নিরাপত্তা হেলমেট"
-        },
-        {
-          "ko": "조심",
-          "pron": "জোশিম",
-          "bn": "সাবধান"
-        }
-      ]
+     "who": "রোগী",
+     "voice": "f",
+     "mood": "pain",
+     "ko": "머리가 아파요.",
+     "pron": "মরিগা আফায়ো।",
+     "bn": "মাথা ব্যথা করছে।",
+     "icon": "🤕",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-2.mp3.b64"
     },
     {
-      "id": "bus",
-      "titleKo": "버스를 타요",
-      "titleBn": "বাসে করে যাই",
-      "img": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-img/bus.jpg.b64",
-      "lines": [
-        {
-          "who": "যাত্রী",
-          "voice": "m",
-          "mood": "hurry",
-          "ko": "버스가 와요.",
-          "pron": "ফসগা ওয়ায়ো।",
-          "bn": "বাস আসছে।",
-          "icon": "🚌"
-        },
-        {
-          "who": "চালক",
-          "voice": "f",
-          "mood": "calm",
-          "ko": "어서 오세요.",
-          "pron": "অছঅ ওসেয়ো।",
-          "bn": "স্বাগতম, উঠুন।",
-          "icon": "👋"
-        },
-        {
-          "who": "যাত্রী",
-          "voice": "m",
-          "mood": "calm",
-          "ko": "자리에 앉아요.",
-          "pron": "জারিয়ে আনজায়ো।",
-          "bn": "সিটে বসি।",
-          "icon": "💺"
-        },
-        {
-          "who": "যাত্রী",
-          "voice": "m",
-          "mood": "calm",
-          "ko": "공장 앞에서 내려요.",
-          "pron": "খোংজাং আফেসঅ নেরিয়য়ো।",
-          "bn": "কারখানার সামনে নামব।",
-          "icon": "🏭"
-        },
-        {
-          "who": "চালক",
-          "voice": "f",
-          "mood": "calm",
-          "ko": "네, 도착했어요.",
-          "pron": "নে, থোছাখেছছয়ো।",
-          "bn": "হ্যাঁ, পৌঁছে গেছি।",
-          "icon": "📍"
-        },
-        {
-          "who": "যাত্রী",
-          "voice": "m",
-          "mood": "relief",
-          "ko": "시간에 도착해요. 다행이에요.",
-          "pron": "শিগানে থোছাখেয়ো। থাহেংইয়েয়ো।",
-          "bn": "সময়মতো পৌঁছালাম। ভালো হলো, স্বস্তি পেলাম।",
-          "icon": "😌"
-        }
-      ],
-      "words": [
-        {
-          "ko": "버스",
-          "pron": "ফস",
-          "bn": "বাস"
-        },
-        {
-          "ko": "자리",
-          "pron": "জারি",
-          "bn": "সিট/জায়গা"
-        },
-        {
-          "ko": "앞",
-          "pron": "আপ",
-          "bn": "সামনে"
-        },
-        {
-          "ko": "시간",
-          "pron": "শিগান",
-          "bn": "সময়"
-        },
-        {
-          "ko": "도착",
-          "pron": "থোছাক",
-          "bn": "পৌঁছানো"
-        }
-      ]
+     "who": "রোগী",
+     "voice": "f",
+     "mood": "pain",
+     "ko": "열도 있어요.",
+     "pron": "ইঅলদো ইছছয়ো।",
+     "bn": "জ্বরও আছে।",
+     "icon": "🌡️",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-3.mp3.b64"
     },
     {
-      "id": "cafe",
-      "titleKo": "카페에서",
-      "titleBn": "ক্যাফেতে",
-      "img": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-img/cafe.jpg.b64",
-      "lines": [
-        {
-          "who": "বন্ধু ১",
-          "voice": "f",
-          "mood": "happy",
-          "ko": "카페에 가요.",
-          "pron": "খাফেয়ে খায়ো।",
-          "bn": "ক্যাফেতে যাই।",
-          "icon": "☕"
-        },
-        {
-          "who": "বন্ধু ২",
-          "voice": "m",
-          "mood": "happy",
-          "ko": "커피를 마셔요.",
-          "pron": "খফিরুল মাশয়ো।",
-          "bn": "কফি খাই।",
-          "icon": "☕"
-        },
-        {
-          "who": "বন্ধু ১",
-          "voice": "f",
-          "mood": "happy",
-          "ko": "이야기를 해요.",
-          "pron": "ইয়াগিরুল হেয়ো।",
-          "bn": "গল্প করি।",
-          "icon": "💬"
-        },
-        {
-          "who": "বন্ধু ২",
-          "voice": "m",
-          "mood": "happy",
-          "ko": "하하, 재미있어요.",
-          "pron": "হাহা, জেমিইছছয়ো।",
-          "bn": "হাহা, মজা লাগছে।",
-          "icon": "😂"
-        },
-        {
-          "who": "বন্ধু ১",
-          "voice": "f",
-          "mood": "happy",
-          "ko": "기분이 좋아요.",
-          "pron": "খিবুনি জোয়ায়ো।",
-          "bn": "মন ভালো লাগে।",
-          "icon": "😊"
-        }
-      ],
-      "words": [
-        {
-          "ko": "친구",
-          "pron": "ছিনগু",
-          "bn": "বন্ধু"
-        },
-        {
-          "ko": "카페",
-          "pron": "খাফে",
-          "bn": "ক্যাফে"
-        },
-        {
-          "ko": "커피",
-          "pron": "খফি",
-          "bn": "কফি"
-        },
-        {
-          "ko": "이야기",
-          "pron": "ইয়াগি",
-          "bn": "গল্প/কথা"
-        }
-      ]
+     "who": "ডাক্তার",
+     "voice": "m",
+     "mood": "calm",
+     "ko": "괜찮아요. 약을 드릴게요.",
+     "pron": "খোয়েনছানায়ো। ইয়াগুল দুরিলক্কেয়ো।",
+     "bn": "ঠিক আছে, ওষুধ দিচ্ছি।",
+     "icon": "💊",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-4.mp3.b64"
+    },
+    {
+     "who": "রোগী",
+     "voice": "f",
+     "mood": "relief",
+     "ko": "네, 감사합니다.",
+     "pron": "নে, খামসাহামনিদা।",
+     "bn": "হ্যাঁ, ধন্যবাদ।",
+     "icon": "🙏",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-5.mp3.b64"
+    },
+    {
+     "who": "ডাক্তার",
+     "voice": "m",
+     "mood": "calm",
+     "ko": "집에서 푹 쉬세요.",
+     "pron": "জিবেসঅ ফুক শুইসেয়ো।",
+     "bn": "বাড়িতে ভালো করে বিশ্রাম নিন।",
+     "icon": "🏠",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-6.mp3.b64"
+    },
+    {
+     "who": "রোগী",
+     "voice": "f",
+     "mood": "relief",
+     "ko": "네, 푹 쉴게요.",
+     "pron": "নে, ফুক শুইলক্কেয়ো।",
+     "bn": "হ্যাঁ, ভালো করে বিশ্রাম নেব।",
+     "icon": "😌",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-7.mp3.b64"
     }
-  ]
+   ],
+   "words": [
+    {
+     "ko": "병원",
+     "pron": "ফিয়ংওন",
+     "bn": "হাসপাতাল",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-w0.mp3.b64"
+    },
+    {
+     "ko": "의사",
+     "pron": "উইজা",
+     "bn": "ডাক্তার",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-w1.mp3.b64"
+    },
+    {
+     "ko": "머리",
+     "pron": "মরি",
+     "bn": "মাথা",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-w2.mp3.b64"
+    },
+    {
+     "ko": "열",
+     "pron": "ইঅল",
+     "bn": "জ্বর",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-w3.mp3.b64"
+    },
+    {
+     "ko": "약",
+     "pron": "ইয়াক",
+     "bn": "ওষুধ",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-w4.mp3.b64"
+    },
+    {
+     "ko": "집",
+     "pron": "জিপ",
+     "bn": "বাড়ি",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-w5.mp3.b64"
+    }
+   ],
+   "titleAudio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/hospital-title.mp3.b64"
+  },
+  {
+   "id": "market",
+   "titleKo": "시장에서",
+   "titleBn": "বাজারে",
+   "img": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-img/market.jpg.b64",
+   "lines": [
+    {
+     "who": "ক্রেতা",
+     "voice": "m",
+     "mood": "calm",
+     "ko": "안녕하세요. 사과 있어요?",
+     "pron": "আননিয়ংহাসেয়ো। ছাগোয়া ইছছয়ো?",
+     "bn": "আসসালামু আলাইকুম/হ্যালো। আপেল আছে?",
+     "icon": "🍎",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-0.mp3.b64"
+    },
+    {
+     "who": "দোকানদার",
+     "voice": "f",
+     "mood": "happy",
+     "ko": "네, 있어요.",
+     "pron": "নে, ইছছয়ো।",
+     "bn": "হ্যাঁ, আছে।",
+     "icon": "😊",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-1.mp3.b64"
+    },
+    {
+     "who": "ক্রেতা",
+     "voice": "m",
+     "mood": "calm",
+     "ko": "사과 얼마예요?",
+     "pron": "ছাগোয়া অলমায়েয়ো?",
+     "bn": "আপেলের দাম কত?",
+     "icon": "💰",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-2.mp3.b64"
+    },
+    {
+     "who": "দোকানদার",
+     "voice": "f",
+     "mood": "calm",
+     "ko": "오천 원이에요.",
+     "pron": "ওছন ওনিয়েয়ো।",
+     "bn": "পাঁচ হাজার ওন।",
+     "icon": "💵",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-3.mp3.b64"
+    },
+    {
+     "who": "ক্রেতা",
+     "voice": "m",
+     "mood": "nervous",
+     "ko": "조금 비싸요.",
+     "pron": "জোগুম ফিস্সায়ো।",
+     "bn": "একটু দামি।",
+     "icon": "😮",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-4.mp3.b64"
+    },
+    {
+     "who": "দোকানদার",
+     "voice": "f",
+     "mood": "happy",
+     "ko": "그래도 맛있어요.",
+     "pron": "খুরেদো মাছিছছয়ো।",
+     "bn": "তবু মজা।",
+     "icon": "😋",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-5.mp3.b64"
+    },
+    {
+     "who": "ক্রেতা",
+     "voice": "m",
+     "mood": "happy",
+     "ko": "네, 사과를 사요.",
+     "pron": "নে, ছাগোয়ারুল ছায়ো।",
+     "bn": "ঠিক আছে, আপেল কিনি।",
+     "icon": "🛍️",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-6.mp3.b64"
+    },
+    {
+     "who": "ক্রেতা",
+     "voice": "m",
+     "mood": "happy",
+     "ko": "집에 가서 먹어요. 기분이 좋아요.",
+     "pron": "জিবে খাছঅ মগয়ো। খিবুনি জোয়ায়ো।",
+     "bn": "বাড়ি গিয়ে খাই। মন ভালো লাগে।",
+     "icon": "🏠",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-7.mp3.b64"
+    }
+   ],
+   "words": [
+    {
+     "ko": "시장",
+     "pron": "শিজাং",
+     "bn": "বাজার",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-w0.mp3.b64"
+    },
+    {
+     "ko": "사과",
+     "pron": "ছাগোয়া",
+     "bn": "আপেল",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-w1.mp3.b64"
+    },
+    {
+     "ko": "얼마",
+     "pron": "অলমা",
+     "bn": "কত (দাম)",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-w2.mp3.b64"
+    },
+    {
+     "ko": "비싸다",
+     "pron": "ফিস্সাদা",
+     "bn": "দামি",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-w3.mp3.b64"
+    },
+    {
+     "ko": "사다",
+     "pron": "ছাদা",
+     "bn": "কেনা",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-w4.mp3.b64"
+    }
+   ],
+   "titleAudio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/market-title.mp3.b64"
+  },
+  {
+   "id": "factory",
+   "titleKo": "공장에서 첫날",
+   "titleBn": "কারখানায় প্রথম দিন",
+   "img": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-img/factory.jpg.b64",
+   "lines": [
+    {
+     "who": "সুপারভাইজার",
+     "voice": "f",
+     "mood": "calm",
+     "ko": "안녕하세요. 처음이에요?",
+     "pron": "আননিয়ংহাসেয়ো। ছঅউমিয়েয়ো?",
+     "bn": "হ্যালো। প্রথম দিন?",
+     "icon": "👋",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-0.mp3.b64"
+    },
+    {
+     "who": "নতুন কর্মী",
+     "voice": "m",
+     "mood": "nervous",
+     "ko": "네, 오늘이 처음이에요.",
+     "pron": "নে, ওনুরি ছঅউমিয়েয়ো।",
+     "bn": "হ্যাঁ, আজই প্রথম।",
+     "icon": "🙂",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-1.mp3.b64"
+    },
+    {
+     "who": "সুপারভাইজার",
+     "voice": "f",
+     "mood": "calm",
+     "ko": "안전모를 쓰세요.",
+     "pron": "আনজনমোরুল ছুসেয়ো।",
+     "bn": "নিরাপত্তা হেলমেট পরুন।",
+     "icon": "⛑️",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-2.mp3.b64"
+    },
+    {
+     "who": "নতুন কর্মী",
+     "voice": "m",
+     "mood": "nervous",
+     "ko": "네, 조심할게요.",
+     "pron": "নে, জোশিমহালক্কেয়ো।",
+     "bn": "হ্যাঁ, সাবধানে থাকব।",
+     "icon": "⚠️",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-3.mp3.b64"
+    },
+    {
+     "who": "সুপারভাইজার",
+     "voice": "f",
+     "mood": "calm",
+     "ko": "일을 시작해요.",
+     "pron": "ইরুল শিজাখেয়ো।",
+     "bn": "কাজ শুরু করুন।",
+     "icon": "🏭",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-4.mp3.b64"
+    },
+    {
+     "who": "নতুন কর্মী",
+     "voice": "m",
+     "mood": "pain",
+     "ko": "일이 조금 힘들어요.",
+     "pron": "ইরি জোগুম হিমদুরয়ো।",
+     "bn": "কাজ একটু কষ্টের।",
+     "icon": "😓",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-5.mp3.b64"
+    },
+    {
+     "who": "নতুন কর্মী",
+     "voice": "m",
+     "mood": "happy",
+     "ko": "그래도 기분이 좋아요.",
+     "pron": "খুরেদো খিবুনি জোয়ায়ো।",
+     "bn": "তবু মন ভালো লাগে।",
+     "icon": "😊",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-6.mp3.b64"
+    }
+   ],
+   "words": [
+    {
+     "ko": "공장",
+     "pron": "খোংজাং",
+     "bn": "কারখানা",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-w0.mp3.b64"
+    },
+    {
+     "ko": "처음",
+     "pron": "ছঅউম",
+     "bn": "প্রথম",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-w1.mp3.b64"
+    },
+    {
+     "ko": "반장님",
+     "pron": "ফানজাংনিম",
+     "bn": "সুপারভাইজার",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-w2.mp3.b64"
+    },
+    {
+     "ko": "안전모",
+     "pron": "আনজনমো",
+     "bn": "নিরাপত্তা হেলমেট",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-w3.mp3.b64"
+    },
+    {
+     "ko": "조심",
+     "pron": "জোশিম",
+     "bn": "সাবধান",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-w4.mp3.b64"
+    }
+   ],
+   "titleAudio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/factory-title.mp3.b64"
+  },
+  {
+   "id": "bus",
+   "titleKo": "버스를 타요",
+   "titleBn": "বাসে করে যাই",
+   "img": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-img/bus.jpg.b64",
+   "lines": [
+    {
+     "who": "যাত্রী",
+     "voice": "m",
+     "mood": "hurry",
+     "ko": "버스가 와요.",
+     "pron": "ফসগা ওয়ায়ো।",
+     "bn": "বাস আসছে।",
+     "icon": "🚌",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-0.mp3.b64"
+    },
+    {
+     "who": "চালক",
+     "voice": "f",
+     "mood": "calm",
+     "ko": "어서 오세요.",
+     "pron": "অছঅ ওসেয়ো।",
+     "bn": "স্বাগতম, উঠুন।",
+     "icon": "👋",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-1.mp3.b64"
+    },
+    {
+     "who": "যাত্রী",
+     "voice": "m",
+     "mood": "calm",
+     "ko": "자리에 앉아요.",
+     "pron": "জারিয়ে আনজায়ো।",
+     "bn": "সিটে বসি।",
+     "icon": "💺",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-2.mp3.b64"
+    },
+    {
+     "who": "যাত্রী",
+     "voice": "m",
+     "mood": "calm",
+     "ko": "공장 앞에서 내려요.",
+     "pron": "খোংজাং আফেসঅ নেরিয়য়ো।",
+     "bn": "কারখানার সামনে নামব।",
+     "icon": "🏭",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-3.mp3.b64"
+    },
+    {
+     "who": "চালক",
+     "voice": "f",
+     "mood": "calm",
+     "ko": "네, 도착했어요.",
+     "pron": "নে, থোছাখেছছয়ো।",
+     "bn": "হ্যাঁ, পৌঁছে গেছি।",
+     "icon": "📍",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-4.mp3.b64"
+    },
+    {
+     "who": "যাত্রী",
+     "voice": "m",
+     "mood": "relief",
+     "ko": "시간에 도착해요. 다행이에요.",
+     "pron": "শিগানে থোছাখেয়ো। থাহেংইয়েয়ো।",
+     "bn": "সময়মতো পৌঁছালাম। ভালো হলো, স্বস্তি পেলাম।",
+     "icon": "😌",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-5.mp3.b64"
+    }
+   ],
+   "words": [
+    {
+     "ko": "버스",
+     "pron": "ফস",
+     "bn": "বাস",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-w0.mp3.b64"
+    },
+    {
+     "ko": "자리",
+     "pron": "জারি",
+     "bn": "সিট/জায়গা",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-w1.mp3.b64"
+    },
+    {
+     "ko": "앞",
+     "pron": "আপ",
+     "bn": "সামনে",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-w2.mp3.b64"
+    },
+    {
+     "ko": "시간",
+     "pron": "শিগান",
+     "bn": "সময়",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-w3.mp3.b64"
+    },
+    {
+     "ko": "도착",
+     "pron": "থোছাক",
+     "bn": "পৌঁছানো",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-w4.mp3.b64"
+    }
+   ],
+   "titleAudio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/bus-title.mp3.b64"
+  },
+  {
+   "id": "cafe",
+   "titleKo": "카페에서",
+   "titleBn": "ক্যাফেতে",
+   "img": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-img/cafe.jpg.b64",
+   "lines": [
+    {
+     "who": "বন্ধু ১",
+     "voice": "f",
+     "mood": "happy",
+     "ko": "카페에 가요.",
+     "pron": "খাফেয়ে খায়ো।",
+     "bn": "ক্যাফেতে যাই।",
+     "icon": "☕",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/cafe-0.mp3.b64"
+    },
+    {
+     "who": "বন্ধু ২",
+     "voice": "m",
+     "mood": "happy",
+     "ko": "커피를 마셔요.",
+     "pron": "খফিরুল মাশয়ো।",
+     "bn": "কফি খাই।",
+     "icon": "☕",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/cafe-1.mp3.b64"
+    },
+    {
+     "who": "বন্ধু ১",
+     "voice": "f",
+     "mood": "happy",
+     "ko": "이야기를 해요.",
+     "pron": "ইয়াগিরুল হেয়ো।",
+     "bn": "গল্প করি।",
+     "icon": "💬",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/cafe-2.mp3.b64"
+    },
+    {
+     "who": "বন্ধু ২",
+     "voice": "m",
+     "mood": "happy",
+     "ko": "하하, 재미있어요.",
+     "pron": "হাহা, জেমিইছছয়ো।",
+     "bn": "হাহা, মজা লাগছে।",
+     "icon": "😂",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/cafe-3.mp3.b64"
+    },
+    {
+     "who": "বন্ধু ১",
+     "voice": "f",
+     "mood": "happy",
+     "ko": "기분이 좋아요.",
+     "pron": "খিবুনি জোয়ায়ো।",
+     "bn": "মন ভালো লাগে।",
+     "icon": "😊",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/cafe-4.mp3.b64"
+    }
+   ],
+   "words": [
+    {
+     "ko": "친구",
+     "pron": "ছিনগু",
+     "bn": "বন্ধু",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/cafe-w0.mp3.b64"
+    },
+    {
+     "ko": "카페",
+     "pron": "খাফে",
+     "bn": "ক্যাফে",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/cafe-w1.mp3.b64"
+    },
+    {
+     "ko": "커피",
+     "pron": "খফি",
+     "bn": "কফি",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/cafe-w2.mp3.b64"
+    },
+    {
+     "ko": "이야기",
+     "pron": "ইয়াগি",
+     "bn": "গল্প/কথা",
+     "audio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/cafe-w3.mp3.b64"
+    }
+   ],
+   "titleAudio": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories-audio/cafe-title.mp3.b64"
+  }
+ ]
 }
