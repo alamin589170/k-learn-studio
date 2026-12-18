@@ -126,27 +126,33 @@ class _ConversationPageState extends State<ConversationPage> {
     );
   }
 
-  Widget _topic(Map<String, dynamic> t) {
+  Widget _topic(Map<String, dynamic> t, int index) {
     final title = (t['title'] ?? '').toString();
     final sub = (t['sub'] ?? '').toString();
-    final lines = t['lines'] is List
-        ? [
-            for (final l in t['lines'] as List)
-              if (l is Map) Map<String, dynamic>.from(l),
-          ]
-        : <Map<String, dynamic>>[];
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       decoration: flatDeco(context, 24),
-      child: ExpansionTile(
-        shape: const Border(),
-        collapsedShape: const Border(),
+      child: ListTile(
         leading: const Icon(Icons.forum),
         title: Text(title,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         subtitle: sub.isEmpty ? null : Text(sub),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        children: [for (final l in lines) _line(l)],
+        trailing: const Icon(Icons.play_circle_fill, size: 32),
+        onTap: () async {
+          // পুরনো কথোপকথনও এখন সচিত্র গল্প পড়া সিস্টেমে খুলবে
+          final id = 'conv-${(index + 1).toString().padLeft(2, '0')}';
+          final stories = await loadStoriesList();
+          if (!mounted) return;
+          for (final s in stories) {
+            if ((s['id'] ?? '').toString() == id) {
+              Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => StoryPlayerPage(story: s)));
+              return;
+            }
+          }
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('ইন্টারনেট চালু করে আবার চেষ্টা করুন')));
+        },
       ),
     );
   }
@@ -202,7 +208,11 @@ class _ConversationPageState extends State<ConversationPage> {
                   )
                 : ListView(
                     padding: const EdgeInsets.only(top: 12, bottom: 24),
-                    children: [_storyCard(), for (final t in topics) _topic(t)],
+                    children: [
+                      _storyCard(),
+                      for (var i = 0; i < topics.length; i++)
+                        _topic(topics[i], i),
+                    ],
                   ),
       ),
     );

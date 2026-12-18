@@ -25,15 +25,23 @@ const _cream = Color(0xFFFFF6E9);
 const _brown = Color(0xFF5D3420);
 const _brownLight = Color(0xFF9A7B66);
 const _teal = Color(0xFF0E7C86);
+const _purple = Color(0xFF6A1B9A); // বাংলা অর্থের রঙ (উচ্চারণ টিল)
 
 List<Map<String, dynamic>> _parseStories(String body) {
   try {
     final d = jsonDecode(body);
     if (d is Map && d['stories'] is List) {
-      return [
-        for (final s in d['stories'] as List)
-          if (s is Map) Map<String, dynamic>.from(s),
-      ];
+      // একই id-র গল্প দুবার থাকলেও একবারই দেখাবে
+      final seen = <String>{};
+      final out = <Map<String, dynamic>>[];
+      for (final s in d['stories'] as List) {
+        if (s is! Map) continue;
+        final m = Map<String, dynamic>.from(s);
+        final id = (m['id'] ?? '').toString();
+        if (id.isNotEmpty && !seen.add(id)) continue;
+        out.add(m);
+      }
+      return out;
     }
   } catch (_) {}
   return [];
@@ -53,11 +61,31 @@ Future<String?> _cachedStories() async {
   }
 }
 
+// একই ফাইল একসঙ্গে দুবার নামানো হয় না: পেছনে নামানো (prefetch) আর
+// চালানোর সময় নামানো একই ফাইলে লিখলে ফাইল নষ্ট হয়ে অডিও বাজতে
+// বাজতে থেমে যেত, তারপর ব্যাকআপ কণ্ঠে একই বাক্য আবার শোনা যেত —
+// ডবল উচ্চারণের মূল কারণ এটাই ছিল।
+final _inFlight = <String, Future<File?>>{};
+Future<File?> _downloadOnce(String key, Future<File?> Function() task) {
+  final existing = _inFlight[key];
+  if (existing != null) return existing;
+  final fut = task().whenComplete(() => _inFlight.remove(key));
+  _inFlight[key] = fut;
+  return fut;
+}
+
+// URL বদলালে নতুন ফাইল নামবে, পুরনো ক্যাশ আটকে থাকবে না
+String _urlTag(String url) =>
+    url.hashCode.toUnsigned(32).toRadixString(16);
+
 // ছবি একবার নামিয়ে ফোনে রেখে দেওয়া হয়, পরে অফলাইনেও দেখা যায়।
-Future<File?> _storyImageFile(String id, String url) async {
+Future<File?> _storyImageFile(String id, String url) =>
+    _downloadOnce('img:$url', () => _storyImageFileInner(id, url));
+
+Future<File?> _storyImageFileInner(String id, String url) async {
   try {
     final dir = await getApplicationDocumentsDirectory();
-    final f = File('${dir.path}/story_$id.jpg');
+    final f = File('${dir.path}/story_${id}_${_urlTag(url)}.jpg');
     if (await f.exists() && await f.length() > 1000) return f;
     if (url.isEmpty) return null;
     final r = await http
@@ -68,7 +96,9 @@ Future<File?> _storyImageFile(String id, String url) async {
       final bytes = url.endsWith('.b64')
           ? base64Decode(utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
           : r.bodyBytes;
-      await f.writeAsBytes(bytes);
+      final tmp = File('${f.path}.part');
+      await tmp.writeAsBytes(bytes);
+      await tmp.rename(f.path);
       return f;
     }
   } catch (_) {}
@@ -76,12 +106,15 @@ Future<File?> _storyImageFile(String id, String url) async {
 }
 
 // বাক্যের অডিও একবার নামিয়ে ফোনে রেখে দেওয়া হয়, পরে অফলাইনেও চলে।
-Future<File?> _storyAudioFile(String url) async {
+Future<File?> _storyAudioFile(String url) =>
+    _downloadOnce('aud:$url', () => _storyAudioFileInner(url));
+
+Future<File?> _storyAudioFileInner(String url) async {
   if (url.isEmpty) return null;
   try {
     final dir = await getApplicationDocumentsDirectory();
     final name = url.split('/').last.replaceAll('.b64', '');
-    final f = File('${dir.path}/storyaudio_$name');
+    final f = File('${dir.path}/storyaudio_${_urlTag(url)}_$name');
     if (await f.exists() && await f.length() > 1000) return f;
     final r = await http
         .get(Uri.parse(url))
@@ -90,7 +123,9 @@ Future<File?> _storyAudioFile(String url) async {
       final bytes = url.endsWith('.b64')
           ? base64Decode(utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
           : r.bodyBytes;
-      await f.writeAsBytes(bytes);
+      final tmp = File('${f.path}.part');
+      await tmp.writeAsBytes(bytes);
+      await tmp.rename(f.path);
       return f;
     }
   } catch (_) {}
@@ -157,6 +192,23 @@ Future<void> _loadStoryFonts() async {
   } catch (_) {}
 }
 
+// কথোপকথন পেজ থেকেও একই গল্প ডেটা ব্যবহারের জন্য
+Future<List<Map<String, dynamic>>> loadStoriesList() async {
+  final cached = await _cachedStories();
+  try {
+    final r = await http
+        .get(Uri.parse(
+            '$_storiesUrl?t=${DateTime.now().millisecondsSinceEpoch}'))
+        .timeout(const Duration(seconds: 12));
+    if (r.statusCode == 200) {
+      final body = utf8.decode(r.bodyBytes);
+      await AppSettings.save('storiesjson', body);
+      return _parseStories(body);
+    }
+  } catch (_) {}
+  return cached == null ? [] : _parseStories(cached);
+}
+
 class StoryListPage extends StatefulWidget {
   const StoryListPage({super.key});
   @override
@@ -204,7 +256,11 @@ class _StoryListPageState extends State<StoryListPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(minScaleFactor: 0.9, maxScaleFactor: 1.1)),
+      child: Scaffold(
       backgroundColor: _cream,
       appBar: AppBar(
           title: const Text('গল্প পড়া'),
@@ -256,7 +312,7 @@ class _StoryListPageState extends State<StoryListPage> {
                               ClipRRect(
                                 borderRadius: const BorderRadius.vertical(
                                     top: Radius.circular(24)),
-                                child: _storyImage(s, 170),
+                                child: _storyImage(s, 140),
                               ),
                               Padding(
                                 padding:
@@ -264,29 +320,48 @@ class _StoryListPageState extends State<StoryListPage> {
                                 child: Row(
                                   children: [
                                     const Text('🇰🇷',
-                                        style: TextStyle(fontSize: 24)),
+                                        style: TextStyle(fontSize: 20)),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text((s['titleKo'] ?? '').toString(),
-                                              style: const TextStyle(
-                                                  fontFamily: 'Maplestory',
-                                                  fontSize: 26,
+                                          Text(
+                                              (s['titleKo'] ?? '')
+                                                      .toString()
+                                                      .isEmpty
+                                                  ? (s['titleBn'] ?? '')
+                                                      .toString()
+                                                  : (s['titleKo'] ?? '')
+                                                      .toString(),
+                                              style: TextStyle(
+                                                  fontFamily: (s['titleKo'] ??
+                                                              '')
+                                                          .toString()
+                                                          .isEmpty
+                                                      ? 'BalooDa2'
+                                                      : 'Maplestory',
+                                                  fontSize: 21,
+                                                  fontWeight: FontWeight.bold,
                                                   color: _brown)),
-                                          Text((s['titleBn'] ?? '').toString(),
+                                          Text(
+                                              (s['category'] ?? '')
+                                                      .toString()
+                                                      .isEmpty
+                                                  ? (s['titleBn'] ?? '')
+                                                      .toString()
+                                                  : '${(s['titleBn'] ?? '').toString()} · ${(s['category'] ?? '').toString()}',
                                               style: const TextStyle(
                                                   fontFamily: 'BalooDa2',
-                                                  fontSize: 16,
+                                                  fontSize: 14,
                                                   fontWeight: FontWeight.bold,
                                                   color: _brownLight)),
                                         ],
                                       ),
                                     ),
                                     const Icon(Icons.play_circle_fill,
-                                        size: 40, color: _teal),
+                                        size: 34, color: _teal),
                                   ],
                                 ),
                               ),
@@ -296,6 +371,7 @@ class _StoryListPageState extends State<StoryListPage> {
                       );
                     },
                   ),
+      ),
       ),
     );
   }
@@ -320,6 +396,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   bool showWords = false;
   double speed = 1.0; // 0.8 ধীর, 1.0 স্বাভাবিক, 1.25 দ্রুত
   int _run = 0;
+  bool _autoStarted = false;
 
   @override
   void initState() {
@@ -356,8 +433,12 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       await _tts.setLanguage('ko-KR');
       await _tts.awaitSpeakCompletion(true);
     } catch (_) {}
-    // পেজ খুললেই অটো-প্লে শুরু
-    WidgetsBinding.instance.addPostFrameCallback((_) => _playFrom(0));
+    // পেজ খুললেই অটো-প্লে শুরু — একবারই, ডবল ট্রিগার নয়
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_autoStarted || !mounted) return;
+      _autoStarted = true;
+      _playFrom(0);
+    });
   }
 
   @override
@@ -371,18 +452,45 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
 
   // সার্ভারের তৈরি অডিও চালানো হয় (চরিত্র অনুযায়ী আলাদা সুন্দর কণ্ঠ,
   // বিষয় অনুযায়ী ভাবসহ)। অডিও না পেলে ফোনের কোরিয়ান কণ্ঠে পড়া হয়।
+  bool _audioBusy = false;
+
   Future<bool> _playAudioUrl(String url) async {
+    if (url.isEmpty) return false;
     final f = await _storyAudioFile(url);
-    if (f == null) return false;
+    if (f == null) return false; // অডিও নেই — তখনই কেবল TTS ব্যাকআপ
+    if (_audioBusy) {
+      // আগেরটা পুরোপুরি থামিয়ে তারপর নতুনটা; দুটো একসঙ্গে বাজবে না
+      try { await _player.stop(); } catch (_) {}
+      try { await _tts.stop(); } catch (_) {}
+    }
+    _audioBusy = true;
+    var started = false;
     try {
+      await _tts.stop();
       await _player.stop();
+      await _player.setSource(DeviceFileSource(f.path));
+      final dur = await _player.getDuration();
       await _player.setPlaybackRate(speed);
+      final sw = Stopwatch()..start();
       final done = _player.onPlayerComplete.first;
-      await _player.play(DeviceFileSource(f.path));
+      await _player.resume();
+      started = true;
+      // আগের বাক্যের পুরনো complete ইভেন্ট এলে সেটা উপেক্ষা করা হয়,
+      // নইলে পরের বাক্য আগেরটার উপর চেপে ডবল শোনায়।
+      final minMs = dur == null
+          ? 600
+          : (dur.inMilliseconds / speed * 0.75).round();
       await done.timeout(const Duration(seconds: 60), onTimeout: () {});
+      final remain = minMs - sw.elapsedMilliseconds;
+      if (remain > 0) {
+        await Future.delayed(Duration(milliseconds: remain));
+      }
       return true;
     } catch (_) {
-      return false;
+      // বাজা শুরু হয়ে গেলে আর TTS নয় — নইলে একই বাক্য দুবার শোনা যায়
+      return started;
+    } finally {
+      _audioBusy = false;
     }
   }
 
@@ -431,6 +539,10 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
 
   Future<void> _playFrom(int start) async {
     final run = ++_run;
+    // আগের লুপের কণ্ঠ পুরোপুরি থামানো হয়, যাতে দুটো লুপ একসঙ্গে না বাজে
+    try { await _tts.stop(); } catch (_) {}
+    try { await _player.stop(); } catch (_) {}
+    if (!mounted || run != _run) return;
     setState(() {
       playing = true;
       showWords = false;
@@ -496,7 +608,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       key: _keys[i],
       onTap: () => _playFrom(i),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+        padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
         color: active ? const Color(0xFFFFE9C9) : Colors.transparent,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -513,7 +625,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                 child: Text(who,
                     style: const TextStyle(
                         fontFamily: 'BalooDa2',
-                        fontSize: 14,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.bold,
                         color: Colors.white)),
               ),
@@ -524,23 +636,33 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                   Text((l['ko'] ?? '').toString(),
                       style: TextStyle(
                           fontFamily: 'Maplestory',
-                          fontSize: 27,
+                          fontSize: 21,
                           height: 1.25,
                           color: active ? _brown : _brownLight)),
                   if (active) ...[
-                    Text(
-                        '${(l['pron'] ?? '').toString()}  ${(l['bn'] ?? '').toString()}',
+                    RichText(
+                      text: TextSpan(
                         style: const TextStyle(
                             fontFamily: 'BalooDa2',
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: _teal)),
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold),
+                        children: [
+                          TextSpan(
+                              text: (l['pron'] ?? '').toString(),
+                              style: const TextStyle(color: _teal)),
+                          const TextSpan(text: '  '),
+                          TextSpan(
+                              text: (l['bn'] ?? '').toString(),
+                              style: const TextStyle(color: _purple)),
+                        ],
+                      ),
+                    ),
                   ],
                 ],
               ),
             ),
             Text((l['icon'] ?? '').toString(),
-                style: const TextStyle(fontSize: 26)),
+                style: const TextStyle(fontSize: 20)),
           ],
         ),
       ),
@@ -557,7 +679,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           const Text('মূল শব্দ',
               style: TextStyle(
                   fontFamily: 'BalooDa2',
-                  fontSize: 22,
+                  fontSize: 19,
                   fontWeight: FontWeight.bold,
                   color: _brown)),
           const SizedBox(height: 8),
@@ -569,16 +691,27 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                   Text((w['ko'] ?? '').toString(),
                       style: const TextStyle(
                           fontFamily: 'Maplestory',
-                          fontSize: 24,
+                          fontSize: 20,
                           color: _brown)),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                        '${(w['pron'] ?? '').toString()} = ${(w['bn'] ?? '').toString()}',
+                    child: RichText(
+                      text: TextSpan(
                         style: const TextStyle(
-                            fontFamily: 'BalooDa2',
-                            fontSize: 16,
-                            color: _teal)),
+                            fontFamily: 'BalooDa2', fontSize: 14),
+                        children: [
+                          TextSpan(
+                              text: (w['pron'] ?? '').toString(),
+                              style: const TextStyle(color: _teal)),
+                          const TextSpan(
+                              text: ' = ',
+                              style: TextStyle(color: _brownLight)),
+                          TextSpan(
+                              text: (w['bn'] ?? '').toString(),
+                              style: const TextStyle(color: _purple)),
+                        ],
+                      ),
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.volume_up, color: _teal),
@@ -600,7 +733,11 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   @override
   Widget build(BuildContext context) {
     final s = widget.story;
-    return Scaffold(
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(minScaleFactor: 0.9, maxScaleFactor: 1.1)),
+      child: Scaffold(
       backgroundColor: _cream,
       appBar: AppBar(
           title: Text((s['titleBn'] ?? 'গল্প পড়া').toString()),
@@ -613,7 +750,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
-              child: _storyImage(s, 190),
+              child: _storyImage(s, 150),
             ),
           ),
           Padding(
@@ -621,13 +758,22 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('🇰🇷', style: TextStyle(fontSize: 30)),
+                const Text('🇰🇷', style: TextStyle(fontSize: 24)),
                 const SizedBox(width: 12),
-                Text((s['titleKo'] ?? '').toString(),
-                    style: const TextStyle(
-                        fontFamily: 'Maplestory',
-                        fontSize: 40,
-                        color: _brown)),
+                Flexible(
+                  child: Text(
+                      (s['titleKo'] ?? '').toString().isEmpty
+                          ? (s['titleBn'] ?? '').toString()
+                          : (s['titleKo'] ?? '').toString(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontFamily: (s['titleKo'] ?? '').toString().isEmpty
+                              ? 'BalooDa2'
+                              : 'Maplestory',
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold,
+                          color: _brown)),
+                ),
               ],
             ),
           ),
@@ -703,6 +849,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
