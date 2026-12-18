@@ -170,6 +170,27 @@ Future<File?> _storyAudioFileInner(String url) async {
   return null;
 }
 
+
+// v2.0.2: বান্ডল ছবি সরাসরি মেমরি থেকে — ফাইল ক্যাশ/নেটের অপেক্ষা নয়,
+// ইনস্টল করলেই ছবি। আগের পথে পুরনো নষ্ট ক্যাশ আটকে ফাঁকা দেখাত।
+final _bundledImgCache = <String, Future<Uint8List?>>{};
+Future<Uint8List?> _bundledStoryBytes(String id, String url) {
+  final name = url.split('/').last;
+  return _bundledImgCache.putIfAbsent(name, () async {
+    for (final n in {name, '$id.jpg.b64'}) {
+      if (n.isEmpty) continue;
+      try {
+        final data = await rootBundle.loadString('assets/story-img/$n');
+        final bytes = base64Decode(data.replaceAll(RegExp(r'\s'), ''));
+        if (bytes.length > 1000 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
+          return Uint8List.fromList(bytes);
+        }
+      } catch (_) {}
+    }
+    return null;
+  });
+}
+
 Widget _storyImage(Map<String, dynamic> s, double height) =>
     _StoryImage(story: s, height: height);
 
@@ -187,6 +208,7 @@ class _StoryImage extends StatefulWidget {
 
 class _StoryImageState extends State<_StoryImage> {
   File? _file;
+  Uint8List? _bytes;
   bool _tried = false;
 
   @override
@@ -200,6 +222,7 @@ class _StoryImageState extends State<_StoryImage> {
     super.didUpdateWidget(old);
     if (old.story['id'] != widget.story['id']) {
       _file = null;
+      _bytes = null;
       _tried = false;
       _load();
     }
@@ -208,6 +231,15 @@ class _StoryImageState extends State<_StoryImage> {
   Future<void> _load() async {
     final id = (widget.story['id'] ?? '').toString();
     final url = (widget.story['img'] ?? '').toString();
+    final bytes = await _bundledStoryBytes(id, url);
+    if (bytes != null) {
+      if (!mounted) return;
+      setState(() {
+        _bytes = bytes;
+        _tried = true;
+      });
+      return;
+    }
     final f = await _storyImageFile(id, url);
     if (!mounted) return;
     setState(() {
@@ -223,6 +255,15 @@ class _StoryImageState extends State<_StoryImage> {
 
   @override
   Widget build(BuildContext context) {
+    final bytes = _bytes;
+    if (bytes != null) {
+      return Image.memory(bytes,
+          height: widget.height,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (_, __, ___) => _imgPlaceholder(widget.height));
+    }
     final f = _file;
     if (f != null) {
       return Image.file(f,
