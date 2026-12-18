@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'settings.dart';
 import 'style.dart';
 import 'vocab.dart';
+import 'stories.dart';
 
 // দৈনন্দিন কথাবার্তা: বিষয় ও বাক্য সার্ভারের data/conversations.json থেকে আসে।
 // নতুন টেক্সট সেখানে যোগ হলেই ইন্টারনেট থাকলে সব ব্যবহারকারী পেয়ে যাবেন,
@@ -150,6 +151,32 @@ class _ConversationPageState extends State<ConversationPage> {
     );
   }
 
+  Widget _storyCard() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+            colors: [Color(0xFF8A4B2A), Color(0xFFC0392B)]),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        leading: const Icon(Icons.auto_stories, color: Colors.white, size: 36),
+        title: const Text('গল্প পড়া',
+            style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white)),
+        subtitle: const Text('ছোট গল্পে কোরিয়ান শুনুন ও পড়ুন',
+            style: TextStyle(color: Colors.white70)),
+        trailing: const Icon(Icons.play_circle_fill,
+            color: Colors.white, size: 36),
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => const StoryListPage())),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -160,8 +187,10 @@ class _ConversationPageState extends State<ConversationPage> {
             ? const Center(child: CircularProgressIndicator())
             : topics.isEmpty
                 ? ListView(
-                    children: const [
-                      Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    children: [
+                      _storyCard(),
+                      const Padding(
                         padding: EdgeInsets.fromLTRB(24, 80, 24, 24),
                         child: Text(
                           'শীঘ্রই আসছে।\nইন্টারনেট চালু থাকলে নতুন কথাবার্তা নিজে থেকেই এখানে আসবে।',
@@ -173,7 +202,7 @@ class _ConversationPageState extends State<ConversationPage> {
                   )
                 : ListView(
                     padding: const EdgeInsets.only(top: 12, bottom: 24),
-                    children: [for (final t in topics) _topic(t)],
+                    children: [_storyCard(), for (final t in topics) _topic(t)],
                   ),
       ),
     );
