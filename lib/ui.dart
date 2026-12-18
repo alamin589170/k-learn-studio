@@ -77,6 +77,18 @@ class AnimatedBg extends StatelessWidget {
           Align(
               alignment: const Alignment(1, 0.9),
               child: glow(h2, 380, cur.dark ? 0.24 : 0.16)),
+          // কার্টুন থিমের আভা: সব পেজে নরম গোল রঙের ছোঁয়া
+          if (cur.cartoon) ...[
+            Align(
+                alignment: const Alignment(-1.15, 0.55),
+                child: glow(cur.head1, 300, cur.dark ? 0.20 : 0.14)),
+            Align(
+                alignment: const Alignment(1.15, -0.35),
+                child: glow(cur.primary, 260, cur.dark ? 0.18 : 0.12)),
+            Align(
+                alignment: const Alignment(0.2, 1.15),
+                child: glow(cur.head2, 320, cur.dark ? 0.16 : 0.10)),
+          ],
         ],
       ),
     );

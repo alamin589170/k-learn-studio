@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 class Preset {
   final String name;
   final bool dark;
+  // কার্টুন থিম: গল্প/শব্দের ছবির স্টাইলে গোল প্লেট, নরম প্যাস্টেল কার্ড
+  final bool cartoon;
   final Color bg1, bg2, card, primary, head1, head2, text, soft, sheet;
   const Preset(this.name, this.dark, this.bg1, this.bg2, this.card,
-      this.primary, this.head1, this.head2, this.text, this.soft, this.sheet);
+      this.primary, this.head1, this.head2, this.text, this.soft, this.sheet,
+      {this.cartoon = false});
 }
 
 const Color _gDark = Color(0x1FFFFFFF);
@@ -67,6 +70,52 @@ const List<Preset> kPresets = [
       Color(0xFFF2F2F2), Color(0xFF0B3D91), Color(0xFF0B3D91),
       Color(0xFF0B3D91), Color(0xFF000000), Color(0xFF333333),
       Color(0xFFFFFFFF)),
+  // ---- কার্টুন থিম (গল্প ও শব্দের ছবির স্টাইলের সঙ্গে মানানসই) ----
+  // ক্রিম: গল্পের পেজের মতো ক্রিম পটভূমি, বাদামি লেখা, টিল+বেগুনি
+  Preset('কার্টুন ক্রিম', false, Color(0xFFFFF6E5), Color(0xFFFFE8C7),
+      Color(0xFFFFFCF4), Color(0xFF0E9594), Color(0xFF0E9594),
+      Color(0xFF7C4DBE), Color(0xFF5B3A29), Color(0xFF9A7B68),
+      Color(0xFFFFFBF2), cartoon: true),
+  // ১ আকাশি
+  Preset('কার্টুন আকাশি', false, Color(0xFFE3F2FD), Color(0xFFBBDEFB),
+      Color(0xFFF7FCFF), Color(0xFF1E88E5), Color(0xFF42A5F5),
+      Color(0xFF26C6DA), Color(0xFF173A5E), Color(0xFF5B7A99),
+      Color(0xFFF2F9FF), cartoon: true),
+  // ২ সবুজ প্রকৃতি
+  Preset('কার্টুন সবুজ', false, Color(0xFFE8F5E9), Color(0xFFC8E6C9),
+      Color(0xFFFBFFF7), Color(0xFF2E9E5B), Color(0xFF43A047),
+      Color(0xFF8BC34A), Color(0xFF23402A), Color(0xFF5F7D63),
+      Color(0xFFF4FBF0), cartoon: true),
+  // ৩ গোলাপি-কমলা উষ্ণ
+  Preset('কার্টুন গোলাপি-কমলা', false, Color(0xFFFFF0F3), Color(0xFFFFE0CC),
+      Color(0xFFFFFBF7), Color(0xFFF06292), Color(0xFFFF8A65),
+      Color(0xFFF06292), Color(0xFF5E2B35), Color(0xFF9C6B72),
+      Color(0xFFFFF7F2), cartoon: true),
+  // ৪ ডার্ক কার্টুন
+  Preset('কার্টুন ডার্ক', true, Color(0xFF232946), Color(0xFF3A2E5C),
+      Color(0xFF2E3357), Color(0xFFFFC94D), Color(0xFF7C6BD9),
+      Color(0xFFFF8FA3), Color(0xFFFFF6E5), Color(0xFFB8BCE0),
+      Color(0xFF262B4A), cartoon: true),
+  // ৫ কোরিয়ান ঐতিহ্য
+  Preset('কোরিয়ান ঐতিহ্য', false, Color(0xFFFFF8EC), Color(0xFFFBE3D3),
+      Color(0xFFFFFDF7), Color(0xFFC0392B), Color(0xFF2E5E8C),
+      Color(0xFFC0392B), Color(0xFF4A2E2A), Color(0xFF8A6D63),
+      Color(0xFFFFFAF0), cartoon: true),
+  // ৬ সমুদ্র
+  Preset('কার্টুন সমুদ্র', false, Color(0xFFE0F7FA), Color(0xFFB2EBF2),
+      Color(0xFFF7FEFF), Color(0xFF0097A7), Color(0xFF26C6DA),
+      Color(0xFF42A5F5), Color(0xFF14424E), Color(0xFF527A85),
+      Color(0xFFF0FCFD), cartoon: true),
+  // ৭ শীত/তুষার
+  Preset('কার্টুন শীত', false, Color(0xFFF4F9FF), Color(0xFFDCEEFF),
+      Color(0xFFFFFFFF), Color(0xFF5B8DEF), Color(0xFF7FB2F0),
+      Color(0xFFB39DDB), Color(0xFF2C3E5A), Color(0xFF6B7F9E),
+      Color(0xFFF7FBFF), cartoon: true),
+  // ৮ রাতের শহর/নিয়ন
+  Preset('রাতের শহর', true, Color(0xFF101736), Color(0xFF2A1B4E),
+      Color(0xFF1E2650), Color(0xFF4DD8FF), Color(0xFF6C4BD8),
+      Color(0xFFFF5DA2), Color(0xFFF2F4FF), Color(0xFFA9B4E8),
+      Color(0xFF181F42), cartoon: true),
 ];
 
 // দিন/রাত বদলের ডিফল্ট থিম
@@ -76,12 +125,14 @@ const int kDefaultLight = 11;
 // ---------- থিমের সঙ্গে বাঁধা রঙ ----------
 class Pal extends ThemeExtension<Pal> {
   final Color card, head1, head2, soft, border;
+  final bool cartoon;
   const Pal(
       {required this.card,
       required this.head1,
       required this.head2,
       required this.soft,
-      required this.border});
+      required this.border,
+      this.cartoon = false});
 
   @override
   Pal copyWith(
@@ -89,13 +140,15 @@ class Pal extends ThemeExtension<Pal> {
           Color? head1,
           Color? head2,
           Color? soft,
-          Color? border}) =>
+          Color? border,
+          bool? cartoon}) =>
       Pal(
         card: card ?? this.card,
         head1: head1 ?? this.head1,
         head2: head2 ?? this.head2,
         soft: soft ?? this.soft,
         border: border ?? this.border,
+        cartoon: cartoon ?? this.cartoon,
       );
 
   @override
@@ -107,6 +160,7 @@ class Pal extends ThemeExtension<Pal> {
       head2: Color.lerp(head2, other.head2, t)!,
       soft: Color.lerp(soft, other.soft, t)!,
       border: Color.lerp(border, other.border, t)!,
+      cartoon: t < 0.5 ? cartoon : other.cartoon,
     );
   }
 }
@@ -122,6 +176,7 @@ const Pal _defaultPal = Pal(
 Pal palOf(BuildContext c) => Theme.of(c).extension<Pal>() ?? _defaultPal;
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
+bool isCartoon(BuildContext c) => palOf(c).cartoon;
 Color cardBg(BuildContext c) => palOf(c).card;
 Color softText(BuildContext c) => palOf(c).soft;
 Color head1(BuildContext c) => palOf(c).head1;
@@ -138,6 +193,13 @@ List<BoxShadow> softShadow(BuildContext c) => [
 // তালিকার সারির জন্য হালকা কার্ড (ছায়া ছাড়া, স্ক্রল দ্রুত)
 BoxDecoration flatDeco(BuildContext c, [double radius = 24]) {
   final p = palOf(c);
+  if (p.cartoon) {
+    return BoxDecoration(
+      color: p.card,
+      borderRadius: BorderRadius.circular(radius + 6),
+      border: Border.all(color: p.border, width: 1.5),
+    );
+  }
   return BoxDecoration(
     gradient: LinearGradient(
       begin: Alignment.topLeft,
@@ -152,6 +214,14 @@ BoxDecoration flatDeco(BuildContext c, [double radius = 24]) {
 // ক্রিস্টাল কার্ড (স্বচ্ছ গ্রেডিয়েন্ট + আলোর বর্ডার)
 BoxDecoration cardDeco(BuildContext c, [double radius = 24, Color? color]) {
   final p = palOf(c);
+  if (p.cartoon) {
+    return BoxDecoration(
+      color: color ?? p.card,
+      borderRadius: BorderRadius.circular(radius + 6),
+      border: Border.all(color: p.border, width: 1.5),
+      boxShadow: softShadow(c),
+    );
+  }
   return BoxDecoration(
     color: color,
     gradient: color == null
@@ -185,18 +255,24 @@ class Glass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = palOf(context);
-    final r = BorderRadius.circular(radius);
+    final r = BorderRadius.circular(p.cartoon ? radius + 6 : radius);
     return Container(
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: r,
-        border: Border.all(color: p.border, width: 1),
+        border: Border.all(color: p.border, width: p.cartoon ? 1.5 : 1),
+        color: (p.cartoon && gradient == null) ? p.card : null,
         gradient: gradient ??
-            LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [p.card, p.card.withOpacity(p.card.opacity * 0.55)],
-            ),
+            (p.cartoon
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      p.card,
+                      p.card.withOpacity(p.card.opacity * 0.55)
+                    ],
+                  )),
         boxShadow: softShadow(context),
       ),
       child: child,
@@ -272,17 +348,128 @@ ThemeData buildTheme(Preset p, int accent) {
       centerTitle: true,
     ),
   );
+  final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(p.cartoon ? 20 : 14));
   return t.copyWith(
     textTheme: t.textTheme.apply(bodyColor: p.text, displayColor: p.text),
+    // কার্টুন থিমে সব পেজের বাটন/কার্ড/চিপ/ইনপুট গোল প্লেট ধরনের
+    cardTheme: p.cartoon
+        ? CardThemeData(
+            color: p.card,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: BorderSide(
+                  color: p.dark
+                      ? Colors.white.withOpacity(0.16)
+                      : p.soft.withOpacity(0.35),
+                  width: 1.5),
+            ),
+          )
+        : null,
+    chipTheme: p.cartoon
+        ? ChipThemeData(
+            backgroundColor: p.card,
+            side: BorderSide(color: p.soft.withOpacity(0.35)),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16)),
+            labelStyle: TextStyle(color: p.text),
+          )
+        : null,
+    inputDecorationTheme: p.cartoon
+        ? InputDecorationTheme(
+            filled: true,
+            fillColor: p.card,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(color: p.soft.withOpacity(0.35)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(color: p.soft.withOpacity(0.35)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(color: primary, width: 1.8),
+            ),
+          )
+        : null,
+    elevatedButtonTheme: p.cartoon
+        ? ElevatedButtonThemeData(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: primary,
+                foregroundColor: Colors.white,
+                shape: shape))
+        : null,
+    filledButtonTheme: p.cartoon
+        ? FilledButtonThemeData(
+            style: FilledButton.styleFrom(
+                backgroundColor: primary,
+                foregroundColor: Colors.white,
+                shape: shape))
+        : null,
+    outlinedButtonTheme: p.cartoon
+        ? OutlinedButtonThemeData(
+            style: OutlinedButton.styleFrom(
+                foregroundColor: p.text,
+                backgroundColor: p.card,
+                side: BorderSide(color: p.soft.withOpacity(0.4)),
+                shape: shape))
+        : null,
+    navigationBarTheme: p.cartoon
+        ? NavigationBarThemeData(
+            backgroundColor: p.sheet,
+            indicatorColor: primary.withOpacity(0.22),
+            labelTextStyle: WidgetStatePropertyAll(
+                TextStyle(color: p.text, fontSize: 12)),
+            iconTheme:
+                WidgetStatePropertyAll(IconThemeData(color: p.text)),
+          )
+        : null,
+    bottomNavigationBarTheme: p.cartoon
+        ? BottomNavigationBarThemeData(
+            backgroundColor: p.sheet,
+            selectedItemColor: primary,
+            unselectedItemColor: p.soft,
+          )
+        : null,
+    floatingActionButtonTheme: p.cartoon
+        ? FloatingActionButtonThemeData(
+            backgroundColor: primary,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20)),
+          )
+        : null,
+    dialogTheme: p.cartoon
+        ? DialogThemeData(
+            backgroundColor: p.sheet,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(26)),
+          )
+        : null,
+    bottomSheetTheme: p.cartoon
+        ? BottomSheetThemeData(
+            backgroundColor: p.sheet,
+            shape: const RoundedRectangleBorder(
+                borderRadius:
+                    BorderRadius.vertical(top: Radius.circular(26))),
+          )
+        : null,
     extensions: [
       Pal(
         card: p.card,
         head1: p.head1,
         head2: accent == 0 ? p.head2 : Color(accent),
         soft: p.soft,
-        border: p.dark
-            ? Colors.white.withOpacity(0.18)
-            : Colors.white.withOpacity(0.85),
+        cartoon: p.cartoon,
+        border: p.cartoon
+            ? (p.dark
+                ? Colors.white.withOpacity(0.16)
+                : p.soft.withOpacity(0.35))
+            : (p.dark
+                ? Colors.white.withOpacity(0.18)
+                : Colors.white.withOpacity(0.85)),
       ),
     ],
   );

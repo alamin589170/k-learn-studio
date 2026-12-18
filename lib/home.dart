@@ -112,11 +112,25 @@ class _HomePageState extends State<HomePage> {
 
   Widget tile(IconData icon, Color color, String title, String sub,
       VoidCallback onTap) {
+    final cartoon = isCartoon(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Glass(
         radius: 22,
         blur: 14,
+        // কার্টুন থিমে মেনু প্লেট নরম প্যাস্টেল রঙের
+        gradient: cartoon
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(
+                      color.withOpacity(isDark(context) ? 0.30 : 0.16),
+                      palOf(context).card),
+                  palOf(context).card,
+                ],
+              )
+            : null,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -126,7 +140,7 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               child: Row(
                 children: [
-                  IconCircle(icon: icon, color: color, size: 42),
+                  IconCircle(icon: icon, color: color, size: cartoon ? 48 : 42),
                   const SizedBox(width: 11),
                   Expanded(
                     child: Column(

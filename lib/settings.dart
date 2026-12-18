@@ -248,7 +248,7 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _title('থিম', 'ক্রিস্টাল থিম বেছে নিন'),
+            _title('থিম', 'পছন্দের থিম বেছে নিন — কার্টুন থিমসহ সব পেজে लागू হবে'),
             ValueListenableBuilder<int>(
               valueListenable: AppSettings.preset,
               builder: (c, cur, _) => Wrap(
