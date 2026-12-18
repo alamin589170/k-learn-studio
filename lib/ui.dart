@@ -651,7 +651,9 @@ class _ImageWebPickerPageState extends State<ImageWebPickerPage> {
 }
 
 
-// কার্টুন থিমের ব্যাকগ্রাউন্ড দৃশ্য: পাহাড়/ঢেউ/তুষার/তারা/পাপড়ি
+// কার্টুন থিমের ব্যাকগ্রাউন্ড দৃশ্য: গল্পের ছবির মতো পরিবেশ —
+// আকাশ, সূর্য/চাঁদ, মেঘ, পাহাড়, গাছ, বাড়ি, মাটি; থিম অনুযায়ী বদলায়।
+// হালকা স্বচ্ছ রঙ, যাতে ওপরের লেখা সহজে পড়া যায়।
 class _SceneBgPainter extends CustomPainter {
   final Preset cur;
   const _SceneBgPainter(this.cur);
@@ -659,39 +661,205 @@ class _SceneBgPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
+    final dark = cur.dark;
     var seed = 11 + cur.scene * 17;
     double rnd() {
       seed = (seed * 1103515245 + 12345) & 0x7fffffff;
       return seed / 0x7fffffff;
     }
 
-    final dot = Paint()
-      ..color = cur.primary.withOpacity(cur.dark ? 0.35 : 0.18);
-    final dot2 = Paint()
-      ..color = cur.head2.withOpacity(cur.dark ? 0.30 : 0.16);
-    for (var i = 0; i < 34; i++) {
-      canvas.drawCircle(Offset(rnd() * w, rnd() * h * 0.85),
-          rnd() * 3 + 1.2, i.isEven ? dot : dot2);
-    }
-    // নিচে নরম পাহাড়/ঢেউ
-    final ground = Paint()
-      ..color = cur.head1.withOpacity(cur.dark ? 0.22 : 0.16);
-    if (cur.scene == 6) {
-      final path = Path()..moveTo(0, h * 0.93);
-      for (var x = 0.0; x <= w; x += 36) {
-        path.quadraticBezierTo(x + 18, h * 0.93 - 16, x + 36, h * 0.93);
+    Paint paint(Color c, double o) => Paint()..color = c.withOpacity(o);
+
+    // সূর্য / চাঁদ (ওপরে ডানদিকে, হালকা)
+    if (dark) {
+      canvas.drawCircle(Offset(w - 56, 86), 30,
+          paint(const Color(0xFFFFE9A8), 0.20));
+      canvas.drawCircle(Offset(w - 56, 86), 19,
+          paint(const Color(0xFFFFE9A8), 0.55));
+      canvas.drawCircle(Offset(w - 47, 80), 16, paint(cur.bg1, 0.85));
+      final star = paint(Colors.white, 0.55);
+      for (var i = 0; i < 46; i++) {
+        canvas.drawCircle(
+            Offset(rnd() * w, rnd() * h * 0.55), rnd() * 1.6 + 0.7, star);
       }
-      path
-        ..lineTo(w, h)
-        ..lineTo(0, h)
-        ..close();
-      canvas.drawPath(path, ground);
     } else {
-      canvas.drawOval(Rect.fromLTWH(-w * 0.35, h * 0.86, w * 1.0, h * 0.35),
-          ground);
-      canvas.drawOval(
-          Rect.fromLTWH(w * 0.45, h * 0.90, w * 1.0, h * 0.35),
-          Paint()..color = cur.head2.withOpacity(cur.dark ? 0.18 : 0.13));
+      canvas.drawCircle(Offset(w - 56, 86), 38,
+          paint(const Color(0xFFFFD54F), 0.28));
+      canvas.drawCircle(Offset(w - 56, 86), 24,
+          paint(const Color(0xFFFFCA28), 0.55));
+      // মেঘ
+      final cloud = paint(Colors.white, 0.55);
+      for (final c in [
+        Offset(w * 0.22, 74),
+        Offset(w * 0.58, 52),
+        Offset(w * 0.85, 150),
+        Offset(w * 0.12, 190),
+      ]) {
+        canvas.drawCircle(c, 20, cloud);
+        canvas.drawCircle(Offset(c.dx + 24, c.dy + 5), 15, cloud);
+        canvas.drawCircle(Offset(c.dx - 24, c.dy + 6), 14, cloud);
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(Rect.fromLTWH(c.dx - 34, c.dy, 68, 20),
+                const Radius.circular(10)),
+            cloud);
+      }
+    }
+    if (cur.scene == 7) {
+      final snow = paint(Colors.white, 0.85);
+      for (var i = 0; i < 60; i++) {
+        canvas.drawCircle(
+            Offset(rnd() * w, rnd() * h), rnd() * 2.2 + 1, snow);
+      }
+    }
+    if (cur.scene == 5) {
+      final petal = paint(const Color(0xFFF48FB1), 0.45);
+      for (var i = 0; i < 34; i++) {
+        canvas.drawCircle(Offset(rnd() * w, rnd() * h * 0.8),
+            rnd() * 2.6 + 1.4, petal);
+      }
+    }
+    // ভাসমান রঙের বিন্দু (পাপড়ি/আলো)
+    for (var i = 0; i < 26; i++) {
+      canvas.drawCircle(
+          Offset(rnd() * w, rnd() * h * 0.85),
+          rnd() * 3 + 1.2,
+          paint(i.isEven ? cur.primary : cur.head2, dark ? 0.30 : 0.16));
+    }
+
+    // দূরের পাহাড় / শহর / সমুদ্র
+    if (cur.scene == 8) {
+      var x = 0.0;
+      while (x < w) {
+        final bw = 30 + rnd() * 34;
+        final bh = 90 + rnd() * 130;
+        canvas.drawRect(Rect.fromLTWH(x, h - bh, bw, bh),
+            paint(const Color(0xFF141B45), 0.55));
+        final win = paint(const Color(0xFFFFD54F), 0.65);
+        for (var i = 0; i < 9; i++) {
+          canvas.drawRect(
+              Rect.fromLTWH(x + 5 + rnd() * (bw - 11),
+                  h - bh + 8 + rnd() * (bh - 18), 3.6, 4.8),
+              win);
+        }
+        x += bw + 7;
+      }
+    } else if (cur.scene == 6) {
+      // সমুদ্রের ঢেউ
+      for (var row = 0; row < 3; row++) {
+        final y = h * (0.80 + row * 0.06);
+        final path = Path()..moveTo(0, y);
+        for (var x = 0.0; x <= w; x += 42) {
+          path.quadraticBezierTo(x + 21, y - 18, x + 42, y);
+        }
+        path
+          ..lineTo(w, h)
+          ..lineTo(0, h)
+          ..close();
+        canvas.drawPath(
+            path,
+            paint(const Color(0xFF26C6DA),
+                row == 0 ? 0.20 : (row == 1 ? 0.26 : 0.34)));
+      }
+    } else {
+      final hill = switch (cur.scene) {
+        2 => const Color(0xFF58B368),
+        3 => const Color(0xFFFF9EBB),
+        4 => const Color(0xFF2E5E4E),
+        7 => Colors.white,
+        _ => const Color(0xFF8ED081),
+      };
+      canvas.drawOval(Rect.fromLTWH(-w * 0.45, h * 0.68, w * 1.15, h * 0.5),
+          paint(hill, dark ? 0.30 : 0.30));
+      canvas.drawOval(Rect.fromLTWH(w * 0.35, h * 0.74, w * 1.15, h * 0.5),
+          paint(hill, dark ? 0.38 : 0.38));
+      // মাটি
+      canvas.drawOval(Rect.fromLTWH(-w * 0.3, h * 0.88, w * 1.6, h * 0.35),
+          paint(hill, dark ? 0.45 : 0.48));
+    }
+
+    // গাছ (দুই পাশে)
+    void tree(double x, double baseY, double scale) {
+      canvas.drawRect(
+          Rect.fromLTWH(x - 4 * scale, baseY - 52 * scale, 8 * scale,
+              52 * scale),
+          paint(const Color(0xFF6D4C2F), 0.55));
+      final leaf = paint(
+          cur.scene == 5
+              ? const Color(0xFFF48FB1)
+              : cur.scene == 7
+                  ? const Color(0xFF4E7A5A)
+                  : const Color(0xFF43A047),
+          dark ? 0.50 : 0.45);
+      canvas.drawCircle(Offset(x, baseY - 82 * scale), 34 * scale, leaf);
+      canvas.drawCircle(
+          Offset(x - 26 * scale, baseY - 58 * scale), 23 * scale, leaf);
+      canvas.drawCircle(
+          Offset(x + 26 * scale, baseY - 58 * scale), 23 * scale, leaf);
+      if (cur.scene == 7) {
+        canvas.drawCircle(Offset(x, baseY - 106 * scale), 15 * scale,
+            paint(Colors.white, 0.8));
+      }
+    }
+
+    tree(34, h * 0.985, 1.0);
+    tree(w - 30, h * 0.99, 0.8);
+    if (cur.scene == 2 || cur.scene == 5) tree(w * 0.72, h * 0.975, 0.62);
+
+    // ছোট বাড়ি (নিচে ডানদিকে, গল্পের মতো)
+    if (cur.scene != 6 && cur.scene != 8) {
+      final hx = w - 118, hy = h - 118;
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromLTWH(hx, hy + 30, 76, 66), const Radius.circular(8)),
+          paint(const Color(0xFFFFF8EC), dark ? 0.75 : 0.65));
+      final roofCol = switch (cur.scene) {
+        1 => const Color(0xFF2F6DB5),
+        2 => const Color(0xFF8A5A33),
+        3 => const Color(0xFFF06292),
+        4 => const Color(0xFFFF8A65),
+        5 => const Color(0xFF334155),
+        7 => const Color(0xFF5B8DEF),
+        _ => const Color(0xFFE4572E),
+      };
+      final roof = Path();
+      if (cur.scene == 5) {
+        roof
+          ..moveTo(hx - 14, hy + 34)
+          ..quadraticBezierTo(hx + 38, hy - 20, hx + 90, hy + 34)
+          ..quadraticBezierTo(hx + 38, hy + 16, hx - 14, hy + 34)
+          ..close();
+      } else {
+        roof
+          ..moveTo(hx - 10, hy + 34)
+          ..lineTo(hx + 38, hy - 10)
+          ..lineTo(hx + 86, hy + 34)
+          ..close();
+      }
+      canvas.drawPath(roof, paint(roofCol, 0.70));
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(hx + 29, hy + 56, 19, 40),
+              const Radius.circular(9)),
+          paint(const Color(0xFF8A5A33), 0.75));
+      final winPaint =
+          paint(dark ? const Color(0xFFFFE082) : const Color(0xFFB3E5FC), 0.8);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(hx + 8, hy + 46, 15, 15),
+              const Radius.circular(4)),
+          winPaint);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(hx + 54, hy + 46, 15, 15),
+              const Radius.circular(4)),
+          winPaint);
+    }
+
+    // ফুল/ঘাসের ছোঁয়া নিচে
+    if (!dark && cur.scene != 6 && cur.scene != 7) {
+      for (var i = 0; i < 22; i++) {
+        final fx = rnd() * w, fy = h * 0.93 + rnd() * h * 0.06;
+        canvas.drawCircle(Offset(fx, fy), 3,
+            paint(i.isEven ? const Color(0xFFFF8FA3) : const Color(0xFFFFD54F),
+                0.65));
+      }
     }
   }
 
