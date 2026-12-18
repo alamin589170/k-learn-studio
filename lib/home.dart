@@ -33,14 +33,24 @@ class _HomePageState extends State<HomePage> {
       child: Glass(
         radius: 30,
         padding: const EdgeInsets.fromLTRB(8, 6, 14, 16),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withOpacity(0.10),
-            p.head1.withOpacity(0.16),
-          ],
-        ),
+        gradient: p.cartoon
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(p.head1.withOpacity(0.28), p.card),
+                  Color.alphaBlend(p.head2.withOpacity(0.30), p.card),
+                  Color.alphaBlend(p.primary.withOpacity(0.18), p.card),
+                ],
+              )
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withOpacity(0.10),
+                  p.head1.withOpacity(0.16),
+                ],
+              ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -80,7 +90,15 @@ class _HomePageState extends State<HomePage> {
                       style: TextStyle(
                           color: on,
                           fontSize: 25,
-                          fontWeight: FontWeight.bold)),
+                          fontWeight: FontWeight.bold,
+                          shadows: p.cartoon
+                              ? [
+                                  Shadow(
+                                      color: p.primary.withOpacity(0.40),
+                                      offset: const Offset(0, 2),
+                                      blurRadius: 4)
+                                ]
+                              : null)),
                 ],
               ),
             ),
@@ -125,9 +143,11 @@ class _HomePageState extends State<HomePage> {
                 end: Alignment.bottomRight,
                 colors: [
                   Color.alphaBlend(
-                      color.withOpacity(isDark(context) ? 0.30 : 0.16),
+                      color.withOpacity(isDark(context) ? 0.42 : 0.26),
                       palOf(context).card),
-                  palOf(context).card,
+                  Color.alphaBlend(
+                      palOf(context).head2.withOpacity(0.14),
+                      palOf(context).card),
                 ],
               )
             : null,
@@ -147,8 +167,20 @@ class _HomePageState extends State<HomePage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title,
-                            style: const TextStyle(
-                                fontSize: 16.5, fontWeight: FontWeight.bold)),
+                            style: TextStyle(
+                                fontSize: cartoon ? 17.5 : 16.5,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurface,
+                                shadows: cartoon
+                                    ? [
+                                        Shadow(
+                                            color: color.withOpacity(0.35),
+                                            offset: const Offset(0, 1.5),
+                                            blurRadius: 3)
+                                      ]
+                                    : null)),
                         const SizedBox(height: 2),
                         Text(sub,
                             style: TextStyle(
@@ -156,7 +188,20 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right, size: 20),
+                  if (cartoon)
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: color.withOpacity(0.20),
+                        border: Border.all(
+                            color: color.withOpacity(0.45), width: 1.5),
+                      ),
+                      child: Icon(Icons.chevron_right,
+                          size: 18, color: color),
+                    )
+                  else
+                    const Icon(Icons.chevron_right, size: 20),
                 ],
               ),
             ),
@@ -201,10 +246,20 @@ class _HomePageState extends State<HomePage> {
             padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text('বইয়ের সংগ্রহ:',
                       style: TextStyle(
-                          fontSize: 24, fontWeight: FontWeight.bold)),
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: cs.onSurface,
+                          shadows: isCartoon(context)
+                              ? [
+                                  Shadow(
+                                      color: cs.primary.withOpacity(0.35),
+                                      offset: const Offset(0, 2),
+                                      blurRadius: 4)
+                                ]
+                              : null)),
                 ),
                 TextButton(
                   onPressed: () => widget.goTab(3),

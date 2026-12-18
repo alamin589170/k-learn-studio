@@ -125,6 +125,7 @@ const int kDefaultLight = 11;
 // ---------- থিমের সঙ্গে বাঁধা রঙ ----------
 class Pal extends ThemeExtension<Pal> {
   final Color card, head1, head2, soft, border;
+  final Color primary, bg1, bg2, text;
   final bool cartoon;
   const Pal(
       {required this.card,
@@ -132,6 +133,10 @@ class Pal extends ThemeExtension<Pal> {
       required this.head2,
       required this.soft,
       required this.border,
+      this.primary = const Color(0xFF4DA3FF),
+      this.bg1 = const Color(0xFF0B1226),
+      this.bg2 = const Color(0xFF17387A),
+      this.text = const Color(0xFFEAF2FF),
       this.cartoon = false});
 
   @override
@@ -141,6 +146,10 @@ class Pal extends ThemeExtension<Pal> {
           Color? head2,
           Color? soft,
           Color? border,
+          Color? primary,
+          Color? bg1,
+          Color? bg2,
+          Color? text,
           bool? cartoon}) =>
       Pal(
         card: card ?? this.card,
@@ -148,6 +157,10 @@ class Pal extends ThemeExtension<Pal> {
         head2: head2 ?? this.head2,
         soft: soft ?? this.soft,
         border: border ?? this.border,
+        primary: primary ?? this.primary,
+        bg1: bg1 ?? this.bg1,
+        bg2: bg2 ?? this.bg2,
+        text: text ?? this.text,
         cartoon: cartoon ?? this.cartoon,
       );
 
@@ -160,6 +173,10 @@ class Pal extends ThemeExtension<Pal> {
       head2: Color.lerp(head2, other.head2, t)!,
       soft: Color.lerp(soft, other.soft, t)!,
       border: Color.lerp(border, other.border, t)!,
+      primary: Color.lerp(primary, other.primary, t)!,
+      bg1: Color.lerp(bg1, other.bg1, t)!,
+      bg2: Color.lerp(bg2, other.bg2, t)!,
+      text: Color.lerp(text, other.text, t)!,
       cartoon: t < 0.5 ? cartoon : other.cartoon,
     );
   }
@@ -182,22 +199,47 @@ Color softText(BuildContext c) => palOf(c).soft;
 Color head1(BuildContext c) => palOf(c).head1;
 Color head2(BuildContext c) => palOf(c).head2;
 
-List<BoxShadow> softShadow(BuildContext c) => [
+List<BoxShadow> softShadow(BuildContext c) {
+  final p = palOf(c);
+  if (p.cartoon) {
+    return [
       BoxShadow(
-        color: Colors.black.withOpacity(isDark(c) ? 0.22 : 0.06),
-        blurRadius: 8,
-        offset: const Offset(0, 3),
+        color: p.primary.withOpacity(isDark(c) ? 0.35 : 0.20),
+        blurRadius: 14,
+        offset: const Offset(0, 5),
+      ),
+      BoxShadow(
+        color: Colors.black.withOpacity(isDark(c) ? 0.25 : 0.05),
+        blurRadius: 6,
+        offset: const Offset(0, 2),
       ),
     ];
+  }
+  return [
+    BoxShadow(
+      color: Colors.black.withOpacity(isDark(c) ? 0.22 : 0.06),
+      blurRadius: 8,
+      offset: const Offset(0, 3),
+    ),
+  ];
+}
 
 // তালিকার সারির জন্য হালকা কার্ড (ছায়া ছাড়া, স্ক্রল দ্রুত)
 BoxDecoration flatDeco(BuildContext c, [double radius = 24]) {
   final p = palOf(c);
   if (p.cartoon) {
     return BoxDecoration(
-      color: p.card,
-      borderRadius: BorderRadius.circular(radius + 6),
-      border: Border.all(color: p.border, width: 1.5),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          p.card,
+          Color.alphaBlend(p.head2.withOpacity(isDark(c) ? 0.22 : 0.13), p.card),
+        ],
+      ),
+      borderRadius: BorderRadius.circular(radius + 8),
+      border: Border.all(color: p.border, width: 1.8),
+      boxShadow: softShadow(c),
     );
   }
   return BoxDecoration(
@@ -216,9 +258,20 @@ BoxDecoration cardDeco(BuildContext c, [double radius = 24, Color? color]) {
   final p = palOf(c);
   if (p.cartoon) {
     return BoxDecoration(
-      color: color ?? p.card,
-      borderRadius: BorderRadius.circular(radius + 6),
-      border: Border.all(color: p.border, width: 1.5),
+      color: color,
+      gradient: color == null
+          ? LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                p.card,
+                Color.alphaBlend(
+                    p.head1.withOpacity(isDark(c) ? 0.20 : 0.10), p.card),
+              ],
+            )
+          : null,
+      borderRadius: BorderRadius.circular(radius + 8),
+      border: Border.all(color: p.border, width: 1.8),
       boxShadow: softShadow(c),
     );
   }
@@ -261,10 +314,21 @@ class Glass extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: r,
         border: Border.all(color: p.border, width: p.cartoon ? 1.5 : 1),
-        color: (p.cartoon && gradient == null) ? p.card : null,
         gradient: gradient ??
             (p.cartoon
-                ? null
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      p.card,
+                      Color.alphaBlend(
+                          p.head2.withOpacity(
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? 0.20
+                                  : 0.12),
+                          p.card),
+                    ],
+                  )
                 : LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -341,17 +405,122 @@ ThemeData buildTheme(Preset p, int accent) {
       TargetPlatform.windows: tr,
     }),
     appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
+      backgroundColor: p.cartoon ? p.sheet : Colors.transparent,
       foregroundColor: p.text,
       scrolledUnderElevation: 0,
-      elevation: 0,
+      elevation: p.cartoon ? 2 : 0,
+      shadowColor: p.cartoon ? primary.withOpacity(0.30) : null,
       centerTitle: true,
+      shape: p.cartoon
+          ? const RoundedRectangleBorder(
+              borderRadius:
+                  BorderRadius.vertical(bottom: Radius.circular(24)))
+          : null,
+      titleTextStyle: TextStyle(
+        color: p.text,
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+        shadows: p.cartoon
+            ? [Shadow(color: primary.withOpacity(0.35), offset: const Offset(0, 1.5), blurRadius: 3)]
+            : null,
+      ),
+      iconTheme: IconThemeData(color: p.cartoon ? primary : p.text),
     ),
   );
   final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(p.cartoon ? 20 : 14));
+  final cartoonText = p.cartoon
+      ? t.textTheme.apply(bodyColor: p.text, displayColor: p.text).copyWith(
+          headlineLarge: t.textTheme.headlineLarge?.copyWith(
+              color: p.text, fontWeight: FontWeight.bold,
+              shadows: [Shadow(color: primary.withOpacity(0.35), offset: const Offset(0, 2), blurRadius: 4)]),
+          headlineMedium: t.textTheme.headlineMedium?.copyWith(
+              color: p.text, fontWeight: FontWeight.bold,
+              shadows: [Shadow(color: primary.withOpacity(0.30), offset: const Offset(0, 1.5), blurRadius: 3)]),
+          titleLarge: t.textTheme.titleLarge?.copyWith(
+              color: p.text, fontWeight: FontWeight.bold,
+              shadows: [Shadow(color: p.head2.withOpacity(0.30), offset: const Offset(0, 1.5), blurRadius: 3)]),
+          titleMedium: t.textTheme.titleMedium
+              ?.copyWith(color: p.text, fontWeight: FontWeight.w700),
+          titleSmall: t.textTheme.titleSmall
+              ?.copyWith(color: p.text, fontWeight: FontWeight.w700),
+          bodyLarge: t.textTheme.bodyLarge?.copyWith(color: p.text),
+          bodyMedium: t.textTheme.bodyMedium?.copyWith(color: p.text),
+          bodySmall: t.textTheme.bodySmall?.copyWith(color: p.soft),
+          labelLarge: t.textTheme.labelLarge
+              ?.copyWith(color: p.text, fontWeight: FontWeight.w700),
+        )
+      : t.textTheme.apply(bodyColor: p.text, displayColor: p.text);
   return t.copyWith(
-    textTheme: t.textTheme.apply(bodyColor: p.text, displayColor: p.text),
+    textTheme: cartoonText,
+    listTileTheme: p.cartoon
+        ? ListTileThemeData(
+            tileColor: p.card,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(color: p.soft.withOpacity(0.30), width: 1.5)),
+            iconColor: primary,
+            textColor: p.text,
+            titleTextStyle: TextStyle(
+                color: p.text, fontSize: 16, fontWeight: FontWeight.w700),
+            subtitleTextStyle: TextStyle(color: p.soft, fontSize: 13),
+          )
+        : null,
+    tabBarTheme: p.cartoon
+        ? TabBarThemeData(
+            labelColor: primary,
+            unselectedLabelColor: p.soft,
+            indicator: BoxDecoration(
+              color: primary.withOpacity(0.18),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            labelStyle: const TextStyle(fontWeight: FontWeight.bold),
+          )
+        : null,
+    switchTheme: p.cartoon
+        ? SwitchThemeData(
+            thumbColor: WidgetStatePropertyAll(primary),
+            trackColor: WidgetStatePropertyAll(primary.withOpacity(0.30)),
+          )
+        : null,
+    sliderTheme: p.cartoon
+        ? SliderThemeData(
+            activeTrackColor: primary,
+            thumbColor: primary,
+            inactiveTrackColor: primary.withOpacity(0.25),
+          )
+        : null,
+    progressIndicatorTheme: p.cartoon
+        ? ProgressIndicatorThemeData(color: primary)
+        : null,
+    dividerTheme: p.cartoon
+        ? DividerThemeData(color: p.soft.withOpacity(0.30), thickness: 1.2)
+        : null,
+    drawerTheme: p.cartoon
+        ? DrawerThemeData(
+            backgroundColor: p.sheet,
+            shape: const RoundedRectangleBorder(
+                borderRadius:
+                    BorderRadius.horizontal(right: Radius.circular(28))),
+          )
+        : null,
+    popupMenuTheme: p.cartoon
+        ? PopupMenuThemeData(
+            color: p.sheet,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20)),
+            textStyle: TextStyle(color: p.text),
+          )
+        : null,
+    snackBarTheme: p.cartoon
+        ? SnackBarThemeData(
+            backgroundColor: primary,
+            contentTextStyle: const TextStyle(color: Colors.white),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18)),
+            behavior: SnackBarBehavior.floating,
+          )
+        : null,
     // কার্টুন থিমে সব পেজের বাটন/কার্ড/চিপ/ইনপুট গোল প্লেট ধরনের
     cardTheme: p.cartoon
         ? CardThemeData(
@@ -419,7 +588,9 @@ ThemeData buildTheme(Preset p, int accent) {
     navigationBarTheme: p.cartoon
         ? NavigationBarThemeData(
             backgroundColor: p.sheet,
-            indicatorColor: primary.withOpacity(0.22),
+            elevation: 8,
+            shadowColor: primary.withOpacity(0.35),
+            indicatorColor: primary.withOpacity(0.28),
             labelTextStyle: WidgetStatePropertyAll(
                 TextStyle(color: p.text, fontSize: 12)),
             iconTheme:
@@ -462,6 +633,10 @@ ThemeData buildTheme(Preset p, int accent) {
         head1: p.head1,
         head2: accent == 0 ? p.head2 : Color(accent),
         soft: p.soft,
+        primary: primary,
+        bg1: p.bg1,
+        bg2: p.bg2,
+        text: p.text,
         cartoon: p.cartoon,
         border: p.cartoon
             ? (p.dark
@@ -495,6 +670,7 @@ class IconCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cartoon = isCartoon(context);
     return Container(
       width: size,
       height: size,
@@ -505,6 +681,17 @@ class IconCircle extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [color, color.withOpacity(0.72)],
         ),
+        border: cartoon
+            ? Border.all(color: Colors.white.withOpacity(0.85), width: 2.5)
+            : null,
+        boxShadow: cartoon
+            ? [
+                BoxShadow(
+                    color: color.withOpacity(0.45),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4))
+              ]
+            : null,
       ),
       child: Icon(icon, color: Colors.white, size: size * 0.5),
     );
