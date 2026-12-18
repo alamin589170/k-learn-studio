@@ -76,10 +76,10 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Text('K-Learn Studio',
+                  Text('K-Learn Studio v2.0.0',
                       style: TextStyle(
                           color: on,
-                          fontSize: 30,
+                          fontSize: 25,
                           fontWeight: FontWeight.bold)),
                 ],
               ),

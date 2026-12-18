@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'vocab.dart';
@@ -128,6 +129,29 @@ class WordImg {
     if (id == null) return null;
     final d = await dir();
     final f = File('${d.path}/${id}_hq.jpg');
+    // v2.0.0: প্রথম ১১০ শব্দের কার্টুন ছবি অ্যাপের ভিতরেই বসানো —
+    // ইনস্টল করলেই দেখা যাবে, সার্ভার থেকে নামার অপেক্ষা নয়।
+    // নিজের বাছা (manual) ছবি ছোঁয়া হয় না।
+    if (!await File('${d.path}/${id}_hq.manual').exists()) {
+      try {
+        final data = await rootBundle.loadString('assets/word-img/w$id.jpg.b64');
+        final bytes = base64Decode(data.replaceAll(RegExp(r'\s'), ''));
+        if (bytes.length > 2000 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
+          final mark = File('${d.path}/${id}_hq.srv');
+          final cur = await mark.exists() ? await mark.readAsString() : '';
+          if (cur != 'bundled-v200' || !await f.exists()) {
+            final tmp = File('${f.path}.part');
+            await tmp.writeAsBytes(bytes, flush: true);
+            await tmp.rename(f.path);
+            await mark.writeAsString('bundled-v200');
+            await _rm('${d.path}/${id}_hq.none');
+            imageCache.clear();
+            imageCache.clearLiveImages();
+          }
+          return f;
+        }
+      } catch (_) {}
+    }
     final srv = await _serverImage(id, d, f);
     if (srv != null) return srv;
     if (await f.exists()) return f;

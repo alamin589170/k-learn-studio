@@ -1,7 +1,7 @@
 name: k_learn_studio
-description: K-Learn Studio
+description: K-Learn Studio v2.0.0
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.0.0+200
 
 environment:
   sdk: '>=3.0.0 <5.0.0'
@@ -33,3 +33,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/story-img/
+    - assets/word-img/

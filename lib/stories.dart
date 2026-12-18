@@ -101,6 +101,20 @@ Future<File?> _storyImageFileInner(String id, String url) async {
       if (head.length >= 2 && head[0] == 0xFF && head[1] == 0xD8) return f;
       await f.delete(); // নষ্ট ক্যাশ মুছে আবার নামানো হবে
     }
+    // v2.0.0: ছবি অ্যাপের ভিতরেই বসানো — ইনস্টল করলেই ছবি দেখা
+    // যাবে, সার্ভার থেকে নামার অপেক্ষা/নেটের ওপর নির্ভর নয়।
+    try {
+      final name = url.split('/').last;
+      final data = await rootBundle.loadString('assets/story-img/$name');
+      final bytes = base64Decode(data.replaceAll(RegExp(r'\s'), ''));
+      if (bytes.length > 1000 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
+        final tmp = File('${f.path}.part');
+        await tmp.writeAsBytes(bytes, flush: true);
+        await tmp.rename(f.path);
+        return f;
+      }
+    } catch (_) {}
+    // নতুন গল্পের ছবি (অ্যাপে বসানো নেই) সার্ভার থেকে নামবে।
     // নেট ধীর হলে একবারে হাল ছাড়া নয় — ৩ বার চেষ্টা
     for (var attempt = 0; attempt < 3; attempt++) {
       try {
