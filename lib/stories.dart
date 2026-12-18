@@ -443,10 +443,11 @@ Future<List<Map<String, dynamic>>> loadStoriesList() async {
     if (r.statusCode == 200) {
       final body = utf8.decode(r.bodyBytes);
       await AppSettings.save('storiesjson', body);
-      return _applyStoryLocal(_parseStories(body));
+      return await _applyStoryLocal(_parseStories(body));
     }
   } catch (_) {}
-  return cached == null ? [] : _applyStoryLocal(_parseStories(cached));
+  if (cached == null) return [];
+  return await _applyStoryLocal(_parseStories(cached));
 }
 
 class StoryListPage extends StatefulWidget {
@@ -469,10 +470,13 @@ class _StoryListPageState extends State<StoryListPage> {
   Future<void> load() async {
     final cached = await _cachedStories();
     if (cached != null && mounted) {
-      setState(() {
-        stories = await _applyStoryLocal(_parseStories(cached));
-        loading = false;
-      });
+      final local = await _applyStoryLocal(_parseStories(cached));
+      if (mounted) {
+        setState(() {
+          stories = local;
+          loading = false;
+        });
+      }
     }
     try {
       final r = await http
@@ -482,9 +486,10 @@ class _StoryListPageState extends State<StoryListPage> {
       if (r.statusCode == 200) {
         final body = utf8.decode(r.bodyBytes);
         await AppSettings.save('storiesjson', body);
+        final local = await _applyStoryLocal(_parseStories(body));
         if (mounted) {
           setState(() {
-            stories = await _applyStoryLocal(_parseStories(body));
+            stories = local;
             loading = false;
           });
         }
