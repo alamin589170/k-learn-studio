@@ -6,10 +6,13 @@ class Preset {
   final bool dark;
   // কার্টুন থিম: গল্প/শব্দের ছবির স্টাইলে গোল প্লেট, নরম প্যাস্টেল কার্ড
   final bool cartoon;
+  // কার্টুন দৃশ্যের ধরন: 0 ক্রিম 1 আকাশি 2 সবুজ 3 গোলাপি-কমলা 4 ডার্ক
+  // 5 কোরিয়ান ঐতিহ্য 6 সমুদ্র 7 শীত 8 রাতের শহর, -1 সাধারণ থিম
+  final int scene;
   final Color bg1, bg2, card, primary, head1, head2, text, soft, sheet;
   const Preset(this.name, this.dark, this.bg1, this.bg2, this.card,
       this.primary, this.head1, this.head2, this.text, this.soft, this.sheet,
-      {this.cartoon = false});
+      {this.cartoon = false, this.scene = -1});
 }
 
 const Color _gDark = Color(0x1FFFFFFF);
@@ -75,47 +78,47 @@ const List<Preset> kPresets = [
   Preset('কার্টুন ক্রিম', false, Color(0xFFFFF6E5), Color(0xFFFFE8C7),
       Color(0xFFFFFCF4), Color(0xFF0E9594), Color(0xFF0E9594),
       Color(0xFF7C4DBE), Color(0xFF5B3A29), Color(0xFF7D5F4C),
-      Color(0xFFFFFBF2), cartoon: true),
+      Color(0xFFFFFBF2), cartoon: true, scene: 0),
   // ১ আকাশি
   Preset('কার্টুন আকাশি', false, Color(0xFFE3F2FD), Color(0xFFBBDEFB),
       Color(0xFFF7FCFF), Color(0xFF1E88E5), Color(0xFF42A5F5),
       Color(0xFF26C6DA), Color(0xFF173A5E), Color(0xFF47637F),
-      Color(0xFFF2F9FF), cartoon: true),
+      Color(0xFFF2F9FF), cartoon: true, scene: 1),
   // ২ সবুজ প্রকৃতি
   Preset('কার্টুন সবুজ', false, Color(0xFFE8F5E9), Color(0xFFC8E6C9),
       Color(0xFFFBFFF7), Color(0xFF2E9E5B), Color(0xFF43A047),
       Color(0xFF8BC34A), Color(0xFF23402A), Color(0xFF4C6B52),
-      Color(0xFFF4FBF0), cartoon: true),
+      Color(0xFFF4FBF0), cartoon: true, scene: 2),
   // ৩ গোলাপি-কমলা উষ্ণ
   Preset('কার্টুন গোলাপি-কমলা', false, Color(0xFFFFF0F3), Color(0xFFFFE0CC),
       Color(0xFFFFFBF7), Color(0xFFF06292), Color(0xFFFF8A65),
       Color(0xFFF06292), Color(0xFF5E2B35), Color(0xFF7E525B),
-      Color(0xFFFFF7F2), cartoon: true),
+      Color(0xFFFFF7F2), cartoon: true, scene: 3),
   // ৪ ডার্ক কার্টুন
   Preset('কার্টুন ডার্ক', true, Color(0xFF232946), Color(0xFF3A2E5C),
       Color(0xFF2E3357), Color(0xFFFFC94D), Color(0xFF7C6BD9),
       Color(0xFFFF8FA3), Color(0xFFFFF6E5), Color(0xFFB8BCE0),
-      Color(0xFF262B4A), cartoon: true),
+      Color(0xFF262B4A), cartoon: true, scene: 4),
   // ৫ কোরিয়ান ঐতিহ্য
   Preset('কোরিয়ান ঐতিহ্য', false, Color(0xFFFFF8EC), Color(0xFFFBE3D3),
       Color(0xFFFFFDF7), Color(0xFFC0392B), Color(0xFF2E5E8C),
       Color(0xFFC0392B), Color(0xFF4A2E2A), Color(0xFF6F554C),
-      Color(0xFFFFFAF0), cartoon: true),
+      Color(0xFFFFFAF0), cartoon: true, scene: 5),
   // ৬ সমুদ্র
   Preset('কার্টুন সমুদ্র', false, Color(0xFFE0F7FA), Color(0xFFB2EBF2),
       Color(0xFFF7FEFF), Color(0xFF0097A7), Color(0xFF26C6DA),
       Color(0xFF42A5F5), Color(0xFF14424E), Color(0xFF3F626D),
-      Color(0xFFF0FCFD), cartoon: true),
+      Color(0xFFF0FCFD), cartoon: true, scene: 6),
   // ৭ শীত/তুষার
   Preset('কার্টুন শীত', false, Color(0xFFF4F9FF), Color(0xFFDCEEFF),
       Color(0xFFFFFFFF), Color(0xFF5B8DEF), Color(0xFF7FB2F0),
       Color(0xFFB39DDB), Color(0xFF2C3E5A), Color(0xFF526A8C),
-      Color(0xFFF7FBFF), cartoon: true),
+      Color(0xFFF7FBFF), cartoon: true, scene: 7),
   // ৮ রাতের শহর/নিয়ন
   Preset('রাতের শহর', true, Color(0xFF101736), Color(0xFF2A1B4E),
       Color(0xFF1E2650), Color(0xFF4DD8FF), Color(0xFF6C4BD8),
       Color(0xFFFF5DA2), Color(0xFFF2F4FF), Color(0xFFA9B4E8),
-      Color(0xFF181F42), cartoon: true),
+      Color(0xFF181F42), cartoon: true, scene: 8),
 ];
 
 // দিন/রাত বদলের ডিফল্ট থিম
@@ -125,8 +128,9 @@ const int kDefaultLight = 11;
 // ---------- থিমের সঙ্গে বাঁধা রঙ ----------
 class Pal extends ThemeExtension<Pal> {
   final Color card, head1, head2, soft, border;
-  final Color primary, bg1, bg2, text;
+  final Color primary, bg1, bg2, text, sheet;
   final bool cartoon;
+  final int scene;
   const Pal(
       {required this.card,
       required this.head1,
@@ -137,7 +141,9 @@ class Pal extends ThemeExtension<Pal> {
       this.bg1 = const Color(0xFF0B1226),
       this.bg2 = const Color(0xFF17387A),
       this.text = const Color(0xFFEAF2FF),
-      this.cartoon = false});
+      this.sheet = const Color(0xFF13224A),
+      this.cartoon = false,
+      this.scene = -1});
 
   @override
   Pal copyWith(
@@ -150,7 +156,9 @@ class Pal extends ThemeExtension<Pal> {
           Color? bg1,
           Color? bg2,
           Color? text,
-          bool? cartoon}) =>
+          Color? sheet,
+          bool? cartoon,
+          int? scene}) =>
       Pal(
         card: card ?? this.card,
         head1: head1 ?? this.head1,
@@ -161,7 +169,9 @@ class Pal extends ThemeExtension<Pal> {
         bg1: bg1 ?? this.bg1,
         bg2: bg2 ?? this.bg2,
         text: text ?? this.text,
+        sheet: sheet ?? this.sheet,
         cartoon: cartoon ?? this.cartoon,
+        scene: scene ?? this.scene,
       );
 
   @override
@@ -177,7 +187,9 @@ class Pal extends ThemeExtension<Pal> {
       bg1: Color.lerp(bg1, other.bg1, t)!,
       bg2: Color.lerp(bg2, other.bg2, t)!,
       text: Color.lerp(text, other.text, t)!,
+      sheet: Color.lerp(sheet, other.sheet, t)!,
       cartoon: t < 0.5 ? cartoon : other.cartoon,
+      scene: t < 0.5 ? scene : other.scene,
     );
   }
 }
@@ -194,6 +206,7 @@ Pal palOf(BuildContext c) => Theme.of(c).extension<Pal>() ?? _defaultPal;
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
 bool isCartoon(BuildContext c) => palOf(c).cartoon;
+int sceneOf(BuildContext c) => palOf(c).scene;
 Color cardBg(BuildContext c) => palOf(c).card;
 Color softText(BuildContext c) => palOf(c).soft;
 Color head1(BuildContext c) => palOf(c).head1;
@@ -585,6 +598,17 @@ ThemeData buildTheme(Preset p, int accent) {
                 side: BorderSide(color: p.soft.withOpacity(0.4)),
                 shape: shape))
         : null,
+    textButtonTheme: p.cartoon
+        ? TextButtonThemeData(
+            style: TextButton.styleFrom(
+                foregroundColor: primary,
+                textStyle: const TextStyle(fontWeight: FontWeight.bold),
+                shape: shape))
+        : null,
+    iconButtonTheme: p.cartoon
+        ? IconButtonThemeData(
+            style: IconButton.styleFrom(foregroundColor: p.text))
+        : null,
     navigationBarTheme: p.cartoon
         ? NavigationBarThemeData(
             backgroundColor: p.sheet,
@@ -637,11 +661,13 @@ ThemeData buildTheme(Preset p, int accent) {
         bg1: p.bg1,
         bg2: p.bg2,
         text: p.text,
+        sheet: p.sheet,
         cartoon: p.cartoon,
+        scene: p.scene,
         border: p.cartoon
             ? (p.dark
-                ? Colors.white.withOpacity(0.16)
-                : p.soft.withOpacity(0.35))
+                ? primary.withOpacity(0.55)
+                : p.soft.withOpacity(0.38))
             : (p.dark
                 ? Colors.white.withOpacity(0.18)
                 : Colors.white.withOpacity(0.85)),

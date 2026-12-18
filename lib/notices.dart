@@ -616,11 +616,19 @@ class _NewsBoxState extends State<NewsBox> {
   // ফেসবুক নোটিশ: মিনি থাম্বনেইলসহ অটো-স্লাইডিং ক্যারোসেল
   Widget _cards(BuildContext context) {
     final l = data.value;
+    final cartoon = isCartoon(context);
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: widget.accent.withOpacity(0.55)),
-        color: widget.accent.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(cartoon ? 24 : 14),
+        border: Border.all(
+            color: widget.accent.withOpacity(cartoon ? 0.75 : 0.55),
+            width: cartoon ? 1.8 : 1),
+        color: cartoon
+            ? Color.alphaBlend(
+                widget.accent.withOpacity(isDark(context) ? 0.26 : 0.14),
+                palOf(context).card)
+            : widget.accent.withOpacity(0.08),
+        boxShadow: cartoon ? softShadow(context) : null,
       ),
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       child: Column(
@@ -735,15 +743,23 @@ class _NewsBoxState extends State<NewsBox> {
             widget.source.url)
         : l[idx % l.length];
     final cur = ValueKey<String>('${widget.source.key}-$idx-$round-${l.length}');
+    final cartoon = isCartoon(context);
     return GestureDetector(
       onTap: () => open(n.url),
       child: Container(
-        height: 42,
+        height: cartoon ? 48 : 42,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: widget.accent.withOpacity(0.55)),
-          color: widget.accent.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(cartoon ? 999 : 14),
+          border: Border.all(
+              color: widget.accent.withOpacity(cartoon ? 0.75 : 0.55),
+              width: cartoon ? 1.8 : 1),
+          color: cartoon
+              ? Color.alphaBlend(
+                  widget.accent.withOpacity(isDark(context) ? 0.26 : 0.14),
+                  palOf(context).card)
+              : widget.accent.withOpacity(0.08),
+          boxShadow: cartoon ? softShadow(context) : null,
         ),
         child: Row(
           children: [

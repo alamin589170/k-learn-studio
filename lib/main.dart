@@ -233,11 +233,16 @@ class _ShellState extends State<Shell> {
 
   Widget item(IconData icon, String label, VoidCallback f,
       {bool selected = false}) {
+    final pal = palOf(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
       child: Material(
-        color: selected ? const Color(0xFF2A2140) : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        color: selected
+            ? (pal.cartoon
+                ? pal.primary.withOpacity(0.20)
+                : const Color(0xFF2A2140))
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(pal.cartoon ? 20 : 14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: f,
@@ -247,13 +252,21 @@ class _ShellState extends State<Shell> {
               Icon(icon,
                   size: 20,
                   color: selected
-                      ? const Color(0xFFFFB020)
-                      : const Color(0xFFB9B3D9)),
+                      ? (pal.cartoon
+                          ? pal.primary
+                          : const Color(0xFFFFB020))
+                      : (pal.cartoon
+                          ? pal.soft
+                          : const Color(0xFFB9B3D9))),
               const SizedBox(width: 12),
               Text(label,
                   style: TextStyle(
                       fontSize: 15,
-                      color: selected ? Colors.white : const Color(0xFFE6E2FF),
+                      color: pal.cartoon
+                          ? pal.text
+                          : (selected
+                              ? Colors.white
+                              : const Color(0xFFE6E2FF)),
                       fontWeight:
                           selected ? FontWeight.w700 : FontWeight.w500)),
             ]),
@@ -266,11 +279,13 @@ class _ShellState extends State<Shell> {
   Widget sectionTitle(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(22, 18, 20, 6),
         child: Text(t,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.6,
-                color: Color(0xFF8F87B8))),
+                color: isCartoon(context)
+                    ? palOf(context).primary
+                    : const Color(0xFF8F87B8))),
       );
 
 
@@ -316,8 +331,9 @@ class _ShellState extends State<Shell> {
   }
 
   Widget drawer() {
+    final pal = palOf(context);
     return Drawer(
-      backgroundColor: const Color(0xFF14101F),
+      backgroundColor: pal.cartoon ? pal.sheet : const Color(0xFF14101F),
       child: Builder(
         builder: (ctx) {
           return ListView(
@@ -335,18 +351,23 @@ class _ShellState extends State<Shell> {
                             width: 46, height: 46, fit: BoxFit.cover),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('K-Learn Studio',
                                 style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.bold)),
+                                    color: pal.cartoon
+                                        ? pal.text
+                                        : Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600)),
                             Text('বাংলা থেকে কোরিয়ান শিখুন',
                                 style: TextStyle(
-                                    color: Color(0xFFB9B3D9), fontSize: 13)),
+                                    color: pal.cartoon
+                                        ? pal.soft
+                                        : const Color(0xFFB9B3D9),
+                                    fontSize: 12)),
                           ],
                         ),
                       ),
@@ -393,7 +414,9 @@ class _ShellState extends State<Shell> {
                       ),
                       const SizedBox(width: 8),
                       Material(
-                        color: const Color(0xFF2A2140),
+                        color: pal.cartoon
+                            ? pal.primary.withOpacity(0.20)
+                            : const Color(0xFF2A2140),
                         borderRadius: BorderRadius.circular(999),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(999),
@@ -493,21 +516,34 @@ class _ShellState extends State<Shell> {
     final cs = Theme.of(context).colorScheme;
     final sel = tab == i;
     final col = sel ? cs.primary : softText(context);
+    final cartoon = isCartoon(context);
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => _setTab(i),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: col, size: 26),
-            const SizedBox(height: 3),
-            Text(label,
-                style: TextStyle(
-                    fontSize: 12,
-                    color: col,
-                    fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
-          ],
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          decoration: cartoon && sel
+              ? BoxDecoration(
+                  color: cs.primary.withOpacity(0.20),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                      color: cs.primary.withOpacity(0.55), width: 1.5),
+                )
+              : null,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: col, size: 26),
+              const SizedBox(height: 3),
+              Text(label,
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: col,
+                      fontWeight:
+                          sel ? FontWeight.bold : FontWeight.normal)),
+            ],
+          ),
         ),
       ),
     );
@@ -547,10 +583,33 @@ class _ShellState extends State<Shell> {
               right: 14,
               bottom: 12,
               height: 70,
-              child: Glass(
-                radius: 30,
-                blur: 20,
-                child: Row(
+              child: isCartoon(context)
+                  ? Container(
+                      decoration: BoxDecoration(
+                        color: palOf(context).sheet,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                            color: palOf(context)
+                                .primary
+                                .withOpacity(0.45),
+                            width: 1.8),
+                        boxShadow: softShadow(context),
+                      ),
+                      child: Row(
+                        children: [
+                          navItem(0, Icons.translate, 'শব্দ'),
+                          navPushItem(Icons.swap_horiz, 'Conjugation',
+                              const VerbTransformPage()),
+                          navItem(1, Icons.menu_book, 'গ্রামার'),
+                          const Expanded(child: SizedBox()),
+                          navItem(3, Icons.library_books, 'লাইব্রেরি'),
+                        ],
+                      ),
+                    )
+                  : Glass(
+                      radius: 30,
+                      blur: 20,
+                      child: Row(
                   children: [
                     navItem(0, Icons.translate, 'শব্দ'),
                     navPushItem(Icons.swap_horiz, 'Conjugation',
@@ -582,7 +641,8 @@ class _ShellState extends State<Shell> {
                           width: 62,
                           height: 62,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: BorderRadius.circular(
+                                isCartoon(context) ? 999 : 22),
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -654,6 +714,7 @@ class _ShellState extends State<Shell> {
             )
           : null,
       drawer: drawer(),
+      bottomNavigationBar: bottomNav(),
       body: SafeArea(top: false, bottom: false, child: page()),
       ),
     );

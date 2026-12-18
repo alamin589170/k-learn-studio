@@ -77,6 +77,11 @@ class AnimatedBg extends StatelessWidget {
           Align(
               alignment: const Alignment(1, 0.9),
               child: glow(h2, 380, cur.dark ? 0.24 : 0.16)),
+          // কার্টুন থিমের দৃশ্য: সব পেজের পেছনে থিমের ছোঁয়া
+          if (cur.cartoon)
+            Positioned.fill(
+              child: CustomPaint(painter: _SceneBgPainter(cur)),
+            ),
           // কার্টুন থিমের আভা: সব পেজে নরম গোল রঙের ছোঁয়া
           if (cur.cartoon) ...[
             Align(
@@ -643,4 +648,53 @@ class _ImageWebPickerPageState extends State<ImageWebPickerPage> {
       body: WebViewWidget(controller: _c),
     );
   }
+}
+
+
+// কার্টুন থিমের ব্যাকগ্রাউন্ড দৃশ্য: পাহাড়/ঢেউ/তুষার/তারা/পাপড়ি
+class _SceneBgPainter extends CustomPainter {
+  final Preset cur;
+  const _SceneBgPainter(this.cur);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    var seed = 11 + cur.scene * 17;
+    double rnd() {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    }
+
+    final dot = Paint()
+      ..color = cur.primary.withOpacity(cur.dark ? 0.35 : 0.18);
+    final dot2 = Paint()
+      ..color = cur.head2.withOpacity(cur.dark ? 0.30 : 0.16);
+    for (var i = 0; i < 34; i++) {
+      canvas.drawCircle(Offset(rnd() * w, rnd() * h * 0.85),
+          rnd() * 3 + 1.2, i.isEven ? dot : dot2);
+    }
+    // নিচে নরম পাহাড়/ঢেউ
+    final ground = Paint()
+      ..color = cur.head1.withOpacity(cur.dark ? 0.22 : 0.16);
+    if (cur.scene == 6) {
+      final path = Path()..moveTo(0, h * 0.93);
+      for (var x = 0.0; x <= w; x += 36) {
+        path.quadraticBezierTo(x + 18, h * 0.93 - 16, x + 36, h * 0.93);
+      }
+      path
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close();
+      canvas.drawPath(path, ground);
+    } else {
+      canvas.drawOval(Rect.fromLTWH(-w * 0.35, h * 0.86, w * 1.0, h * 0.35),
+          ground);
+      canvas.drawOval(
+          Rect.fromLTWH(w * 0.45, h * 0.90, w * 1.0, h * 0.35),
+          Paint()..color = cur.head2.withOpacity(cur.dark ? 0.18 : 0.13));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SceneBgPainter old) => old.cur != cur;
 }
