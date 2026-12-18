@@ -21,6 +21,9 @@ import 'vocab.dart';
 // stories.json-এ লিংক থাকে; নতুন গল্প+অডিও যোগ হলেই অ্যাপ আপডেট ছাড়াই
 // সবাই পেয়ে যাবেন। অডিও একবার নামলে ফোনে জমা থাকে, অফলাইনেও চলে।
 // অডিও না পেলে ফোনের কোরিয়ান কণ্ঠে পড়ে শোনানো হয়।
+// v2.0.7: প্লেয়ার হুবহু স্যাম্পল v2 স্টাইলে — চরিত্র লেবেল/প্লেট
+// নেই, চলতি বাক্য গাঢ় বাদামি মোটা, উচ্চারণ+অর্থ টিল এক লাইনে;
+// ভয়েস BytesSource+media AudioContext-এ, নীরব হলে TTS ব্যাকআপ।
 // v2.0.3 শব্দ-কারাওকে: বাজতে থাকা বাক্যে যে শব্দটা এখন পড়া হচ্ছে
 // সেটাই সিলেক্ট/হাইলাইট থাকে (কোরিয়ান + বাংলা উচ্চারণে একই শব্দ),
 // রেফারেন্স ভিডিওর মতো। সময় মেলানো হয় অডিওর আসল position ও
@@ -36,7 +39,8 @@ const _cream = Color(0xFFFFF6E9);
 const _brown = Color(0xFF5D3420);
 const _brownLight = Color(0xFF9A7B66);
 const _teal = Color(0xFF0E7C86);
-const _purple = Color(0xFF6A1B9A); // বাংলা অর্থের রঙ (উচ্চারণ টিল)
+const _brownMid = Color(0xFF8C5A3C); // বাকি বাক্যের বাদামি (স্যাম্পল v2)
+const _wordHi = Color(0xFFFFE3A3); // চলতি শব্দের হালকা হাইলাইট
 
 String _bnNum(int n) => n.toString().replaceAllMapped(
     RegExp(r'[0-9]'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m.group(0)!)]);
@@ -711,8 +715,10 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   Future<void> _initTts() async {
     try {
       await _tts.setLanguage('ko-KR');
+      await _tts.setVolume(1.0);
       await _tts.awaitSpeakCompletion(true);
     } catch (_) {}
+    await _ensureAudioContext();
     // পেজ খুললেই অটো-প্লে শুরু — একবারই, ডবল ট্রিগার নয়
     // (প্রথম ৫ গল্পের প্রসেস হুবহু)
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -802,49 +808,155 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     setState(() => currentWord = wordIndex);
   }
 
-  // প্রথম ৫ গল্পের প্রসেস হুবহু: ফাইল নামিয়ে setSource ->
-  // getDuration -> setPlaybackRate -> resume, complete পর্যন্ত অপেক্ষা।
-  // পরের বদল (play(), টাইমআউট, স্ট্যাটাস, position যাচাই) সরানো হয়েছে।
+  // v2.0.7: স্পিকারে media/music পথে বাজানো নিশ্চিত করা হয় —
+  // আগে ডিফল্ট AudioContext-এ কিছু ফোনে ভয়েস নীরব থাকত।
+  bool _audioContextReady = false;
+  Future<void> _ensureAudioContext() async {
+    if (_audioContextReady) return;
+    try {
+      await _player.setAudioContext(AudioContext(
+        android: AudioContextAndroid(
+          isSpeakerphoneOn: true,
+          stayAwake: true,
+          contentType: AndroidContentType.music,
+          usageType: AndroidUsageType.media,
+          audioFocus: AndroidAudioFocus.gain,
+        ),
+        iOS: AudioContextIOS(
+          category: AVAudioSessionCategory.playback,
+          options: const {AVAudioSessionOptions.defaultToSpeaker},
+        ),
+      ));
+      _audioContextReady = true;
+    } catch (_) {}
+  }
+
+  // v2.0.7 মজবুত প্লে: ফাইলের বাইট সরাসরি BytesSource দিয়ে বাজে
+  // (DeviceFileSource-এর পথ-জনিত নীরবতা এড়াতে), volume 1.0।
+  // position না এগোলে (নীরব) false ফেরে — তখন কলার একবার ফোনের
+  // কোরিয়ান TTS চালায়। আংশিক শোনা গেলে true ফেরে, যাতে TTS-এ
+  // একই বাক্য ডবল না শোনায়।
   Future<bool> _playAudioUrl(String url,
       {int? run,
       void Function(Duration pos, Duration? dur)? onProgress}) async {
     if (url.isEmpty) return false;
     final f = await _storyAudioFile(url);
     if (f == null) return false; // অডিও নেই — তখনই কেবল TTS ব্যাকআপ
+    Uint8List bytes;
+    try {
+      bytes = await f.readAsBytes();
+    } catch (_) {
+      return false;
+    }
+    if (!_isMp3(bytes)) {
+      try {
+        await f.delete(); // নষ্ট ক্যাশ মুছে পরেরবার আবার নামবে
+      } catch (_) {}
+      return false;
+    }
     if (_audioBusy) {
-      try { await _player.stop(); } catch (_) {}
-      try { await _tts.stop(); } catch (_) {}
+      try {
+        await _player.stop();
+      } catch (_) {}
+      try {
+        await _tts.stop();
+      } catch (_) {}
     }
     _audioBusy = true;
-    var started = false;
     StreamSubscription<Duration>? posSub;
+    var maxPosMs = 0;
+    var lastProgressAt = DateTime.now();
+    var completed = false;
     try {
+      await _ensureAudioContext();
       await _tts.stop();
       await _player.stop();
-      await _player.setSource(DeviceFileSource(f.path));
-      final dur = await _player.getDuration();
-      await _player.setPlaybackRate(speed);
-      final sw = Stopwatch()..start();
-      final done = _player.onPlayerComplete.first;
-      if (onProgress != null) {
-        posSub = _player.onPositionChanged.listen((pos) {
-          if (run == null || run == _run) onProgress(pos, dur);
-        });
+      await _player.setPlayerMode(PlayerMode.mediaPlayer);
+      await _player.setReleaseMode(ReleaseMode.stop);
+      await _player.setVolume(1.0);
+      await _player.setSource(BytesSource(bytes, mimeType: 'audio/mpeg'));
+      Duration? dur;
+      try {
+        dur = await _player
+            .getDuration()
+            .timeout(const Duration(seconds: 3));
+      } catch (_) {
+        dur = null;
       }
+      await _player.setPlaybackRate(speed);
+      await _player.setVolume(1.0);
+      _player.onPlayerComplete.first.then((_) => completed = true);
+      posSub = _player.onPositionChanged.listen((pos) {
+        if (pos.inMilliseconds > maxPosMs) {
+          maxPosMs = pos.inMilliseconds;
+          lastProgressAt = DateTime.now();
+        }
+        if (run == null || run == _run) onProgress?.call(pos, dur);
+      });
+      final sw = Stopwatch()..start();
       await _player.resume();
-      started = true;
-      final minMs = dur == null
-          ? 600
-          : (dur.inMilliseconds / speed * 0.75).round();
-      await done.timeout(const Duration(seconds: 60), onTimeout: () {});
-      final remain = minMs - sw.elapsedMilliseconds;
-      if (remain > 0) {
-        await Future.delayed(Duration(milliseconds: remain));
+      // position পাহারা: নীরব/আটকে গেলে ৬০ সেকেন্ড ঝুলে থাকা নয়
+      while (!completed) {
+        await Future.delayed(const Duration(milliseconds: 200));
+        if (run != null && run != _run) {
+          // নতুন প্লে শুরু হয়েছে — TTS ব্যাকআপ নয়, ডবল হবে না
+          try {
+            await _player.stop();
+          } catch (_) {}
+          return true;
+        }
+        final elapsed = sw.elapsedMilliseconds;
+        final expectedMs =
+            dur == null ? null : (dur.inMilliseconds / speed).round();
+        if (maxPosMs < 250 && elapsed > 3000) {
+          // ৩ সেকেন্ডেও position এগোয়নি = নীরব; TTS ব্যাকআপের জন্য
+          try {
+            await _player.stop();
+          } catch (_) {}
+          return false;
+        }
+        if (maxPosMs >= 250 &&
+            DateTime.now().difference(lastProgressAt).inMilliseconds >
+                4500) {
+          // আংশিক শোনার পর আটকেছে — থামিয়ে পরের বাক্যে, ডবল নয়
+          try {
+            await _player.stop();
+          } catch (_) {}
+          return true;
+        }
+        if (expectedMs != null && elapsed > expectedMs + 5000) {
+          try {
+            await _player.stop();
+          } catch (_) {}
+          break; // complete খবর মিস হলেও বাজা শেষ ধরা হয়
+        }
+        if (elapsed > 60000) {
+          try {
+            await _player.stop();
+          } catch (_) {}
+          break;
+        }
+      }
+      final elapsed = sw.elapsedMilliseconds;
+      // সঙ্গে সঙ্গে "শেষ" অথচ position শূন্য = নীরব ব্যর্থতা, TTS হবে
+      if (dur != null &&
+          dur.inMilliseconds > 2000 &&
+          maxPosMs < 250 &&
+          elapsed < dur.inMilliseconds / speed * 0.4) {
+        return false;
+      }
+      if (maxPosMs >= 250 && dur != null) {
+        final minMs = (dur.inMilliseconds / speed * 0.75).round();
+        final remain = minMs - elapsed;
+        if (remain > 0) {
+          await Future.delayed(Duration(milliseconds: remain));
+        }
       }
       if (onProgress != null && dur != null) onProgress(dur, dur);
       return true;
     } catch (_) {
-      return started;
+      // আংশিক শোনা গেলে true (ডবল নয়), একদম না বাজলে false (TTS)
+      return maxPosMs >= 250;
     } finally {
       await posSub?.cancel();
       _audioBusy = false;
@@ -855,9 +967,10 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       {int? run, int lineIndex = -1}) async {
     final audioUrl = (l['audio'] ?? '').toString();
     if (audioUrl.isNotEmpty) {
-      // সার্ভার অডিওতে শুধু কোরিয়ান, একবারই। সেটা একদমই শুরু না
-      // হলে (নেট/ফাইল সমস্যা) নিচে ফোনের কোরিয়ান কণ্ঠে একবার পড়া
-      // হয় — চুপ করে থাকা নয়, ডবলও নয়, বাংলা মুখে পড়া হয় না।
+      // সার্ভার অডিওতে শুধু কোরিয়ান, একবারই। লিংক থাকলেও অডিও
+      // না বাজলে/নীরব হলে নিচে ফোনের কোরিয়ান কণ্ঠে একবার পড়া
+      // হয় — চুপ করে থাকা নয়, একই অডিও আবার চেষ্টা করে ডবলও নয়,
+      // বাংলা মুখে পড়া হয় না।
       if (await _playAudioUrl(audioUrl, run: run,
           onProgress: lineIndex < 0
               ? null
@@ -867,14 +980,8 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                 })) {
         return;
       }
-      await _playAudioUrl(audioUrl, run: run,
-          onProgress: lineIndex < 0
-              ? null
-              : (pos, dur) {
-                  final idx = _wordIndexAt(l, pos, dur);
-                  if (idx >= 0) _setWord(lineIndex, idx);
-                });
-      return;
+      if (run != null && run != _run) return;
+      // অডিও ব্যর্থ — নিচের TTS পথে একবারই পড়া হবে
     }
     final female = (l['voice'] ?? 'f').toString() != 'm';
     final mood = (l['mood'] ?? '').toString();
@@ -901,6 +1008,8 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     }
     try {
       await _tts.setLanguage('ko-KR');
+      await _tts.setVolume(1.0);
+      await _tts.awaitSpeakCompletion(true);
       await _tts.setPitch(pitch.clamp(0.5, 2.0));
       await _tts.setSpeechRate(rate.clamp(0.1, 1.0));
       // ফোনের কণ্ঠেও শব্দ ধরে হাইলাইট: ইঞ্জিনের progress খবর
@@ -944,8 +1053,29 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         });
       }
       // শুধু কোরিয়ান বাক্যটাই, একবার; আটকে গেলে লুপ থেমে থাকবে না
-      await _tts.speak(koText);
+      if (koText.trim().isNotEmpty) await _tts.speak(koText);
       estimate?.cancel();
+      try {
+        _tts.setProgressHandler((a, b, c, d) {});
+      } catch (_) {}
+    } catch (_) {}
+  }
+
+  // মূল শব্দের ব্যাকআপও এই পেজের কোরিয়ান TTS-এ, volume পুরো
+  Future<void> _speakWordTts(String ko) async {
+    if (ko.trim().isEmpty) return;
+    try {
+      await _player.stop();
+      await _tts.stop();
+      await _tts.setLanguage('ko-KR');
+      await _tts.setVolume(1.0);
+      await _tts.awaitSpeakCompletion(true);
+      await _tts.setPitch(1.1);
+      await _tts.setSpeechRate((0.40 * speed).clamp(0.1, 1.0));
+      try {
+        _tts.setProgressHandler((a, b, c, d) {});
+      } catch (_) {}
+      await _tts.speak(ko);
     } catch (_) {}
   }
 
@@ -970,8 +1100,21 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       showWords = false;
     });
     if (start == 0) {
-      await _playAudioUrl((widget.story['titleAudio'] ?? '').toString(),
-          run: run);
+      final titleAudio = (widget.story['titleAudio'] ?? '').toString();
+      final titleKo = (widget.story['titleKo'] ?? '').toString();
+      var titlePlayed = false;
+      if (titleAudio.isNotEmpty) {
+        titlePlayed = await _playAudioUrl(titleAudio, run: run);
+      }
+      // শিরোনামের অডিও না থাকলে/না বাজলে ফোনের কোরিয়ান কণ্ঠে একবার
+      if (!titlePlayed &&
+          titleKo.isNotEmpty &&
+          mounted &&
+          run == _run &&
+          playing) {
+        await _speakLine({'ko': titleKo, 'voice': 'f', 'mood': 'calm'},
+            run: run);
+      }
       if (!mounted || run != _run || !playing) return;
       await Future.delayed(const Duration(milliseconds: 700));
     }
@@ -1013,150 +1156,132 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     } catch (_) {}
   }
 
-  Color _labelColor(String who, int i) {
-    const palette = [
-      Color(0xFFC0392B),
-      Color(0xFF2456A6),
-      Color(0xFF2E7D6B),
-      Color(0xFF8E44AD),
-    ];
-    // একই চরিত্রের লেবেলের রঙ সবসময় একই
-    final chars = <String>[];
-    for (final l in lines) {
-      final w = (l['who'] ?? '').toString();
-      if (!chars.contains(w)) chars.add(w);
-    }
-    final idx = chars.indexOf(who);
-    return palette[(idx < 0 ? i : idx) % palette.length];
-  }
-
+  // স্যাম্পল v2 হুবহু: চরিত্র লেবেল নেই, প্লেট/ব্যানার নেই। সব বাক্য
+  // বামে বাদামি, চলতি বাক্য গাঢ় বাদামি মোটা + চলতি শব্দ হাইলাইট,
+  // তার নিচে উচ্চারণ+অর্থ দুটোই টিল এক লাইনে, আইকন ডান দিকে।
   Widget _lineWidget(int i) {
     final l = lines[i];
     final active = i == current;
-    final who = (l['who'] ?? '').toString();
+    final koWords = _koWords(l);
+    final pronWords = (l['pron'] ?? '').toString().trim().split(RegExp(r'\s+'))
+      ..removeWhere((w) => w.isEmpty);
+    final bn = (l['bn'] ?? '').toString();
     return InkWell(
       key: _keys[i],
       onTap: () => _playFrom(i),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
-        color: active ? const Color(0xFFFFE9C9) : Colors.transparent,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 5, 14, 5),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (who.isNotEmpty)
-              Container(
-                margin: const EdgeInsets.only(top: 4, right: 10),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                  color: _labelColor(who, i),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(who,
-                    style: const TextStyle(
-                        fontFamily: 'BalooDa2',
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white)),
-              ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // শব্দ-কারাওকে: বাজতে থাকা বাক্যে এখন পড়া শব্দটা
-                  // সিলেক্ট (হলুদ হাইলাইট), পড়া হয়ে যাওয়া শব্দ গাঢ়,
-                  // সামনের শব্দ হালকা — চোখ কণ্ঠের সঙ্গে এগোয়।
-                  if (active)
-                    RichText(
-                      text: TextSpan(
-                        style: const TextStyle(
-                            fontFamily: 'Maplestory',
-                            fontSize: 17,
-                            height: 1.25),
-                        children: [
-                          for (var wi = 0;
-                              wi < _koWords(l).length;
-                              wi++) ...[
-                            if (wi > 0) const TextSpan(text: ' '),
-                            TextSpan(
-                              text: _koWords(l)[wi],
-                              style: TextStyle(
-                                color: wi == currentWord
-                                    ? _brown
-                                    : wi < currentWord
-                                        ? _brown
-                                        : _brownLight,
-                                fontWeight: wi == currentWord
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                                backgroundColor: wi == currentWord
-                                    ? const Color(0xFFFFC94D)
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    )
-                  else
-                    Text((l['ko'] ?? '').toString(),
-                        style: const TextStyle(
-                            fontFamily: 'Maplestory',
-                            fontSize: 17,
-                            height: 1.2,
-                            color: _brownLight)),
-                  if (active) ...[
-                    RichText(
-                      text: TextSpan(
-                        style: const TextStyle(
-                            fontFamily: 'BalooDa2',
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.bold),
-                        children: [
-                          // উচ্চারণের শব্দসংখ্যা কোরিয়ানের সমান হলে
-                          // একই শব্দ উচ্চারণেও হাইলাইট থাকে
-                          if ((l['pron'] ?? '')
-                                  .toString()
-                                  .trim()
-                                  .split(RegExp(r'\s+'))
-                                  .length ==
-                              _koWords(l).length)
-                            for (var wi = 0;
-                                wi < _koWords(l).length;
-                                wi++) ...[
-                              if (wi > 0) const TextSpan(text: ' '),
-                              TextSpan(
-                                text: (l['pron'] ?? '')
-                                    .toString()
-                                    .trim()
-                                    .split(RegExp(r'\s+'))[wi],
-                                style: TextStyle(
-                                  color: _teal,
-                                  backgroundColor: wi == currentWord
-                                      ? const Color(0xFFFFE3A3)
-                                      : null,
-                                ),
-                              ),
-                            ]
-                          else
-                            TextSpan(
-                                text: (l['pron'] ?? '').toString(),
-                                style: const TextStyle(color: _teal)),
-                          const TextSpan(text: '  '),
+                  RichText(
+                    text: TextSpan(
+                      style: const TextStyle(
+                          fontFamily: 'Maplestory',
+                          fontSize: 17,
+                          height: 1.25),
+                      children: [
+                        for (var wi = 0; wi < koWords.length; wi++) ...[
+                          if (wi > 0) const TextSpan(text: ' '),
                           TextSpan(
-                              text: (l['bn'] ?? '').toString(),
-                              style: const TextStyle(color: _purple)),
+                            text: koWords[wi],
+                            style: TextStyle(
+                              color: active ? _brown : _brownMid,
+                              fontWeight: active
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              backgroundColor:
+                                  active && wi == currentWord ? _wordHi : null,
+                            ),
+                          ),
                         ],
+                      ],
+                    ),
+                  ),
+                  if (active && (pronWords.isNotEmpty || bn.isNotEmpty))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: RichText(
+                        text: TextSpan(
+                          style: const TextStyle(
+                              fontFamily: 'BalooDa2',
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
+                              color: _teal),
+                          children: [
+                            // উচ্চারণের শব্দসংখ্যা কোরিয়ানের সমান হলে
+                            // একই শব্দ উচ্চারণেও হাইলাইট থাকে
+                            if (pronWords.length == koWords.length)
+                              for (var wi = 0;
+                                  wi < pronWords.length;
+                                  wi++) ...[
+                                if (wi > 0) const TextSpan(text: ' '),
+                                TextSpan(
+                                  text: pronWords[wi],
+                                  style: TextStyle(
+                                    backgroundColor: wi == currentWord
+                                        ? _wordHi
+                                        : null,
+                                  ),
+                                ),
+                              ]
+                            else
+                              TextSpan(text: pronWords.join(' ')),
+                            if (bn.isNotEmpty) ...[
+                              const TextSpan(text: '  '),
+                              TextSpan(text: bn),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
-                  ],
                 ],
               ),
             ),
-            Text((l['icon'] ?? '').toString(),
-                style: const TextStyle(fontSize: 16)),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 30,
+              child: Text((l['icon'] ?? '').toString(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 20, height: 1.25)),
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  // স্যাম্পল v2-র নিচের কোণ: বামে ছোট আইকন, ডানে গল্পের ছবির
+  // ছোট গোল-কোণা রূপ — বাক্যগুলোর পরেই আসে, লেখা ঢাকে না।
+  Widget _bottomSceneWidget() {
+    final s = widget.story;
+    var icon = (s['icon'] ?? '').toString();
+    if (icon.isEmpty) {
+      for (final l in lines) {
+        icon = (l['icon'] ?? '').toString();
+        if (icon.isNotEmpty) break;
+      }
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 16, 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(icon.isEmpty ? '🇰🇷' : icon,
+              style: const TextStyle(fontSize: 26)),
+          const Spacer(),
+          SizedBox(
+            width: 168,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: _storyImage(s, 88),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1200,7 +1325,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                               style: TextStyle(color: _brownLight)),
                           TextSpan(
                               text: (w['bn'] ?? '').toString(),
-                              style: const TextStyle(color: _purple)),
+                              style: const TextStyle(color: _teal)),
                         ],
                       ),
                     ),
@@ -1212,7 +1337,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                       // সার্ভার অডিও একবার; একদম না বাজলে কোরিয়ান
                       // শব্দটা ফোনের কণ্ঠে একবার — ডবল নয়
                       if (wa.isEmpty || !await _playAudioUrl(wa)) {
-                        speakKorean((w['ko'] ?? '').toString());
+                        await _speakWordTts((w['ko'] ?? '').toString());
                       }
                     },
                   ),
@@ -1227,6 +1352,9 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   @override
   Widget build(BuildContext context) {
     final s = widget.story;
+    // স্যাম্পল v2: উপরে মার্জিনসহ বড় গোল-কোণা কার্টুন ছবি
+    final imgH =
+        (MediaQuery.sizeOf(context).height * 0.23).clamp(150.0, 205.0);
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(
           textScaler: MediaQuery.textScalerOf(context)
@@ -1243,18 +1371,18 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         children: [
           // ছবি + শিরোনাম উপরে স্থির, ডায়লগ নিচে স্ক্রল হয়
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
-              child: _storyImage(s, 125),
+              child: _storyImage(s, imgH),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 4),
+            padding: const EdgeInsets.only(top: 10, bottom: 6),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('🇰🇷', style: TextStyle(fontSize: 18)),
+                const Text('🇰🇷', style: TextStyle(fontSize: 22)),
                 const SizedBox(width: 12),
                 Flexible(
                   child: Text(
@@ -1266,7 +1394,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                           fontFamily: (s['titleKo'] ?? '').toString().isEmpty
                               ? 'BalooDa2'
                               : 'Maplestory',
-                          fontSize: 22,
+                          fontSize: 27,
                           fontWeight: FontWeight.bold,
                           color: _brown)),
                 ),
@@ -1279,6 +1407,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
               padding: const EdgeInsets.only(bottom: 16),
               children: [
                 for (var i = 0; i < lines.length; i++) _lineWidget(i),
+                _bottomSceneWidget(),
                 if (showWords) _wordsWidget(),
               ],
             ),

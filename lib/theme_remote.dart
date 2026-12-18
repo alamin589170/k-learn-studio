@@ -14,7 +14,7 @@ class ThemeRemote {
   // থিম বদলালে UI আবার আঁকার সংকেত
   static final ValueNotifier<int> rev = ValueNotifier(0);
 
-  static String appName = 'K-Learn Studio v2.0.6';
+  static String appName = 'K-Learn Studio v2.0.7';
   static double appNameSize = 14;
   static String heroLine1 = 'আজও মজা করে';
   static String heroLine2 = 'কোরিয়ান শিখি!';
@@ -76,7 +76,10 @@ class ThemeRemote {
       final d = jsonDecode(body);
       if (d is! Map) return false;
       if (d['appName'] is String && (d['appName'] as String).isNotEmpty) {
-        appName = d['appName'] as String;
+        // সার্ভারের পুরনো theme.json-এ আগের ভার্সন থাকলেও হোমে এই
+        // অ্যাপের আসল ভার্সনই দেখাবে (থিম/রঙ আগের মতোই সার্ভার থেকে)
+        appName = (d['appName'] as String)
+            .replaceAll(RegExp(r'v\d+\.\d+\.\d+'), 'v2.0.7');
       }
       final size = (d['appNameSize'] as num?)?.toDouble();
       if (size != null) appNameSize = size.clamp(11, 16);
