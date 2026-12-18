@@ -21,6 +21,15 @@ import 'vocab.dart';
 // stories.json-এ লিংক থাকে; নতুন গল্প+অডিও যোগ হলেই অ্যাপ আপডেট ছাড়াই
 // সবাই পেয়ে যাবেন। অডিও একবার নামলে ফোনে জমা থাকে, অফলাইনেও চলে।
 // অডিও না পেলে ফোনের কোরিয়ান কণ্ঠে পড়ে শোনানো হয়।
+// v2.0.3 শব্দ-কারাওকে: বাজতে থাকা বাক্যে যে শব্দটা এখন পড়া হচ্ছে
+// সেটাই সিলেক্ট/হাইলাইট থাকে (কোরিয়ান + বাংলা উচ্চারণে একই শব্দ),
+// রেফারেন্স ভিডিওর মতো। সময় মেলানো হয় অডিওর আসল position ও
+// দৈর্ঘ্য ধরে, শব্দের অক্ষর-দৈর্ঘ্যের অনুপাতে ভাগ করে; গল্পের
+// ডেটায় wordTimes (প্রতি শব্দের শুরুর মিলিসেকেন্ড) থাকলে সেটাই
+// হুবহু ব্যবহার হয়। আবেগ: প্রতি বাক্যে voice (চরিত্রের কণ্ঠ) ও
+// mood (pain/happy/hurry/nervous/relief/calm) ডেটায় থাকে; সার্ভার
+// অডিও সেই অনুযায়ী তৈরি, ফোনের ব্যাকআপ কণ্ঠেও mood অনুযায়ী
+// pitch/গতি বদলায় (ব্যথায় ধীর-নিচু, খুশিতে উজ্জ্বল, তাড়ায় দ্রুত)।
 const _storiesUrl =
     'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/stories.json';
 const _cream = Color(0xFFFFF6E9);
@@ -252,7 +261,7 @@ Future<File?> _storyAudioFileInner(String url) async {
       try {
         final r = await http.get(Uri.parse(url), headers: const {
           'User-Agent': 'KLearnStudio/1.0 (Flutter learning app)'
-        }).timeout(const Duration(seconds: 25));
+        }).timeout(const Duration(seconds: 15));
         if (r.statusCode == 200 && r.bodyBytes.length > 1000) {
           final bytes = url.endsWith('.b64')
               ? base64Decode(
@@ -643,11 +652,19 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   late final List<Map<String, dynamic>> words;
   late final List<GlobalKey> _keys;
   int current = -1;
+  // শব্দ-কারাওকে: current বাক্যের কোন শব্দটা এখন পড়া হচ্ছে (-1 = নেই)
+  int currentWord = -1;
   bool playing = false;
   bool showWords = false;
   double speed = 1.0; // 0.8 ধীর, 1.0 স্বাভাবিক, 1.25 দ্রুত
   int _run = 0;
   bool _autoStarted = false;
+  String voiceStatus = 'ভয়েস লোড হচ্ছে…';
+
+  void _voiceStatus(String s) {
+    if (!mounted || voiceStatus == s) return;
+    setState(() => voiceStatus = s);
+  }
 
   @override
   void initState() {
@@ -665,16 +682,12 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           ]
         : [];
     _keys = [for (var i = 0; i < lines.length; i++) GlobalKey()];
-    // মিডিয়া ভলিউমেই বাজবে, স্পিকারে — নীরব রুটে আটকাবে না
+    // v2.0.4: setAudioContext(isSpeakerphoneOn) সরানো হয়েছে — ওই
+    // সেটিংয়ের পর থেকেই কিছু ফোনে (MIUI) গল্পের ভয়েস শোনা যাচ্ছিল
+    // না (কমিউনিকেশন রুটে চলে যাওয়া)। ডিফল্ট মিডিয়া রুটেই বাজবে,
+    // যেভাবে প্রথম ৫ গল্পে ঠিকঠাক শোনা গিয়েছিল।
     () async {
       try {
-        await _player.setAudioContext(AudioContext(
-            android: AudioContextAndroid(
-                isSpeakerphoneOn: true,
-                stayAwake: false,
-                contentType: AndroidContentType.speech,
-                usageType: AndroidUsageType.media,
-                audioFocus: AndroidAudioFocus.gain)));
         await _player.setVolume(1.0);
         await _player.setReleaseMode(ReleaseMode.stop);
       } catch (_) {}
@@ -734,10 +747,79 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   bool _audioBusy = false;
   int _audioToken = 0;
 
+  // ---- শব্দ ধরে হাইলাইট (কারাওকে) ----
+  List<String> _koWords(Map<String, dynamic> l) =>
+      (l['ko'] ?? '').toString().trim().split(RegExp(r'\s+'))
+        ..removeWhere((w) => w.isEmpty);
+
+  // শব্দের ওজন = কোরিয়ান অক্ষর (সিলেবল) সংখ্যা; যতিচিহ্নে সামান্য
+  // বিরতি যোগ হয়, যাতে হাইলাইট কণ্ঠের সঙ্গে তাল মেলায়।
+  double _wordWeight(String w) {
+    var n = 0;
+    for (final c in w.runes) {
+      if ((c >= 0xAC00 && c <= 0xD7A3) || // হাঙ্গুল সিলেবল
+          (c >= 0x30 && c <= 0x39) ||
+          (c >= 0x41 && c <= 0x5A) ||
+          (c >= 0x61 && c <= 0x7A)) {
+        n++;
+      }
+    }
+    var weight = (n == 0 ? 1 : n).toDouble();
+    if (w.contains(',')) weight += 0.7;
+    if (w.endsWith('?') || w.endsWith('!')) weight += 0.4;
+    return weight;
+  }
+
+  // ডেটায় হুবহু শব্দ-সময় থাকলে সেটা: wordTimes = প্রতি শব্দের
+  // শুরুর সময় (মিলিসেকেন্ড, অডিওর শুরু থেকে)।
+  List<int>? _exactWordTimes(Map<String, dynamic> l, int wordCount) {
+    final raw = l['wordTimes'];
+    if (raw is! List || raw.length != wordCount) return null;
+    final out = <int>[];
+    for (final v in raw) {
+      if (v is! num) return null;
+      out.add(v.toInt());
+    }
+    return out;
+  }
+
+  int _wordIndexAt(Map<String, dynamic> l, Duration pos, Duration? dur) {
+    final words = _koWords(l);
+    if (words.isEmpty) return -1;
+    if (words.length == 1) return 0;
+    final exact = _exactWordTimes(l, words.length);
+    if (exact != null) {
+      var idx = 0;
+      for (var i = 0; i < exact.length; i++) {
+        if (pos.inMilliseconds >= exact[i]) idx = i;
+      }
+      return idx;
+    }
+    if (dur == null || dur.inMilliseconds <= 0) return -1;
+    // অডিওর শুরু/শেষের সামান্য নীরবতা বাদ দিয়ে ভাগ করা হয়
+    var frac = pos.inMilliseconds / dur.inMilliseconds;
+    frac = ((frac - 0.02) / 0.96).clamp(0.0, 1.0);
+    final weights = [for (final w in words) _wordWeight(w)];
+    final total = weights.fold<double>(0, (a, b) => a + b);
+    var acc = 0.0;
+    for (var i = 0; i < words.length; i++) {
+      acc += weights[i] / total;
+      if (frac < acc) return i;
+    }
+    return words.length - 1;
+  }
+
+  void _setWord(int lineIndex, int wordIndex) {
+    if (!mounted || current != lineIndex || currentWord == wordIndex) return;
+    setState(() => currentWord = wordIndex);
+  }
+
   // true = কোরিয়ান অডিও বেজেছে (একবারই)। false = একদমই শুরু হয়নি,
   // তখনই কেবল ডাকার পক্ষ ফোনের কোরিয়ান কণ্ঠে একবার পড়তে পারে —
   // দুটো কখনো একসঙ্গে/পরপর বাজে না, বাংলা কখনো মুখে পড়া হয় না।
-  Future<bool> _playAudioUrl(String url, {int? run}) async {
+  Future<bool> _playAudioUrl(String url,
+      {int? run,
+      void Function(Duration pos, Duration? dur)? onProgress}) async {
     if (url.isEmpty) return false;
     if (_audioBusy) {
       // আগেরটা থামিয়ে তারপর নতুনটা; দুটো একসঙ্গে বাজবে না
@@ -763,15 +845,49 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         });
         try {
           final sw = Stopwatch()..start();
-          // সরাসরি play(): আগের stop→setSource→rate→resume ধাপে
-          // কোনো ধাপ আটকালে/ব্যর্থ হলে পুরো প্লেই শুরু হতো না।
-          await _player.play(DeviceFileSource(f.path));
-          started = true;
+          // v2.0.4: ফাইলের পথ নয়, মেমরি থেকে সরাসরি বাজানো হয়
+          // (BytesSource) — ফাইল পথ/ক্যাশের ঝামেলায় ভয়েস আটকাবে না।
+          final bytes = await f.readAsBytes();
+          if (!_isMp3(bytes)) {
+            try {
+              await f.delete();
+            } catch (_) {}
+            continue;
+          }
+          await _player.stop().timeout(const Duration(seconds: 2),
+              onTimeout: () {});
+          await _player.setSource(BytesSource(bytes));
           if (speed != 1.0) {
             try {
               await _player.setPlaybackRate(speed);
             } catch (_) {}
           }
+          await _player.resume();
+          // সত্যিই বাজছে কিনা যাচাই: ১.৫ সেকেন্ডে position না এগোলে
+          // আর শেষও না হলে এটা ব্যর্থ ধরা হয়, তখন ফোনের কোরিয়ান
+          // কণ্ঠে একবার পড়া হবে — চুপ করে থাকা নয়, ডবলও নয়।
+          var heard = false;
+          for (var i = 0; i < 15 && !done.isCompleted; i++) {
+            await Future.delayed(const Duration(milliseconds: 100));
+            try {
+              final p = await _player.getCurrentPosition().timeout(
+                  const Duration(milliseconds: 300),
+                  onTimeout: () => null);
+              if (p != null && p.inMilliseconds > 60) {
+                heard = true;
+                break;
+              }
+            } catch (_) {}
+          }
+          if (!heard && !done.isCompleted) {
+            try {
+              await _player.stop().timeout(const Duration(seconds: 2),
+                  onTimeout: () {});
+            } catch (_) {}
+            return false;
+          }
+          started = true;
+          _voiceStatus('🔊 কোরিয়ান ভয়েস বাজছে');
           Duration? dur;
           try {
             dur = await _player
@@ -782,9 +898,31 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           // (run বদলালে) সঙ্গে সঙ্গে ছেড়ে দেওয়া হয়।
           while (!done.isCompleted && sw.elapsedMilliseconds < 60000) {
             if (run != null && (run != _run || !mounted)) return true;
+            if (onProgress != null) {
+              // অডিওর আসল position ধরে শব্দ হাইলাইট এগোয়;
+              // position না পেলে বেজে যাওয়া সময়ই ধরা হয়।
+              Duration? pos;
+              try {
+                pos = await _player.getCurrentPosition().timeout(
+                    const Duration(milliseconds: 300),
+                    onTimeout: () => null);
+              } catch (_) {}
+              dur ??= await _player
+                  .getDuration()
+                  .timeout(const Duration(milliseconds: 300),
+                      onTimeout: () => null)
+                  .catchError((_) => null);
+              onProgress(
+                  pos ??
+                      Duration(
+                          milliseconds:
+                              (sw.elapsedMilliseconds * speed).round()),
+                  dur);
+            }
             await Future.any(
-                [done.future, Future.delayed(const Duration(milliseconds: 200))]);
+                [done.future, Future.delayed(const Duration(milliseconds: 90))]);
           }
+          if (onProgress != null && dur != null) onProgress(dur, dur);
           // পুরনো complete ইভেন্টে বাক্য কেটে গেলে বাকি সময়টা ধরে
           // রাখা হয়, নইলে পরের বাক্য আগেরটার উপর চেপে ডবল শোনায়।
           final minMs = dur == null
@@ -810,14 +948,24 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     }
   }
 
-  Future<void> _speakLine(Map<String, dynamic> l, {int? run}) async {
+  Future<void> _speakLine(Map<String, dynamic> l,
+      {int? run, int lineIndex = -1}) async {
     final audioUrl = (l['audio'] ?? '').toString();
     if (audioUrl.isNotEmpty) {
       // সার্ভার অডিওতে শুধু কোরিয়ান, একবারই। সেটা একদমই শুরু না
       // হলে (নেট/ফাইল সমস্যা) নিচে ফোনের কোরিয়ান কণ্ঠে একবার পড়া
       // হয় — চুপ করে থাকা নয়, ডবলও নয়, বাংলা মুখে পড়া হয় না।
-      if (await _playAudioUrl(audioUrl, run: run)) return;
+      if (await _playAudioUrl(audioUrl, run: run,
+          onProgress: lineIndex < 0
+              ? null
+              : (pos, dur) {
+                  final idx = _wordIndexAt(l, pos, dur);
+                  if (idx >= 0) _setWord(lineIndex, idx);
+                })) {
+        return;
+      }
       if (run != null && run != _run) return;
+      _voiceStatus('সার্ভার ভয়েস পাওয়া যায়নি — ফোনের কোরিয়ান কণ্ঠে পড়ছে');
     }
     final female = (l['voice'] ?? 'f').toString() != 'm';
     final mood = (l['mood'] ?? '').toString();
@@ -852,10 +1000,51 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       await _tts
           .setSpeechRate(rate.clamp(0.1, 1.0))
           .timeout(const Duration(seconds: 2), onTimeout: () => 0);
+      // ফোনের কণ্ঠেও শব্দ ধরে হাইলাইট: ইঞ্জিনের progress খবর
+      // পেলে হুবহু শব্দ, না পেলে অক্ষর-ওজন ধরে আনুমানিক তাল।
+      final koText = (l['ko'] ?? '').toString();
+      var progressSeen = false;
+      Timer? estimate;
+      if (lineIndex >= 0) {
+        try {
+          _tts.setProgressHandler((text, start, end, word) {
+            progressSeen = true;
+            estimate?.cancel();
+            if (run != null && run != _run) return;
+            final before = koText.substring(0, start.clamp(0, koText.length));
+            final idx = before.trim().isEmpty
+                ? 0
+                : before.trim().split(RegExp(r'\s+')).length -
+                    (before.endsWith(' ') ? 0 : 1);
+            final wc = _koWords(l).length;
+            if (wc > 0) _setWord(lineIndex, idx.clamp(0, wc - 1));
+          });
+        } catch (_) {}
+        // আনুমানিক তাল: ধীর স্পষ্ট পড়ায় প্রতি অক্ষরে ~৩৮০ms,
+        // mood অনুযায়ী rate বদলালে সেই অনুপাতে।
+        final words = _koWords(l);
+        final weights = [for (final w in words) _wordWeight(w)];
+        final totalW = weights.fold<double>(0, (a, b) => a + b);
+        final totalMs = (totalW * 380 / (rate / 0.40)).round();
+        final t0 = DateTime.now();
+        estimate = Timer.periodic(const Duration(milliseconds: 90), (t) {
+          if (progressSeen || (run != null && run != _run) || !mounted) {
+            t.cancel();
+            return;
+          }
+          final elapsed = DateTime.now().difference(t0).inMilliseconds;
+          _setWord(
+              lineIndex,
+              _wordIndexAt(l, Duration(milliseconds: elapsed),
+                  Duration(milliseconds: totalMs)));
+          if (elapsed >= totalMs) t.cancel();
+        });
+      }
       // শুধু কোরিয়ান বাক্যটাই, একবার; আটকে গেলে লুপ থেমে থাকবে না
       await _tts
-          .speak((l['ko'] ?? '').toString())
+          .speak(koText)
           .timeout(const Duration(seconds: 20), onTimeout: () => 0);
+      estimate?.cancel();
     } catch (_) {}
   }
 
@@ -894,9 +1083,12 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     }
     for (var i = start; i < lines.length; i++) {
       if (!mounted || run != _run || !playing) return;
-      setState(() => current = i);
+      setState(() {
+        current = i;
+        currentWord = 0;
+      });
       _scrollTo(i);
-      await _speakLine(lines[i], run: run);
+      await _speakLine(lines[i], run: run, lineIndex: i);
       if (!mounted || run != _run || !playing) return;
       // বাক্যের মাঝে বিরতি, যাতে বাংলা লেখা পড়া যায়
       await Future.delayed(const Duration(milliseconds: 900));
@@ -904,6 +1096,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     if (mounted && run == _run) {
       setState(() {
         playing = false;
+        currentWord = -1;
         showWords = true;
       });
       if (_scroll.hasClients) {
@@ -916,7 +1109,10 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
 
   Future<void> _pause() async {
     _run++;
-    setState(() => playing = false);
+    setState(() {
+      playing = false;
+      currentWord = -1;
+    });
     await _stopTts();
     try {
       await _player.stop().timeout(const Duration(seconds: 2),
@@ -974,12 +1170,48 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text((l['ko'] ?? '').toString(),
-                      style: TextStyle(
-                          fontFamily: 'Maplestory',
-                          fontSize: 17,
-                          height: 1.2,
-                          color: active ? _brown : _brownLight)),
+                  // শব্দ-কারাওকে: বাজতে থাকা বাক্যে এখন পড়া শব্দটা
+                  // সিলেক্ট (হলুদ হাইলাইট), পড়া হয়ে যাওয়া শব্দ গাঢ়,
+                  // সামনের শব্দ হালকা — চোখ কণ্ঠের সঙ্গে এগোয়।
+                  if (active)
+                    RichText(
+                      text: TextSpan(
+                        style: const TextStyle(
+                            fontFamily: 'Maplestory',
+                            fontSize: 17,
+                            height: 1.25),
+                        children: [
+                          for (var wi = 0;
+                              wi < _koWords(l).length;
+                              wi++) ...[
+                            if (wi > 0) const TextSpan(text: ' '),
+                            TextSpan(
+                              text: _koWords(l)[wi],
+                              style: TextStyle(
+                                color: wi == currentWord
+                                    ? _brown
+                                    : wi < currentWord
+                                        ? _brown
+                                        : _brownLight,
+                                fontWeight: wi == currentWord
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                backgroundColor: wi == currentWord
+                                    ? const Color(0xFFFFC94D)
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    )
+                  else
+                    Text((l['ko'] ?? '').toString(),
+                        style: const TextStyle(
+                            fontFamily: 'Maplestory',
+                            fontSize: 17,
+                            height: 1.2,
+                            color: _brownLight)),
                   if (active) ...[
                     RichText(
                       text: TextSpan(
@@ -988,9 +1220,35 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold),
                         children: [
-                          TextSpan(
-                              text: (l['pron'] ?? '').toString(),
-                              style: const TextStyle(color: _teal)),
+                          // উচ্চারণের শব্দসংখ্যা কোরিয়ানের সমান হলে
+                          // একই শব্দ উচ্চারণেও হাইলাইট থাকে
+                          if ((l['pron'] ?? '')
+                                  .toString()
+                                  .trim()
+                                  .split(RegExp(r'\s+'))
+                                  .length ==
+                              _koWords(l).length)
+                            for (var wi = 0;
+                                wi < _koWords(l).length;
+                                wi++) ...[
+                              if (wi > 0) const TextSpan(text: ' '),
+                              TextSpan(
+                                text: (l['pron'] ?? '')
+                                    .toString()
+                                    .trim()
+                                    .split(RegExp(r'\s+'))[wi],
+                                style: TextStyle(
+                                  color: _teal,
+                                  backgroundColor: wi == currentWord
+                                      ? const Color(0xFFFFE3A3)
+                                      : null,
+                                ),
+                              ),
+                            ]
+                          else
+                            TextSpan(
+                                text: (l['pron'] ?? '').toString(),
+                                style: const TextStyle(color: _teal)),
                           const TextSpan(text: '  '),
                           TextSpan(
                               text: (l['bn'] ?? '').toString(),
@@ -1131,6 +1389,14 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                 if (showWords) _wordsWidget(),
               ],
             ),
+          ),
+          Container(
+            color: const Color(0xFFFFEFD8),
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(voiceStatus,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontFamily: 'BalooDa2', fontSize: 12, color: _brownLight)),
           ),
           Container(
             color: const Color(0xFFFFEFD8),

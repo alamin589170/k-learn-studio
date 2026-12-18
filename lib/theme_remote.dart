@@ -14,7 +14,7 @@ class ThemeRemote {
   // থিম বদলালে UI আবার আঁকার সংকেত
   static final ValueNotifier<int> rev = ValueNotifier(0);
 
-  static String appName = 'K-Learn Studio v2.0.3';
+  static String appName = 'K-Learn Studio v2.0.4';
   static double appNameSize = 14;
   static String heroLine1 = 'আজও মজা করে';
   static String heroLine2 = 'কোরিয়ান শিখি!';
