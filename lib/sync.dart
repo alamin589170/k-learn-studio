@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'vocab.dart';
 import 'settings.dart';
 import 'wordimg.dart';
+import 'resume.dart';
 
 // প্রতিটি নতুন APK রিলিজে এই সংখ্যা ১ বাড়াবেন
 const int kAppVersion = 1;
@@ -163,21 +164,25 @@ class DevSync {
   static const _api =
       'https://api.github.com/repos/alamin589170/k-learn-studio';
 
+  // একটাই টোকেন সব পথে: পুরনো ghtoken, না থাকলে সেটিংসের devtoken
   static Future<String> token() async {
     try {
       final db = await Db.get();
       final r = await db.query('settings',
           where: 'k = ?', whereArgs: ['ghtoken']);
-      return r.isEmpty ? '' : '${r.first['v']}';
-    } catch (_) {
-      return '';
-    }
+      final t = r.isEmpty ? '' : '${r.first['v']}'.trim();
+      if (t.isNotEmpty) return t;
+    } catch (_) {}
+    return ((await Resume.getStr('devtoken')) ?? '').trim();
   }
 
   static Future<bool> hasToken() async => (await token()).isNotEmpty;
 
-  static Future<void> setToken(String t) =>
-      AppSettings.save('ghtoken', t.trim());
+  // দুই জায়গাতেই লেখা হয়, যাতে সব সংশোধন-পথ এক টোকেনেই চলে
+  static Future<void> setToken(String t) async {
+    await AppSettings.save('ghtoken', t.trim());
+    await Resume.setStr('devtoken', t.trim());
+  }
 
   static Future<(int, String)> _req(String method, String url,
       {Object? body, bool auth = true}) async {

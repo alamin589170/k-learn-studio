@@ -119,6 +119,7 @@ class _WordEditorState extends State<_WordEditor> {
     final messenger = ScaffoldMessenger.of(context);
     final old = widget.word;
     final oldKo = old?.ko ?? '';
+    final oldBn = old?.bn ?? '';
     int? id = old?.id;
     var meaningChanged = false;
     if (old == null) {
@@ -152,11 +153,25 @@ class _WordEditorState extends State<_WordEditor> {
       }
     }
     if (mounted) Navigator.pop(context, true);
-    // ডেভেলপার মোড চালু থাকলে সবার জন্য সার্ভারে জমা
+    // ডেভেলপার টোকেন থাকলে অর্থ/উচ্চারণ ও ছবি সবার জন্য সার্ভারে জমা;
+    // টোকেন না থাকলে দুটোই শুধু এই ফোনে থাকে (push কিছুই পাঠায় না)
     final saved = old ??
         Word(ko: k, pron: pron.text.trim(), bn: b, en: en.text.trim(), ex: ex.text.trim());
-    final msg = await DevSync.pushWord(oldKo: oldKo, w: saved, isNew: old == null);
-    if (msg.isNotEmpty) messenger.showSnackBar(SnackBar(content: Text(msg)));
+    final msgs = <String>[];
+    final msg = await DevSync.pushWord(
+        oldKo: oldKo, oldBn: oldBn, w: saved, isNew: old == null);
+    if (msg.isNotEmpty) msgs.add(msg);
+    final imgMsg = await DevSync.pushWordImage(
+      ko: saved.ko,
+      bn: saved.bn,
+      pickedPath: picked,
+      removed: removed,
+      research: research,
+    );
+    if (imgMsg.isNotEmpty) msgs.add(imgMsg);
+    if (msgs.isNotEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(msgs.join('\n'))));
+    }
   }
 
   @override

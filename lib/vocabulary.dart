@@ -6,6 +6,7 @@ import 'resume.dart';
 import 'style.dart';
 import 'report.dart';
 import 'sync.dart';
+import 'devsync.dart' as dev;
 import 'ui.dart';
 import 'vocab.dart';
 
@@ -106,6 +107,13 @@ class _VocabPageState extends State<VocabPage> {
     if (ok == true) {
       await Db.delete(w.id!);
       load();
+      // ডেভেলপার টোকেন থাকলে মুছে ফেলা সবার ফোনেও পৌঁছাবে;
+      // না থাকলে শুধু এই ফোন থেকেই মুছল
+      final msg = await dev.DevSync.pushWordDelete(w.ko, w.bn);
+      if (msg.isNotEmpty && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
+      }
     }
   }
 

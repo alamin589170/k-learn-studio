@@ -417,7 +417,7 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
             _title('ডেভেলপার (শুধু মালিকের জন্য)',
-                'টোকেন দিলে আপনার সংশোধন নিজে থেকে সবার অ্যাপে যাবে'),
+                'টোকেন দিলে আপনার যেকোনো সংশোধন (শব্দ, ছবি, গল্প, বই) নিজে থেকে সবার অ্যাপে যাবে'),
             const _DevSection(),
           ],
         ),
@@ -457,6 +457,8 @@ class _DevSectionState extends State<_DevSection> {
       status = 'যাচাই হচ্ছে...';
     });
     await Resume.setStr('devtoken', tc.text.trim());
+    // এক টোকেনেই সব সংশোধন-পথ (শব্দ/ছবি/গল্প/বই/রিপোর্ট) চলবে
+    await AppSettings.save('ghtoken', tc.text.trim());
     final s = await DevSync.check();
     if (mounted) {
       setState(() {

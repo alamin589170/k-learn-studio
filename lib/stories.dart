@@ -8,6 +8,8 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:image_picker/image_picker.dart';
+import 'devsync.dart';
 import 'settings.dart';
 import 'vocab.dart';
 
@@ -54,6 +56,45 @@ List<Map<String, dynamic>> _parseStories(String body) {
   return [];
 }
 
+// টোকেন ছাড়া গল্প বদলালে শুধু এই ফোনেই থাকে (local override);
+// ডেভেলপার টোকেন থাকলে সংশোধন সার্ভারে যায়, local কপি মুছে যায়।
+Future<Map<String, dynamic>> _storyLocal() async {
+  try {
+    final raw = await AppSettings.get('storylocal');
+    if (raw == null || raw.isEmpty) return {};
+    final d = jsonDecode(raw);
+    return d is Map ? Map<String, dynamic>.from(d) : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+Future<List<Map<String, dynamic>>> _applyStoryLocal(
+    List<Map<String, dynamic>> list) async {
+  final local = await _storyLocal();
+  if (local.isEmpty) return list;
+  return [
+    for (final s in list)
+      if (local['${s['id']}'] is Map)
+        Map<String, dynamic>.from(local['${s['id']}'] as Map)
+      else
+        s
+  ];
+}
+
+Future<void> _saveStoryLocal(Map<String, dynamic> story) async {
+  final local = await _storyLocal();
+  local['${story['id']}'] = story;
+  await AppSettings.save('storylocal', jsonEncode(local));
+}
+
+Future<void> _clearStoryLocal(String id) async {
+  final local = await _storyLocal();
+  if (local.remove(id) != null) {
+    await AppSettings.save('storylocal', jsonEncode(local));
+  }
+}
+
 Future<String?> _cachedStories() async {
   try {
     final db = await Db.get();
@@ -81,9 +122,27 @@ Future<File?> _downloadOnce(String key, Future<File?> Function() task) {
   return fut;
 }
 
-// URL বদলালে নতুন ফাইল নামবে, পুরনো ক্যাশ আটকে থাকবে না
-String _urlTag(String url) =>
-    url.hashCode.toUnsigned(32).toRadixString(16);
+// URL বদলালে নতুন ফাইল নামবে, পুরনো ক্যাশ আটকে থাকবে না।
+// hashCode প্রতি রানে বদলাতে পারে, তাই স্থায়ী FNV হ্যাশ — নইলে
+// অ্যাপ আবার খুললে ক্যাশ ফাইল খুঁজে পাওয়া যায় না, বারবার নামে।
+String _urlTag(String url) {
+  var h = 0x811c9dc5;
+  for (final c in url.codeUnits) {
+    h ^= c;
+    h = (h * 0x01000193) & 0xffffffff;
+  }
+  return h.toRadixString(16);
+}
+
+// সত্যিকারের MP3 কিনা: ID3 ট্যাগ বা ফ্রেম সিঙ্ক দিয়ে শুরু হতে হবে।
+// নষ্ট/অর্ধেক নামা ক্যাশ এই যাচাইয়ে ধরা পড়ে মুছে আবার নামবে —
+// আগে শুধু সাইজ দেখা হতো, নষ্ট ফাইল আটকে থেকে ভয়েসই আসত না।
+bool _isMp3Head(List<int> b) =>
+    b.length >= 3 &&
+    ((b[0] == 0x49 && b[1] == 0x44 && b[2] == 0x33) || // ID3
+        (b[0] == 0xFF && (b[1] & 0xE0) == 0xE0)); // ফ্রেম সিঙ্ক
+
+bool _isMp3(List<int> b) => b.length > 1000 && _isMp3Head(b);
 
 // ছবি একবার নামিয়ে ফোনে রেখে দেওয়া হয়, পরে অফলাইনেও দেখা যায়।
 Future<File?> _storyImageFile(String id, String url) =>
@@ -91,11 +150,16 @@ Future<File?> _storyImageFile(String id, String url) =>
 
 Future<File?> _storyImageFileInner(String id, String url) async {
   if (url.isEmpty) return null;
+  // নিজের ফোনে বাছা ছবি (local পথ, টোকেন ছাড়া বদল)
+  if (!url.startsWith('http')) {
+    final lf = File(url);
+    return await lf.exists() ? lf : null;
+  }
   try {
     final dir = await getApplicationDocumentsDirectory();
     // স্থায়ী নাম: অ্যাপ আবার খুললেও একই ক্যাশ ফাইল পাওয়া যাবে
     final safeId = id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
-    final f = File('${dir.path}/story_$safeId.jpg');
+    final f = File('${dir.path}/story_${safeId}_${_urlTag(url)}.jpg');
     if (await f.exists() && await f.length() > 1000) {
       final head = await f.openRead(0, 3).first;
       if (head.length >= 2 && head[0] == 0xFF && head[1] == 0xD8) return f;
@@ -105,6 +169,10 @@ Future<File?> _storyImageFileInner(String id, String url) async {
     // যাবে, সার্ভার থেকে নামার অপেক্ষা/নেটের ওপর নির্ভর নয়।
     try {
       final name = url.split('/').last;
+      // সংশোধিত ছবি (অন্য ফোল্ডার/নাম) হলে বান্ডল পুরনো ছবি বসবে না
+      if (!url.contains('/data/stories-img/') && name != '$id.jpg.b64') {
+        throw StateError('corrected image: skip bundle');
+      }
       final data = await rootBundle.loadString('assets/story-img/$name');
       final bytes = base64Decode(data.replaceAll(RegExp(r'\s'), ''));
       if (bytes.length > 1000 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
@@ -147,24 +215,66 @@ Future<File?> _storyImageFileInner(String id, String url) async {
 Future<File?> _storyAudioFile(String url) =>
     _downloadOnce('aud:$url', () => _storyAudioFileInner(url));
 
+bool _oldAudioCacheCleaned = false;
+
 Future<File?> _storyAudioFileInner(String url) async {
   if (url.isEmpty) return null;
   try {
     final dir = await getApplicationDocumentsDirectory();
+    // v2.0.3: নতুন ক্যাশ নাম (storyaudio2_) — আগের সংস্করণে নষ্ট হয়ে
+    // আটকে থাকা ক্যাশ আর পড়া হবে না, পুরনোগুলো একবার মুছে ফেলা হয়।
+    if (!_oldAudioCacheCleaned) {
+      _oldAudioCacheCleaned = true;
+      () async {
+        try {
+          await for (final e in dir.list()) {
+            final n = e.path.split('/').last;
+            if (e is File &&
+                n.startsWith('storyaudio_') &&
+                !n.startsWith('storyaudio2_')) {
+              await e.delete();
+            }
+          }
+        } catch (_) {}
+      }();
+    }
     final name = url.split('/').last.replaceAll('.b64', '');
-    final f = File('${dir.path}/storyaudio_${_urlTag(url)}_$name');
-    if (await f.exists() && await f.length() > 1000) return f;
-    final r = await http
-        .get(Uri.parse(url))
-        .timeout(const Duration(seconds: 25));
-    if (r.statusCode == 200 && r.bodyBytes.length > 1000) {
-      final bytes = url.endsWith('.b64')
-          ? base64Decode(utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
-          : r.bodyBytes;
-      final tmp = File('${f.path}.part');
-      await tmp.writeAsBytes(bytes);
-      await tmp.rename(f.path);
-      return f;
+    final f = File('${dir.path}/storyaudio2_${_urlTag(url)}_$name');
+    if (await f.exists()) {
+      final head = await f.openRead(0, 3).first.catchError((_) => <int>[]);
+      if (await f.length() > 1000 && _isMp3Head(head)) {
+        return f;
+      }
+      await f.delete(); // নষ্ট ক্যাশ মুছে আবার নামানো হবে
+    }
+    // নেট ধীর হলে একবারে হাল ছাড়া নয় — ৩ বার চেষ্টা (ছবির মতোই)
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        final r = await http.get(Uri.parse(url), headers: const {
+          'User-Agent': 'KLearnStudio/1.0 (Flutter learning app)'
+        }).timeout(const Duration(seconds: 25));
+        if (r.statusCode == 200 && r.bodyBytes.length > 1000) {
+          final bytes = url.endsWith('.b64')
+              ? base64Decode(
+                  utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
+              : r.bodyBytes;
+          if (!_isMp3(bytes)) continue;
+          final tmp = File(
+              '${f.path}.${DateTime.now().microsecondsSinceEpoch}.part');
+          await tmp.writeAsBytes(bytes, flush: true);
+          try {
+            await tmp.rename(f.path);
+          } catch (_) {
+            // এর মধ্যে অন্য পথে ফাইল তৈরি হয়ে গেলে সেটাই চলবে
+            try {
+              await tmp.delete();
+            } catch (_) {}
+            if (!await f.exists()) rethrow;
+          }
+          return f;
+        }
+      } catch (_) {}
+      await Future.delayed(Duration(seconds: 1 + attempt * 2));
     }
   } catch (_) {}
   return null;
@@ -220,7 +330,8 @@ class _StoryImageState extends State<_StoryImage> {
   @override
   void didUpdateWidget(_StoryImage old) {
     super.didUpdateWidget(old);
-    if (old.story['id'] != widget.story['id']) {
+    if (old.story['id'] != widget.story['id'] ||
+        old.story['img'] != widget.story['img']) {
       _file = null;
       _bytes = null;
       _tried = false;
@@ -332,10 +443,10 @@ Future<List<Map<String, dynamic>>> loadStoriesList() async {
     if (r.statusCode == 200) {
       final body = utf8.decode(r.bodyBytes);
       await AppSettings.save('storiesjson', body);
-      return _parseStories(body);
+      return _applyStoryLocal(_parseStories(body));
     }
   } catch (_) {}
-  return cached == null ? [] : _parseStories(cached);
+  return cached == null ? [] : _applyStoryLocal(_parseStories(cached));
 }
 
 class StoryListPage extends StatefulWidget {
@@ -359,7 +470,7 @@ class _StoryListPageState extends State<StoryListPage> {
     final cached = await _cachedStories();
     if (cached != null && mounted) {
       setState(() {
-        stories = _parseStories(cached);
+        stories = await _applyStoryLocal(_parseStories(cached));
         loading = false;
       });
     }
@@ -373,7 +484,7 @@ class _StoryListPageState extends State<StoryListPage> {
         await AppSettings.save('storiesjson', body);
         if (mounted) {
           setState(() {
-            stories = _parseStories(body);
+            stories = await _applyStoryLocal(_parseStories(body));
             loading = false;
           });
         }
@@ -488,6 +599,13 @@ class _StoryListPageState extends State<StoryListPage> {
                                         ],
                                       ),
                                     ),
+                                    IconButton(
+                                      icon: const Icon(Icons.edit_outlined,
+                                          size: 22, color: _brownLight),
+                                      tooltip: 'গল্প সংশোধন',
+                                      onPressed: () =>
+                                          _editStory(context, s, load),
+                                    ),
                                     const Icon(Icons.play_circle_fill,
                                         size: 34, color: _teal),
                                   ],
@@ -542,7 +660,28 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           ]
         : [];
     _keys = [for (var i = 0; i < lines.length; i++) GlobalKey()];
+    // মিডিয়া ভলিউমেই বাজবে, স্পিকারে — নীরব রুটে আটকাবে না
+    () async {
+      try {
+        await _player.setAudioContext(AudioContext(
+            android: AudioContextAndroid(
+                isSpeakerphoneOn: true,
+                stayAwake: false,
+                contentType: AndroidContentType.speech,
+                usageType: AndroidUsageType.media,
+                audioFocus: AndroidAudioFocus.gain)));
+        await _player.setVolume(1.0);
+        await _player.setReleaseMode(ReleaseMode.stop);
+      } catch (_) {}
+    }();
     _initTts();
+    // পেজ খুললেই অটো-প্লে — একবারই। TTS তৈরির অপেক্ষায় রাখা হয় না:
+    // ফোনের TTS আটকে গেলে আগে অটো-প্লেই শুরু হতো না।
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_autoStarted || !mounted) return;
+      _autoStarted = true;
+      _playFrom(0);
+    });
     // সব বাক্যের অডিও পেছনে নামিয়ে রাখা হয়, যাতে বিরতি ছাড়া চলে
     // ও পরে অফলাইনেও শোনা যায়।
     () async {
@@ -557,16 +696,23 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   }
 
   Future<void> _initTts() async {
+    // শুধু ব্যাকআপ কণ্ঠের প্রস্তুতি; এটা আটকে গেলেও গল্পের অডিও চলবে
     try {
-      await _tts.setLanguage('ko-KR');
-      await _tts.awaitSpeakCompletion(true);
+      await _tts
+          .setLanguage('ko-KR')
+          .timeout(const Duration(seconds: 3), onTimeout: () => 0);
+      await _tts
+          .awaitSpeakCompletion(true)
+          .timeout(const Duration(seconds: 3), onTimeout: () => 0);
     } catch (_) {}
-    // পেজ খুললেই অটো-প্লে শুরু — একবারই, ডবল ট্রিগার নয়
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_autoStarted || !mounted) return;
-      _autoStarted = true;
-      _playFrom(0);
-    });
+  }
+
+  // TTS থামানোতে আটকে থাকা যাবে না — সর্বোচ্চ অল্প অপেক্ষা, তারপর এগিয়ে
+  Future<void> _stopTts() async {
+    try {
+      await _tts.stop().timeout(const Duration(milliseconds: 700),
+          onTimeout: () => 0);
+    } catch (_) {}
   }
 
   @override
@@ -581,55 +727,92 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   // সার্ভারের তৈরি অডিও চালানো হয় (চরিত্র অনুযায়ী আলাদা সুন্দর কণ্ঠ,
   // বিষয় অনুযায়ী ভাবসহ)। অডিও না পেলে ফোনের কোরিয়ান কণ্ঠে পড়া হয়।
   bool _audioBusy = false;
+  int _audioToken = 0;
 
-  Future<bool> _playAudioUrl(String url) async {
+  // true = কোরিয়ান অডিও বেজেছে (একবারই)। false = একদমই শুরু হয়নি,
+  // তখনই কেবল ডাকার পক্ষ ফোনের কোরিয়ান কণ্ঠে একবার পড়তে পারে —
+  // দুটো কখনো একসঙ্গে/পরপর বাজে না, বাংলা কখনো মুখে পড়া হয় না।
+  Future<bool> _playAudioUrl(String url, {int? run}) async {
     if (url.isEmpty) return false;
-    final f = await _storyAudioFile(url);
-    if (f == null) return false; // অডিও নেই — তখনই কেবল TTS ব্যাকআপ
     if (_audioBusy) {
-      // আগেরটা পুরোপুরি থামিয়ে তারপর নতুনটা; দুটো একসঙ্গে বাজবে না
-      try { await _player.stop(); } catch (_) {}
-      try { await _tts.stop(); } catch (_) {}
+      // আগেরটা থামিয়ে তারপর নতুনটা; দুটো একসঙ্গে বাজবে না
+      try {
+        await _player.stop().timeout(const Duration(seconds: 2),
+            onTimeout: () {});
+      } catch (_) {}
     }
+    await _stopTts();
     _audioBusy = true;
-    var started = false;
+    final token = ++_audioToken;
     try {
-      await _tts.stop();
-      await _player.stop();
-      await _player.setSource(DeviceFileSource(f.path));
-      final dur = await _player.getDuration();
-      await _player.setPlaybackRate(speed);
-      final sw = Stopwatch()..start();
-      final done = _player.onPlayerComplete.first;
-      await _player.resume();
-      started = true;
-      // আগের বাক্যের পুরনো complete ইভেন্ট এলে সেটা উপেক্ষা করা হয়,
-      // নইলে পরের বাক্য আগেরটার উপর চেপে ডবল শোনায়।
-      final minMs = dur == null
-          ? 600
-          : (dur.inMilliseconds / speed * 0.75).round();
-      await done.timeout(const Duration(seconds: 60), onTimeout: () {});
-      final remain = minMs - sw.elapsedMilliseconds;
-      if (remain > 0) {
-        await Future.delayed(Duration(milliseconds: remain));
+      // প্রথম চেষ্টা ব্যর্থ হলে ক্যাশ মুছে টাটকা নামিয়ে আরেকবার —
+      // নষ্ট ক্যাশে আটকে চুপ করে থাকা নয়।
+      for (var attempt = 0; attempt < 2; attempt++) {
+        final f = await _storyAudioFile(url);
+        // নামানোই যায়নি (ভেতরে ৩ বার চেষ্টা হয়েছে) — আর অপেক্ষা নয়
+        if (f == null) return false;
+        var started = false;
+        final done = Completer<void>();
+        final sub = _player.onPlayerComplete.listen((_) {
+          if (!done.isCompleted) done.complete();
+        });
+        try {
+          final sw = Stopwatch()..start();
+          // সরাসরি play(): আগের stop→setSource→rate→resume ধাপে
+          // কোনো ধাপ আটকালে/ব্যর্থ হলে পুরো প্লেই শুরু হতো না।
+          await _player.play(DeviceFileSource(f.path));
+          started = true;
+          if (speed != 1.0) {
+            try {
+              await _player.setPlaybackRate(speed);
+            } catch (_) {}
+          }
+          Duration? dur;
+          try {
+            dur = await _player
+                .getDuration()
+                .timeout(const Duration(seconds: 2), onTimeout: () => null);
+          } catch (_) {}
+          // শেষ হওয়া পর্যন্ত অপেক্ষা; মাঝে বিরতি/অন্য বাক্যে গেলে
+          // (run বদলালে) সঙ্গে সঙ্গে ছেড়ে দেওয়া হয়।
+          while (!done.isCompleted && sw.elapsedMilliseconds < 60000) {
+            if (run != null && (run != _run || !mounted)) return true;
+            await Future.any(
+                [done.future, Future.delayed(const Duration(milliseconds: 200))]);
+          }
+          // পুরনো complete ইভেন্টে বাক্য কেটে গেলে বাকি সময়টা ধরে
+          // রাখা হয়, নইলে পরের বাক্য আগেরটার উপর চেপে ডবল শোনায়।
+          final minMs = dur == null
+              ? 600
+              : (dur.inMilliseconds / speed * 0.75).round();
+          final remain = minMs - sw.elapsedMilliseconds;
+          if (remain > 0 && (run == null || run == _run)) {
+            await Future.delayed(Duration(milliseconds: remain));
+          }
+          return true;
+        } catch (_) {
+          if (started) return true; // বেজেছে — আর দ্বিতীয়বার নয়
+          try {
+            await f.delete(); // নষ্ট ফাইল মুছে টাটকা নামবে
+          } catch (_) {}
+        } finally {
+          await sub.cancel();
+        }
       }
-      return true;
-    } catch (_) {
-      // বাজা শুরু হয়ে গেলে আর TTS নয় — নইলে একই বাক্য দুবার শোনা যায়
-      return started;
+      return false;
     } finally {
-      _audioBusy = false;
+      if (token == _audioToken) _audioBusy = false;
     }
   }
 
-  Future<void> _speakLine(Map<String, dynamic> l) async {
+  Future<void> _speakLine(Map<String, dynamic> l, {int? run}) async {
     final audioUrl = (l['audio'] ?? '').toString();
     if (audioUrl.isNotEmpty) {
-      // সার্ভার অডিও থাকলে শুধু কোরিয়ান একবারই বাজবে; ফোনের TTS
-      // ব্যাকআপ বাজবে না, বাংলা উচ্চারণ/অর্থ মুখে পড়া হবে না।
-      if (await _playAudioUrl(audioUrl)) return;
-      await _playAudioUrl(audioUrl); // ডাউনলোড ব্যর্থ হলে একবার আবার চেষ্টা
-      return;
+      // সার্ভার অডিওতে শুধু কোরিয়ান, একবারই। সেটা একদমই শুরু না
+      // হলে (নেট/ফাইল সমস্যা) নিচে ফোনের কোরিয়ান কণ্ঠে একবার পড়া
+      // হয় — চুপ করে থাকা নয়, ডবলও নয়, বাংলা মুখে পড়া হয় না।
+      if (await _playAudioUrl(audioUrl, run: run)) return;
+      if (run != null && run != _run) return;
     }
     final female = (l['voice'] ?? 'f').toString() != 'm';
     final mood = (l['mood'] ?? '').toString();
@@ -655,9 +838,19 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         break;
     }
     try {
-      await _tts.setPitch(pitch.clamp(0.5, 2.0));
-      await _tts.setSpeechRate(rate.clamp(0.1, 1.0));
-      await _tts.speak((l['ko'] ?? '').toString());
+      await _tts
+          .setLanguage('ko-KR')
+          .timeout(const Duration(seconds: 2), onTimeout: () => 0);
+      await _tts
+          .setPitch(pitch.clamp(0.5, 2.0))
+          .timeout(const Duration(seconds: 2), onTimeout: () => 0);
+      await _tts
+          .setSpeechRate(rate.clamp(0.1, 1.0))
+          .timeout(const Duration(seconds: 2), onTimeout: () => 0);
+      // শুধু কোরিয়ান বাক্যটাই, একবার; আটকে গেলে লুপ থেমে থাকবে না
+      await _tts
+          .speak((l['ko'] ?? '').toString())
+          .timeout(const Duration(seconds: 20), onTimeout: () => 0);
     } catch (_) {}
   }
 
@@ -674,16 +867,23 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
 
   Future<void> _playFrom(int start) async {
     final run = ++_run;
-    // আগের লুপের কণ্ঠ পুরোপুরি থামানো হয়, যাতে দুটো লুপ একসঙ্গে না বাজে
-    try { await _tts.stop(); } catch (_) {}
-    try { await _player.stop(); } catch (_) {}
+    // প্লে টিপলেই সঙ্গে সঙ্গে চালু দেখাবে; থামানোর অপেক্ষায় আটকে নয়
+    if (mounted) {
+      setState(() {
+        playing = true;
+        showWords = false;
+      });
+    }
+    // আগের লুপের কণ্ঠ থামানো হয়, যাতে দুটো লুপ একসঙ্গে না বাজে
+    await _stopTts();
+    try {
+      await _player.stop().timeout(const Duration(seconds: 2),
+          onTimeout: () {});
+    } catch (_) {}
     if (!mounted || run != _run) return;
-    setState(() {
-      playing = true;
-      showWords = false;
-    });
     if (start == 0) {
-      await _playAudioUrl((widget.story['titleAudio'] ?? '').toString());
+      await _playAudioUrl((widget.story['titleAudio'] ?? '').toString(),
+          run: run);
       if (!mounted || run != _run || !playing) return;
       await Future.delayed(const Duration(milliseconds: 700));
     }
@@ -691,7 +891,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       if (!mounted || run != _run || !playing) return;
       setState(() => current = i);
       _scrollTo(i);
-      await _speakLine(lines[i]);
+      await _speakLine(lines[i], run: run);
       if (!mounted || run != _run || !playing) return;
       // বাক্যের মাঝে বিরতি, যাতে বাংলা লেখা পড়া যায়
       await Future.delayed(const Duration(milliseconds: 900));
@@ -712,9 +912,10 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   Future<void> _pause() async {
     _run++;
     setState(() => playing = false);
+    await _stopTts();
     try {
-      await _tts.stop();
-      await _player.stop();
+      await _player.stop().timeout(const Duration(seconds: 2),
+          onTimeout: () {});
     } catch (_) {}
   }
 
@@ -852,9 +1053,9 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                     icon: const Icon(Icons.volume_up, color: _teal),
                     onPressed: () async {
                       final wa = (w['audio'] ?? '').toString();
-                      if (wa.isNotEmpty) {
-                        await _playAudioUrl(wa);
-                      } else {
+                      // সার্ভার অডিও একবার; একদম না বাজলে কোরিয়ান
+                      // শব্দটা ফোনের কণ্ঠে একবার — ডবল নয়
+                      if (wa.isEmpty || !await _playAudioUrl(wa)) {
                         speakKorean((w['ko'] ?? '').toString());
                       }
                     },
@@ -990,6 +1191,251 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         ],
       ),
       ),
+    );
+  }
+}
+
+// গল্প সংশোধন: ডেভেলপার টোকেন থাকলে সার্ভারে (সবাই পাবেন),
+// না থাকলে শুধু এই ফোনে (local)। বাক্যের কোরিয়ান বদলালে সেই
+// বাক্যের পুরনো সার্ভার-অডিও বাদ যায়, ফোনের কণ্ঠে পড়া হয়।
+Future<void> _editStory(BuildContext context, Map<String, dynamic> story,
+    Future<void> Function() reload) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final r = await showDialog<(Map<String, dynamic>, String?)>(
+    context: context,
+    builder: (_) => _StoryEditor(story: story),
+  );
+  if (r == null) return;
+  var (edited, picked) = r;
+  final id = '${edited['id']}';
+  if (await DevSync.enabled()) {
+    if (picked != null) {
+      final url =
+          await DevSync.uploadImageB64('data/story-img-corr/$id.jpg.b64', picked);
+      if (url == null) {
+        messenger.showSnackBar(
+            const SnackBar(content: Text('ছবি সার্ভারে পাঠানো যায়নি')));
+        return;
+      }
+      edited['img'] = url;
+    }
+    final msg = await DevSync.pushStory(edited);
+    if (msg.contains('✔')) {
+      await _clearStoryLocal(id);
+      messenger.showSnackBar(SnackBar(content: Text(msg)));
+    } else {
+      await _saveStoryLocal(edited);
+      messenger.showSnackBar(
+          SnackBar(content: Text('$msg — সংশোধন এই ফোনে সেভ আছে')));
+    }
+  } else {
+    if (picked != null) {
+      try {
+        final dir = await getApplicationDocumentsDirectory();
+        final dest = '${dir.path}/story_local_$id.jpg';
+        await File(picked).copy(dest);
+        edited['img'] = dest;
+      } catch (_) {}
+    }
+    await _saveStoryLocal(edited);
+    messenger.showSnackBar(const SnackBar(
+        content: Text('শুধু এই ফোনে সেভ হয়েছে (সার্ভারে যায়নি)')));
+  }
+  await reload();
+}
+
+class _StoryEditor extends StatefulWidget {
+  final Map<String, dynamic> story;
+  const _StoryEditor({required this.story});
+  @override
+  State<_StoryEditor> createState() => _StoryEditorState();
+}
+
+class _StoryEditorState extends State<_StoryEditor> {
+  late final Map<String, dynamic> s =
+      jsonDecode(jsonEncode(widget.story)) as Map<String, dynamic>;
+  late final titleKo = TextEditingController(text: '${s['titleKo'] ?? ''}');
+  late final titleBn = TextEditingController(text: '${s['titleBn'] ?? ''}');
+  late final category = TextEditingController(text: '${s['category'] ?? ''}');
+  late final img = TextEditingController(text: '${s['img'] ?? ''}');
+  final lineCtls = <List<TextEditingController>>[];
+  final wordCtls = <List<TextEditingController>>[];
+  late final TextEditingController quizQ;
+  late final TextEditingController quizA;
+  String? picked;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final l in (s['lines'] as List? ?? [])) {
+      final m = l as Map;
+      lineCtls.add([
+        TextEditingController(text: '${m['who'] ?? ''}'),
+        TextEditingController(text: '${m['ko'] ?? ''}'),
+        TextEditingController(text: '${m['pron'] ?? ''}'),
+        TextEditingController(text: '${m['bn'] ?? ''}'),
+      ]);
+    }
+    for (final w in (s['words'] as List? ?? [])) {
+      final m = w as Map;
+      wordCtls.add([
+        TextEditingController(text: '${m['ko'] ?? ''}'),
+        TextEditingController(text: '${m['pron'] ?? ''}'),
+        TextEditingController(text: '${m['bn'] ?? ''}'),
+      ]);
+    }
+    final q = s['quiz'] is Map ? s['quiz'] as Map : const {};
+    quizQ = TextEditingController(text: '${q['question_bn'] ?? ''}');
+    quizA = TextEditingController(text: '${q['answer_ko'] ?? ''}');
+  }
+
+  @override
+  void dispose() {
+    for (final c in [titleKo, titleBn, category, img, quizQ, quizA]) {
+      c.dispose();
+    }
+    for (final r in [...lineCtls, ...wordCtls]) {
+      for (final c in r) {
+        c.dispose();
+      }
+    }
+    super.dispose();
+  }
+
+  Widget field(TextEditingController c, String label) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: TextField(
+          controller: c,
+          decoration: InputDecoration(
+              labelText: label, border: const OutlineInputBorder()),
+        ),
+      );
+
+  Future<void> pick() async {
+    try {
+      final x = await ImagePicker()
+          .pickImage(source: ImageSource.gallery, maxWidth: 1280, imageQuality: 90);
+      if (x != null && mounted) setState(() => picked = x.path);
+    } catch (_) {}
+  }
+
+  void save() {
+    if (titleKo.text.trim() != '${s['titleKo'] ?? ''}') {
+      s['titleAudio'] = '';
+    }
+    s['titleKo'] = titleKo.text.trim();
+    s['titleBn'] = titleBn.text.trim();
+    s['category'] = category.text.trim();
+    if (picked == null) s['img'] = img.text.trim();
+    final lines = (s['lines'] as List? ?? []);
+    for (var i = 0; i < lines.length && i < lineCtls.length; i++) {
+      final m = Map<String, dynamic>.from(lines[i] as Map);
+      if (lineCtls[i][1].text.trim() != '${m['ko'] ?? ''}') m['audio'] = '';
+      m['who'] = lineCtls[i][0].text.trim();
+      m['ko'] = lineCtls[i][1].text.trim();
+      m['pron'] = lineCtls[i][2].text.trim();
+      m['bn'] = lineCtls[i][3].text.trim();
+      lines[i] = m;
+    }
+    s['lines'] = lines;
+    final words = (s['words'] as List? ?? []);
+    for (var i = 0; i < words.length && i < wordCtls.length; i++) {
+      final m = Map<String, dynamic>.from(words[i] as Map);
+      if (wordCtls[i][0].text.trim() != '${m['ko'] ?? ''}') m['audio'] = '';
+      m['ko'] = wordCtls[i][0].text.trim();
+      m['pron'] = wordCtls[i][1].text.trim();
+      m['bn'] = wordCtls[i][2].text.trim();
+      words[i] = m;
+    }
+    s['words'] = words;
+    if (quizQ.text.trim().isNotEmpty || quizA.text.trim().isNotEmpty) {
+      s['quiz'] = {
+        'question_bn': quizQ.text.trim(),
+        'answer_ko': quizA.text.trim(),
+      };
+    }
+    Navigator.pop(context, (s, picked));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('গল্প সংশোধন'),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (picked != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.file(File(picked!),
+                      height: 120, width: double.infinity, fit: BoxFit.cover),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ActionChip(
+                  avatar: const Icon(Icons.photo_library, size: 18),
+                  label: const Text('গ্যালারি থেকে ছবি'),
+                  onPressed: pick,
+                ),
+              ),
+              field(titleKo, 'কোরিয়ান নাম'),
+              field(titleBn, 'বাংলা নাম'),
+              field(category, 'ক্যাটাগরি'),
+              field(img, 'ছবির লিংক'),
+              const Padding(
+                padding: EdgeInsets.only(top: 16),
+                child: Text('বাক্যগুলো',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              for (var i = 0; i < lineCtls.length; i++)
+                ExpansionTile(
+                  title: Text('${i + 1}. ${lineCtls[i][1].text}',
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  children: [
+                    field(lineCtls[i][0], 'কে বলছে'),
+                    field(lineCtls[i][1], 'কোরিয়ান বাক্য'),
+                    field(lineCtls[i][2], 'বাংলা উচ্চারণ'),
+                    field(lineCtls[i][3], 'বাংলা অর্থ'),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+              const Padding(
+                padding: EdgeInsets.only(top: 16),
+                child: Text('শব্দগুলো',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              for (var i = 0; i < wordCtls.length; i++)
+                ExpansionTile(
+                  title: Text('${i + 1}. ${wordCtls[i][0].text}',
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  children: [
+                    field(wordCtls[i][0], 'কোরিয়ান শব্দ'),
+                    field(wordCtls[i][1], 'বাংলা উচ্চারণ'),
+                    field(wordCtls[i][2], 'বাংলা অর্থ'),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+              const Padding(
+                padding: EdgeInsets.only(top: 16),
+                child: Text('কুইজ',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              field(quizQ, 'প্রশ্ন (বাংলা)'),
+              field(quizA, 'উত্তর (কোরিয়ান)'),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('বাতিল')),
+        FilledButton(onPressed: save, child: const Text('সংরক্ষণ')),
+      ],
     );
   }
 }

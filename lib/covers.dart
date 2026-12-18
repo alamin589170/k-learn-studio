@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -32,7 +33,13 @@ class _BookCoverImageState extends State<BookCoverImage> {
 
   Future<void> _load() async {
     final t = widget.thumb.trim();
-    if (!t.startsWith('http')) return;
+    // নিজের ফোনে বাছা কভার (local ফাইলের পথ)
+    if (!t.startsWith('http')) {
+      if (t.isNotEmpty && await File(t).exists() && mounted) {
+        setState(() => file = File(t));
+      }
+      return;
+    }
     try {
       final base = await getApplicationDocumentsDirectory();
       final d = Directory('${base.path}/covers');
@@ -44,7 +51,12 @@ class _BookCoverImageState extends State<BookCoverImage> {
       }
       final r = await http.get(Uri.parse(t)).timeout(const Duration(seconds: 20));
       if (r.statusCode != 200 || r.bodyBytes.length < 1500) return;
-      await f.writeAsBytes(r.bodyBytes);
+      // ডেভেলপারের সংশোধিত কভার .b64 লেখা হিসেবে থাকে
+      final bytes = t.endsWith('.b64')
+          ? base64Decode(utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
+          : r.bodyBytes;
+      if (bytes.length < 1500) return;
+      await f.writeAsBytes(bytes);
       if (mounted && widget.thumb == t) setState(() => file = f);
     } catch (_) {}
   }

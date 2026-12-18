@@ -224,18 +224,51 @@ class WordImg {
     }();
   }
 
-  static Future<File?> _serverImage(Word w, int id, Directory d, File f) async {
+  // সার্ভারের ছবি: ডেভেলপারের সংশোধন (images[hash]) সবার ওপরে,
+  // তারপর কার্টুন তালিকা (base+hashes), তারপর পুরনো id-ভিত্তিক।
+  // images[hash]=='none' হলে blocked=true (ছবি দেখানো হবে না)।
+  // quick=true হলে তালিকার জন্য অল্প অপেক্ষা (বান্ডল ছবি আছে বলে)।
+  static Future<(File?, bool)> _serverImage(Word w, int id, Directory d,
+      File f,
+      {bool quick = false}) async {
     try {
-      if (await File('${d.path}/${id}_hq.manual').exists()) return null;
-      await _loadServerImgs(d);
+      if (await File('${d.path}/${id}_hq.manual').exists()) {
+        return (null, false);
+      }
+      if (quick && _serverRev < 0) {
+        await _loadServerImgs(d)
+            .timeout(const Duration(seconds: 3), onTimeout: () {});
+      } else {
+        await _loadServerImgs(d);
+      }
+      if (_serverRev < 0) return (null, false); // তালিকা আসেনি
       final hash = wordHash(w.ko, w.bn);
-      final url = (_serverBase.isNotEmpty && _serverHashes.contains(hash))
-          ? '$_serverBase$hash.webp.b64'
-          : (_serverImgs?['$id']?.toString() ?? '');
-      if (url.isEmpty) return null;
+      final corr = _serverImgs?[hash]?.toString() ?? '';
       final mark = File('${d.path}/${id}_hq.srv');
+      if (corr == 'none') {
+        await _rm(f.path);
+        await mark.writeAsString('$_serverRev|none');
+        imageCache.clear();
+        imageCache.clearLiveImages();
+        return (null, true);
+      }
+      final url = corr.isNotEmpty
+          ? corr
+          : ((_serverBase.isNotEmpty && _serverHashes.contains(hash))
+              ? '$_serverBase$hash.webp.b64'
+              : (_serverImgs?['$id']?.toString() ?? ''));
+      if (url.isEmpty) {
+        // সার্ভারে আর ছবি নেই (সংশোধন উঠে গেছে) — পুরনো ক্যাশও উঠবে
+        if (await mark.exists()) {
+          await _rm(f.path);
+          await _rm(mark.path);
+          imageCache.clear();
+          imageCache.clearLiveImages();
+        }
+        return (null, false);
+      }
       final cur = await mark.exists() ? await mark.readAsString() : '';
-      if (cur == '$_serverRev|$url' && await f.exists()) return f;
+      if (cur == '$_serverRev|$url' && await f.exists()) return (f, false);
       for (var attempt = 0; attempt < 3; attempt++) {
         try {
           final r = await http
@@ -267,15 +300,15 @@ class WordImg {
           await _rm('${d.path}/${id}_hq.none');
           imageCache.clear();
           imageCache.clearLiveImages();
-          return f;
+          return (f, false);
         } catch (_) {}
         await Future.delayed(Duration(seconds: 1 + attempt * 2));
       }
       // সার্ভারে ছবি আছে কিন্তু নামানো যায়নি — পুরনো ছবি থাকলে সেটাই,
       // না থাকলে null (ভুল করে 'ছবি নেই' চিহ্ন বসানো হয় না)
-      return await f.exists() ? f : null;
+      return (await f.exists() ? f : null, false);
     } catch (_) {
-      return null;
+      return (null, false);
     }
   }
 
@@ -284,34 +317,42 @@ class WordImg {
     if (id == null) return null;
     final d = await dir();
     final f = File('${d.path}/${id}_hq.jpg');
-    // v2.0.0: প্রথম ১১০ শব্দের কার্টুন ছবি অ্যাপের ভিতরেই বসানো —
-    // ইনস্টল করলেই দেখা যাবে, সার্ভার থেকে নামার অপেক্ষা নয়।
-    // নিজের বাছা (manual) ছবি ছোঁয়া হয় না।
-    if (!await File('${d.path}/${id}_hq.manual').exists()) {
-      try {
-        final bundledId = _bundledByHash[wordHash(w.ko, w.bn)];
-        if (bundledId == null) throw StateError('not bundled');
-        final data =
-            await rootBundle.loadString('assets/word-img/w$bundledId.jpg.b64');
-        final bytes = base64Decode(data.replaceAll(RegExp(r'\s'), ''));
-        if (bytes.length > 2000 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
-          final mark = File('${d.path}/${id}_hq.srv');
-          final cur = await mark.exists() ? await mark.readAsString() : '';
-          if (cur != 'bundled-v200' || !await f.exists()) {
-            final tmp = File('${f.path}.part');
-            await tmp.writeAsBytes(bytes, flush: true);
-            await tmp.rename(f.path);
-            await mark.writeAsString('bundled-v200');
-            await _rm('${d.path}/${id}_hq.none');
-            imageCache.clear();
-            imageCache.clearLiveImages();
-          }
-          return f;
-        }
-      } catch (_) {}
+    final manual = await File('${d.path}/${id}_hq.manual').exists();
+    // নিজে সরিয়ে রাখা ছবি আবার আসবে না (বান্ডল ছবিও নয়)
+    if (!manual && await File('${d.path}/${id}_hq.none').exists()) {
+      return null;
     }
-    final srv = await _serverImage(w, id, d, f);
-    if (srv != null) return srv;
+    if (!manual) {
+      // ডেভেলপারের সংশোধিত ছবি বান্ডল ছবির ওপরেও বসবে; বান্ডল
+      // থাকলে সার্ভার-তালিকার জন্য অল্পই অপেক্ষা, অফলাইনে আটকাবে না
+      final bundledId = _bundledByHash[wordHash(w.ko, w.bn)];
+      final (srv, blocked) =
+          await _serverImage(w, id, d, f, quick: bundledId != null);
+      if (blocked) return null;
+      if (srv != null) return srv;
+      // v2.0.0: প্রথম ১১০ শব্দের কার্টুন ছবি অ্যাপের ভিতরেই বসানো —
+      // ইনস্টল করলেই দেখা যাবে, সার্ভার থেকে নামার অপেক্ষা নয়।
+      if (bundledId != null) {
+        try {
+          final data = await rootBundle
+              .loadString('assets/word-img/w$bundledId.jpg.b64');
+          final bytes = base64Decode(data.replaceAll(RegExp(r'\s'), ''));
+          if (bytes.length > 2000 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
+            final mark = File('${d.path}/${id}_hq.srv');
+            final cur = await mark.exists() ? await mark.readAsString() : '';
+            if (cur != 'bundled-v200' || !await f.exists()) {
+              final tmp = File('${f.path}.part');
+              await tmp.writeAsBytes(bytes, flush: true);
+              await tmp.rename(f.path);
+              await mark.writeAsString('bundled-v200');
+              imageCache.clear();
+              imageCache.clearLiveImages();
+            }
+            return f;
+          }
+        } catch (_) {}
+      }
+    }
     if (await f.exists()) return f;
     if (await File('${d.path}/${id}_hq.none').exists()) return null;
     final job = _last.then<File?>((_) async {
@@ -322,8 +363,8 @@ class WordImg {
         return null;
       }
     });
-    _last = job.then<void>((_) => Future<void>.delayed(
-        const Duration(milliseconds: 250)));
+    _last = job.then<void>(
+        (_) => Future<void>.delayed(const Duration(milliseconds: 250)));
     return job;
   }
 

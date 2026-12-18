@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'catalog.dart';
 import 'devsync.dart';
@@ -472,6 +474,30 @@ const List<IconData> kBookViewIcons = [
 // সর্ট: 0 স্বাভাবিক ক্রম, 1 নাম, 2 ধরন, 3 সাইজ, 4 তারিখ
 const List<String> kBookSortNames = ['স্বাভাবিক ক্রম', 'নাম', 'ধরন', 'সাইজ', 'তারিখ'];
 
+// টোকেন ছাড়া বই/অধ্যায় বদলালে শুধু এই ফোনেই থাকে (local override);
+// ডেভেলপার টোকেন থাকলে সংশোধন সার্ভারে যায়, local কপি মুছে যায়।
+Future<Map<String, dynamic>> _localMap(String key) async {
+  try {
+    final raw = await AppSettings.get(key);
+    if (raw == null || raw.isEmpty) return {};
+    final d = jsonDecode(raw);
+    return d is Map ? Map<String, dynamic>.from(d) : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+Future<void> _saveLocalEntry(
+    String key, String id, Map<String, dynamic>? entry) async {
+  final m = await _localMap(key);
+  if (entry == null) {
+    m.remove(id);
+  } else {
+    m[id] = entry;
+  }
+  await AppSettings.save(key, jsonEncode(m));
+}
+
 class LibraryPage extends StatefulWidget {
   final String? initialCategory;
   const LibraryPage({super.key, this.initialCategory});
@@ -555,10 +581,24 @@ class _LibraryPageState extends State<LibraryPage> {
   Future<void> _load() async {
     try {
       final all = await BookDb.books();
+      // নিজের ফোনের বই-সংশোধন সার্ভারের তথ্যের ওপরে বসে
+      final bookLocal = await _localMap('booklocal');
+      final rows = <Map<String, Object?>>[
+        for (final b in all)
+          if (b['cid'] != null && bookLocal['${b['cid']}'] is Map)
+            {
+              ...b,
+              for (final e
+                  in (bookLocal['${b['cid']}'] as Map).entries)
+                '${e.key}': e.value,
+            }
+          else
+            b
+      ];
       if (!mounted) return;
       setState(() {
-        cloud = all.where((b) => b['cid'] != null).toList();
-        mine = all.where((b) => b['cid'] == null).toList();
+        cloud = rows.where((b) => b['cid'] != null).toList();
+        mine = rows.where((b) => b['cid'] == null).toList();
         loading = false;
       });
     } catch (_) {
@@ -1295,7 +1335,9 @@ class _BookPageState extends State<BookPage> {
 
   bool get isCloud => widget.book['cid'] != null;
   int get id => widget.book['id'] as int;
-  String get title => '${widget.book['title']}';
+  late String _title = '${widget.book['title']}';
+  late String _thumb = '${widget.book['thumb'] ?? ''}';
+  String get title => _title;
 
   @override
   void initState() {
@@ -1313,9 +1355,25 @@ class _BookPageState extends State<BookPage> {
       return;
     }
     final r = await BookDb.chapters(id, count);
+    final cid = widget.book['cid'] as String?;
+    var rows = <Map<String, Object?>>[...r];
+    if (cid != null) {
+      final local = await _localMap('chapterlocal');
+      rows = <Map<String, Object?>>[
+        for (final c in r)
+          if (local['${cid}_${c['no']}'] is Map)
+            {
+              ...c,
+              'title': '${(local['${cid}_${c['no']}'] as Map)['title']}',
+              'page': (local['${cid}_${c['no']}'] as Map)['page'],
+            }
+          else
+            c
+      ];
+    }
     if (!mounted) return;
     setState(() {
-      list = r;
+      list = rows;
       loading = false;
     });
   }
@@ -1411,8 +1469,25 @@ class _BookPageState extends State<BookPage> {
     );
     if (ok != true) return;
     final name = t.text.trim().isEmpty ? 'অধ্যায় ${c['no']}' : t.text.trim();
-    await BookDb.setChapter(id, c['no'] as int, name, parseNum(pg.text) ?? 0);
+    final page = parseNum(pg.text) ?? 0;
+    await BookDb.setChapter(id, c['no'] as int, name, page);
     load();
+    final cid = widget.book['cid'] as String?;
+    if (cid != null) {
+      // টোকেন থাকলে সার্ভারে (সবাই পাবেন), না থাকলে শুধু এই ফোনে
+      final msg = await DevSync.pushChapter(
+          cid: cid, no: c['no'] as int, title: name, page: page, count: count);
+      if (msg.contains('✔')) {
+        await _saveLocalEntry('chapterlocal', '${cid}_${c['no']}', null);
+      } else {
+        await _saveLocalEntry('chapterlocal', '${cid}_${c['no']}',
+            {'title': name, 'page': page});
+      }
+      if (msg.isNotEmpty && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
+      }
+    }
   }
 
   Future<void> bulk() async {
@@ -1454,6 +1529,7 @@ class _BookPageState extends State<BookPage> {
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
+    final rows = <List<Object>>[];
     for (var i = 0; i < lines.length && i < count; i++) {
       final parts = lines[i].split('|');
       var page = 0;
@@ -1464,8 +1540,23 @@ class _BookPageState extends State<BookPage> {
       }
       if (name.isEmpty) name = 'অধ্যায় ${i + 1}';
       await BookDb.setChapter(id, i + 1, name, page);
+      rows.add([name, page]);
     }
     load();
+    final cid = widget.book['cid'] as String?;
+    if (cid != null && rows.isNotEmpty) {
+      final msg = await DevSync.pushChapterList(cid, rows, count);
+      if (!msg.contains('✔')) {
+        for (var i = 0; i < rows.length; i++) {
+          await _saveLocalEntry('chapterlocal', '${cid}_${i + 1}',
+              {'title': rows[i][0], 'page': rows[i][1]});
+        }
+      }
+      if (msg.isNotEmpty && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
+      }
+    }
   }
 
   Future<void> changeCount() async {
@@ -1494,12 +1585,28 @@ class _BookPageState extends State<BookPage> {
     await BookDb.setCount(id, n);
     count = n;
     load();
+    final cid = widget.book['cid'] as String?;
+    if (cid != null) {
+      final msg = await DevSync.pushBookChapters(cid, n);
+      if (msg.isNotEmpty && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
+      }
+    }
   }
 
   Future<void> chaptersOff() async {
     await BookDb.setCount(id, 0);
     count = 0;
     load();
+    final cid = widget.book['cid'] as String?;
+    if (cid != null) {
+      final msg = await DevSync.pushBookChapters(cid, 0);
+      if (msg.isNotEmpty && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
+      }
+    }
   }
 
   Future<void> gotoPage() async {
@@ -1509,7 +1616,7 @@ class _BookPageState extends State<BookPage> {
   }
 
   Widget simpleBody() {
-    final thumb = (widget.book['thumb'] as String?) ?? '';
+    final thumb = _thumb;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -1546,6 +1653,125 @@ class _BookPageState extends State<BookPage> {
         ),
       ),
     );
+  }
+
+  // বই সংশোধন: টোকেন থাকলে সার্ভারে (সবাই পাবেন), না থাকলে
+  // শুধু এই ফোনে (local override, সার্ভার সিঙ্কে মুছবে না)
+  Future<void> editBook() async {
+    final cid = widget.book['cid'] as String?;
+    if (cid == null) return;
+    final t = TextEditingController(text: _title);
+    final cat = TextEditingController(text: '${widget.book['cat'] ?? ''}');
+    final cov = TextEditingController(text: _thumb);
+    String? picked;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: const Text('বই সংশোধন'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (picked != null)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.file(File(picked!),
+                        height: 160, fit: BoxFit.cover),
+                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ActionChip(
+                    avatar: const Icon(Icons.photo_library, size: 18),
+                    label: const Text('গ্যালারি থেকে কভার'),
+                    onPressed: () async {
+                      try {
+                        final x = await ImagePicker().pickImage(
+                            source: ImageSource.gallery,
+                            maxWidth: 900,
+                            imageQuality: 90);
+                        if (x != null) setD(() => picked = x.path);
+                      } catch (_) {}
+                    },
+                  ),
+                ),
+                TextField(
+                  controller: t,
+                  decoration: const InputDecoration(
+                      labelText: 'বইয়ের নাম', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: cat,
+                  decoration: const InputDecoration(
+                      labelText: 'ক্যাটাগরি', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: cov,
+                  decoration: const InputDecoration(
+                      labelText: 'কভারের লিংক', border: OutlineInputBorder()),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('বাতিল')),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('সংরক্ষণ')),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || t.text.trim().isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context);
+    var cover = cov.text.trim();
+    String msg;
+    if (await DevSync.enabled()) {
+      if (picked != null) {
+        final url = await DevSync.uploadImageB64(
+            'data/book-cover-corr/$cid.jpg.b64', picked!);
+        if (url == null) {
+          messenger.showSnackBar(
+              const SnackBar(content: Text('কভার সার্ভারে পাঠানো যায়নি')));
+          return;
+        }
+        cover = url;
+      }
+      msg = await DevSync.pushBook(
+          cid: cid,
+          title: t.text.trim(),
+          category: cat.text.trim(),
+          cover: cover);
+      if (msg.contains('✔')) {
+        await _saveLocalEntry('booklocal', cid, null);
+      } else {
+        await _saveLocalEntry('booklocal', cid,
+            {'title': t.text.trim(), 'cat': cat.text.trim(), 'thumb': cover});
+        msg = '$msg — সংশোধন এই ফোনে সেভ আছে';
+      }
+    } else {
+      if (picked != null) {
+        try {
+          final dir = await getApplicationDocumentsDirectory();
+          final dest = '${dir.path}/book_cover_local_$cid.jpg';
+          await File(picked!).copy(dest);
+          cover = dest;
+        } catch (_) {}
+      }
+      await _saveLocalEntry('booklocal', cid,
+          {'title': t.text.trim(), 'cat': cat.text.trim(), 'thumb': cover});
+      msg = 'শুধু এই ফোনে সেভ হয়েছে (সার্ভারে যায়নি)';
+    }
+    if (!mounted) return;
+    setState(() {
+      _title = t.text.trim();
+      _thumb = cover;
+    });
+    messenger.showSnackBar(SnackBar(content: Text(msg)));
   }
 
   Future<void> deleteBook() async {
@@ -1602,7 +1828,7 @@ class _BookPageState extends State<BookPage> {
           child: InkWell(
             borderRadius: BorderRadius.circular(24),
             onTap: () => openChapter(c),
-            onLongPress: isCloud ? null : () => editChapter(c),
+            onLongPress: () => editChapter(c),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               child: Row(
@@ -1655,22 +1881,26 @@ class _BookPageState extends State<BookPage> {
           ),
           PopupMenuButton<String>(
             onSelected: (v) {
+              if (v == 'edit') editBook();
               if (v == 'bulk') bulk();
               if (v == 'count' || v == 'on') changeCount();
               if (v == 'off') chaptersOff();
               if (v == 'del') deleteBook();
             },
             itemBuilder: (c) => [
-              if (!isCloud && count > 0)
+              if (isCloud)
+                const PopupMenuItem(
+                    value: 'edit', child: Text('বই সংশোধন (নাম/কভার)')),
+              if (count > 0)
                 const PopupMenuItem(
                     value: 'bulk', child: Text('অধ্যায়ের নাম একসঙ্গে বসান')),
-              if (!isCloud && count > 0)
+              if (count > 0)
                 const PopupMenuItem(
                     value: 'count', child: Text('অধ্যায় সংখ্যা বদলান')),
-              if (!isCloud && count > 0)
+              if (count > 0)
                 const PopupMenuItem(
                     value: 'off', child: Text('অধ্যায় সিস্টেম বন্ধ করুন')),
-              if (!isCloud && count == 0)
+              if (count == 0)
                 const PopupMenuItem(
                     value: 'on', child: Text('অধ্যায় সিস্টেম চালু করুন')),
               PopupMenuItem(

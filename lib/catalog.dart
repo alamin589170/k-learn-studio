@@ -311,6 +311,23 @@ class Catalog {
         await db.query('hub_meta', where: 'k = ?', whereArgs: ['catrev']);
     final have = cur.isEmpty ? 0 : (int.tryParse('${cur.first['v']}') ?? 0);
     if (rev > have) {
+      // ডেভেলপারের মুছে ফেলা শব্দ (ko+bn মিললে তবেই মুছবে, যাতে
+      // একই কোরিয়ান শব্দের অন্য অর্থের কার্ড না মোছে)
+      final del = d['deleted'];
+      if (del is List) {
+        for (final r in del) {
+          if (r is! List || r.isEmpty) continue;
+          final ko = '${r[0]}'.trim();
+          final bn = r.length > 1 ? '${r[1]}' : '';
+          if (ko.isEmpty) continue;
+          if (bn.isNotEmpty) {
+            await db.delete('words',
+                where: 'ko = ? AND bn = ?', whereArgs: [ko, bn]);
+          } else {
+            await db.delete('words', where: 'ko = ?', whereArgs: [ko]);
+          }
+        }
+      }
       final nw = d['words'];
       if (nw is List) {
         final haveKo = <String>{
@@ -337,8 +354,9 @@ class Catalog {
         for (final r in fx) {
           if (r is! List || r.length < 3) continue;
           final vals = <String, Object?>{'pron': '${r[1]}', 'bn': '${r[2]}'};
-          if (r.length > 3 && '${r[3]}'.isNotEmpty) vals['en'] = '${r[3]}';
-          if (r.length > 4 && '${r[4]}'.isNotEmpty) vals['ex'] = '${r[4]}';
+          // খালি করলেও সংশোধন পৌঁছাবে (আগে খালি মান বাদ যেত)
+          if (r.length > 3) vals['en'] = '${r[3]}';
+          if (r.length > 4) vals['ex'] = '${r[4]}';
           await db.update('words', vals,
               where: 'ko = ?', whereArgs: ['${r[0]}'.trim()]);
         }
