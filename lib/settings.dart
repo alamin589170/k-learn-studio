@@ -248,7 +248,7 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _title('K-Learn Studio v2.0.0', 'অ্যাপের ভার্সন 2.0.0'),
+            _title('K-Learn Studio v2.0.1', 'অ্যাপের ভার্সন 2.0.1'),
             _title('থিম', 'পছন্দের থিম বেছে নিন — কার্টুন থিমসহ সব পেজে लागू হবে'),
             ValueListenableBuilder<int>(
               valueListenable: AppSettings.preset,
