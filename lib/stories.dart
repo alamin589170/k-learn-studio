@@ -24,6 +24,16 @@ import 'vocab.dart';
 // v2.0.7: প্লেয়ার হুবহু স্যাম্পল v2 স্টাইলে — চরিত্র লেবেল/প্লেট
 // নেই, চলতি বাক্য গাঢ় বাদামি মোটা, উচ্চারণ+অর্থ টিল এক লাইনে;
 // ভয়েস BytesSource+media AudioContext-এ, নীরব হলে TTS ব্যাকআপ।
+// v2.0.8 ভয়েস নীরবতার মূল কারণ ঠিক: rev6-এ বাক্যের অডিও লিংক
+// stories-audio-v2 ফোল্ডারে গেলেও (ক) সেই ফাইল সার্ভারে ছিল না
+// (404), (খ) বান্ডল-খোঁজা শুধু stories-audio/ লিংকে মিলত — তাই
+// অ্যাপের ভিতরের ১৭০৩ অডিও কখনো বাজত না, প্রতিবার মৃত লিংক
+// ব্যর্থ হয়ে ফোনের TTS-এ পড়ত, কোরিয়ান কণ্ঠ না থাকলে সম্পূর্ণ
+// নীরব। এখন: লিংকের ফোল্ডার যাই হোক, ফাইলের নাম মিললেই বান্ডল
+// অডিও বাজে; সার্ভারের নতুন কণ্ঠ নামলে সেটাই আগে; audioBak
+// ব্যাকআপ; BytesSource নীরব হলে ফাইল থেকে আবার চেষ্টা; কোরিয়ান
+// TTS না থাকলে বাংলা-মুখে পড়া হয় না। উপরে ছোট ভয়েস-স্ট্যাটাস
+// ও 🔊 টেস্ট বাটন, যাতে বোঝা যায় কোন কণ্ঠ বাজছে।
 // v2.0.3 শব্দ-কারাওকে: বাজতে থাকা বাক্যে যে শব্দটা এখন পড়া হচ্ছে
 // সেটাই সিলেক্ট/হাইলাইট থাকে (কোরিয়ান + বাংলা উচ্চারণে একই শব্দ),
 // রেফারেন্স ভিডিওর মতো। সময় মেলানো হয় অডিওর আসল position ও
@@ -224,6 +234,44 @@ Future<File?> _storyImageFileInner(String id, String url) async {
   return null;
 }
 
+
+// ক্যাশ ফাইলের পথ (URL অনুযায়ী স্থায়ী নাম)
+Future<File> _audioCacheFile(String url) async {
+  final dir = await getApplicationDocumentsDirectory();
+  final name = url.split('/').last.replaceAll('.b64', '');
+  return File('${dir.path}/storyaudio2_${_urlTag(url)}_$name');
+}
+
+// শুধু ক্যাশে থাকলে ফাইল, না থাকলে null (নামানো হয় না)
+Future<File?> _cachedAudioFile(String url) async {
+  if (url.isEmpty) return null;
+  try {
+    final f = await _audioCacheFile(url);
+    if (await f.exists() && await f.length() > 1000) {
+      final head = await f.openRead(0, 3).first.catchError((_) => <int>[]);
+      if (_isMp3Head(head)) return f;
+    }
+  } catch (_) {}
+  return null;
+}
+
+// v2.0.8 মূল ঠিক: অ্যাপের ভিতরে বান্ডল করা অডিও ফাইলের নাম ধরে
+// খোঁজা হয় — লিংক stories-audio/ হোক বা stories-audio-v2/,
+// নাম মিললেই বাজবে, ইন্টারনেট ছাড়াই। আগে ফোল্ডার মিলতে হতো
+// বলে rev6-এর লিংকে বান্ডল কখনো মিলত না, ভয়েস নীরব থাকত।
+Future<Uint8List?> _bundledAudioBytes(String url) async {
+  final name = url.split('/').last.replaceAll('.b64', '');
+  if (name.isEmpty) return null;
+  try {
+    final data = await rootBundle
+        .loadString('data/stories-audio/$name.b64')
+        .timeout(const Duration(seconds: 3));
+    final bytes = base64Decode(data.replaceAll(RegExp(r'\s'), ''));
+    if (_isMp3(bytes)) return Uint8List.fromList(bytes);
+  } catch (_) {}
+  return null;
+}
+
 // বাক্যের অডিও একবার নামিয়ে ফোনে রেখে দেওয়া হয়, পরে অফলাইনেও চলে।
 Future<File?> _storyAudioFile(String url) =>
     _downloadOnce('aud:$url', () => _storyAudioFileInner(url));
@@ -260,24 +308,9 @@ Future<File?> _storyAudioFileInner(String url) async {
       }
       await f.delete(); // নষ্ট ক্যাশ মুছে আবার নামানো হবে
     }
-    // v2.0.6: সব গল্পের অডিও অ্যাপের ভিতরেই বান্ডল (প্রথম ৫ গল্পের
-    // প্রসেস) — ইনস্টল করলেই ভয়েস, নেট থেকে নামার অপেক্ষায়
-    // "ভয়েস লোড হচ্ছে…" আটকে থাকবে না। নতুন গল্পের অডিও
-    // (বান্ডলে নেই) সার্ভার থেকে নামবে।
-    if (url.contains('/data/stories-audio/')) {
-      try {
-        final data = await rootBundle
-            .loadString('data/stories-audio/$name.b64')
-            .timeout(const Duration(seconds: 3));
-        final bytes = base64Decode(data.replaceAll(RegExp(r'\s'), ''));
-        if (_isMp3(bytes)) {
-          final tmp = File('${f.path}.part');
-          await tmp.writeAsBytes(bytes, flush: true);
-          await tmp.rename(f.path);
-          return f;
-        }
-      } catch (_) {}
-    }
+    // v2.0.8: বান্ডল অডিও এখানে ক্যাশে লেখা হয় না (লিখলে সার্ভারের
+    // নতুন কণ্ঠ আর কখনো নামত না)। বান্ডল আলাদা পথে বাজে
+    // (_bundledAudioBytes), এই ফাংশন শুধু ক্যাশ/সার্ভার দেখে।
     // নেট ধীর হলে একবারে হাল ছাড়া নয় — ২ বার চেষ্টা, অল্প সময়ে
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
@@ -681,6 +714,17 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   double speed = 1.0; // 0.8 ধীর, 1.0 স্বাভাবিক, 1.25 দ্রুত
   int _run = 0;
   bool _autoStarted = false;
+  // v2.0.8: ছোট ভয়েস-স্ট্যাটাস (কোন কণ্ঠ বাজছে/কেন বাজছে না)
+  String _voiceStatus = '';
+  bool? _koTtsAvailable;
+  // সার্ভার অডিও একবার ব্যর্থ হলে কিছুক্ষণ বান্ডলই বাজে, প্রতি
+  // বাক্যে মৃত লিংকের অপেক্ষায় গল্প আটকে থাকে না
+  DateTime? _audioNetBadUntil;
+
+  void _setVoiceStatus(String v) {
+    if (!mounted || _voiceStatus == v) return;
+    setState(() => _voiceStatus = v);
+  }
 
   @override
   void initState() {
@@ -717,6 +761,10 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       await _tts.setLanguage('ko-KR');
       await _tts.setVolume(1.0);
       await _tts.awaitSpeakCompletion(true);
+      // ফোনে কোরিয়ান কণ্ঠ আদৌ আছে কিনা — না থাকলে TTS নীরব
+      // থাকে, সেটা আগে থেকে জানা থাকলে স্ট্যাটাসে বলা যায়
+      final avail = await _tts.isLanguageAvailable('ko-KR');
+      _koTtsAvailable = avail == true || avail == 1;
     } catch (_) {}
     await _ensureAudioContext();
     // পেজ খুললেই অটো-প্লে শুরু — একবারই, ডবল ট্রিগার নয়
@@ -831,29 +879,138 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     } catch (_) {}
   }
 
-  // v2.0.7 মজবুত প্লে: ফাইলের বাইট সরাসরি BytesSource দিয়ে বাজে
-  // (DeviceFileSource-এর পথ-জনিত নীরবতা এড়াতে), volume 1.0।
-  // position না এগোলে (নীরব) false ফেরে — তখন কলার একবার ফোনের
-  // কোরিয়ান TTS চালায়। আংশিক শোনা গেলে true ফেরে, যাতে TTS-এ
-  // একই বাক্য ডবল না শোনায়।
+  // v2.0.8 ভয়েস পথ (নির্ভরযোগ্য ক্রম, একবারই বাজে, ডবল নয়):
+  // ১) ক্যাশে নামানো সার্ভারের নতুন কণ্ঠ, ২) সার্ভার থেকে নামিয়ে
+  // (অল্প অপেক্ষা; দেরি/ব্যর্থ হলে সঙ্গে সঙ্গে ৩) অ্যাপের ভিতরের
+  // বান্ডল কণ্ঠ — ইন্টারনেট ছাড়াই বাজে, নামানো পেছনে চলতে থাকে
+  // যাতে পরের বাক্য থেকে নতুন কণ্ঠ আসে, ৪) audioBak লিংক একই
+  // ক্রমে। সব ব্যর্থ/নীরব হলেই false — তখন কলার ফোনের কোরিয়ান
+  // TTS চালায় (থাকলে)। আংশিক শোনা গেলে true, ডবল হবে না।
   Future<bool> _playAudioUrl(String url,
       {int? run,
+      String bakUrl = '',
       void Function(Duration pos, Duration? dur)? onProgress}) async {
-    if (url.isEmpty) return false;
-    final f = await _storyAudioFile(url);
-    if (f == null) return false; // অডিও নেই — তখনই কেবল TTS ব্যাকআপ
-    Uint8List bytes;
+    final urls = <String>[
+      if (url.isNotEmpty) url,
+      if (bakUrl.isNotEmpty && bakUrl != url) bakUrl,
+    ];
+    for (final u in urls) {
+      if (run != null && run != _run) return true; // নতুন প্লে শুরু
+      // ১) ক্যাশ
+      final cached = await _cachedAudioFile(u);
+      if (cached != null) {
+        final bytes = await _readMp3(cached);
+        if (bytes != null) {
+          _setVoiceStatus('ভয়েস: নতুন কণ্ঠ বাজছে');
+          if (await _playBytes(bytes, run: run, onProgress: onProgress)) {
+            return true;
+          }
+          continue; // নীরব — পরের উৎস
+        }
+      }
+      final bundle = await _bundledAudioBytes(u);
+      final netBad = _audioNetBadUntil != null &&
+          DateTime.now().isBefore(_audioNetBadUntil!);
+      if (bundle != null && !netBad) {
+        // ২) সার্ভারের নতুন কণ্ঠের জন্য অল্প অপেক্ষা, তারপর বান্ডল
+        _setVoiceStatus('ভয়েস লোড হচ্ছে…');
+        File? f;
+        var timedOut = false;
+        try {
+          f = await _storyAudioFile(u)
+              .timeout(const Duration(seconds: 4), onTimeout: () {
+            timedOut = true;
+            return null;
+          });
+        } catch (_) {
+          f = null;
+        }
+        if (run != null && run != _run) return true;
+        if (f != null) {
+          final bytes = await _readMp3(f);
+          if (bytes != null) {
+            _setVoiceStatus('ভয়েস: নতুন কণ্ঠ বাজছে');
+            if (await _playBytes(bytes, run: run, onProgress: onProgress)) {
+              return true;
+            }
+            continue;
+          }
+        }
+        // নামানো ব্যর্থ/দেরি: কিছুক্ষণ বান্ডলই বাজবে (পেছনে নামানো
+        // চললে ক্যাশে জমবে, পরের বাক্যে নতুন কণ্ঠ আসতে পারে)
+        _audioNetBadUntil =
+            DateTime.now().add(Duration(seconds: timedOut ? 45 : 180));
+      } else if (bundle == null) {
+        // বান্ডলে নেই (নতুন গল্প): সার্ভার থেকে নামিয়ে বাজানো
+        _setVoiceStatus('ভয়েস লোড হচ্ছে…');
+        final f = await _storyAudioFile(u);
+        if (run != null && run != _run) return true;
+        if (f != null) {
+          final bytes = await _readMp3(f);
+          if (bytes != null) {
+            _setVoiceStatus('ভয়েস: নতুন কণ্ঠ বাজছে');
+            if (await _playBytes(bytes, run: run, onProgress: onProgress)) {
+              return true;
+            }
+            continue;
+          }
+        }
+        continue;
+      }
+      // ৩) বান্ডল কণ্ঠ
+      if (bundle != null) {
+        _setVoiceStatus('ভয়েস: অ্যাপের ভিতরের কণ্ঠ বাজছে');
+        if (await _playBytes(bundle, run: run, onProgress: onProgress)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  Future<Uint8List?> _readMp3(File f) async {
     try {
-      bytes = await f.readAsBytes();
+      final bytes = await f.readAsBytes();
+      if (_isMp3(bytes)) return bytes;
+      await f.delete(); // নষ্ট ক্যাশ মুছে পরেরবার আবার নামবে
+    } catch (_) {}
+    return null;
+  }
+
+  // বাইট বাজানো: প্রথমে BytesSource, সম্পূর্ণ নীরব হলে (কিছুই
+  // শোনা যায়নি) ফাইলে লিখে DeviceFileSource দিয়ে আরেকবার —
+  // কিছু ফোনে এক পথ নীরব হলেও অন্য পথ বাজে। আংশিক শোনা গেলে
+  // আর চেষ্টা নয়, ডবল হবে না।
+  Future<bool> _playBytes(Uint8List bytes,
+      {int? run,
+      void Function(Duration pos, Duration? dur)? onProgress}) async {
+    if (await _playSource(BytesSource(bytes, mimeType: 'audio/mpeg'),
+        run: run, onProgress: onProgress)) {
+      return true;
+    }
+    if (run != null && run != _run) return true;
+    File? tmp;
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      tmp = File(
+          '${dir.path}/storyvoice_${DateTime.now().microsecondsSinceEpoch}.mp3');
+      await tmp.writeAsBytes(bytes, flush: true);
+      return await _playSource(DeviceFileSource(tmp.path),
+          run: run, onProgress: onProgress);
     } catch (_) {
       return false;
-    }
-    if (!_isMp3(bytes)) {
+    } finally {
       try {
-        await f.delete(); // নষ্ট ক্যাশ মুছে পরেরবার আবার নামবে
+        await tmp?.delete();
       } catch (_) {}
-      return false;
     }
+  }
+
+  // একটা সোর্স বাজিয়ে শেষ পর্যন্ত অপেক্ষা। position না এগোলে
+  // (নীরব) false; আংশিক শোনা গেলে/নতুন প্লে শুরু হলে true।
+  Future<bool> _playSource(Source source,
+      {int? run,
+      void Function(Duration pos, Duration? dur)? onProgress}) async {
     if (_audioBusy) {
       try {
         await _player.stop();
@@ -874,7 +1031,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       await _player.setPlayerMode(PlayerMode.mediaPlayer);
       await _player.setReleaseMode(ReleaseMode.stop);
       await _player.setVolume(1.0);
-      await _player.setSource(BytesSource(bytes, mimeType: 'audio/mpeg'));
+      await _player.setSource(source);
       Duration? dur;
       try {
         dur = await _player
@@ -899,7 +1056,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       while (!completed) {
         await Future.delayed(const Duration(milliseconds: 200));
         if (run != null && run != _run) {
-          // নতুন প্লে শুরু হয়েছে — TTS ব্যাকআপ নয়, ডবল হবে না
+          // নতুন প্লে শুরু হয়েছে — ব্যাকআপ নয়, ডবল হবে না
           try {
             await _player.stop();
           } catch (_) {}
@@ -909,7 +1066,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         final expectedMs =
             dur == null ? null : (dur.inMilliseconds / speed).round();
         if (maxPosMs < 250 && elapsed > 3000) {
-          // ৩ সেকেন্ডেও position এগোয়নি = নীরব; TTS ব্যাকআপের জন্য
+          // ৩ সেকেন্ডেও position এগোয়নি = নীরব; পরের পথের জন্য
           try {
             await _player.stop();
           } catch (_) {}
@@ -938,7 +1095,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         }
       }
       final elapsed = sw.elapsedMilliseconds;
-      // সঙ্গে সঙ্গে "শেষ" অথচ position শূন্য = নীরব ব্যর্থতা, TTS হবে
+      // সঙ্গে সঙ্গে "শেষ" অথচ position শূন্য = নীরব ব্যর্থতা
       if (dur != null &&
           dur.inMilliseconds > 2000 &&
           maxPosMs < 250 &&
@@ -955,7 +1112,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       if (onProgress != null && dur != null) onProgress(dur, dur);
       return true;
     } catch (_) {
-      // আংশিক শোনা গেলে true (ডবল নয়), একদম না বাজলে false (TTS)
+      // আংশিক শোনা গেলে true (ডবল নয়), একদম না বাজলে false
       return maxPosMs >= 250;
     } finally {
       await posSub?.cancel();
@@ -966,12 +1123,13 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   Future<void> _speakLine(Map<String, dynamic> l,
       {int? run, int lineIndex = -1}) async {
     final audioUrl = (l['audio'] ?? '').toString();
-    if (audioUrl.isNotEmpty) {
+    final bakUrl = (l['audioBak'] ?? '').toString();
+    if (audioUrl.isNotEmpty || bakUrl.isNotEmpty) {
       // সার্ভার অডিওতে শুধু কোরিয়ান, একবারই। লিংক থাকলেও অডিও
       // না বাজলে/নীরব হলে নিচে ফোনের কোরিয়ান কণ্ঠে একবার পড়া
       // হয় — চুপ করে থাকা নয়, একই অডিও আবার চেষ্টা করে ডবলও নয়,
       // বাংলা মুখে পড়া হয় না।
-      if (await _playAudioUrl(audioUrl, run: run,
+      if (await _playAudioUrl(audioUrl, run: run, bakUrl: bakUrl,
           onProgress: lineIndex < 0
               ? null
               : (pos, dur) {
@@ -1017,6 +1175,8 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       final koText = (l['ko'] ?? '').toString();
       var progressSeen = false;
       Timer? estimate;
+      var totalW = _koWords(l)
+          .fold<double>(0, (a, w) => a + _wordWeight(w));
       if (lineIndex >= 0) {
         try {
           _tts.setProgressHandler((text, start, end, word) {
@@ -1036,7 +1196,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         // mood অনুযায়ী rate বদলালে সেই অনুপাতে।
         final words = _koWords(l);
         final weights = [for (final w in words) _wordWeight(w)];
-        final totalW = weights.fold<double>(0, (a, b) => a + b);
+        totalW = weights.fold<double>(0, (a, b) => a + b);
         final totalMs = (totalW * 380 / (rate / 0.40)).round();
         final t0 = DateTime.now();
         estimate = Timer.periodic(const Duration(milliseconds: 90), (t) {
@@ -1052,8 +1212,17 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           if (elapsed >= totalMs) t.cancel();
         });
       }
-      // শুধু কোরিয়ান বাক্যটাই, একবার; আটকে গেলে লুপ থেমে থাকবে না
-      if (koText.trim().isNotEmpty) await _tts.speak(koText);
+      if (_koTtsAvailable == false) {
+        // ফোনে কোরিয়ান কণ্ঠ নেই: বাংলা-মুখে পড়া হবে না, শুধু
+        // হাইলাইটের তালে অপেক্ষা — স্ট্যাটাসে কারণটা দেখা যাবে
+        _setVoiceStatus('ভয়েস পাওয়া যায়নি — ইন্টারনেট চালু করে আবার চালান');
+        final waitMs = (totalW * 380 / (rate / 0.40)).round();
+        await Future.delayed(Duration(milliseconds: waitMs.clamp(600, 8000)));
+      } else {
+        _setVoiceStatus('ভয়েস: ফোনের কোরিয়ান কণ্ঠে পড়া হচ্ছে');
+        // শুধু কোরিয়ান বাক্যটাই, একবার; আটকে গেলে লুপ থেমে থাকবে না
+        if (koText.trim().isNotEmpty) await _tts.speak(koText);
+      }
       estimate?.cancel();
       try {
         _tts.setProgressHandler((a, b, c, d) {});
@@ -1064,6 +1233,10 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   // মূল শব্দের ব্যাকআপও এই পেজের কোরিয়ান TTS-এ, volume পুরো
   Future<void> _speakWordTts(String ko) async {
     if (ko.trim().isEmpty) return;
+    if (_koTtsAvailable == false) {
+      _setVoiceStatus('ভয়েস পাওয়া যায়নি — ইন্টারনেট চালু করে আবার চালান');
+      return;
+    }
     try {
       await _player.stop();
       await _tts.stop();
@@ -1101,10 +1274,12 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     });
     if (start == 0) {
       final titleAudio = (widget.story['titleAudio'] ?? '').toString();
+      final titleBak = (widget.story['titleAudioBak'] ?? '').toString();
       final titleKo = (widget.story['titleKo'] ?? '').toString();
       var titlePlayed = false;
-      if (titleAudio.isNotEmpty) {
-        titlePlayed = await _playAudioUrl(titleAudio, run: run);
+      if (titleAudio.isNotEmpty || titleBak.isNotEmpty) {
+        titlePlayed =
+            await _playAudioUrl(titleAudio, run: run, bakUrl: titleBak);
       }
       // শিরোনামের অডিও না থাকলে/না বাজলে ফোনের কোরিয়ান কণ্ঠে একবার
       if (!titlePlayed &&
@@ -1141,6 +1316,32 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
             duration: const Duration(milliseconds: 600),
             curve: Curves.easeInOut);
       }
+    }
+  }
+
+  // 🔊 ভয়েস টেস্ট: গল্প থামিয়ে প্রথম বাক্যের কণ্ঠ একবার বাজে,
+  // স্ট্যাটাসে দেখা যায় কোন কণ্ঠ বাজল — সমস্যা হলে ব্যবহারকারী
+  // স্ট্যাটাসের লেখাটা জানাতে পারবেন।
+  Future<void> _voiceTest() async {
+    await _pause();
+    final run = ++_run;
+    _setVoiceStatus('ভয়েস টেস্ট হচ্ছে…');
+    var ok = false;
+    if (lines.isNotEmpty) {
+      ok = await _playAudioUrl((lines.first['audio'] ?? '').toString(),
+          run: run, bakUrl: (lines.first['audioBak'] ?? '').toString());
+    }
+    if (!ok && run == _run && _koTtsAvailable != false) {
+      _setVoiceStatus('ভয়েস: ফোনের কোরিয়ান কণ্ঠে পড়া হচ্ছে');
+      try {
+        await _tts.setLanguage('ko-KR');
+        await _tts.setVolume(1.0);
+        await _tts.speak('안녕하세요');
+        ok = true;
+      } catch (_) {}
+    }
+    if (!ok && run == _run) {
+      _setVoiceStatus('ভয়েস পাওয়া যায়নি — ইন্টারনেট চালু করে আবার চালান');
     }
   }
 
@@ -1334,9 +1535,11 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                     icon: const Icon(Icons.volume_up, color: _teal),
                     onPressed: () async {
                       final wa = (w['audio'] ?? '').toString();
-                      // সার্ভার অডিও একবার; একদম না বাজলে কোরিয়ান
-                      // শব্দটা ফোনের কণ্ঠে একবার — ডবল নয়
-                      if (wa.isEmpty || !await _playAudioUrl(wa)) {
+                      final wb = (w['audioBak'] ?? '').toString();
+                      // সার্ভার/বান্ডল অডিও একবার; একদম না বাজলে
+                      // কোরিয়ান শব্দটা ফোনের কণ্ঠে একবার — ডবল নয়
+                      if ((wa.isEmpty && wb.isEmpty) ||
+                          !await _playAudioUrl(wa, bakUrl: wb)) {
                         await _speakWordTts((w['ko'] ?? '').toString());
                       }
                     },
@@ -1366,7 +1569,14 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
               ? '${_bnNum(storySerial(s))}. ${(s['titleBn'] ?? 'গল্প পড়া').toString()}'
               : (s['titleBn'] ?? 'গল্প পড়া').toString()),
           backgroundColor: _cream,
-          foregroundColor: _brown),
+          foregroundColor: _brown,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.volume_up),
+              tooltip: 'ভয়েস টেস্ট',
+              onPressed: _voiceTest,
+            ),
+          ]),
       body: Column(
         children: [
           // ছবি + শিরোনাম উপরে স্থির, ডায়লগ নিচে স্ক্রল হয়
@@ -1399,6 +1609,18 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                           color: _brown)),
                 ),
               ],
+            ),
+          ),
+          // ছোট ভয়েস-স্ট্যাটাস: কোন কণ্ঠ বাজছে তা এক লাইনে
+          SizedBox(
+            height: 20,
+            child: Center(
+              child: Text(_voiceStatus,
+                  style: const TextStyle(
+                      fontFamily: 'BalooDa2',
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: _teal)),
             ),
           ),
           Expanded(
