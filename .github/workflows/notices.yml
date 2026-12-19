@@ -7,6 +7,9 @@ on:
 
 permissions:
   contents: write
+concurrency:
+  group: update-boesl-notices
+  cancel-in-progress: false
 
 jobs:
   fetch:
@@ -328,4 +331,40 @@ jobs:
           git config user.name "notice-bot"
           git config user.email "notice-bot@users.noreply.github.com"
           git add data/notices.json data/boesl_debug.json data/facebook.json data/fb_debug.json
-          git diff --cached --quiet || (git commit -m "Update BOESL notices [skip ci]" && git push)
+          if git diff --cached --quiet; then
+            echo "No notice changes."
+            exit 0
+          fi
+          BASE=$(git rev-parse HEAD)
+          mkdir -p /tmp/notice-files
+          git diff --cached --name-only > /tmp/changed.txt
+          while read -r f; do
+            mkdir -p "/tmp/notice-files/$(dirname "$f")"
+            cp "$f" "/tmp/notice-files/$f"
+          done < /tmp/changed.txt
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            while read -r f; do
+              if [ "$f" = "data/facebook.json" ] && ! git diff --quiet "$BASE" HEAD -- "$f" 2>/dev/null; then
+                echo "facebook.json changed on main meanwhile; keeping the newer one."
+                continue
+              fi
+              mkdir -p "$(dirname "$f")"
+              cp "/tmp/notice-files/$f" "$f"
+            done < /tmp/changed.txt
+            git add data/notices.json data/boesl_debug.json data/facebook.json data/fb_debug.json
+            if git diff --cached --quiet; then
+              echo "Already up to date on main."
+              exit 0
+            fi
+            git commit -m "Update BOESL notices [skip ci]"
+            if git push origin HEAD:main; then
+              echo "Pushed on attempt $i."
+              exit 0
+            fi
+            echo "Push rejected (attempt $i); retrying on latest main..."
+            sleep 10
+          done
+          echo "Push still failing after 5 attempts."
+          exit 1
