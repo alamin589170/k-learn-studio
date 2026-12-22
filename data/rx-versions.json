@@ -1,0 +1,1220 @@
+{
+ "rev": 1,
+ "versions": [
+  {
+   "versionName": "2.37",
+   "versionCode": 138,
+   "date": "2026-12-22",
+   "note": "সব আপডেটের তালিকা ও ⭐ ফেভারিট",
+   "folder": "v237",
+   "parts": 450,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.36",
+   "versionCode": 137,
+   "date": "2026-12-22",
+   "note": "ব্যাকগ্রাউন্ড নোটিফিকেশন সরানো",
+   "folder": "v236",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.35",
+   "versionCode": 136,
+   "date": "2026-12-20",
+   "note": "ফোল্ডার ব্যাকগ্রাউন্ডে লোড, এক ডাক্তারের এক ফোল্ডার",
+   "folder": "v235",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.34",
+   "versionCode": 135,
+   "date": "2026-12-20",
+   "note": "থিম হোমসহ সব জায়গায়",
+   "folder": "v234",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.33",
+   "versionCode": 134,
+   "date": "2026-12-20",
+   "note": "১৪ থিম ও ১২ ওয়ালপেপার, সার্ভার থিম",
+   "folder": "v233",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.32",
+   "versionCode": 133,
+   "date": "2026-12-20",
+   "note": "বাংলালিংক থিম ও আইকন বাটনের গ্রিড",
+   "folder": "v232",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.31",
+   "versionCode": 132,
+   "date": "2026-12-16",
+   "note": "QR স্ক্যানের ছবি গ্যালারিতে থাকে না",
+   "folder": "v231",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.30",
+   "versionCode": 131,
+   "date": "2026-12-16",
+   "note": "Test Scan-এ ছবি সোজা ও হাতের লেখা পড়া",
+   "folder": "v230",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.29",
+   "versionCode": 130,
+   "date": "2026-12-16",
+   "note": "Successful-এর পর একই ছবি আর নয়, Upload Success ২ সেকেন্ড",
+   "folder": "v229",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.28",
+   "versionCode": 129,
+   "date": "2026-12-15",
+   "note": "সাকসেস লিস্টে শুধু নিজের HIS আইডি",
+   "folder": "v228",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.27",
+   "versionCode": 128,
+   "date": "2026-12-15",
+   "note": "Gemini কী সংরক্ষিত দেখানো",
+   "folder": "v227",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.26",
+   "versionCode": 127,
+   "date": "2026-12-15",
+   "note": "সহকর্মীর Download ঠিক করা",
+   "folder": "v226",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.25",
+   "versionCode": 126,
+   "date": "2026-12-15",
+   "note": "QR-এ টোকেন ও Gemini দুটোই বসা",
+   "folder": "v225",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.24",
+   "versionCode": 125,
+   "date": "2026-12-15",
+   "note": "QR স্ক্যান সেটআপ, Test Scan, KCMCH লোগো",
+   "folder": "v224",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.23",
+   "versionCode": 124,
+   "date": "2026-12-14",
+   "note": "VN পুরোপুরি অটোমেটিক, লেখা লাগে না",
+   "folder": "v223",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.22",
+   "versionCode": 123,
+   "date": "2026-12-14",
+   "note": "একই ছবি বারবার/ভুল VN-এ যাওয়া বন্ধ",
+   "folder": "v222",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.21",
+   "versionCode": 122,
+   "date": "2026-12-14",
+   "note": "VN অজানা নিজে ঠিক করা",
+   "folder": "v221",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.20",
+   "versionCode": 121,
+   "date": "2026-12-14",
+   "note": "গ্যালারি থেকে শেয়ার করলেই VN পড়া",
+   "folder": "v220",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.19",
+   "versionCode": 120,
+   "date": "2026-12-14",
+   "note": "নিজে থেকে সিঙ্ক, batch-এ শুধু যাচাই %",
+   "folder": "v219",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.18",
+   "versionCode": 119,
+   "date": "2026-12-13",
+   "note": "VN মোছা ও অটো আপডেট",
+   "folder": "v218",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.17",
+   "versionCode": 118,
+   "date": "2026-12-13",
+   "note": "পুরনো VN মোছার ঠিক",
+   "folder": "v217",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "2.16",
+   "versionCode": 117,
+   "date": "2026-12-13",
+   "note": "ছোট প্রিমিয়াম বাটন",
+   "folder": "v216",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.15",
+   "versionCode": 116,
+   "date": "2026-12-13",
+   "note": "বারকোড পড়ার উন্নতি",
+   "folder": "v215",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.14",
+   "versionCode": 115,
+   "date": "2026-12-13",
+   "note": "ঘোরানো ছবিতেও বারকোড পড়া",
+   "folder": "v214",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "2.13",
+   "versionCode": 114,
+   "date": "2026-12-13",
+   "note": "VN বসা দ্রুত করা",
+   "folder": "v213",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.12",
+   "versionCode": 113,
+   "date": "2026-12-12",
+   "note": "VN দ্রুত বসে, Save যাচাইয়ের পর",
+   "folder": "v212",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.11",
+   "versionCode": 112,
+   "date": "2026-12-12",
+   "note": "ডাক্তারের নাম ও ক্যাপশন ঠিক",
+   "folder": "v211",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.10",
+   "versionCode": 111,
+   "date": "2026-12-12",
+   "note": "আপডেট মেনুতে আসল সর্বশেষ ভার্সন",
+   "folder": "v210",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.09",
+   "versionCode": 110,
+   "date": "2026-12-12",
+   "note": "Batch-এ বেছে মোছা",
+   "folder": "v209",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.08",
+   "versionCode": 109,
+   "date": "2026-12-11",
+   "note": "Batch Upload (সর্বোচ্চ ৫০ ছবি)",
+   "folder": "v208",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.07",
+   "versionCode": 108,
+   "date": "2026-12-11",
+   "note": "আপলোড শেষে আসল ছবি মোছা",
+   "folder": "v207",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.06",
+   "versionCode": 107,
+   "date": "2026-12-11",
+   "note": "ডবল আপলোড বন্ধ, VN দ্রুত পড়া",
+   "folder": "v206",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.05",
+   "versionCode": 106,
+   "date": "2026-12-11",
+   "note": "মেনুতে ভার্সনের তালিকা",
+   "folder": "v205",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.04",
+   "versionCode": 105,
+   "date": "2026-12-11",
+   "note": "টেনে রিফ্রেশ ফিরিয়ে আনা",
+   "folder": "v204",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.03",
+   "versionCode": 104,
+   "date": "2026-12-11",
+   "note": "Successful এলেই Save চাপা",
+   "folder": "v203",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.02",
+   "versionCode": 103,
+   "date": "2026-12-11",
+   "note": "চালুতে ক্র্যাশ বন্ধ",
+   "folder": "v202",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.01",
+   "versionCode": 102,
+   "date": "2026-12-11",
+   "note": "সব ফোনে ইনস্টল ও অটো আপডেট",
+   "folder": "v201",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "2.00",
+   "versionCode": 101,
+   "date": "2026-12-11",
+   "note": "তিন পপআপ, সাইডবার, অটো আপডেট",
+   "folder": "v200",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "1.99",
+   "versionCode": 100,
+   "date": "2026-12-11",
+   "note": "পুরনো ভালো আচরণ ফিরিয়ে আনা",
+   "folder": "v199",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.98",
+   "versionCode": 99,
+   "date": "2026-12-11",
+   "note": "Automation বাদ, আগের ভালো অবস্থা",
+   "folder": "v198",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "1.97",
+   "versionCode": 98,
+   "date": "2026-12-11",
+   "note": "পরিষ্কার ছবিতে VN নিজে বসা",
+   "folder": "v197",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "1.96",
+   "versionCode": 97,
+   "date": "2026-12-11",
+   "note": "ছবি → Successful → VN → Save ক্রম",
+   "folder": "v196",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "1.95",
+   "versionCode": 96,
+   "date": "2026-12-11",
+   "note": "পপআপের সঠিক ক্রম",
+   "folder": "v195",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "1.94",
+   "versionCode": 95,
+   "date": "2026-12-10",
+   "note": "Successful লেখা চেনা ঠিক",
+   "folder": "v194",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "1.93",
+   "versionCode": 94,
+   "date": "2026-12-10",
+   "note": "ছবি ফর্মে বসানোর পদ্ধতি বদল",
+   "folder": "v193",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.92",
+   "versionCode": 93,
+   "date": "2026-12-10",
+   "note": "ছবি আপলোড না হওয়া ঠিক",
+   "folder": "v192",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "1.91",
+   "versionCode": 92,
+   "date": "2026-12-10",
+   "note": "অ্যাপের ভিতরে ছবি বাছার গ্রিড",
+   "folder": "v191",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "1.90",
+   "versionCode": 91,
+   "date": "2026-12-10",
+   "note": "Automation ও প্রিভিউ ঠিক",
+   "folder": "v190",
+   "parts": 0,
+   "downloadable": true
+  },
+  {
+   "versionName": "1.89",
+   "versionCode": 90,
+   "date": "2026-12-10",
+   "note": "ইনস্টলের সতর্কবার্তা সামলানো",
+   "folder": "v189",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.88",
+   "versionCode": 89,
+   "date": "2026-12-10",
+   "note": "গ্যালারি প্রিভিউ ঠিক করা",
+   "folder": "v188",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.87",
+   "versionCode": 88,
+   "date": "2026-12-10",
+   "note": "গ্যালারি প্রিভিউ ও ব্যাকগ্রাউন্ড পাঠানো",
+   "folder": "v187",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.86",
+   "versionCode": 87,
+   "date": "2026-12-10",
+   "note": "একসঙ্গে অনেক ছবির Automation",
+   "folder": "v186",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.85",
+   "versionCode": 86,
+   "date": "2026-12-10",
+   "note": "মাস ▸ তারিখ ফোল্ডার, ৩ মাসে অটো মোছা",
+   "folder": "v185",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.83",
+   "versionCode": 84,
+   "date": "2026-12-10",
+   "note": "বাকি ছবিতে Retry বাটন",
+   "folder": "v183",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.82",
+   "versionCode": 83,
+   "date": "2026-12-10",
+   "note": "সাইডবার বন্ধ করা ঠিক",
+   "folder": "v182",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.81",
+   "versionCode": 82,
+   "date": "2026-12-10",
+   "note": "সাইডবার ও অটো আপডেট",
+   "folder": "v181",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.78",
+   "versionCode": 79,
+   "date": "2026-12-10",
+   "note": "Upload বাটনও চাপা",
+   "folder": "v178",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.77",
+   "versionCode": 78,
+   "date": "2026-12-10",
+   "note": "সহকর্মীদের অ্যাপ অটোমেটিক আপডেট",
+   "folder": "v177",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.76",
+   "versionCode": 77,
+   "date": "2026-12-10",
+   "note": "VN পড়া ও সফল বার্তা ঠিক",
+   "folder": "v176",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.75",
+   "versionCode": 76,
+   "date": "2026-12-10",
+   "note": "অটো আপলোড দ্রুত করা",
+   "folder": "v175",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.74",
+   "versionCode": 75,
+   "date": "2026-12-10",
+   "note": "অটো আপলোডে অপেক্ষা ও Save",
+   "folder": "v174",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.73",
+   "versionCode": 74,
+   "date": "2026-12-10",
+   "note": "Android 9 ও সব ফোনে ইনস্টল",
+   "folder": "v173",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.72",
+   "versionCode": 73,
+   "date": "2026-12-08",
+   "note": "ইনস্টল ও সেটআপ থাকা ঠিক",
+   "folder": "v172",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.71",
+   "versionCode": 72,
+   "date": "2026-12-08",
+   "note": "সরাসরি Save চাপা ফিরিয়ে আনা",
+   "folder": "v171",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.70",
+   "versionCode": 71,
+   "date": "2026-12-08",
+   "note": "ডেটা মুছলেও টোকেন/API থাকে",
+   "folder": "v170",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.69",
+   "versionCode": 70,
+   "date": "2026-12-08",
+   "note": "VN ঘরে চাপ দিলে ম্যানুয়াল",
+   "folder": "v169",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.68",
+   "versionCode": 69,
+   "date": "2026-12-08",
+   "note": "Upload Successful দেখানো ঠিক",
+   "folder": "v168",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.67",
+   "versionCode": 68,
+   "date": "2026-12-08",
+   "note": "আপলোড মিটার পেজে দেখানো",
+   "folder": "v167",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.66",
+   "versionCode": 67,
+   "date": "2026-12-08",
+   "note": "তারিখের নম্বর VN হিসেবে না নেওয়া",
+   "folder": "v166",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.65",
+   "versionCode": 66,
+   "date": "2026-12-08",
+   "note": "রিফ্রেশে পরিষ্কার পেজ",
+   "folder": "v165",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.64",
+   "versionCode": 65,
+   "date": "2026-12-08",
+   "note": "টেনে রিফ্রেশে VN ও ছবি মোছা",
+   "folder": "v164",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.63",
+   "versionCode": 64,
+   "date": "2026-12-08",
+   "note": "ডাক্তারের নাম বদলানো, ছবি বড় দেখা",
+   "folder": "v163",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.62",
+   "versionCode": 63,
+   "date": "2026-12-08",
+   "note": "VN যাচাই ও লুকানো বাকি-ছবি তালিকা",
+   "folder": "v162",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.61",
+   "versionCode": 62,
+   "date": "2026-12-08",
+   "note": "রিফ্রেশ পরিষ্কার পেজ আনা",
+   "folder": "v161",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.60",
+   "versionCode": 61,
+   "date": "2026-12-08",
+   "note": "রিফ্রেশে VN মোছা আবার ঠিক",
+   "folder": "v160",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.59",
+   "versionCode": 60,
+   "date": "2026-12-08",
+   "note": "রিফ্রেশে VN মোছা",
+   "folder": "v159",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.58",
+   "versionCode": 59,
+   "date": "2026-12-08",
+   "note": "বাকি ছবির হিসাব লুকানো জায়গায়",
+   "folder": "v158",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.57",
+   "versionCode": 58,
+   "date": "2026-12-08",
+   "note": "টেনে নামালে রিফ্রেশ ও আপলোড থামা",
+   "folder": "v157",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.56",
+   "versionCode": 57,
+   "date": "2026-12-08",
+   "note": "VN যাচাই ও টেনে রিফ্রেশ",
+   "folder": "v156",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.55",
+   "versionCode": 56,
+   "date": "2026-12-08",
+   "note": "আপলোড হিসাবের উন্নতি",
+   "folder": "v155",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.54",
+   "versionCode": 55,
+   "date": "2026-12-08",
+   "note": "আপলোড মিটার (কতটা হলো/বাকি)",
+   "folder": "v154",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.53",
+   "versionCode": 54,
+   "date": "2026-12-08",
+   "note": "HIS সফল হলেই ব্যাকআপে পাঠানো",
+   "folder": "v153",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.52",
+   "versionCode": 53,
+   "date": "2026-12-08",
+   "note": "ব্যাকআপের লেখা সহকর্মীদের কাছে লুকানো",
+   "folder": "v152",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.51",
+   "versionCode": 52,
+   "date": "2026-12-08",
+   "note": "পাঠানো বাকি ছবির হিসাব",
+   "folder": "v151",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.50",
+   "versionCode": 51,
+   "date": "2026-12-08",
+   "note": "সেটআপ ডেটা মুছলেও থাকে",
+   "folder": "v150",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.49",
+   "versionCode": 50,
+   "date": "2026-12-08",
+   "note": "ক্র্যাশ ও আটকে থাকা queue ঠিক",
+   "folder": "v149",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.48",
+   "versionCode": 49,
+   "date": "2026-12-08",
+   "note": "Upload successful পর্যন্ত Save চাপা",
+   "folder": "v148",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.47",
+   "versionCode": 48,
+   "date": "2026-12-08",
+   "note": "অটো-সেভ চাপা ঠিক",
+   "folder": "v147",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.46",
+   "versionCode": 47,
+   "date": "2026-12-08",
+   "note": "পরিষ্কার হোম, সবসময় অটো-সেভ",
+   "folder": "v146",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.45",
+   "versionCode": 46,
+   "date": "2026-12-08",
+   "note": "HIS অটো-সেভ অপশন",
+   "folder": "v145",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.44",
+   "versionCode": 45,
+   "date": "2026-12-08",
+   "note": "টোকেন বসানো আবার ঠিক",
+   "folder": "v144",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.43",
+   "versionCode": 44,
+   "date": "2026-12-08",
+   "note": "টোকেন যাচাই ঠিক",
+   "folder": "v143",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.42",
+   "versionCode": 43,
+   "date": "2026-12-08",
+   "note": "কপি-পেস্ট সেটআপ",
+   "folder": "v142",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.41",
+   "versionCode": 42,
+   "date": "2026-12-08",
+   "note": "ব্যাকগ্রাউন্ড পাঠানো নীরব করা",
+   "folder": "v141",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.40",
+   "versionCode": 41,
+   "date": "2026-12-08",
+   "note": "ব্যাকগ্রাউন্ডে ছবি পাঠানো",
+   "folder": "v140",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.39",
+   "versionCode": 40,
+   "date": "2026-12-08",
+   "note": "QR স্ক্যান ও বাকি ছবি ঠিক",
+   "folder": "v139",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.38",
+   "versionCode": 39,
+   "date": "2026-12-08",
+   "note": "QR কোড ও সহকর্মী অ্যাপ",
+   "folder": "v138",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.37",
+   "versionCode": 38,
+   "date": "2026-12-08",
+   "note": "সেটআপ লিংক সরাসরি অ্যাপে খোলা",
+   "folder": "v137",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.36",
+   "versionCode": 37,
+   "date": "2026-12-08",
+   "note": "সহকর্মী সেটআপে টোকেন বসা ঠিক",
+   "folder": "v136",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.35",
+   "versionCode": 36,
+   "date": "2026-12-08",
+   "note": "একবারের পাসওয়ার্ড লিংক ঠিক",
+   "folder": "v135",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.34",
+   "versionCode": 35,
+   "date": "2026-12-08",
+   "note": "শেয়ার বাটন ও সেটআপ লিংক ঠিক",
+   "folder": "v134",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.33",
+   "versionCode": 34,
+   "date": "2026-12-08",
+   "note": "সহকর্মীদের ছবিও ব্যাকআপে যাওয়া",
+   "folder": "v133",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.32",
+   "versionCode": 33,
+   "date": "2026-12-08",
+   "note": "শেয়ারে অ্যাপের ফাইল পাঠানো",
+   "folder": "v132",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.31",
+   "versionCode": 32,
+   "date": "2026-12-08",
+   "note": "Test Scan ব্যর্থ হলে বিকল্প মডেল",
+   "folder": "v131",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.30",
+   "versionCode": 31,
+   "date": "2026-12-08",
+   "note": "Test Scan পড়ার উন্নতি ও ফুটার",
+   "folder": "v130",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.29",
+   "versionCode": 30,
+   "date": "2026-12-08",
+   "note": "Test Scan ধীর ইন্টারনেটে অপেক্ষা বাড়ানো",
+   "folder": "v129",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.28",
+   "versionCode": 29,
+   "date": "2026-12-08",
+   "note": "Test Scan-এর মডেল বদলানো",
+   "folder": "v128",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.27",
+   "versionCode": 28,
+   "date": "2026-12-08",
+   "note": "5 সেকেন্ড চেপে ধরলেই সেটিংস",
+   "folder": "v127",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.26",
+   "versionCode": 27,
+   "date": "2026-12-08",
+   "note": "লোডিং বার সরানো, সেটিংস খোলা ঠিক",
+   "folder": "v126",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.25",
+   "versionCode": 26,
+   "date": "2026-12-08",
+   "note": "শিরোনাম চেপে ধরে সেটিংস, বাটন সাজানো",
+   "folder": "v125",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.24",
+   "versionCode": 25,
+   "date": "2026-12-08",
+   "note": "মাস্টার পাসওয়ার্ড ও একবারের পাসওয়ার্ড",
+   "folder": "v124",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.23",
+   "versionCode": 24,
+   "date": "2026-12-08",
+   "note": "মেনু/লক ও সাজানো নতুন করা",
+   "folder": "v123",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.22",
+   "versionCode": 23,
+   "date": "2026-12-08",
+   "note": "হারানো ছবি নিজে থেকে আবার পাঠানো",
+   "folder": "v122",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.21",
+   "versionCode": 22,
+   "date": "2026-12-08",
+   "note": "লক মেনু খোলা সহজ করা",
+   "folder": "v121",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.20",
+   "versionCode": 21,
+   "date": "2026-12-07",
+   "note": "সেটিংস খোলার পথ ঠিক করা",
+   "folder": "v120",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.19",
+   "versionCode": 20,
+   "date": "2026-12-07",
+   "note": "ডাক্তার অনুযায়ী ফোল্ডার, লুকানো সেটিংস",
+   "folder": "v119",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.18",
+   "versionCode": 19,
+   "date": "2026-12-07",
+   "note": "বাকি ছবির হিসাব ও পাঠানো",
+   "folder": "v118",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.17",
+   "versionCode": 18,
+   "date": "2026-12-07",
+   "note": "সহকর্মীর এক-ট্যাপ সেটআপ লিংক",
+   "folder": "v117",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.16",
+   "versionCode": 17,
+   "date": "2026-12-07",
+   "note": "বাকি ছবি queue-তে রেখে আবার পাঠানো, ডাক্তারের নাম পড়া",
+   "folder": "v116",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.15",
+   "versionCode": 16,
+   "date": "2026-12-07",
+   "note": "ফোনের নিজের লেখা-পড়া (ML Kit) যোগ",
+   "folder": "v115",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.14",
+   "versionCode": 15,
+   "date": "2026-12-07",
+   "note": "VN পড়ার ইঞ্জিন চালুর উন্নতি",
+   "folder": "v114",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.13",
+   "versionCode": 14,
+   "date": "2026-12-07",
+   "note": "লম্বা VN নম্বর পড়া, ফোন নম্বর বাদ",
+   "folder": "v113",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.12",
+   "versionCode": 13,
+   "date": "2026-12-07",
+   "note": "VN পড়ার মডেল ঠিক করা",
+   "folder": "v112",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.11",
+   "versionCode": 12,
+   "date": "2026-12-07",
+   "note": "VN পড়ার ইঞ্জিনের সমস্যা আলাদা করে দেখানো",
+   "folder": "v111",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.10",
+   "versionCode": 11,
+   "date": "2026-12-07",
+   "note": "নতুন ছবিতে পুরনো VN মুছে নতুন VN",
+   "folder": "v110",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.9",
+   "versionCode": 10,
+   "date": "2026-12-07",
+   "note": "পূর্ণ কোয়ালিটির ছবি, VN আগে বসানো",
+   "folder": "v19",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.8",
+   "versionCode": 9,
+   "date": "2026-12-07",
+   "note": "ছবি বাছলেই অটো-পাঠানো, VN পড়ার উন্নতি",
+   "folder": "v18",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.7",
+   "versionCode": 8,
+   "date": "2026-12-07",
+   "note": "ক্যামেরা খোলা ও উপরের আইকন সাজানো",
+   "folder": "v17",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.6",
+   "versionCode": 7,
+   "date": "2026-12-07",
+   "note": "VN ও ছবি দেখানোর উন্নতি",
+   "folder": "v16",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.5",
+   "versionCode": 6,
+   "date": "2026-12-07",
+   "note": "ক্যামেরা/গ্যালারি বাছার অপশন",
+   "folder": "v15",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.4",
+   "versionCode": 5,
+   "date": "2026-12-07",
+   "note": "ডাক্তারের নামসহ ছবি খোঁজা ও সিঙ্ক",
+   "folder": "v14",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.3",
+   "versionCode": 4,
+   "date": "2026-12-07",
+   "note": "ছবির তালিকা ও খোঁজার ব্যবস্থা",
+   "folder": "v13",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.2",
+   "versionCode": 3,
+   "date": "2026-12-07",
+   "note": "টোকেন বসলে বাটন লুকিয়ে যায়",
+   "folder": "v12",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.1",
+   "versionCode": 2,
+   "date": "2026-12-07",
+   "note": "টোকেন বাটন চোখে পড়ার মতো করা",
+   "folder": "v11",
+   "parts": 0,
+   "downloadable": false
+  },
+  {
+   "versionName": "1.0",
+   "versionCode": 1,
+   "date": "2026-12-07",
+   "note": "প্রথম সংস্করণ",
+   "folder": "v10",
+   "parts": 0,
+   "downloadable": false
+  }
+ ]
+}
