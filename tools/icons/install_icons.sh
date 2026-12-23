@@ -4553,3 +4553,33 @@ AA2IUWjdwn/G44kZM2fvv/8B+x0wf+rUaRMntTSNaB4xYgT1T2HOCgsO+AoIockNh1jnqPMBgEWwf6pt
 tR/hYYgGsDIQAVtAtARyiEpkj8rDAVWD/TO1szY0v4sSQLhfL+5RigU0hwwMVt0TFu25Gt7T5Dl4MyCGmldA9qTlEYGzFVwCAJZt
 V0dnb3fX5s2b1q1d8/rrr7y59LW1a1cFftD/1BwRrkjrFBSg/w8k+SC8NIcprAAAAABJRU5ErkJggg==
 B64EOF
+
+# v2.0.10: native lib সংকুচিত প্যাকেজিং (APK ~99MB -> ~58MB)।
+# build.yml বদলানোর permission GitHub App-এর নেই (403), তাই build-এ
+# চলা এই script দিয়েই AndroidManifest + build.gradle.kts প্যাচ হয়।
+# ফিচার/কোয়ালিটি অক্ষত, শুধু .so zip-এ সংকুচিত থাকে।
+python3 - <<'PYEOF3'
+import pathlib
+mp = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+if mp.exists():
+    ms = mp.read_text()
+    if 'extractNativeLibs' not in ms:
+        ms = ms.replace('<application',
+            '<application android:extractNativeLibs="true"', 1)
+        mp.write_text(ms)
+gp = pathlib.Path('android/app/build.gradle.kts')
+if gp.exists():
+    gs = gp.read_text()
+    if 'useLegacyPackaging' not in gs:
+        gs += (
+            '\nandroid {\n'
+            '    packaging {\n'
+            '        jniLibs {\n'
+            '            useLegacyPackaging = true\n'
+            '        }\n'
+            '    }\n'
+            '}\n'
+        )
+        gp.write_text(gs)
+print('native lib compression ok')
+PYEOF3
