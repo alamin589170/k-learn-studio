@@ -59,11 +59,19 @@ class AppSettings {
       m[r['k'] as String] = r['v'] as String;
     }
     // নিজের বেছে নেওয়া থিম সেভ থাকলে সেটাই; না থাকলে (নতুন/ডিফল্ট)
-    // Seoul Night ছবির থিম (v2.0.10) — জোর করে কারো থিম বদলানো হয় না
-    final p = int.tryParse(m['preset3'] ?? '');
-    preset.value = (p != null && p >= 0 && p < kPresets.length)
-        ? p
-        : kSeoulPreset;
+    // Seoul Night ছবির থিম (v2.0.11) — জোর করে কারো থিম বদলানো হয় না
+    // v2.0.11: কার্টুন থিম (আগের index 17–25) সরানো হয়েছে, Seoul 26→17।
+    // নতুন key preset4; পুরনো preset3 থেকে migration: কার্টুন/Seoul
+    // বেছে থাকলে Seoul Night, বাকিগুলো আগের মতোই।
+    final p4 = int.tryParse(m['preset4'] ?? '');
+    if (p4 != null && p4 >= 0 && p4 < kPresets.length) {
+      preset.value = p4;
+    } else {
+      final p = int.tryParse(m['preset3'] ?? '');
+      preset.value = (p == null || p < 0)
+          ? kSeoulPreset
+          : (p >= 17 ? kSeoulPreset : p);
+    }
     if (kPresets[preset.value].dark) {
       lastDark = preset.value;
     } else {
@@ -122,7 +130,7 @@ class AppSettings {
     } else {
       lastLight = i;
     }
-    await save('preset3', '$i');
+    await save('preset4', '$i');
   }
 
   // সূর্য/চাঁদ বাটন: রাত হলে দিনের থিমে, দিন হলে রাতের থিমে
@@ -191,7 +199,7 @@ class SettingsPage extends StatelessWidget {
       onTap: () => AppSettings.setPreset(i),
       child: Container(
         width: w,
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(7),
         decoration: BoxDecoration(
           gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -205,7 +213,7 @@ class SettingsPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              height: 34,
+              height: 24,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
                 color: p.card,
@@ -247,15 +255,15 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardW = (MediaQuery.of(context).size.width - 32 - 10) / 2;
+    final cardW = (MediaQuery.of(context).size.width - 32 - 20) / 3; // ছোট থিম বাটন
     return Scaffold(
       appBar: AppBar(title: const Text('সেটিংস')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _title('K-Learn Studio v2.0.10', 'অ্যাপের ভার্সন 2.0.10'),
-            _title('থিম', 'পছন্দের থিম বেছে নিন — কার্টুন থিমসহ সব পেজে लागू হবে'),
+            _title('K-Learn Studio v2.0.11', 'অ্যাপের ভার্সন 2.0.11'),
+            _title('থিম', 'পছন্দের থিম বেছে নিন — সব পেজে लागू হবে'),
             ValueListenableBuilder<int>(
               valueListenable: AppSettings.preset,
               builder: (c, cur, _) => Wrap(

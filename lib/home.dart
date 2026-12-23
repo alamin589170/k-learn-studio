@@ -11,7 +11,7 @@ import 'quiz.dart';
 import 'style.dart';
 import 'notices.dart';
 import 'verb_transform.dart';
-import 'translator.dart';
+import 'translator_new.dart';
 import 'theme_remote.dart';
 
 class HomePage extends StatefulWidget {

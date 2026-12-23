@@ -454,6 +454,35 @@ class _ShellState extends State<Shell> {
                   ],
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 2, 18, 10),
+                child: Material(
+                  color: const Color(0xFF1675D1),
+                  borderRadius: BorderRadius.circular(999),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: () => launchUrl(
+                        Uri.parse(
+                            'https://muse.ai/s/k-learn-studio-xgxj6y1wxq80cxa/0UzMmdmJOWXngyxbmiTk80PxSo0qJjG76Uf9TIwAcjc'),
+                        mode: LaunchMode.externalApplication),
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 9),
+                      child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.open_in_new,
+                                size: 16, color: Colors.white),
+                            SizedBox(width: 6),
+                            Text('K-Learn ওয়েব পেজ (আপডেট অ্যাপ)',
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white)),
+                          ]),
+                    ),
+                  ),
+                ),
+              ),
               sectionTitle('BROWSE'),
               item(Icons.home, 'হোম', () => goTab(ctx, 2), selected: tab == 2),
               item(Icons.translate, 'শব্দভাণ্ডার', () => goTab(ctx, 0),

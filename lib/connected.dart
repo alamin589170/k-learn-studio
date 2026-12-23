@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -383,8 +385,34 @@ class _ConnectedPageState extends State<ConnectedPage> {
     } catch (_) {}
   }
 
+  // ব্যবহারকারীর দেওয়া আসল লোগো (assets-এ .b64)
+  static const _bundledLogos = {
+    'com.Topik.topikbooktest': 'assets/topik-test.jpg.b64',
+    'com.bipin.koreanvasa': 'assets/ubt-eps-topik.jpg.b64',
+    'com.Topik.kiranchhetri.eps_topiknepalibook':
+        'assets/eps-topik-nepali-book.jpg.b64',
+  };
+
   Widget icon(AppItem a, int i, [double size = 60]) {
     final fallback = GenLogo(name: a.name, hint: a.sub, size: size);
+    final bundled = _bundledLogos[a.pkg];
+    if (bundled != null && !a.icon.startsWith('/')) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.3),
+        child: FutureBuilder<String>(
+          future: rootBundle.loadString(bundled),
+          builder: (c, s) => s.hasData
+              ? Image.memory(
+                  base64Decode(s.data!.replaceAll(RegExp(r'\s'), '')),
+                  width: size,
+                  height: size,
+                  cacheWidth: (size * 3).round(),
+                  fit: BoxFit.cover,
+                  errorBuilder: (c2, e, st) => fallback)
+              : fallback,
+        ),
+      );
+    }
     if (a.icon.startsWith('/')) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(size * 0.3),

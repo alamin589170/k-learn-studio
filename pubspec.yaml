@@ -1,7 +1,7 @@
 name: k_learn_studio
-description: K-Learn Studio v2.0.10
+description: K-Learn Studio v2.0.11
 publish_to: 'none'
-version: 2.0.10+210
+version: 2.0.11+211
 
 environment:
   sdk: '>=3.0.0 <5.0.0'
@@ -24,6 +24,7 @@ dependencies:
   pdfrx: ^2.6.4
   webview_flutter: ^4.10.0
   speech_to_text: ^7.0.0
+  google_mlkit_translation: ^1.0.3
 
 dev_dependencies:
   flutter_test:
@@ -34,6 +35,9 @@ flutter:
   assets:
     - assets/logo.png
     - assets/seoul-night.jpg.b64
+    - assets/topik-test.jpg.b64
+    - assets/ubt-eps-topik.jpg.b64
+    - assets/eps-topik-nepali-book.jpg.b64
     - assets/story-img/
     - assets/word-img/
     - data/stories-audio/

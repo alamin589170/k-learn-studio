@@ -74,52 +74,6 @@ List<Preset> kPresets = [
       Color(0xFFF2F2F2), Color(0xFF0B3D91), Color(0xFF0B3D91),
       Color(0xFF0B3D91), Color(0xFF000000), Color(0xFF333333),
       Color(0xFFFFFFFF)),
-  // ---- কার্টুন থিম (গল্প ও শব্দের ছবির স্টাইলের সঙ্গে মানানসই) ----
-  // ক্রিম: গল্পের পেজের মতো ক্রিম পটভূমি, বাদামি লেখা, টিল+বেগুনি
-  Preset('কার্টুন ক্রিম', false, Color(0xFFFFF6E5), Color(0xFFFFE8C7),
-      Color(0xFFFFFCF4), Color(0xFF0E9594), Color(0xFF0E9594),
-      Color(0xFF7C4DBE), Color(0xFF5B3A29), Color(0xFF7D5F4C),
-      Color(0xFFFFFBF2), cartoon: true, scene: 0),
-  // ১ আকাশি
-  Preset('কার্টুন আকাশি', false, Color(0xFFE3F2FD), Color(0xFFBBDEFB),
-      Color(0xFFF7FCFF), Color(0xFF1E88E5), Color(0xFF42A5F5),
-      Color(0xFF26C6DA), Color(0xFF173A5E), Color(0xFF47637F),
-      Color(0xFFF2F9FF), cartoon: true, scene: 1),
-  // ২ সবুজ প্রকৃতি
-  Preset('কার্টুন সবুজ', false, Color(0xFFE8F5E9), Color(0xFFC8E6C9),
-      Color(0xFFFBFFF7), Color(0xFF2E9E5B), Color(0xFF43A047),
-      Color(0xFF8BC34A), Color(0xFF23402A), Color(0xFF4C6B52),
-      Color(0xFFF4FBF0), cartoon: true, scene: 2),
-  // ৩ গোলাপি-কমলা উষ্ণ
-  Preset('কার্টুন গোলাপি-কমলা', false, Color(0xFFFFF0F3), Color(0xFFFFE0CC),
-      Color(0xFFFFFBF7), Color(0xFFF06292), Color(0xFFFF8A65),
-      Color(0xFFF06292), Color(0xFF5E2B35), Color(0xFF7E525B),
-      Color(0xFFFFF7F2), cartoon: true, scene: 3),
-  // ৪ ডার্ক কার্টুন
-  Preset('কার্টুন ডার্ক', true, Color(0xFF232946), Color(0xFF3A2E5C),
-      Color(0xFF2E3357), Color(0xFFFFC94D), Color(0xFF7C6BD9),
-      Color(0xFFFF8FA3), Color(0xFFFFF6E5), Color(0xFFB8BCE0),
-      Color(0xFF262B4A), cartoon: true, scene: 4),
-  // ৫ কোরিয়ান ঐতিহ্য
-  Preset('কোরিয়ান ঐতিহ্য', false, Color(0xFFFFF8EC), Color(0xFFFBE3D3),
-      Color(0xFFFFFDF7), Color(0xFFC0392B), Color(0xFF2E5E8C),
-      Color(0xFFC0392B), Color(0xFF4A2E2A), Color(0xFF6F554C),
-      Color(0xFFFFFAF0), cartoon: true, scene: 5),
-  // ৬ সমুদ্র
-  Preset('কার্টুন সমুদ্র', false, Color(0xFFE0F7FA), Color(0xFFB2EBF2),
-      Color(0xFFF7FEFF), Color(0xFF0097A7), Color(0xFF26C6DA),
-      Color(0xFF42A5F5), Color(0xFF14424E), Color(0xFF3F626D),
-      Color(0xFFF0FCFD), cartoon: true, scene: 6),
-  // ৭ শীত/তুষার
-  Preset('কার্টুন শীত', false, Color(0xFFF4F9FF), Color(0xFFDCEEFF),
-      Color(0xFFFFFFFF), Color(0xFF5B8DEF), Color(0xFF7FB2F0),
-      Color(0xFFB39DDB), Color(0xFF2C3E5A), Color(0xFF526A8C),
-      Color(0xFFF7FBFF), cartoon: true, scene: 7),
-  // ৮ রাতের শহর/নিয়ন
-  Preset('রাতের শহর', true, Color(0xFF101736), Color(0xFF2A1B4E),
-      Color(0xFF1E2650), Color(0xFF4DD8FF), Color(0xFF6C4BD8),
-      Color(0xFFFF5DA2), Color(0xFFF2F4FF), Color(0xFFA9B4E8),
-      Color(0xFF181F42), cartoon: true, scene: 8),
   // ৯ সিউল রাত: ব্যবহারকারীর দেওয়া Seoul রাতের ছবি ব্যাকগ্রাউন্ডে
   // (assets/seoul-night.jpg.b64), হালকা গাঢ় overlay-তে লেখা পড়া যায়।
   // নতুন/ডিফল্ট ব্যবহারকারীর থিম এটাই (v2.0.10)।
@@ -131,7 +85,7 @@ List<Preset> kPresets = [
 ];
 
 // Seoul Night preset-এর index (তালিকার শেষে)
-const int kSeoulPreset = 26;
+const int kSeoulPreset = 17;
 
 // দিন/রাত বদলের ডিফল্ট থিম
 const int kDefaultDark = kSeoulPreset;

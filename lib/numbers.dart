@@ -251,7 +251,7 @@ class _NumbersPageState extends State<NumbersPage> {
   Future<void> _initTts() async {
     try {
       await _tts.setLanguage('ko-KR');
-      await _tts.setSpeechRate(0.45);
+      await _tts.setSpeechRate(0.35); // স্বাভাবিক ধীর গতি (মানুষের মতো)
       await _tts.setPitch(1.0);
       await _tts.awaitSpeakCompletion(true);
       _tts.setStartHandler(() {
@@ -296,7 +296,10 @@ class _NumbersPageState extends State<NumbersPage> {
   }
 
   void _applyTimeText(String v) {
-    final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(v.trim());
+    // 14:30, 14.30, 14,30, 1430 — সবভাবেই লেখা যাবে
+    final t = v.trim().replaceAll(RegExp(r'[.,]'), ':');
+    final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(t) ??
+        RegExp(r'^(\d{1,2})(\d{2})$').firstMatch(t);
     if (match == null) return;
     final h = int.tryParse(match.group(1)!);
     final m = int.tryParse(match.group(2)!);
@@ -479,8 +482,10 @@ class _NumbersPageState extends State<NumbersPage> {
               child: _numberTable(
                   'Sino-Korean সংখ্যা',
                   [
-                    for (var i = 0; i <= 9; i++)
+                    ('0', '영/공', 'ইয়ং/খোং'),
+                    for (var i = 1; i <= 9; i++)
                       ('$i', _sino[i], _sinoPron[i]),
+                    ('10', '십', 'শিপ'),
                   ],
                   const Color(0xFFD8EEFF))),
           const SizedBox(width: 9),
@@ -767,17 +772,16 @@ class _NumbersPageState extends State<NumbersPage> {
                   icon: const Icon(Icons.access_time_filled_rounded,
                       color: _navy))),
           const SizedBox(height: 8),
-          if (!live)
-            Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                    onPressed: () => setState(() {
-                          _customTime = null;
-                          _timeCtl.clear();
-                          _now = DateTime.now();
-                        }),
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('বর্তমান সময় দেখুন'))),
+          Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                  onPressed: () => setState(() {
+                        _customTime = null;
+                        _timeCtl.clear();
+                        _now = DateTime.now();
+                      }),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('Now time — বর্তমান সময়'))),
           _resultStrip(
               clk.ko,
               '${time.hour < 12 ? 'সকাল' : 'বিকাল/সন্ধ্যা'} '
