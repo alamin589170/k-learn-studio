@@ -4585,12 +4585,11 @@ print('native lib compression ok')
 PYEOF3
 
 # HOLD: data/hold-v208 থাকলে ইউজারদের জন্য v2.0.8 সোর্স বিল্ড হবে
-# (নতুন version শুধু মালিকের private লিংকে)। flag সরালে (data/ push,
-# build trigger হয় না) পরের code build থেকে নতুন version যাবে।
 if [ -f data/hold-v208 ]; then
   echo "HOLD v2.0.8 for users"
-  git fetch origin
-  git checkout 273752b0d6 -- lib pubspec.yaml assets || exit 1
+  git fetch --unshallow origin || git fetch origin || true
+  git checkout 273752b0d6 -- lib pubspec.yaml || exit 1
+  git checkout 273752b0d6 -- assets || true
   rm -f assets/seoul-night.jpg.b64 assets/topik-test.jpg.b64 assets/ubt-eps-topik.jpg.b64 assets/eps-topik-nepali-book.jpg.b64
   grep -m1 version pubspec.yaml
 fi
