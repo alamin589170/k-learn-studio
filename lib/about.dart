@@ -107,7 +107,7 @@ class AboutPage extends StatelessWidget {
                     color: Colors.white.withOpacity(0.18),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text('সংস্করণ 2.0.13',
+                  child: const Text('সংস্করণ 2.0.14',
                       style: TextStyle(color: Colors.white, fontSize: 13)),
                 ),
               ],

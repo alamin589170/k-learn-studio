@@ -278,7 +278,7 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _title('K-Learn Studio v2.0.13', 'অ্যাপের ভার্সন 2.0.13'),
+            _title('K-Learn Studio v2.0.14', 'অ্যাপের ভার্সন 2.0.14'),
             _title('থিম', 'পছন্দের থিম বেছে নিন — সব পেজে लागू হবে'),
             ValueListenableBuilder<int>(
               valueListenable: AppSettings.preset,
@@ -303,7 +303,7 @@ class SettingsPage extends StatelessWidget {
                 }
               },
             ),
-            _title('প্রিমিয়াম আইকন বাটন', 'মূল ইন্টারফেসের বাটন পরিষ্কার আইকন-স্টাইলে; বন্ধ করলে আগের স্টাইল'),
+            _title('মেনু স্টাইল', 'প্রিমিয়াম আইকন চালু; বন্ধ করলে আগের স্টাইল'),
             ValueListenableBuilder<bool>(
               valueListenable: AppSettings.premiumIcons,
               builder: (c, on, _) => SwitchListTile(

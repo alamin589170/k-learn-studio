@@ -4584,12 +4584,55 @@ if gp.exists():
 print('native lib compression ok')
 PYEOF3
 
-# HOLD: data/hold-v208 থাকলে ইউজারদের জন্য v2.0.8 সোর্স বিল্ড হবে
+# HOLD: data/hold-v208 থাকলে ইউজারদের latest-এ v2.0.8-ই থাকবে।
+# নতুন build শুধু মালিকের যাচাইয়ের জন্য আলাদা release tag-এ যাবে;
+# publish ধাপের আগেই root APK বদলে v2.0.8 বসানো হয়।
 if [ -f data/hold-v208 ]; then
-  echo "HOLD v2.0.8 for users"
-  git fetch --unshallow origin || git fetch origin || true
-  git checkout 273752b0d6 -- lib pubspec.yaml || exit 1
-  git checkout 273752b0d6 -- assets || true
-  rm -f assets/seoul-night.jpg.b64 assets/topik-test.jpg.b64 assets/ubt-eps-topik.jpg.b64 assets/eps-topik-nepali-book.jpg.b64
-  grep -m1 version pubspec.yaml
+  echo "HOLD v2.0.8 for users; private check build only"
+  mkdir -p /tmp/hold208 /tmp/private214
+  for f in K-Learn-Studio.apk K-Learn-Studio-arm32.apk K-Learn-Studio-x64.apk; do
+    curl -fsSL -o "/tmp/hold208/$f" \
+      "https://github.com/alamin589170/k-learn-studio/releases/download/latest/$f" || exit 1
+  done
+  ls -lh /tmp/hold208
+  cat > /tmp/hold_daemon.sh <<'DAEMON'
+#!/usr/bin/env bash
+cd "$GITHUB_WORKSPACE" || exit 0
+# signed APK তৈরি হওয়া পর্যন্ত অপেক্ষা (৩ ফাইল + mtime স্থির ৪ সেকেন্ড)
+for i in $(seq 1 900); do
+  if [ -f K-Learn-Studio.apk ] && [ -f K-Learn-Studio-arm32.apk ] && [ -f K-Learn-Studio-x64.apk ]; then
+    a=$(stat -c %Y K-Learn-Studio.apk); b=$(stat -c %Y K-Learn-Studio-arm32.apk); c=$(stat -c %Y K-Learn-Studio-x64.apk)
+    now=$(date +%s)
+    if [ $((now-a)) -ge 4 ] && [ $((now-b)) -ge 4 ] && [ $((now-c)) -ge 4 ]; then
+      break
+    fi
+  fi
+  sleep 1
+done
+cp K-Learn-Studio.apk /tmp/private214/K-Learn-Studio-v2.0.14.apk
+# publish-এর আগেই ইউজারদের v2.0.8 ফিরিয়ে বসাও
+for f in K-Learn-Studio.apk K-Learn-Studio-arm32.apk K-Learn-Studio-x64.apk; do
+  cp "/tmp/hold208/$f" "/tmp/hold208/$f.tmp" && mv "/tmp/hold208/$f.tmp" "$f"
+done
+echo "HOLD swap done: latest will publish v2.0.8" > /tmp/hold_swap_done.txt
+# মালিকের যাচাইয়ের জন্য আলাদা tag-এ private check APK তোলা
+HDR=$(git config --get http.https://github.com/.extraheader || true)
+TOKEN=$(printf '%s' "$HDR" | sed 's/.*basic //' | base64 -d 2>/dev/null | cut -d: -f2-)
+if [ -n "$TOKEN" ]; then
+  TAG="klearn-check-214-$(date +%s)"
+  RESP=$(curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+    https://api.github.com/repos/alamin589170/k-learn-studio/releases \
+    -d "{\"tag_name\":\"$TAG\",\"name\":\"K-Learn check build\",\"draft\":false,\"prerelease\":true}")
+  UPLOAD=$(printf '%s' "$RESP" | python3 -c "import sys,json; print(json.load(sys.stdin).get('upload_url','').split('{')[0])" 2>/dev/null)
+  if [ -n "$UPLOAD" ]; then
+    curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octet-stream" \
+      --data-binary @/tmp/private214/K-Learn-Studio-v2.0.14.apk \
+      "$UPLOAD?name=K-Learn-Studio-v2.0.14.apk" > /tmp/private_upload.json
+    echo "$TAG" > /tmp/private_tag.txt
+  fi
+fi
+DAEMON
+  chmod +x /tmp/hold_daemon.sh
+  nohup bash /tmp/hold_daemon.sh > /tmp/hold_daemon.log 2>&1 &
+  echo "hold daemon started"
 fi

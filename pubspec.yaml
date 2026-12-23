@@ -1,7 +1,7 @@
 name: k_learn_studio
-description: K-Learn Studio v2.0.13
+description: K-Learn Studio v2.0.14
 publish_to: 'none'
-version: 2.0.13+213
+version: 2.0.14+214
 
 environment:
   sdk: '>=3.0.0 <5.0.0'
@@ -38,6 +38,17 @@ flutter:
     - assets/topik-test.jpg.b64
     - assets/ubt-eps-topik.jpg.b64
     - assets/eps-topik-nepali-book.jpg.b64
+    - assets/menu-vocab.jpg.b64
+    - assets/menu-flash.jpg.b64
+    - assets/menu-verb.jpg.b64
+    - assets/menu-voice.jpg.b64
+    - assets/menu-chat.jpg.b64
+    - assets/menu-grammar.jpg.b64
+    - assets/menu-quiz.jpg.b64
+    - assets/menu-saved.jpg.b64
+    - assets/menu-numbers.jpg.b64
+    - assets/menu-apps.jpg.b64
+    - assets/menu-web.jpg.b64
     - assets/story-img/
     - assets/word-img/
     - data/stories-audio/

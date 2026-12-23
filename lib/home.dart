@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/material.dart';
 import 'connected.dart';
 import 'conversations.dart';
@@ -27,9 +30,19 @@ class _MenuItem {
   final IconData icon;
   final Color color;
   final String title, sub;
+  final String asset;
   final VoidCallback onTap;
-  const _MenuItem(this.icon, this.color, this.title, this.sub, this.onTap);
+  const _MenuItem(this.icon, this.color, this.title, this.sub, this.asset,
+      this.onTap);
 }
+
+// iPhone-স্টাইল জীবন্ত আইকন ছবি (.b64 asset, একবার decode করে cache)
+final Map<String, Future<Uint8List>> _menuIconCache = {};
+Future<Uint8List> _menuIconBytes(String asset) =>
+    _menuIconCache.putIfAbsent(asset, () async {
+      final data = await rootBundle.loadString(asset);
+      return base64Decode(data.trim());
+    });
 
 class _HomePageState extends State<HomePage> {
   void push(Widget p) {
@@ -38,30 +51,30 @@ class _HomePageState extends State<HomePage> {
 
   List<_MenuItem> menuItems(ColorScheme cs) => [
         _MenuItem(Icons.translate, cs.primary, 'শব্দভাণ্ডার',
-            'ছবি, উচ্চারণ ও অর্থসহ শব্দ', () => widget.goTab(0)),
+            'ছবি, উচ্চারণ ও অর্থসহ শব্দ', 'assets/menu-vocab.jpg.b64', () => widget.goTab(0)),
         _MenuItem(Icons.style, const Color(0xFF2A7F6B), '3D ফ্ল্যাশকার্ড',
-            'সোয়াইপ করে শিখুন', () => push(const FlashcardPage())),
+            'সোয়াইপ করে শিখুন', 'assets/menu-flash.jpg.b64', () => push(const FlashcardPage())),
         _MenuItem(Icons.swap_horiz, const Color(0xFF0E9594),
-            'Verb Conjugation', '가다 বা যাওয়া লিখলেই সব রূপ',
+            'Verb Conjugation', '가다 বা যাওয়া লিখলেই সব রূপ', 'assets/menu-verb.jpg.b64',
             () => push(const VerbTransformPage())),
         _MenuItem(Icons.record_voice_over, const Color(0xFFD6336C),
-            'ভয়েস অনুবাদক', 'বাংলা ও কোরিয়ান মুখে বললেই অনুবাদ',
+            'ভয়েস অনুবাদক', 'বাংলা ও কোরিয়ান মুখে বললেই অনুবাদ', 'assets/menu-voice.jpg.b64',
             () => push(const TranslatorPage())),
         _MenuItem(Icons.forum, const Color(0xFF2E7D6B), 'দৈনন্দিন কথাবার্তা',
-            'কর্মক্ষেত্র, বাজার, হাসপাতালের কথা',
+            'কর্মক্ষেত্র, বাজার, হাসপাতালের কথা', 'assets/menu-chat.jpg.b64',
             () => push(const ConversationPage())),
         _MenuItem(Icons.menu_book, const Color(0xFF2F6DB5), 'গ্রামার',
-            'ব্যাকরণ, পাঠ ও PDF', () => widget.goTab(1)),
+            'ব্যাকরণ, পাঠ ও PDF', 'assets/menu-grammar.jpg.b64', () => widget.goTab(1)),
         _MenuItem(Icons.quiz, const Color(0xFF6A55C8), 'কুইজ ও টেস্ট',
-            'নিজেকে যাচাই করুন', () => push(const QuizPage())),
+            'নিজেকে যাচাই করুন', 'assets/menu-quiz.jpg.b64', () => push(const QuizPage())),
         _MenuItem(Icons.bookmark, const Color(0xFFB8860B), 'সংরক্ষিত শব্দ',
-            'আপনার বুকমার্ক করা শব্দ', () => widget.goTab(4)),
+            'আপনার বুকমার্ক করা শব্দ', 'assets/menu-saved.jpg.b64', () => widget.goTab(4)),
         _MenuItem(Icons.pin, const Color(0xFF0E7C86), 'সংখ্যা, ঘড়ি ও তারিখ',
-            'Sino ও Pure সংখ্যা, জীবন্ত ঘড়ি', () => push(const NumbersPage())),
+            'Sino ও Pure সংখ্যা, জীবন্ত ঘড়ি', 'assets/menu-numbers.jpg.b64', () => push(const NumbersPage())),
         _MenuItem(Icons.apps, const Color(0xFFD0457F), 'কানেক্টেড অ্যাপস',
-            'শেখার সহায়ক অ্যাপ', () => push(const ConnectedPage())),
+            'শেখার সহায়ক অ্যাপ', 'assets/menu-apps.jpg.b64', () => push(const ConnectedPage())),
         _MenuItem(Icons.language, const Color(0xFF3F8F4F), 'ওয়েবসাইট হাব',
-            'দরকারি লিংক', () => push(const HubPage())),
+            'দরকারি লিংক', 'assets/menu-web.jpg.b64', () => push(const HubPage())),
       ];
 
   // অ্যাপের নাম: সাধারণ লেখার সাইজে ছোট (সব থিমে)
@@ -465,7 +478,7 @@ class _HomePageState extends State<HomePage> {
 
   // প্রিমিয়াম আইকন বাটন: একই প্যাটার্নে কালারফুল 3D আইকন + লেবেল
   // গ্রিড (প্রতিটি আইকনে আলাদা রঙ, গ্রেডিয়েন্ট ও গভীর ছায়া)।
-  // হোম/সেটিংসে বন্ধ করলে আগের স্টাইল।
+  // সেটিংসে বন্ধ করলে আগের স্টাইল (হোমে বাটন নেই)।
   Widget premiumGrid(List<_MenuItem> items) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
@@ -478,7 +491,7 @@ class _HomePageState extends State<HomePage> {
           crossAxisCount: 4,
           crossAxisSpacing: 8,
           mainAxisSpacing: 18,
-          mainAxisExtent: 104,
+          mainAxisExtent: 112,
         ),
         itemBuilder: (c, i) {
           final m = items[i];
@@ -488,25 +501,13 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                // 3D কালারফুল আইকন: গ্রেডিয়েন্ট প্লেট, নিচে গভীর ছায়া,
-                // উপরে হালকা ঝিলিক — প্রতিটি মেনুর নিজের রঙে
+                // iPhone-স্টাইল জীবন্ত আইকন ছবি: কাজ অনুযায়ী গ্রাফিক্স,
+                // গোল-কোণা চকচকে টাইল ও গভীর ছায়া
                 Container(
-                  width: 52,
-                  height: 52,
+                  width: 60,
+                  height: 60,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color.lerp(m.color, Colors.white, 0.35)!,
-                        m.color,
-                        Color.lerp(m.color, Colors.black, 0.30)!,
-                      ],
-                      stops: const [0, 0.55, 1],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                        color: Colors.white.withOpacity(0.45), width: 1),
+                    borderRadius: BorderRadius.circular(15),
                     boxShadow: [
                       BoxShadow(
                           color: m.color.withOpacity(0.55),
@@ -518,38 +519,22 @@ class _HomePageState extends State<HomePage> {
                           blurRadius: 4),
                     ],
                   ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Positioned(
-                        top: 3,
-                        left: 6,
-                        right: 6,
-                        child: Container(
-                          height: 14,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.white.withOpacity(0.45),
-                                Colors.white.withOpacity(0),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      ),
-                      Icon(m.icon,
-                          size: 29,
-                          color: Colors.white,
-                          shadows: const [
-                            Shadow(
-                                color: Colors.black38,
-                                offset: Offset(0, 2),
-                                blurRadius: 3),
-                          ]),
-                    ],
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(15),
+                    child: FutureBuilder<Uint8List>(
+                      future: _menuIconBytes(m.asset),
+                      builder: (c, snap) {
+                        if (snap.hasData) {
+                          return Image.memory(snap.data!,
+                              width: 60, height: 60, fit: BoxFit.cover);
+                        }
+                        return Container(
+                          color: m.color,
+                          child: Icon(m.icon,
+                              size: 30, color: Colors.white),
+                        );
+                      },
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -583,34 +568,6 @@ class _HomePageState extends State<HomePage> {
         children: [
           header(),
           const SizedBox(height: 6),
-          // মেনু স্টাইল বদলের বাটন — হোমেই সহজে দেখা যায়
-          ValueListenableBuilder<bool>(
-            valueListenable: AppSettings.premiumIcons,
-            builder: (c, premium, _) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text('মেনু স্টাইল',
-                        style: TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600)),
-                  ),
-                  ChoiceChip(
-                    label: const Text('প্রিমিয়াম আইকন'),
-                    selected: premium,
-                    onSelected: (_) => AppSettings.setPremiumIcons(true),
-                  ),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: const Text('আগের স্টাইল'),
-                    selected: !premium,
-                    onSelected: (_) => AppSettings.setPremiumIcons(false),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
           ValueListenableBuilder<bool>(
             valueListenable: AppSettings.premiumIcons,
             builder: (c, premium, _) {
