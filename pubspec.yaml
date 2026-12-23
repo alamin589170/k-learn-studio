@@ -33,6 +33,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/seoul-night.jpg.b64
     - assets/story-img/
     - assets/word-img/
     - data/stories-audio/

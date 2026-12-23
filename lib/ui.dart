@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'settings.dart';
 import 'style.dart';
 import 'vocab.dart';
@@ -9,6 +11,17 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+// Seoul Night থিমের ছবি: .b64 asset থেকে একবার decode করে রাখা হয়
+Future<Uint8List?>? _seoulFuture;
+Future<Uint8List?> _seoulBytes() => _seoulFuture ??= () async {
+      try {
+        final data = await rootBundle.loadString('assets/seoul-night.jpg.b64');
+        return base64Decode(data.replaceAll(RegExp(r'\s'), ''));
+      } catch (_) {
+        return null;
+      }
+    }();
 
 // স্থির (এনিমেশনহীন) গ্রেডিয়েন্ট ব্যাকগ্রাউন্ড: হালকা ও দ্রুত
 class AnimatedBg extends StatelessWidget {
@@ -53,15 +66,51 @@ class AnimatedBg extends StatelessWidget {
                       ),
                     ],
                   )
-                : DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [cur.bg1, cur.bg2],
+                : cur.scene == 9
+                    ? Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          // Seoul রাতের ছবি (সংকুচিত, অ্যাপের ভিতরে)
+                          FutureBuilder<Uint8List?>(
+                            future: _seoulBytes(),
+                            builder: (c, snap) => snap.data != null
+                                ? Image.memory(snap.data!,
+                                    fit: BoxFit.cover,
+                                    gaplessPlayback: true)
+                                : DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [cur.bg1, cur.bg2],
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                          // লেখা পড়া যায় এমন হালকা গাঢ় overlay
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.black.withOpacity(0.42),
+                                  Colors.black.withOpacity(0.62),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [cur.bg1, cur.bg2],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
           ),
           if (AppSettings.preset.value == 0) ...[
             Align(

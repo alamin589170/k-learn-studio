@@ -120,10 +120,21 @@ List<Preset> kPresets = [
       Color(0xFF1E2650), Color(0xFF4DD8FF), Color(0xFF6C4BD8),
       Color(0xFFFF5DA2), Color(0xFFF2F4FF), Color(0xFFA9B4E8),
       Color(0xFF181F42), cartoon: true, scene: 8),
+  // ৯ সিউল রাত: ব্যবহারকারীর দেওয়া Seoul রাতের ছবি ব্যাকগ্রাউন্ডে
+  // (assets/seoul-night.jpg.b64), হালকা গাঢ় overlay-তে লেখা পড়া যায়।
+  // নতুন/ডিফল্ট ব্যবহারকারীর থিম এটাই (v2.0.10)।
+  Preset('Seoul Night (সিউল রাত)', true, Color(0xFF0A0E1A),
+      Color(0xFF141B30), Color(0x1FFFFFFF), Color(0xFF7DD3FC),
+      Color(0xFF1D4ED8), Color(0xFF38BDF8), Color(0xFFFFFFFF),
+      Color(0xFFC9D4EC), Color(0xFF121A2E),
+      cartoon: true, scene: 9),
 ];
 
+// Seoul Night preset-এর index (তালিকার শেষে)
+const int kSeoulPreset = 26;
+
 // দিন/রাত বদলের ডিফল্ট থিম
-const int kDefaultDark = 0;
+const int kDefaultDark = kSeoulPreset;
 const int kDefaultLight = 11;
 
 // ---------- থিমের সঙ্গে বাঁধা রঙ ----------

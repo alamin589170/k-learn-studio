@@ -10,7 +10,7 @@ import 'style.dart';
 import 'vocab.dart';
 
 class AppSettings {
-  static final ValueNotifier<int> preset = ValueNotifier(0);
+  static final ValueNotifier<int> preset = ValueNotifier(kSeoulPreset);
   static int lastDark = kDefaultDark;
   static int lastLight = kDefaultLight;
   static final ValueNotifier<int> accent = ValueNotifier(0);
@@ -58,8 +58,12 @@ class AppSettings {
     for (final r in rows) {
       m[r['k'] as String] = r['v'] as String;
     }
-    final p = int.tryParse(m['preset3'] ?? '') ?? 0;
-    preset.value = (p >= 0 && p < kPresets.length) ? p : 0;
+    // নিজের বেছে নেওয়া থিম সেভ থাকলে সেটাই; না থাকলে (নতুন/ডিফল্ট)
+    // Seoul Night ছবির থিম (v2.0.10) — জোর করে কারো থিম বদলানো হয় না
+    final p = int.tryParse(m['preset3'] ?? '');
+    preset.value = (p != null && p >= 0 && p < kPresets.length)
+        ? p
+        : kSeoulPreset;
     if (kPresets[preset.value].dark) {
       lastDark = preset.value;
     } else {
