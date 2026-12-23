@@ -13,7 +13,7 @@ import 'vocab.dart';
 class AppUpdate {
   // প্রতিটি নতুন বিল্ডে এই ট্যাগ বদলাতে হবে, যাতে হাতে ইনস্টল করা
   // সংস্করণ নিজেকেই আবার আপডেট বলে না দেখায়।
-  static const _buildTag = 'b257-v208';
+  static const _buildTag = 'b258-v209';
   static DateTime? _lastAutoCheck;
   static const _api =
       'https://api.github.com/repos/alamin589170/k-learn-studio/releases/tags/latest';
@@ -161,7 +161,26 @@ class AppUpdate {
         return;
       }
       if (context.mounted) {
-        await _downloadInBackground(context, found!.$2, latest);
+        // আপডেট পপ-আপ: নতুন ফিচারের কথা লিখে, আপডেট চাপলেই ডাউনলোড
+        final go = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('🎉 নতুন আপডেট এসেছে!'),
+            content: const Text(
+                'K-Learn Studio-র নতুন সংস্করণ তৈরি। আপডেট করলেই নতুন ফিচারগুলো পেয়ে যাবেন — সংখ্যা, ঘড়ি ও তারিখ, গল্পের লাইন বাই লাইন শব্দার্থ, বইয়ের সুরক্ষা আর নতুন কানেক্টেড অ্যাপস।'),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('পরে')),
+              FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('আপডেট করুন')),
+            ],
+          ),
+        );
+        if (go == true && context.mounted) {
+          await _downloadInBackground(context, found!.$2, latest);
+        }
       }
     }
   }
