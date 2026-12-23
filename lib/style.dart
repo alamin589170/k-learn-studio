@@ -82,10 +82,31 @@ List<Preset> kPresets = [
       Color(0xFF1D4ED8), Color(0xFF38BDF8), Color(0xFFFFFFFF),
       Color(0xFFC9D4EC), Color(0xFF121A2E),
       scene: 9),
+  // নমুনা ১: গাঢ় বেগুনি মহাজাগতিক ব্যাকগ্রাউন্ড + জীবন্ত iPhone আইকন
+  Preset('নমুনা ১ — Cosmic iPhone', true, Color(0xFF07031F),
+      Color(0xFF3B0A6E), Color(0x1FFFFFFF), Color(0xFFA855F7),
+      Color(0xFF6D28D9), Color(0xFFEC4899), Color(0xFFFFFFFF),
+      Color(0xFFC4B5FD), Color(0xFF160B36),
+      scene: 10),
+  // নমুনা ৪: হালকা প্যাস্টেল গ্লাসমরফিজম
+  Preset('নমুনা ৪ — Glass Pastel', false, Color(0xFFFDE8F3),
+      Color(0xFFD9F2FF), Color(0xA8FFFFFF), Color(0xFF7C6CF0),
+      Color(0xFF38BDF8), Color(0xFFF472B6), Color(0xFF1E2440),
+      Color(0xFF5B6478), Color(0xFFFFFFFF),
+      scene: 11),
+  // নমুনা ৫: ক্রিম নিওমরফিক নরম
+  Preset('নমুনা ৫ — Neumorphic Cream', false, Color(0xFFF7EFE3),
+      Color(0xFFEFE3D3), Color(0xFFFFF9EF), Color(0xFFE58E73),
+      Color(0xFF8FA8E8), Color(0xFFF2A488), Color(0xFF3A332C),
+      Color(0xFF7A6F63), Color(0xFFFFF9EF),
+      scene: 12),
 ];
 
 // Seoul Night preset-এর index (তালিকার শেষে) — শুধু পছন্দের থিম, ডিফল্ট নয়
 const int kSeoulPreset = 17;
+const int kSample1Preset = 18;
+const int kSample4Preset = 19;
+const int kSample5Preset = 20;
 
 // ডিফল্ট থিম: Glass Night (ওয়ালপেপার ছাড়া)
 const int kGlassNightPreset = 4;

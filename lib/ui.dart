@@ -126,6 +126,37 @@ class AnimatedBg extends StatelessWidget {
           Align(
               alignment: const Alignment(1, 0.9),
               child: glow(h2, 380, cur.dark ? 0.24 : 0.16)),
+          // নমুনা থিমের ব্যাকগ্রাউন্ড আভা (সব পেজে)
+          if (cur.scene == 10) ...[
+            Align(
+                alignment: const Alignment(-1.1, 0.7),
+                child: glow(const Color(0xFF7C3AED), 460, 0.34)),
+            Align(
+                alignment: const Alignment(1.1, -0.7),
+                child: glow(const Color(0xFF2563EB), 380, 0.26)),
+            Align(
+                alignment: const Alignment(0.6, 1.15),
+                child: glow(const Color(0xFFEC4899), 420, 0.22)),
+          ],
+          if (cur.scene == 11) ...[
+            Align(
+                alignment: const Alignment(-1.1, -0.8),
+                child: glow(const Color(0xFFF9A8D4), 420, 0.42)),
+            Align(
+                alignment: const Alignment(1.1, -0.6),
+                child: glow(const Color(0xFF7DD3FC), 420, 0.40)),
+            Align(
+                alignment: const Alignment(0.9, 1.1),
+                child: glow(const Color(0xFF6EE7B7), 400, 0.34)),
+          ],
+          if (cur.scene == 12) ...[
+            Align(
+                alignment: const Alignment(-1.1, -0.8),
+                child: glow(const Color(0xFFFFFFFF), 420, 0.55)),
+            Align(
+                alignment: const Alignment(1.1, 0.9),
+                child: glow(const Color(0xFFF2C9A8), 420, 0.40)),
+          ],
           // কার্টুন থিমের দৃশ্য: সব পেজের পেছনে থিমের ছোঁয়া
           if (cur.cartoon)
             Positioned.fill(

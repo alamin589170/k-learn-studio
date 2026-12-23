@@ -1,7 +1,7 @@
 name: k_learn_studio
-description: K-Learn Studio v2.0.14
+description: K-Learn Studio v2.0.15
 publish_to: 'none'
-version: 2.0.14+214
+version: 2.0.15+215
 
 environment:
   sdk: '>=3.0.0 <5.0.0'
@@ -49,6 +49,39 @@ flutter:
     - assets/menu-numbers.jpg.b64
     - assets/menu-apps.jpg.b64
     - assets/menu-web.jpg.b64
+    - assets/menu-s1-vocab.jpg.b64
+    - assets/menu-s1-flash.jpg.b64
+    - assets/menu-s1-verb.jpg.b64
+    - assets/menu-s1-voice.jpg.b64
+    - assets/menu-s1-chat.jpg.b64
+    - assets/menu-s1-grammar.jpg.b64
+    - assets/menu-s1-quiz.jpg.b64
+    - assets/menu-s1-saved.jpg.b64
+    - assets/menu-s1-numbers.jpg.b64
+    - assets/menu-s1-apps.jpg.b64
+    - assets/menu-s1-web.jpg.b64
+    - assets/menu-s4-vocab.jpg.b64
+    - assets/menu-s4-flash.jpg.b64
+    - assets/menu-s4-verb.jpg.b64
+    - assets/menu-s4-voice.jpg.b64
+    - assets/menu-s4-chat.jpg.b64
+    - assets/menu-s4-grammar.jpg.b64
+    - assets/menu-s4-quiz.jpg.b64
+    - assets/menu-s4-saved.jpg.b64
+    - assets/menu-s4-numbers.jpg.b64
+    - assets/menu-s4-apps.jpg.b64
+    - assets/menu-s4-web.jpg.b64
+    - assets/menu-s5-vocab.jpg.b64
+    - assets/menu-s5-flash.jpg.b64
+    - assets/menu-s5-verb.jpg.b64
+    - assets/menu-s5-voice.jpg.b64
+    - assets/menu-s5-chat.jpg.b64
+    - assets/menu-s5-grammar.jpg.b64
+    - assets/menu-s5-quiz.jpg.b64
+    - assets/menu-s5-saved.jpg.b64
+    - assets/menu-s5-numbers.jpg.b64
+    - assets/menu-s5-apps.jpg.b64
+    - assets/menu-s5-web.jpg.b64
     - assets/story-img/
     - assets/word-img/
     - data/stories-audio/

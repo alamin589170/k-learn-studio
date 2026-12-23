@@ -95,6 +95,10 @@ class AppSettings {
     fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;
     fbOldStyle.value = (m['fbold'] ?? '0') == '1';
     premiumIcons.value = (m['premiumicons'] ?? '1') == '1';
+    final istyle = int.tryParse(m['iconstyle'] ?? '');
+    iconStyle.value = (istyle != null && istyle >= 0 && istyle <= 4)
+        ? istyle
+        : (premiumIcons.value ? 0 : 4);
   }
 
   static Future<void> save(String k, String v) async {
@@ -126,6 +130,16 @@ class AppSettings {
     await save('premiumicons', on ? '1' : '0');
   }
 
+  // আইকন স্টাইল থিম থেকে আলাদা: 0 বর্তমান প্রিমিয়াম, 1 নমুনা ১,
+  // 2 নমুনা ৪, 3 নমুনা ৫, 4 আগের স্টাইল। থিম বদলালেও আইকন থাকে।
+  static final ValueNotifier<int> iconStyle = ValueNotifier(0);
+
+  static Future<void> setIconStyle(int s) async {
+    iconStyle.value = s;
+    await save('iconstyle', '$s');
+    await setPremiumIcons(s != 4);
+  }
+
   // থিম রিমুভ: ডিফল্ট (Glass Night) থিমে ফেরা, ওয়ালপেপার/অ্যাকসেন্ট সরানো
   static Future<void> removeTheme() async {
     bgImage.value = '';
@@ -147,6 +161,11 @@ class AppSettings {
       lastLight = i;
     }
     await save('preset4', '$i');
+    // নমুনা থিম বেছে নিলে ওই নমুনার আইকনও আসবে; অন্য থিমে
+    // বেছে নেওয়া আইকন স্টাইলই থাকবে (আলাদাভাবে বদলানো যায়)।
+    if (i == kSample1Preset) await setIconStyle(1);
+    if (i == kSample4Preset) await setIconStyle(2);
+    if (i == kSample5Preset) await setIconStyle(3);
   }
 
   // সূর্য/চাঁদ বাটন: রাত হলে দিনের থিমে, দিন হলে রাতের থিমে
@@ -278,7 +297,7 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _title('K-Learn Studio v2.0.14', 'অ্যাপের ভার্সন 2.0.14'),
+            _title('K-Learn Studio v2.0.15', 'অ্যাপের ভার্সন 2.0.15'),
             _title('থিম', 'পছন্দের থিম বেছে নিন — সব পেজে लागू হবে'),
             ValueListenableBuilder<int>(
               valueListenable: AppSettings.preset,
@@ -303,14 +322,27 @@ class SettingsPage extends StatelessWidget {
                 }
               },
             ),
-            _title('মেনু স্টাইল', 'প্রিমিয়াম আইকন চালু; বন্ধ করলে আগের স্টাইল'),
-            ValueListenableBuilder<bool>(
-              valueListenable: AppSettings.premiumIcons,
-              builder: (c, on, _) => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('প্রিমিয়াম আইকন বাটন চালু'),
-                value: on,
-                onChanged: (v) => AppSettings.setPremiumIcons(v),
+            _title('মেনু আইকন স্টাইল',
+                'থিম থেকে আলাদা — আইকন রেখে যেকোনো থিম ব্যবহার করা যাবে'),
+            ValueListenableBuilder<int>(
+              valueListenable: AppSettings.iconStyle,
+              builder: (c, cur, _) => Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final e in const [
+                    (0, 'বর্তমান প্রিমিয়াম'),
+                    (1, 'নমুনা ১ আইকন'),
+                    (2, 'নমুনা ৪ আইকন'),
+                    (3, 'নমুনা ৫ আইকন'),
+                    (4, 'আগের স্টাইল'),
+                  ])
+                    ChoiceChip(
+                      label: Text(e.$2),
+                      selected: cur == e.$1,
+                      onSelected: (_) => AppSettings.setIconStyle(e.$1),
+                    ),
+                ],
               ),
             ),
             _title('নিজের ওয়ালপেপার', 'গ্যালারি থেকে ডার্ক ওয়ালপেপার বসান'),

@@ -479,7 +479,7 @@ class _HomePageState extends State<HomePage> {
   // প্রিমিয়াম আইকন বাটন: একই প্যাটার্নে কালারফুল 3D আইকন + লেবেল
   // গ্রিড (প্রতিটি আইকনে আলাদা রঙ, গ্রেডিয়েন্ট ও গভীর ছায়া)।
   // সেটিংসে বন্ধ করলে আগের স্টাইল (হোমে বাটন নেই)।
-  Widget premiumGrid(List<_MenuItem> items) {
+  Widget premiumGrid(List<_MenuItem> items, int iconStyle) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -522,7 +522,10 @@ class _HomePageState extends State<HomePage> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(15),
                     child: FutureBuilder<Uint8List>(
-                      future: _menuIconBytes(m.asset),
+                      future: _menuIconBytes(iconStyle == 0
+                              ? m.asset
+                              : m.asset.replaceFirst('assets/menu-',
+                                  'assets/menu-s${iconStyle == 1 ? 1 : iconStyle == 2 ? 4 : 5}-')),
                       builder: (c, snap) {
                         if (snap.hasData) {
                           return Image.memory(snap.data!,
@@ -568,10 +571,10 @@ class _HomePageState extends State<HomePage> {
         children: [
           header(),
           const SizedBox(height: 6),
-          ValueListenableBuilder<bool>(
-            valueListenable: AppSettings.premiumIcons,
-            builder: (c, premium, _) {
-              if (premium) return premiumGrid(items);
+          ValueListenableBuilder<int>(
+            valueListenable: AppSettings.iconStyle,
+            builder: (c, iconStyle, _) {
+              if (iconStyle != 4) return premiumGrid(items, iconStyle);
               if (cartoon) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
