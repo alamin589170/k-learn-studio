@@ -8,9 +8,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 // দেওয়া Dart ফাইল ও রেফারেন্স ছবি অনুযায়ী), ভিতরে Sino/Pure সংখ্যা,
 // একক (counter), জীবন্ত ঘড়ি, দিন/মাস/তারিখ — প্রতিটায় কোরিয়ান
 // ভয়েস (অফলাইন TTS, শুধু কোরিয়ান)।
-// বাংলা উচ্চারণ তাঁর বইয়ের ব্যাচিম নিয়মে: 삼=ছাম, 사=ছা, 구=খু,
-// 백=ফেক, 둘=থুল, 셋=ছেত, 다섯=থাছত, 분=ফুন, 십만=সিম্মান,
-// 백만=ফেংমান, 저는=জনুন, 가요=খায়ো ধাঁচে।
+// ব্যবহারকারীর নির্দেশ (2026-12-23): পেজে শুধু কোরিয়ান লেখা +
+// বাংলা অর্থ/লেবেল + ভয়েস বাটন — বাংলা উচ্চারণের লেখা দেখানো হয় না।
+// (উচ্চারণের ডেটা/ফাংশন ভিতরে আছে, পর্দায় আসে না।)
 
 const _sino = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
 const _sinoPron = ['ইয়ং', 'ইল', 'ই', 'ছাম', 'ছা', 'ও', 'ইউক', 'ছিল', 'ফাল', 'খু'];
@@ -343,22 +343,6 @@ class _NumbersPageState extends State<NumbersPage> {
   String _dateKo(DateTime d) =>
       '${sinoKo(d.year)}년 ${_monthKo[d.month - 1]} ${sinoKo(d.day)}일 ${_weekKo[d.weekday - 1]}';
 
-  String _datePron(DateTime d) {
-    var year = '${sinoPron(d.year)}নিয়ন'
-        .replaceAll('ইউকনিয়ন', 'ইউংনিয়ন')
-        .replaceAll('শিপনিয়ন', 'শিমনিয়ন')
-        .replaceAll('ফেকনিয়ন', 'ফেংনিয়ন')
-        .replaceAll('ইলনিয়ন', 'ইল্লিয়ন');
-    var day = '${sinoPron(d.day)}ইল'
-        .replaceAll('শিবিলইল', 'শিবিরিল')
-        .replaceAll('শিপইল', 'শিবিল')
-        .replaceAll('ইলইল', 'ইরিল')
-        .replaceAll('ছিলইল', 'ছিরিল')
-        .replaceAll('ফালইল', 'ফারিল')
-        .replaceAll('ছামইল', 'ছামিল');
-    return '$year ${_monthPron[d.month - 1]} $day ${_weekPron[d.weekday - 1]}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final shownTime = _customTime ?? TimeOfDay.fromDateTime(_now);
@@ -523,12 +507,12 @@ class _NumbersPageState extends State<NumbersPage> {
                 '০ থেকে 999999999999999 পর্যন্ত সংখ্যা লিখুন',
                 const Color(0xFFFFE3E3))
           else ...[
-            _resultStrip('$raw  =  ${sinoKo(n)}', sinoPron(n),
+            _resultStrip('$raw  =  ${sinoKo(n)}', 'Sino-Korean সংখ্যা',
                 const Color(0xFFDFF8D8),
                 onSpeak: () => _speak(sinoKo(n))),
             if (n >= 1 && n <= 99) ...[
               const SizedBox(height: 8),
-              _resultStrip('Pure: ${pureKo(n)}', purePron(n),
+              _resultStrip('Pure: ${pureKo(n)}', 'Pure-Korean সংখ্যা',
                   const Color(0xFFF0DFFF),
                   onSpeak: () => _speak(pureKo(n))),
             ],
@@ -622,13 +606,8 @@ class _NumbersPageState extends State<NumbersPage> {
                                 color: _ink,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800))),
-                    Expanded(
-                        child: Text(item.$3,
-                            textAlign: TextAlign.end,
-                            style: const TextStyle(
-                                color: _purple,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700))),
+                    const Icon(Icons.volume_up_rounded,
+                        size: 16, color: _blue),
                   ]),
                 ),
               )),
@@ -673,10 +652,6 @@ class _NumbersPageState extends State<NumbersPage> {
                                 color: _ink,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700))),
-                    Expanded(
-                        child: Text(e.$3,
-                            style: const TextStyle(
-                                color: _purple, fontSize: 12))),
                     const Icon(Icons.volume_up_rounded,
                         size: 15, color: _blue),
                   ])),
@@ -701,13 +676,6 @@ class _NumbersPageState extends State<NumbersPage> {
                                 color: _ink,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800))),
-                    SizedBox(
-                        width: 62,
-                        child: Text(e.$2,
-                            style: const TextStyle(
-                                color: _purple,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700))),
                     Expanded(
                         child: Text(e.$3,
                             style: const TextStyle(
@@ -810,7 +778,12 @@ class _NumbersPageState extends State<NumbersPage> {
                         }),
                     icon: const Icon(Icons.refresh_rounded),
                     label: const Text('বর্তমান সময় দেখুন'))),
-          _resultStrip(clk.ko, clk.pron, const Color(0xFFEDE4FF),
+          _resultStrip(
+              clk.ko,
+              '${time.hour < 12 ? 'সকাল' : 'বিকাল/সন্ধ্যা'} '
+              '${time.hour % 12 == 0 ? 12 : time.hour % 12}টা'
+              '${time.minute > 0 ? ' ${time.minute} মিনিট' : ''}',
+              const Color(0xFFEDE4FF),
               onSpeak: () => _speak(clk.ko)),
           const SizedBox(height: 7),
           _infoStrip(
@@ -895,7 +868,9 @@ class _NumbersPageState extends State<NumbersPage> {
                   style: const TextStyle(
                       color: _ink, fontWeight: FontWeight.w900, fontSize: 18)),
               const SizedBox(height: 5),
-              Text(_datePron(date),
+              Text(
+                  '${date.day} ${_monthBn[date.month - 1]} ${date.year}, '
+                  '${_weekBn[date.weekday - 1]}',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       color: _purple,
@@ -937,25 +912,18 @@ class _NumbersPageState extends State<NumbersPage> {
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
                     child: Row(children: [
                       Expanded(
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                            Text(e.$1,
-                                style: const TextStyle(
-                                    color: _ink,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 13)),
-                            Text(e.$3,
-                                style: const TextStyle(
-                                    color: Color(0xFF75849E), fontSize: 9.5)),
-                          ])),
+                          child: Text(e.$1,
+                              style: const TextStyle(
+                                  color: _ink,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13))),
                       Expanded(
-                          child: Text(e.$2,
+                          child: Text(e.$3,
                               textAlign: TextAlign.end,
                               style: const TextStyle(
                                   color: _purple,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 10))),
+                                  fontSize: 10.5))),
                       const SizedBox(width: 3),
                       const Icon(Icons.volume_up_rounded,
                           size: 14, color: _blue),
