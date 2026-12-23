@@ -1487,66 +1487,82 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     );
   }
 
+  // লাইন বাই লাইন সব ওয়ার্ডের শব্দার্থ (গল্প/অডিও/প্লেয়ারে হাত নয়,
+  // শুধু নিচের এই অংশ)। ডেটা: story['lineWords'] সার্ভার sync থেকে;
+  // না থাকলে আগের মূল শব্দই দেখায়।
   Widget _wordsWidget() {
-    if (words.isEmpty) return const SizedBox.shrink();
+    final raw = widget.story['lineWords'];
+    final lineWords = <List<Map<String, dynamic>>>[
+      if (raw is List)
+        for (final l in raw)
+          if (l is List)
+            [
+              for (final w in l)
+                if (w is Map) Map<String, dynamic>.from(w),
+            ],
+    ];
+    if (lineWords.isEmpty && words.isEmpty) return const SizedBox.shrink();
+    Widget wordRow(Map<String, dynamic> w) => Padding(
+          padding: const EdgeInsets.only(bottom: 5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 118,
+                child: Text((w['ko'] ?? '').toString(),
+                    style: const TextStyle(
+                        fontFamily: 'Maplestory', fontSize: 15, color: _brown)),
+              ),
+              Expanded(
+                child: RichText(
+                  text: TextSpan(
+                    style: const TextStyle(
+                        fontFamily: 'BalooDa2', fontSize: 12.5),
+                    children: [
+                      TextSpan(
+                          text: (w['pron'] ?? '').toString(),
+                          style: const TextStyle(color: _teal)),
+                      const TextSpan(
+                          text: ' = ',
+                          style: TextStyle(color: _brownLight)),
+                      TextSpan(
+                          text: (w['bn'] ?? '').toString(),
+                          style: const TextStyle(color: _teal)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('মূল শব্দ',
+          const Text('লাইন বাই লাইন শব্দার্থ',
               style: TextStyle(
                   fontFamily: 'BalooDa2',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: _brown)),
           const SizedBox(height: 8),
-          for (final w in words)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                children: [
-                  Text((w['ko'] ?? '').toString(),
-                      style: const TextStyle(
-                          fontFamily: 'Maplestory',
-                          fontSize: 16,
-                          color: _brown)),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: RichText(
-                      text: TextSpan(
-                        style: const TextStyle(
-                            fontFamily: 'BalooDa2', fontSize: 12.5),
-                        children: [
-                          TextSpan(
-                              text: (w['pron'] ?? '').toString(),
-                              style: const TextStyle(color: _teal)),
-                          const TextSpan(
-                              text: ' = ',
-                              style: TextStyle(color: _brownLight)),
-                          TextSpan(
-                              text: (w['bn'] ?? '').toString(),
-                              style: const TextStyle(color: _teal)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.volume_up, color: _teal),
-                    onPressed: () async {
-                      final wa = (w['audio'] ?? '').toString();
-                      final wb = (w['audioBak'] ?? '').toString();
-                      // সার্ভার/বান্ডল অডিও একবার; একদম না বাজলে
-                      // কোরিয়ান শব্দটা ফোনের কণ্ঠে একবার — ডবল নয়
-                      if ((wa.isEmpty && wb.isEmpty) ||
-                          !await _playAudioUrl(wa, bakUrl: wb)) {
-                        await _speakWordTts((w['ko'] ?? '').toString());
-                      }
-                    },
-                  ),
-                ],
+          if (lineWords.isNotEmpty)
+            for (var i = 0; i < lineWords.length; i++) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                child: Text(
+                    '${_bnNum(i + 1)}. ${i < lines.length ? (lines[i]['ko'] ?? '') : ''}',
+                    style: const TextStyle(
+                        fontFamily: 'Maplestory',
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: _brown)),
               ),
-            ),
+              for (final w in lineWords[i]) wordRow(w),
+            ]
+          else
+            for (final w in words) wordRow(w),
         ],
       ),
     );

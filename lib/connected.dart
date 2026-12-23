@@ -22,6 +22,9 @@ const List<List<String>> _starterApps = [
   ['YouTube', 'কোরিয়ান শেখার ভিডিও', 'com.google.android.youtube', 'https://www.youtube.com/results?search_query=learn+korean'],
   ['TOPIK অফিসিয়াল', 'পরীক্ষার তথ্য', '', 'https://www.topik.go.kr'],
   ['Talk To Me In Korean', 'কোরিয়ান পাঠ', '', 'https://talktomeinkorean.com'],
+  ['TOPIK TEST', 'TOPIK পরীক্ষার অনুশীলন', 'com.Topik.topikbooktest', ''],
+  ['UBT EPS-TOPIK', 'EPS-TOPIK UBT অনুশীলন', 'com.bipin.koreanvasa', ''],
+  ['EPS-TOPIK Nepali Book', 'EPS-TOPIK বই', 'com.Topik.kiranchhetri.eps_topiknepalibook', ''],
 ];
 
 class AppItem {

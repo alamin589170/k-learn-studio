@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'vocab.dart';
+import 'pdfvault.dart';
 
 // Google Drive লিংক বা আইডি থেকে ফাইল আইডি
 String? driveId(String s) {
@@ -434,7 +435,8 @@ Future<String?> downloadDrivePdf(
       await sink.close();
       if (!cancelled && await _isPdf(tmp)) {
         await tmp.rename(dest);
-        result = dest;
+        // বই সুরক্ষা: private vault-এ অস্পষ্ট নামে রাখা, সরাসরি PDF নয়
+        result = await vaultStore(File(dest), cid);
       } else {
         try {
           await tmp.delete();

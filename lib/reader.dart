@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart' as pdf;
 import 'resume.dart';
+import 'pdfvault.dart';
 import 'style.dart';
 
 class PickedPdf {
@@ -52,6 +53,8 @@ class PdfReaderPage extends StatefulWidget {
 class _PdfReaderPageState extends State<PdfReaderPage> {
   final pdf.PdfViewerController ctrl = pdf.PdfViewerController();
   int lastSaved = 0;
+  String? _openPath; // vault থেকে সাময়িক খোলা ফাইল
+  bool _ready = false;
   String get _key => 'pdf_${(widget.path ?? widget.url ?? widget.title).hashCode}';
 
   void _track() {
@@ -67,6 +70,10 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
   @override
   void dispose() {
     ctrl.removeListener(_track);
+    final t = _openPath;
+    if (t != null) {
+      File(t).delete().catchError((_) => File(t));
+    }
     super.dispose();
   }
 
@@ -74,6 +81,15 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
   void initState() {
     super.initState();
     ctrl.addListener(_track);
+    () async {
+      var path = await vaultMigrate(widget.path);
+      if (isVaultPath(path)) path = await vaultOpen(path!);
+      if (!mounted) return;
+      setState(() {
+        _openPath = (path != null && path != widget.path) ? path : null;
+        _ready = true;
+      });
+    }();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -126,8 +142,11 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
         }
       },
     );
-    final path = widget.path;
-    if (path != null && path.isNotEmpty) {
+    if (!_ready && isVaultPath(widget.path)) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final path = _openPath ?? widget.path;
+    if (path != null && path.isNotEmpty && !isVaultPath(path)) {
       return pdf.PdfViewer.file(path, controller: ctrl, params: params);
     }
     return pdf.PdfViewer.uri(Uri.parse(widget.url ?? ''),

@@ -12,6 +12,7 @@ import 'grammar.dart';
 import 'home.dart';
 import 'hub.dart';
 import 'library.dart';
+import 'numbers.dart';
 import 'quiz.dart';
 import 'settings.dart';
 import 'stats.dart';
@@ -478,6 +479,8 @@ class _ShellState extends State<Shell> {
               sectionTitle('LINKS'),
               item(Icons.language, 'ওয়েবসাইট হাব',
                   () => openPage(ctx, const HubPage())),
+              item(Icons.pin, 'সংখ্যা, ঘড়ি ও তারিখ',
+                  () => openPage(ctx, const NumbersPage())),
               item(Icons.apps, 'কানেক্টেড অ্যাপস',
                   () => openPage(ctx, const ConnectedPage())),
               const Divider(),

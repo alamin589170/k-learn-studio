@@ -9,6 +9,7 @@ import 'devsync.dart';
 import 'covers.dart';
 import 'filters.dart';
 import 'reader.dart';
+import 'pdfvault.dart';
 import 'settings.dart';
 import 'style.dart';
 
@@ -1379,7 +1380,11 @@ class _BookPageState extends State<BookPage> {
   }
 
   Future<void> openReader(int page, String sub) async {
-    var path = localPath;
+    var path = await vaultMigrate(localPath);
+    if (path != localPath && path != null) {
+      localPath = path;
+      await BookDb.setPath(id, path);
+    }
     final cid = widget.book['cid'] as String?;
     final missing = path == null || path.isEmpty || !File(path).existsSync();
     if (missing && cid != null) {

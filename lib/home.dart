@@ -6,6 +6,7 @@ import 'flags.dart';
 import 'flashcards.dart';
 import 'hub.dart';
 import 'library.dart';
+import 'numbers.dart';
 import 'quiz.dart';
 import 'style.dart';
 import 'notices.dart';
@@ -54,6 +55,8 @@ class _HomePageState extends State<HomePage> {
             'নিজেকে যাচাই করুন', () => push(const QuizPage())),
         _MenuItem(Icons.bookmark, const Color(0xFFB8860B), 'সংরক্ষিত শব্দ',
             'আপনার বুকমার্ক করা শব্দ', () => widget.goTab(4)),
+        _MenuItem(Icons.pin, const Color(0xFF0E7C86), 'সংখ্যা, ঘড়ি ও তারিখ',
+            'Sino ও Pure সংখ্যা, জীবন্ত ঘড়ি', () => push(const NumbersPage())),
         _MenuItem(Icons.apps, const Color(0xFFD0457F), 'কানেক্টেড অ্যাপস',
             'শেখার সহায়ক অ্যাপ', () => push(const ConnectedPage())),
         _MenuItem(Icons.language, const Color(0xFF3F8F4F), 'ওয়েবসাইট হাব',
