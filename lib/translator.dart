@@ -934,6 +934,19 @@ Future<String?> _online(String text, bool bnToKo) async {
   }
 }
 
+
+// ── নতুন অনুবাদক পেজের জন্য অফলাইন অভিধান-ইঞ্জিন (public) ──
+// ML Kit মডেল নামতে না পারলেও অ্যাপের নিজের অভিধান+ব্যাকরণ
+// ইঞ্জিনে অফলাইন অনুবাদ চলবে।
+Future<String> offlineDictTranslate(String text, {required bool koToBn}) async {
+  try {
+    final r = koToBn ? await _koToBn(text) : await _bnToKo(text, 1);
+    return r.text.trim();
+  } catch (_) {
+    return '';
+  }
+}
+
 // ── পেজ ────────────────────────────────────────────────────────────
 class TranslatorPage extends StatefulWidget {
   const TranslatorPage({super.key});

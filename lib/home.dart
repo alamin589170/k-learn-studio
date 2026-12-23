@@ -7,6 +7,7 @@ import 'flashcards.dart';
 import 'hub.dart';
 import 'library.dart';
 import 'numbers.dart';
+import 'settings.dart';
 import 'quiz.dart';
 import 'style.dart';
 import 'notices.dart';
@@ -462,6 +463,49 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  // প্রিমিয়াম আইকন বাটন: পরিষ্কার লাইন আইকন + লেবেল গ্রিড
+  // (রেফারেন্স ছবির স্টাইল)। সেটিংসে বন্ধ করলে আগের স্টাইল।
+  Widget premiumGrid(List<_MenuItem> items) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: items.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 4,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 18,
+          mainAxisExtent: 92,
+        ),
+        itemBuilder: (c, i) {
+          final m = items[i];
+          return InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: m.onTap,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Icon(m.icon, size: 34, color: cs.onSurface),
+                const SizedBox(height: 9),
+                Text(m.title,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.15,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurface)),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -475,38 +519,30 @@ class _HomePageState extends State<HomePage> {
         children: [
           header(),
           const SizedBox(height: 14),
-          if (cartoon) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-              child: Text('কী শিখতে চান?',
-                  style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
-                      color: cs.onSurface,
-                      shadows: [
-                        Shadow(
-                            color: cs.primary.withOpacity(0.35),
-                            offset: const Offset(0, 2),
-                            blurRadius: 4)
-                      ])),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: items.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: width > 620 ? 3 : 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  mainAxisExtent: 138,
-                ),
-                itemBuilder: (c, i) => plate(items[i]),
-              ),
-            ),
-          ] else
-            for (final m in items) tile(m),
+          ValueListenableBuilder<bool>(
+            valueListenable: AppSettings.premiumIcons,
+            builder: (c, premium, _) {
+              if (premium) return premiumGrid(items);
+              if (cartoon) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: items.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: width > 620 ? 3 : 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      mainAxisExtent: 138,
+                    ),
+                    itemBuilder: (c, i) => plate(items[i]),
+                  ),
+                );
+              }
+              return Column(children: [for (final m in items) tile(m)]);
+            },
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
             child: Row(

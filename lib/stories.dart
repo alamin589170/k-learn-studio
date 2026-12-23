@@ -1444,6 +1444,31 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   // স্যাম্পল v2 হুবহু: চরিত্র লেবেল নেই, প্লেট/ব্যানার নেই। সব বাক্য
   // বামে বাদামি, চলতি বাক্য গাঢ় বাদামি মোটা + চলতি শব্দ হাইলাইট,
   // তার নিচে উচ্চারণ+অর্থ দুটোই টিল এক লাইনে, আইকন ডান দিকে।
+  // বাংলা অর্থের শব্দগুলো; চলতি কোরিয়ান শব্দের অনুপাতে
+  // সংশ্লিষ্ট বাংলা শব্দে হলুদ মার্কিং।
+  List<TextSpan> _bnMarkedSpans(String bn, int koCount) {
+    final words = bn.trim().split(RegExp(r'\s+'))
+      ..removeWhere((w) => w.isEmpty);
+    if (words.isEmpty) return [TextSpan(text: bn)];
+    var idx = -1;
+    if (currentWord >= 0 && koCount > 0) {
+      idx = (currentWord * words.length / koCount).floor();
+      if (idx >= words.length) idx = words.length - 1;
+    }
+    return [
+      for (var i = 0; i < words.length; i++) ...[
+        if (i > 0) const TextSpan(text: ' '),
+        TextSpan(
+          text: words[i],
+          style: TextStyle(
+            color: const Color(0xFF6A1B9A),
+            backgroundColor: i == idx ? _wordHi : null,
+          ),
+        ),
+      ],
+    ];
+  }
+
   Widget _lineWidget(int i) {
     final l = lines[i];
     final active = i == current;
@@ -1479,8 +1504,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                               fontWeight: active
                                   ? FontWeight.bold
                                   : FontWeight.normal,
-                              backgroundColor:
-                                  active && wi == currentWord ? _wordHi : null,
+                              backgroundColor: null,
                             ),
                           ),
                         ],
@@ -1498,27 +1522,12 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
                               fontWeight: FontWeight.bold,
                               color: _teal),
                           children: [
-                            // উচ্চারণের শব্দসংখ্যা কোরিয়ানের সমান হলে
-                            // একই শব্দ উচ্চারণেও হাইলাইট থাকে
-                            if (pronWords.length == koWords.length)
-                              for (var wi = 0;
-                                  wi < pronWords.length;
-                                  wi++) ...[
-                                if (wi > 0) const TextSpan(text: ' '),
-                                TextSpan(
-                                  text: pronWords[wi],
-                                  style: TextStyle(
-                                    backgroundColor: wi == currentWord
-                                        ? _wordHi
-                                        : null,
-                                  ),
-                                ),
-                              ]
-                            else
-                              TextSpan(text: pronWords.join(' ')),
+                            TextSpan(text: pronWords.join(' ')),
                             if (bn.isNotEmpty) ...[
                               const TextSpan(text: '  '),
-                              TextSpan(text: bn),
+                              // হলুদ মার্কিং শুধু বাংলা অর্থে, কোরিয়ান
+                              // পড়ার সঙ্গে শব্দ ধরে এগোয় (অনুপাতে মেলানো)
+                              ..._bnMarkedSpans(bn, koWords.length),
                             ],
                           ],
                         ),

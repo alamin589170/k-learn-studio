@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_mlkit_translation/google_mlkit_translation.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:image_picker/image_picker.dart';
 import 'vocab.dart';
-import 'translator.dart' as old;
+import 'translator.dart' as engine;
 
 /// K-Learn Studio — Korean ⇄ Bangla premium translator.
 ///
@@ -82,7 +84,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
         _status = _modelsReady ? 'Ready' : 'Not Installed';
         _modelInfo = _modelsReady
             ? 'অফলাইন অনুবাদ প্রস্তুত (Ready)'
-            : 'ইঞ্জিন ইনস্টল করা নেই (Not Installed) — প্রথমবার মডেল ডাউনলোড করতে ইন্টারনেট লাগবে';
+            : 'অফলাইন অভিধান-ইঞ্জিন প্রস্তুত — ML Kit মডেল নামালে অনুবাদ আরো ভালো হবে (প্রথমবার ইন্টারনেট লাগবে)';
       });
     } catch (_) {
       if (mounted) setState(() {
@@ -105,15 +107,25 @@ class _TranslatorPageState extends State<TranslatorPage> {
       _modelInfo = 'কোরিয়ান মডেল ডাউনলোড হচ্ছে… (Downloading)';
     });
     try {
-      await _modelManager.downloadModel(
+      var okKo = await _modelManager.downloadModel(
           TranslateLanguage.korean.bcpCode, isWifiRequired: false);
+      if (!okKo) {
+        okKo = await _modelManager.downloadModel(
+            TranslateLanguage.korean.bcpCode, isWifiRequired: false);
+      }
+      if (!okKo) throw Exception('কোরিয়ান মডেল নামেনি');
       if (!mounted) return;
       setState(() {
         _progress = 0.5;
         _modelInfo = 'বাংলা মডেল ডাউনলোড হচ্ছে… (Downloading)';
       });
-      await _modelManager.downloadModel(
+      var okBn = await _modelManager.downloadModel(
           TranslateLanguage.bengali.bcpCode, isWifiRequired: false);
+      if (!okBn) {
+        okBn = await _modelManager.downloadModel(
+            TranslateLanguage.bengali.bcpCode, isWifiRequired: false);
+      }
+      if (!okBn) throw Exception('বাংলা মডেল নামেনি');
       if (!mounted) return;
       setState(() {
         _progress = 1;
@@ -122,14 +134,15 @@ class _TranslatorPageState extends State<TranslatorPage> {
       });
       await _checkModels();
       if (mounted) setState(() => _progress = null);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _checking = false;
         _progress = null;
         _status = 'Error';
-        _error = 'মডেল ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন (Retry)।';
-        _modelInfo = 'ইঞ্জিনে সমস্যা হয়েছে (Error)';
+        _error =
+            'ML Kit মডেল নামেনি ($e)। তবে অ্যাপের নিজের অফলাইন অভিধান-ইঞ্জিনে এখনই অনুবাদ চলবে — ইন্টারনেট ভালো হলে আবার চেষ্টা করুন (Retry)।';
+        _modelInfo = 'অফলাইন অভিধান-ইঞ্জিন প্রস্তুত (ML Kit মডেল বাকি)';
       });
     }
   }
@@ -170,18 +183,30 @@ class _TranslatorPageState extends State<TranslatorPage> {
       _pronunciation = '';
     });
     try {
-      await _translator?.close();
-      _translator = OnDeviceTranslator(
-          sourceLanguage: _source, targetLanguage: _target);
-      // ML Kit downloads language packs if absent. After download,
-      // translation is processed locally on this device.
-      final translated = await _translator!.translateText(text);
+      var translated = '';
+      if (_modelsReady) {
+        try {
+          await _translator?.close();
+          _translator = OnDeviceTranslator(
+              sourceLanguage: _source, targetLanguage: _target);
+          translated = await _translator!.translateText(text);
+        } catch (_) {
+          translated = '';
+        }
+      }
+      if (translated.trim().isEmpty) {
+        // অফলাইন অভিধান-ইঞ্জিন (অ্যাপের নিজের, মডেল ছাড়াই চলে)
+        translated =
+            await engine.offlineDictTranslate(text, koToBn: _koToBn);
+      }
+      if (translated.trim().isEmpty) {
+        throw Exception('empty');
+      }
       if (!mounted || id != _request) return;
       setState(() {
         _result = translated.trim();
         _busy = false;
-        _modelsReady = true;
-        _modelInfo = 'অনুবাদ সম্পন্ন • ডিভাইসেই প্রক্রিয়াকরণ';
+        _modelInfo = 'অনুবাদ সম্পন্ন • ডিভাইসেই প্রক্রিয়াকরণ (অফলাইন)';
       });
       final koText = _koToBn ? text : translated.trim();
       if (koText.isNotEmpty) await _makePronunciation(koText, id);
@@ -189,7 +214,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
       if (!mounted || id != _request) return;
       setState(() {
         _busy = false;
-        _error = 'অনুবাদ করা যায়নি। ভাষা মডেল প্রস্তুত আছে কি না দেখুন।';
+        _error = 'এই লেখাটা অনুবাদ করা যায়নি। অন্য শব্দ/বাক্যে চেষ্টা করুন।';
         _modelInfo = 'অনুবাদে সমস্যা হয়েছে';
       });
     }
@@ -404,13 +429,41 @@ class _TranslatorPageState extends State<TranslatorPage> {
     );
   }
 
+  // ক্যামেরা/OCR নতুন ডিজাইনেই: ছবি তুলে কোরিয়ান লেখা পড়ে
+  // ইনপুটে বসিয়ে সঙ্গে সঙ্গে অনুবাদ।
+  Future<void> _cameraOcr() async {
+    try {
+      final img = await ImagePicker()
+          .pickImage(source: ImageSource.camera, imageQuality: 85);
+      if (img == null) return;
+      _snack('ছবির লেখা পড়া হচ্ছে…');
+      final recognizer =
+          TextRecognizer(script: TextRecognitionScript.korean);
+      final recognized =
+          await recognizer.processImage(InputImage.fromFilePath(img.path));
+      await recognizer.close();
+      final text = recognized.text.trim();
+      if (!mounted) return;
+      if (text.isEmpty) {
+        _snack('ছবিতে কোরিয়ান লেখা পাওয়া যায়নি');
+        return;
+      }
+      setState(() {
+        _koToBn = true;
+        _mode = 'Camera';
+        _input.text = text;
+      });
+      await _translate();
+    } catch (_) {
+      if (mounted) _snack('ক্যামেরা/ছবি পড়া যায়নি');
+    }
+  }
+
   void _selectMode(String name) {
     setState(() => _mode = name);
     if (name == 'Voice') _listen();
     if (name == 'Camera') {
-      // আগের অনুবাদক পেজে ক্যামেরা/OCR ও কথোপকথন আছে — সেটাই খুলবে
-      Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const old.TranslatorPage()));
+      _cameraOcr();
     }
     if (name == 'Practice') {
       _snack('অনুশীলনের জন্য বাক্য লিখে অনুবাদ করুন।');

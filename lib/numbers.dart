@@ -427,13 +427,13 @@ class _NumbersPageState extends State<NumbersPage> {
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                   colors: [Color(0xFF0B4A9D), Color(0xFF061F58)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white, width: 1.5),
               boxShadow: const [
                 BoxShadow(
@@ -445,7 +445,7 @@ class _NumbersPageState extends State<NumbersPage> {
             child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.menu_book_rounded, color: Colors.white, size: 30),
+                  Icon(Icons.menu_book_rounded, color: Colors.white, size: 20),
                   SizedBox(width: 10),
                   Flexible(
                       child: Column(
@@ -454,7 +454,7 @@ class _NumbersPageState extends State<NumbersPage> {
                         Text('সংখ্যা, ঘড়ি ও তারিখ',
                             style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 22,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w900)),
                         Text('কোরিয়ান শিখুন আরও সহজে, আরও স্মার্টভাবে',
                             style: TextStyle(
@@ -696,8 +696,9 @@ class _NumbersPageState extends State<NumbersPage> {
     final live = _customTime == null;
     final dateTime = DateTime(
         2020, 1, 1, time.hour, time.minute, live ? _now.second : 0);
+    final h12 = time.hour % 12 == 0 ? 12 : time.hour % 12;
     final digital =
-        '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}:${live ? _now.second.toString().padLeft(2, '0') : '00'}';
+        '$h12:${time.minute.toString().padLeft(2, '0')}:${live ? _now.second.toString().padLeft(2, '0') : '00'} ${time.hour < 12 ? 'AM' : 'PM'}';
     final clk = clockKo(time.hour, time.minute);
     return _sectionCard(
         number: '২',

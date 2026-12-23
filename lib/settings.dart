@@ -95,6 +95,7 @@ class AppSettings {
     fabX.value = double.tryParse(m['fabx'] ?? '') ?? 0.86;
     fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;
     fbOldStyle.value = (m['fbold'] ?? '0') == '1';
+    premiumIcons.value = (m['premiumicons'] ?? '1') == '1';
   }
 
   static Future<void> save(String k, String v) async {
@@ -117,6 +118,22 @@ class AppSettings {
 
   // ফেসবুক বক্স: true হলে আগের স্ক্রলিং লেখার স্টাইল, false হলে নতুন কার্ড স্টাইল
   static final ValueNotifier<bool> fbOldStyle = ValueNotifier(false);
+
+  // মূল ইন্টারফেসের প্রিমিয়াম আইকন বাটন (optional; off = আগের স্টাইল)
+  static final ValueNotifier<bool> premiumIcons = ValueNotifier(true);
+
+  static Future<void> setPremiumIcons(bool on) async {
+    premiumIcons.value = on;
+    await save('premiumicons', on ? '1' : '0');
+  }
+
+  // থিম রিমুভ: ডিফল্ট (Seoul Night) থিমে ফেরা, ওয়ালপেপার/অ্যাকসেন্ট সরানো
+  static Future<void> removeTheme() async {
+    bgImage.value = '';
+    await save('bgimg', '');
+    await setAccent(0);
+    await setPreset(kSeoulPreset);
+  }
 
   static Future<void> setFbOldStyle(bool old) async {
     fbOldStyle.value = old;
@@ -262,7 +279,7 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _title('K-Learn Studio v2.0.11', 'অ্যাপের ভার্সন 2.0.11'),
+            _title('K-Learn Studio v2.0.12', 'অ্যাপের ভার্সন 2.0.12'),
             _title('থিম', 'পছন্দের থিম বেছে নিন — সব পেজে लागू হবে'),
             ValueListenableBuilder<int>(
               valueListenable: AppSettings.preset,
@@ -273,6 +290,28 @@ class SettingsPage extends StatelessWidget {
                   for (var i = 0; i < kPresets.length; i++)
                     _presetCard(context, i, cur == i, cardW),
                 ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.restart_alt),
+              label: const Text('থিম রিমুভ করুন (ডিফল্ট থিমে ফিরুন)'),
+              onPressed: () async {
+                await AppSettings.removeTheme();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('থিম রিমুভ হয়েছে — ডিফল্ট থিম চালু')));
+                }
+              },
+            ),
+            _title('প্রিমিয়াম আইকন বাটন', 'মূল ইন্টারফেসের বাটন পরিষ্কার আইকন-স্টাইলে; বন্ধ করলে আগের স্টাইল'),
+            ValueListenableBuilder<bool>(
+              valueListenable: AppSettings.premiumIcons,
+              builder: (c, on, _) => SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('প্রিমিয়াম আইকন বাটন চালু'),
+                value: on,
+                onChanged: (v) => AppSettings.setPremiumIcons(v),
               ),
             ),
             _title('নিজের ওয়ালপেপার', 'গ্যালারি থেকে ডার্ক ওয়ালপেপার বসান'),
