@@ -51,7 +51,9 @@ class AppSettings {
   static Future<void> load() async {
     await _ensure();
     final db = await Db.get();
-    final rows = await db.query('settings');
+    // বড় JSON cache row বাদ — নইলে CursorWindow সীমায় পুরো load আটকে যায়
+    final rows = await db.query('settings',
+        where: "k NOT IN ('storiesjson', 'storylocal')");
     final m = <String, String>{};
     for (final r in rows) {
       m[r['k'] as String] = r['v'] as String;
@@ -248,7 +250,7 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _title('K-Learn Studio v2.0.9', 'অ্যাপের ভার্সন 2.0.9'),
+            _title('K-Learn Studio v2.0.10', 'অ্যাপের ভার্সন 2.0.10'),
             _title('থিম', 'পছন্দের থিম বেছে নিন — কার্টুন থিমসহ সব পেজে लागू হবে'),
             ValueListenableBuilder<int>(
               valueListenable: AppSettings.preset,

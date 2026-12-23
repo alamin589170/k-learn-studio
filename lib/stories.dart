@@ -99,7 +99,16 @@ Future<List<Map<String, dynamic>>> _applyStoryLocal(
   return [
     for (final s in list)
       if (local['${s['id']}'] is Map)
-        Map<String, dynamic>.from(local['${s['id']}'] as Map)
+        () {
+          final m =
+              Map<String, dynamic>.from(local['${s['id']}'] as Map);
+          // পুরনো local কপিতে lineWords না থাকলে সার্ভারেরটাই থাকবে —
+          // নইলে শব্দার্থ শুধু মূল ৫ শব্দে আটকে যেত (v2.0.10 ঠিক)
+          if (m['lineWords'] == null && s['lineWords'] != null) {
+            m['lineWords'] = s['lineWords'];
+          }
+          return m;
+        }()
       else
         s
   ];
@@ -118,7 +127,22 @@ Future<void> _clearStoryLocal(String id) async {
   }
 }
 
+Future<File> _storiesCacheFile() async {
+  final dir = await getApplicationDocumentsDirectory();
+  return File('${dir.path}/stories_cache.json');
+}
+
 Future<String?> _cachedStories() async {
+  // v2.0.10: cache ফাইলে থাকে। আগে ১.২MB JSON SQLite-এর এক row-তে
+  // থাকত — Android CursorWindow সীমায় পড়তে ব্যর্থ হয়ে পুরনো/খালি
+  // ডেটা থেকে যেত, তাই নতুন lineWords ফোনে দেখাত না।
+  try {
+    final f = await _storiesCacheFile();
+    if (await f.exists() && await f.length() > 1000) {
+      return await f.readAsString();
+    }
+  } catch (_) {}
+  // আগের সংস্করণের SQLite cache (একবারের জন্য)
   try {
     final db = await Db.get();
     await db.execute(
@@ -130,6 +154,41 @@ Future<String?> _cachedStories() async {
   } catch (_) {
     return null;
   }
+}
+
+Future<void> _saveStoriesCache(String body) async {
+  try {
+    final f = await _storiesCacheFile();
+    final tmp = File('${f.path}.part');
+    await tmp.writeAsString(body, flush: true);
+    await tmp.rename(f.path);
+  } catch (_) {}
+  // পুরনো বড় SQLite row মুছে ফেলা হয়, যাতে settings পড়া আটকে না যায়
+  try {
+    final db = await Db.get();
+    await db.delete('settings', where: 'k = ?', whereArgs: ['storiesjson']);
+  } catch (_) {}
+}
+
+// সার্ভার থেকে নতুন stories.json: ধীর নেটেও যাতে নামে, লম্বা timeout
+// ও একবার আবার চেষ্টা (আগে ১২ সেকেন্ডে ব্যর্থ হয়ে পুরনো cache চলত)
+Future<String?> _fetchStoriesBody() async {
+  for (var attempt = 0; attempt < 2; attempt++) {
+    try {
+      final r = await http
+          .get(Uri.parse(
+              '$_storiesUrl?t=${DateTime.now().millisecondsSinceEpoch}'))
+          .timeout(const Duration(seconds: 60));
+      if (r.statusCode == 200) {
+        final body = utf8.decode(r.bodyBytes);
+        if (_parseStories(body).isNotEmpty) {
+          await _saveStoriesCache(body);
+          return body;
+        }
+      }
+    } catch (_) {}
+  }
+  return null;
 }
 
 // একই ফাইল একসঙ্গে দুবার নামানো হয় না: পেছনে নামানো (prefetch) আর
@@ -498,18 +557,9 @@ Future<void> _loadStoryFonts() async {
 
 // কথোপকথন পেজ থেকেও একই গল্প ডেটা ব্যবহারের জন্য
 Future<List<Map<String, dynamic>>> loadStoriesList() async {
+  final body = await _fetchStoriesBody();
+  if (body != null) return await _applyStoryLocal(_parseStories(body));
   final cached = await _cachedStories();
-  try {
-    final r = await http
-        .get(Uri.parse(
-            '$_storiesUrl?t=${DateTime.now().millisecondsSinceEpoch}'))
-        .timeout(const Duration(seconds: 12));
-    if (r.statusCode == 200) {
-      final body = utf8.decode(r.bodyBytes);
-      await AppSettings.save('storiesjson', body);
-      return await _applyStoryLocal(_parseStories(body));
-    }
-  } catch (_) {}
   if (cached == null) return [];
   return await _applyStoryLocal(_parseStories(cached));
 }
@@ -542,24 +592,17 @@ class _StoryListPageState extends State<StoryListPage> {
         });
       }
     }
-    try {
-      final r = await http
-          .get(Uri.parse(
-              '$_storiesUrl?t=${DateTime.now().millisecondsSinceEpoch}'))
-          .timeout(const Duration(seconds: 12));
-      if (r.statusCode == 200) {
-        final body = utf8.decode(r.bodyBytes);
-        await AppSettings.save('storiesjson', body);
-        final local = await _applyStoryLocal(_parseStories(body));
-        if (mounted) {
-          setState(() {
-            stories = local;
-            loading = false;
-          });
-        }
-        return;
+    final body = await _fetchStoriesBody();
+    if (body != null) {
+      final local = await _applyStoryLocal(_parseStories(body));
+      if (mounted) {
+        setState(() {
+          stories = local;
+          loading = false;
+        });
       }
-    } catch (_) {}
+      return;
+    }
     if (mounted) setState(() => loading = false);
   }
 
@@ -572,9 +615,12 @@ class _StoryListPageState extends State<StoryListPage> {
       child: Scaffold(
       backgroundColor: _cream,
       appBar: AppBar(
-          title: const Text('গল্প পড়া'),
+          title: const Text('গল্প পড়া',
+              style: TextStyle(
+                  color: _brown, fontSize: 20, fontWeight: FontWeight.bold)),
           backgroundColor: _cream,
-          foregroundColor: _brown),
+          foregroundColor: _brown,
+          iconTheme: const IconThemeData(color: _brown)),
       body: RefreshIndicator(
         onRefresh: load,
         child: loading
@@ -710,7 +756,9 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   // শব্দ-কারাওকে: current বাক্যের কোন শব্দটা এখন পড়া হচ্ছে (-1 = নেই)
   int currentWord = -1;
   bool playing = false;
-  bool showWords = false;
+  bool showWords = true; // শব্দার্থ সবসময় নিচে থাকে (v2.0.10)
+  final _wordsKey = GlobalKey();
+  List<List<Map<String, dynamic>>> _lineWords = [];
   double speed = 1.0; // 0.8 ধীর, 1.0 স্বাভাবিক, 1.25 দ্রুত
   int _run = 0;
   bool _autoStarted = false;
@@ -720,6 +768,30 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   // সার্ভার অডিও একবার ব্যর্থ হলে কিছুক্ষণ বান্ডলই বাজে, প্রতি
   // বাক্যে মৃত লিংকের অপেক্ষায় গল্প আটকে থাকে না
   DateTime? _audioNetBadUntil;
+
+  static List<List<Map<String, dynamic>>> _parseLineWords(dynamic raw) => [
+        if (raw is List)
+          for (final l in raw)
+            if (l is List)
+              [
+                for (final w in l)
+                  if (w is Map) Map<String, dynamic>.from(w),
+              ],
+      ];
+
+  // পুরনো cache থেকে খোলা গল্পে lineWords না থাকলে সার্ভার থেকে নতুন
+  // ডেটা এনে শুধু শব্দার্থটুকু মিলিয়ে দেওয়া হয় (গল্প/অডিও অক্ষত)
+  Future<void> _healLineWords() async {
+    final body = await _fetchStoriesBody();
+    if (body == null || !mounted) return;
+    for (final s in _parseStories(body)) {
+      if ('${s['id']}' == '${widget.story['id']}') {
+        final lw = _parseLineWords(s['lineWords']);
+        if (lw.isNotEmpty && mounted) setState(() => _lineWords = lw);
+        return;
+      }
+    }
+  }
 
   void _setVoiceStatus(String v) {
     if (!mounted || _voiceStatus == v) return;
@@ -742,6 +814,8 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           ]
         : [];
     _keys = [for (var i = 0; i < lines.length; i++) GlobalKey()];
+    _lineWords = _parseLineWords(widget.story['lineWords']);
+    if (_lineWords.isEmpty) _healLineWords();
     _initTts();
     // সব বাক্যের অডিও পেছনে নামিয়ে রাখা হয়, যাতে বিরতি ছাড়া চলে
     // ও পরে অফলাইনেও শোনা যায়।
@@ -1270,7 +1344,6 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
     if (!mounted || run != _run) return;
     setState(() {
       playing = true;
-      showWords = false;
     });
     if (start == 0) {
       final titleAudio = (widget.story['titleAudio'] ?? '').toString();
@@ -1311,11 +1384,22 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
         currentWord = -1;
         showWords = true;
       });
-      if (_scroll.hasClients) {
-        _scroll.animateTo(_scroll.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 600),
-            curve: Curves.easeInOut);
-      }
+      // গল্প শেষ: পেজ নিজে থেকে স্ক্রল হয়ে শব্দার্থ অংশ চোখে পড়বে।
+      // layout শেষ হওয়ার পর স্ক্রল (আগে layout-এর আগেই maxScrollExtent
+      // ধরা হতো বলে শব্দার্থ পর্যন্ত পৌঁছাত না)।
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _wordsKey.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(ctx,
+              alignment: 0.05,
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.easeInOut);
+        } else if (_scroll.hasClients) {
+          _scroll.animateTo(_scroll.position.maxScrollExtent,
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.easeInOut);
+        }
+      });
     }
   }
 
@@ -1491,16 +1575,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
   // শুধু নিচের এই অংশ)। ডেটা: story['lineWords'] সার্ভার sync থেকে;
   // না থাকলে আগের মূল শব্দই দেখায়।
   Widget _wordsWidget() {
-    final raw = widget.story['lineWords'];
-    final lineWords = <List<Map<String, dynamic>>>[
-      if (raw is List)
-        for (final l in raw)
-          if (l is List)
-            [
-              for (final w in l)
-                if (w is Map) Map<String, dynamic>.from(w),
-            ],
-    ];
+    final lineWords = _lineWords;
     if (lineWords.isEmpty && words.isEmpty) return const SizedBox.shrink();
     Widget wordRow(Map<String, dynamic> w) => Padding(
           padding: const EdgeInsets.only(bottom: 5),
@@ -1536,6 +1611,7 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
           ),
         );
     return Padding(
+      key: _wordsKey,
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1581,14 +1657,18 @@ class _StoryPlayerPageState extends State<StoryPlayerPage> {
       child: Scaffold(
       backgroundColor: _cream,
       appBar: AppBar(
-          title: Text(storySerial(s) > 0
-              ? '${_bnNum(storySerial(s))}. ${(s['titleBn'] ?? 'গল্প পড়া').toString()}'
-              : (s['titleBn'] ?? 'গল্প পড়া').toString()),
+          title: Text(
+              storySerial(s) > 0
+                  ? '${_bnNum(storySerial(s))}. ${(s['titleBn'] ?? 'গল্প পড়া').toString()}'
+                  : (s['titleBn'] ?? 'গল্প পড়া').toString(),
+              style: const TextStyle(
+                  color: _brown, fontSize: 20, fontWeight: FontWeight.bold)),
           backgroundColor: _cream,
           foregroundColor: _brown,
+          iconTheme: const IconThemeData(color: _brown),
           actions: [
             IconButton(
-              icon: const Icon(Icons.volume_up),
+              icon: const Icon(Icons.volume_up, color: _brown),
               tooltip: 'ভয়েস টেস্ট',
               onPressed: _voiceTest,
             ),
