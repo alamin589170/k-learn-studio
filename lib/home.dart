@@ -463,8 +463,9 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // প্রিমিয়াম আইকন বাটন: পরিষ্কার লাইন আইকন + লেবেল গ্রিড
-  // (রেফারেন্স ছবির স্টাইল)। সেটিংসে বন্ধ করলে আগের স্টাইল।
+  // প্রিমিয়াম আইকন বাটন: একই প্যাটার্নে কালারফুল 3D আইকন + লেবেল
+  // গ্রিড (প্রতিটি আইকনে আলাদা রঙ, গ্রেডিয়েন্ট ও গভীর ছায়া)।
+  // হোম/সেটিংসে বন্ধ করলে আগের স্টাইল।
   Widget premiumGrid(List<_MenuItem> items) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
@@ -477,7 +478,7 @@ class _HomePageState extends State<HomePage> {
           crossAxisCount: 4,
           crossAxisSpacing: 8,
           mainAxisSpacing: 18,
-          mainAxisExtent: 92,
+          mainAxisExtent: 104,
         ),
         itemBuilder: (c, i) {
           final m = items[i];
@@ -487,8 +488,71 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Icon(m.icon, size: 34, color: cs.onSurface),
-                const SizedBox(height: 9),
+                // 3D কালারফুল আইকন: গ্রেডিয়েন্ট প্লেট, নিচে গভীর ছায়া,
+                // উপরে হালকা ঝিলিক — প্রতিটি মেনুর নিজের রঙে
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.lerp(m.color, Colors.white, 0.35)!,
+                        m.color,
+                        Color.lerp(m.color, Colors.black, 0.30)!,
+                      ],
+                      stops: const [0, 0.55, 1],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                        color: Colors.white.withOpacity(0.45), width: 1),
+                    boxShadow: [
+                      BoxShadow(
+                          color: m.color.withOpacity(0.55),
+                          offset: const Offset(0, 6),
+                          blurRadius: 10),
+                      BoxShadow(
+                          color: Colors.black.withOpacity(0.35),
+                          offset: const Offset(0, 3),
+                          blurRadius: 4),
+                    ],
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned(
+                        top: 3,
+                        left: 6,
+                        right: 6,
+                        child: Container(
+                          height: 14,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.white.withOpacity(0.45),
+                                Colors.white.withOpacity(0),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      Icon(m.icon,
+                          size: 29,
+                          color: Colors.white,
+                          shadows: const [
+                            Shadow(
+                                color: Colors.black38,
+                                offset: Offset(0, 2),
+                                blurRadius: 3),
+                          ]),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Text(m.title,
                     maxLines: 2,
                     textAlign: TextAlign.center,
@@ -518,7 +582,35 @@ class _HomePageState extends State<HomePage> {
         padding: const EdgeInsets.only(bottom: 30),
         children: [
           header(),
-          const SizedBox(height: 14),
+          const SizedBox(height: 6),
+          // মেনু স্টাইল বদলের বাটন — হোমেই সহজে দেখা যায়
+          ValueListenableBuilder<bool>(
+            valueListenable: AppSettings.premiumIcons,
+            builder: (c, premium, _) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text('মেনু স্টাইল',
+                        style: TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w600)),
+                  ),
+                  ChoiceChip(
+                    label: const Text('প্রিমিয়াম আইকন'),
+                    selected: premium,
+                    onSelected: (_) => AppSettings.setPremiumIcons(true),
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: const Text('আগের স্টাইল'),
+                    selected: !premium,
+                    onSelected: (_) => AppSettings.setPremiumIcons(false),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
           ValueListenableBuilder<bool>(
             valueListenable: AppSettings.premiumIcons,
             builder: (c, premium, _) {

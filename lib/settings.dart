@@ -10,7 +10,7 @@ import 'style.dart';
 import 'vocab.dart';
 
 class AppSettings {
-  static final ValueNotifier<int> preset = ValueNotifier(kSeoulPreset);
+  static final ValueNotifier<int> preset = ValueNotifier(kGlassNightPreset);
   static int lastDark = kDefaultDark;
   static int lastLight = kDefaultLight;
   static final ValueNotifier<int> accent = ValueNotifier(0);
@@ -58,19 +58,18 @@ class AppSettings {
     for (final r in rows) {
       m[r['k'] as String] = r['v'] as String;
     }
-    // নিজের বেছে নেওয়া থিম সেভ থাকলে সেটাই; না থাকলে (নতুন/ডিফল্ট)
-    // Seoul Night ছবির থিম (v2.0.11) — জোর করে কারো থিম বদলানো হয় না
-    // v2.0.11: কার্টুন থিম (আগের index 17–25) সরানো হয়েছে, Seoul 26→17।
-    // নতুন key preset4; পুরনো preset3 থেকে migration: কার্টুন/Seoul
-    // বেছে থাকলে Seoul Night, বাকিগুলো আগের মতোই।
+    // নিজের বেছে নেওয়া থিম সেভ থাকলে সেটাই বদলাবে না; না থাকলে
+    // (নতুন/ডিফল্ট) Glass Night, কোনো ওয়ালপেপার নয়।
+    // কার্টুন থিম তালিকায় নেই (v2.0.11-এ সরানো, যাচাই করা)।
+    // পুরনো preset3-তে কার্টুন (17–25) থাকলে Glass Night।
     final p4 = int.tryParse(m['preset4'] ?? '');
     if (p4 != null && p4 >= 0 && p4 < kPresets.length) {
       preset.value = p4;
     } else {
       final p = int.tryParse(m['preset3'] ?? '');
-      preset.value = (p == null || p < 0)
-          ? kSeoulPreset
-          : (p >= 17 ? kSeoulPreset : p);
+      preset.value = (p == null || p < 0 || p >= 17)
+          ? kGlassNightPreset
+          : p;
     }
     if (kPresets[preset.value].dark) {
       lastDark = preset.value;
@@ -127,12 +126,12 @@ class AppSettings {
     await save('premiumicons', on ? '1' : '0');
   }
 
-  // থিম রিমুভ: ডিফল্ট (Seoul Night) থিমে ফেরা, ওয়ালপেপার/অ্যাকসেন্ট সরানো
+  // থিম রিমুভ: ডিফল্ট (Glass Night) থিমে ফেরা, ওয়ালপেপার/অ্যাকসেন্ট সরানো
   static Future<void> removeTheme() async {
     bgImage.value = '';
     await save('bgimg', '');
     await setAccent(0);
-    await setPreset(kSeoulPreset);
+    await setPreset(kGlassNightPreset);
   }
 
   static Future<void> setFbOldStyle(bool old) async {
@@ -279,7 +278,7 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _title('K-Learn Studio v2.0.12', 'অ্যাপের ভার্সন 2.0.12'),
+            _title('K-Learn Studio v2.0.13', 'অ্যাপের ভার্সন 2.0.13'),
             _title('থিম', 'পছন্দের থিম বেছে নিন — সব পেজে लागू হবে'),
             ValueListenableBuilder<int>(
               valueListenable: AppSettings.preset,
