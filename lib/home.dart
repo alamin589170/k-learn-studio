@@ -141,9 +141,11 @@ class _HomePageState extends State<HomePage> {
   // কার্টুন থিমের হিরো প্লেট: চরিত্র, বাড়ি, গাছসহ দৃশ্য (নমুনার মতো)
   Widget hero() {
     final p = palOf(context);
-    final darkScene = p.scene == 4 || p.scene == 8;
+    final darkScene = p.scene == 4 || p.scene == 8 || p.scene == 13;
     final titleCol = darkScene ? Colors.white : p.text;
-    final accentCol = p.scene == 8
+    final accentCol = p.scene == 13
+        ? const Color(0xFFD6B66D)
+        : p.scene == 8
         ? const Color(0xFFFF5DA2)
         : p.scene == 4
             ? const Color(0xFFB79CFF)
@@ -237,7 +239,7 @@ class _HomePageState extends State<HomePage> {
     final top = MediaQuery.of(context).padding.top;
     final p = palOf(context);
     final on = Theme.of(context).colorScheme.onSurface;
-    if (p.cartoon) {
+    if (p.cartoon || p.scene == 13) {
       return Padding(
         padding: EdgeInsets.fromLTRB(14, top + 8, 14, 0),
         child: Column(
@@ -508,6 +510,10 @@ class _HomePageState extends State<HomePage> {
                   height: 60,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(15),
+                    border: isLuxury(context)
+                        ? Border.all(
+                            color: const Color(0xFFD6B66D), width: 1.2)
+                        : null,
                     boxShadow: [
                       BoxShadow(
                           color: m.color.withOpacity(0.55),
@@ -639,7 +645,7 @@ class _HeroPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    final dark = scene == 4 || scene == 8;
+    final dark = scene == 4 || scene == 8 || scene == 13;
     final sky = switch (scene) {
       1 => const [Color(0xFF7EC8F7), Color(0xFFDFF4FF)],
       2 => const [Color(0xFFCDEFD2), Color(0xFFF2FBEA)],

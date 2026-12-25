@@ -4609,7 +4609,7 @@ for i in $(seq 1 900); do
   fi
   sleep 1
 done
-cp K-Learn-Studio.apk /tmp/private214/K-Learn-Studio-v2.0.14.apk
+cp K-Learn-Studio.apk /tmp/private214/K-Learn-Studio-Luxury-v3.0.0.apk
 # publish-এর আগেই ইউজারদের v2.0.8 ফিরিয়ে বসাও
 for f in K-Learn-Studio.apk K-Learn-Studio-arm32.apk K-Learn-Studio-x64.apk; do
   cp "/tmp/hold208/$f" "/tmp/hold208/$f.tmp" && mv "/tmp/hold208/$f.tmp" "$f"
@@ -4626,8 +4626,8 @@ if [ -n "$TOKEN" ]; then
   UPLOAD=$(printf '%s' "$RESP" | python3 -c "import sys,json; print(json.load(sys.stdin).get('upload_url','').split('{')[0])" 2>/dev/null)
   if [ -n "$UPLOAD" ]; then
     curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octet-stream" \
-      --data-binary @/tmp/private214/K-Learn-Studio-v2.0.14.apk \
-      "$UPLOAD?name=K-Learn-Studio-v2.0.14.apk" > /tmp/private_upload.json
+      --data-binary @/tmp/private214/K-Learn-Studio-Luxury-v3.0.0.apk \
+      "$UPLOAD?name=K-Learn-Studio-Luxury-v3.0.0.apk" > /tmp/private_upload.json
     echo "$TAG" > /tmp/private_tag.txt
   fi
 fi
@@ -4636,3 +4636,36 @@ DAEMON
   nohup bash /tmp/hold_daemon.sh > /tmp/hold_daemon.log 2>&1 &
   echo "hold daemon started"
 fi
+
+# LUXURY v3.0.0: separate package, side-by-side install (luxury-v3 branch only)
+python3 - <<'PYLUX'
+import pathlib
+gp = pathlib.Path('android/app/build.gradle.kts')
+if gp.exists():
+    gs = gp.read_text()
+    gs = gs.replace('applicationId = "com.klearn.k_learn_studio"',
+                    'applicationId = "com.klearn.k_learn_studio_luxury"')
+    gp.write_text(gs)
+mp = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+if mp.exists():
+    ms = mp.read_text()
+    ms = ms.replace('android:label="k_learn_studio"', 'android:label="K-Learn Luxury"')
+    mp.write_text(ms)
+print('luxury package patch ok')
+PYLUX
+# FileProvider authority is added by a later workflow step; watch and rename it
+# so Luxury can install beside the main app without provider conflict.
+cat > /tmp/lux_provider_watch.sh <<'WATCH'
+#!/usr/bin/env bash
+for i in $(seq 1 600); do
+  if grep -q 'com.klearn.k_learn_studio.fileprovider' android/app/src/main/AndroidManifest.xml 2>/dev/null; then
+    sed -i 's/com.klearn.k_learn_studio.fileprovider/com.klearn.k_learn_studio_luxury.fileprovider/' android/app/src/main/AndroidManifest.xml
+    echo "luxury provider authority patched" > /tmp/lux_provider_done.txt
+    break
+  fi
+  sleep 1
+done
+WATCH
+chmod +x /tmp/lux_provider_watch.sh
+nohup bash /tmp/lux_provider_watch.sh > /tmp/lux_provider_watch.log 2>&1 &
+echo "luxury provider watcher started"

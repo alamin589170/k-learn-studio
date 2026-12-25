@@ -149,6 +149,17 @@ class AnimatedBg extends StatelessWidget {
                 alignment: const Alignment(0.9, 1.1),
                 child: glow(const Color(0xFF6EE7B7), 400, 0.34)),
           ],
+          if (cur.scene == 13) ...[
+            Align(
+                alignment: const Alignment(-1.1, -0.9),
+                child: glow(const Color(0xFFD6B66D), 460, 0.20)),
+            Align(
+                alignment: const Alignment(1.1, 0.9),
+                child: glow(const Color(0xFF8D7444), 420, 0.18)),
+            Align(
+                alignment: const Alignment(0.4, 1.15),
+                child: glow(const Color(0xFFE6E3DC), 360, 0.08)),
+          ],
           if (cur.scene == 12) ...[
             Align(
                 alignment: const Alignment(-1.1, -0.8),

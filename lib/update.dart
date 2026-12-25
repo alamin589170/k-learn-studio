@@ -16,9 +16,9 @@ class AppUpdate {
   static const _buildTag = 'b259-v2010';
   static DateTime? _lastAutoCheck;
   static const _api =
-      'https://api.github.com/repos/alamin589170/k-learn-studio/releases/tags/latest';
+      'https://api.github.com/repos/alamin589170/k-learn-studio/releases/tags/klearn-luxury-v3.0.0';
   static const _fallbackUrl =
-      'https://github.com/alamin589170/k-learn-studio/releases/download/latest/K-Learn-Studio.apk';
+      'https://github.com/alamin589170/k-learn-studio/releases/download/klearn-luxury-v3.0.0/K-Learn-Studio-Luxury-v3.0.0.apk';
 
   static Future<String?> _storedId() => _stored('relid');
 

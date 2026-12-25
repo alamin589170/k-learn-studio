@@ -100,6 +100,12 @@ List<Preset> kPresets = [
       Color(0xFF8FA8E8), Color(0xFFF2A488), Color(0xFF3A332C),
       Color(0xFF7A6F63), Color(0xFFFFF9EF),
       scene: 12),
+  // Luxury: Apple Vision Glass x Black & Gold (আলাদা অ্যাপের ডিফল্ট)
+  Preset('Luxury Black & Gold', true, Color(0xFF08090C),
+      Color(0xFF1B1D24), Color(0x1FE6E3DC), Color(0xFFD6B66D),
+      Color(0xFFB8944E), Color(0xFFD6B66D), Color(0xFFE6E3DC),
+      Color(0xFFB8AE9C), Color(0xFF111319),
+      scene: 13),
 ];
 
 // Seoul Night preset-এর index (তালিকার শেষে) — শুধু পছন্দের থিম, ডিফল্ট নয়
@@ -107,12 +113,13 @@ const int kSeoulPreset = 17;
 const int kSample1Preset = 18;
 const int kSample4Preset = 19;
 const int kSample5Preset = 20;
+const int kLuxuryPreset = 21;
 
 // ডিফল্ট থিম: Glass Night (ওয়ালপেপার ছাড়া)
 const int kGlassNightPreset = 4;
 
 // দিন/রাত বদলের ডিফল্ট থিম
-const int kDefaultDark = kGlassNightPreset;
+const int kDefaultDark = kLuxuryPreset;
 const int kDefaultLight = 11;
 
 // ---------- থিমের সঙ্গে বাঁধা রঙ ----------
@@ -196,6 +203,7 @@ Pal palOf(BuildContext c) => Theme.of(c).extension<Pal>() ?? _defaultPal;
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
 bool isCartoon(BuildContext c) => palOf(c).cartoon;
+bool isLuxury(BuildContext c) => palOf(c).scene == 13;
 int sceneOf(BuildContext c) => palOf(c).scene;
 Color cardBg(BuildContext c) => palOf(c).card;
 Color softText(BuildContext c) => palOf(c).soft;
@@ -393,7 +401,7 @@ ThemeData buildTheme(Preset p, int accent) {
     surfaceContainerHigh: p.sheet,
     surfaceContainerHighest: p.sheet,
   );
-  const tr = FadeUpwardsPageTransitionsBuilder();
+  const tr = GlassTransitions();
   final t = ThemeData(
     useMaterial3: true,
     colorScheme: cs,
@@ -430,9 +438,10 @@ ThemeData buildTheme(Preset p, int accent) {
       iconTheme: IconThemeData(color: p.cartoon ? primary : p.text),
     ),
   );
+  final premium = p.cartoon || p.scene == 13;
   final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(p.cartoon ? 20 : 14));
-  final cartoonText = p.cartoon
+      borderRadius: BorderRadius.circular(premium ? 22 : 14));
+  final cartoonText = premium
       ? t.textTheme.apply(bodyColor: p.text, displayColor: p.text).copyWith(
           headlineLarge: t.textTheme.headlineLarge?.copyWith(
               color: p.text, fontWeight: FontWeight.bold,
@@ -456,7 +465,7 @@ ThemeData buildTheme(Preset p, int accent) {
       : t.textTheme.apply(bodyColor: p.text, displayColor: p.text);
   return t.copyWith(
     textTheme: cartoonText,
-    listTileTheme: p.cartoon
+    listTileTheme: premium
         ? ListTileThemeData(
             tileColor: p.card,
             shape: RoundedRectangleBorder(
@@ -469,7 +478,7 @@ ThemeData buildTheme(Preset p, int accent) {
             subtitleTextStyle: TextStyle(color: p.soft, fontSize: 13),
           )
         : null,
-    tabBarTheme: p.cartoon
+    tabBarTheme: premium
         ? TabBarThemeData(
             labelColor: primary,
             unselectedLabelColor: p.soft,
@@ -480,26 +489,26 @@ ThemeData buildTheme(Preset p, int accent) {
             labelStyle: const TextStyle(fontWeight: FontWeight.bold),
           )
         : null,
-    switchTheme: p.cartoon
+    switchTheme: premium
         ? SwitchThemeData(
             thumbColor: WidgetStatePropertyAll(primary),
             trackColor: WidgetStatePropertyAll(primary.withOpacity(0.30)),
           )
         : null,
-    sliderTheme: p.cartoon
+    sliderTheme: premium
         ? SliderThemeData(
             activeTrackColor: primary,
             thumbColor: primary,
             inactiveTrackColor: primary.withOpacity(0.25),
           )
         : null,
-    progressIndicatorTheme: p.cartoon
+    progressIndicatorTheme: premium
         ? ProgressIndicatorThemeData(color: primary)
         : null,
-    dividerTheme: p.cartoon
+    dividerTheme: premium
         ? DividerThemeData(color: p.soft.withOpacity(0.30), thickness: 1.2)
         : null,
-    drawerTheme: p.cartoon
+    drawerTheme: premium
         ? DrawerThemeData(
             backgroundColor: p.sheet,
             shape: const RoundedRectangleBorder(
@@ -507,7 +516,7 @@ ThemeData buildTheme(Preset p, int accent) {
                     BorderRadius.horizontal(right: Radius.circular(28))),
           )
         : null,
-    popupMenuTheme: p.cartoon
+    popupMenuTheme: premium
         ? PopupMenuThemeData(
             color: p.sheet,
             shape: RoundedRectangleBorder(
@@ -515,7 +524,7 @@ ThemeData buildTheme(Preset p, int accent) {
             textStyle: TextStyle(color: p.text),
           )
         : null,
-    snackBarTheme: p.cartoon
+    snackBarTheme: premium
         ? SnackBarThemeData(
             backgroundColor: primary,
             contentTextStyle: const TextStyle(color: Colors.white),
@@ -525,7 +534,7 @@ ThemeData buildTheme(Preset p, int accent) {
           )
         : null,
     // কার্টুন থিমে সব পেজের বাটন/কার্ড/চিপ/ইনপুট গোল প্লেট ধরনের
-    cardTheme: p.cartoon
+    cardTheme: premium
         ? CardThemeData(
             color: p.card,
             elevation: 0,
@@ -539,7 +548,7 @@ ThemeData buildTheme(Preset p, int accent) {
             ),
           )
         : null,
-    chipTheme: p.cartoon
+    chipTheme: premium
         ? ChipThemeData(
             backgroundColor: p.card,
             side: BorderSide(color: p.soft.withOpacity(0.35)),
@@ -548,7 +557,7 @@ ThemeData buildTheme(Preset p, int accent) {
             labelStyle: TextStyle(color: p.text),
           )
         : null,
-    inputDecorationTheme: p.cartoon
+    inputDecorationTheme: premium
         ? InputDecorationTheme(
             filled: true,
             fillColor: p.card,
@@ -566,21 +575,21 @@ ThemeData buildTheme(Preset p, int accent) {
             ),
           )
         : null,
-    elevatedButtonTheme: p.cartoon
+    elevatedButtonTheme: premium
         ? ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(
                 backgroundColor: primary,
                 foregroundColor: Colors.white,
                 shape: shape))
         : null,
-    filledButtonTheme: p.cartoon
+    filledButtonTheme: premium
         ? FilledButtonThemeData(
             style: FilledButton.styleFrom(
                 backgroundColor: primary,
                 foregroundColor: Colors.white,
                 shape: shape))
         : null,
-    outlinedButtonTheme: p.cartoon
+    outlinedButtonTheme: premium
         ? OutlinedButtonThemeData(
             style: OutlinedButton.styleFrom(
                 foregroundColor: p.text,
@@ -588,18 +597,18 @@ ThemeData buildTheme(Preset p, int accent) {
                 side: BorderSide(color: p.soft.withOpacity(0.4)),
                 shape: shape))
         : null,
-    textButtonTheme: p.cartoon
+    textButtonTheme: premium
         ? TextButtonThemeData(
             style: TextButton.styleFrom(
                 foregroundColor: primary,
                 textStyle: const TextStyle(fontWeight: FontWeight.bold),
                 shape: shape))
         : null,
-    iconButtonTheme: p.cartoon
+    iconButtonTheme: premium
         ? IconButtonThemeData(
             style: IconButton.styleFrom(foregroundColor: p.text))
         : null,
-    navigationBarTheme: p.cartoon
+    navigationBarTheme: premium
         ? NavigationBarThemeData(
             backgroundColor: p.sheet,
             elevation: 8,
@@ -611,14 +620,14 @@ ThemeData buildTheme(Preset p, int accent) {
                 WidgetStatePropertyAll(IconThemeData(color: p.text)),
           )
         : null,
-    bottomNavigationBarTheme: p.cartoon
+    bottomNavigationBarTheme: premium
         ? BottomNavigationBarThemeData(
             backgroundColor: p.sheet,
             selectedItemColor: primary,
             unselectedItemColor: p.soft,
           )
         : null,
-    floatingActionButtonTheme: p.cartoon
+    floatingActionButtonTheme: premium
         ? FloatingActionButtonThemeData(
             backgroundColor: primary,
             foregroundColor: Colors.white,
@@ -626,14 +635,14 @@ ThemeData buildTheme(Preset p, int accent) {
                 borderRadius: BorderRadius.circular(20)),
           )
         : null,
-    dialogTheme: p.cartoon
+    dialogTheme: premium
         ? DialogThemeData(
             backgroundColor: p.sheet,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(26)),
           )
         : null,
-    bottomSheetTheme: p.cartoon
+    bottomSheetTheme: premium
         ? BottomSheetThemeData(
             backgroundColor: p.sheet,
             shape: const RoundedRectangleBorder(
@@ -654,7 +663,9 @@ ThemeData buildTheme(Preset p, int accent) {
         sheet: p.sheet,
         cartoon: p.cartoon,
         scene: p.scene,
-        border: p.cartoon
+        border: p.scene == 13
+            ? const Color(0x66D6B66D)
+            : premium
             ? (p.dark
                 ? primary.withOpacity(0.55)
                 : p.soft.withOpacity(0.38))
