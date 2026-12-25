@@ -1,11 +1,18 @@
 {
- "rev": 3,
+ "rev": 4,
  "books": [
   {
    "key": "kiip-level-0",
    "match": [
     "1hemF3mJnKBy9pztVB3fGWqhC_MyGIyKR"
    ],
+   "audio": {
+    "id": "kiip-textbook-audio-0",
+    "zip": "https://drive.usercontent.google.com/download?id=1vqKhE1XH6B2ewfvnYV-mP6hQo42rIP4L&export=download&confirm=t",
+    "size": 20965263,
+    "prefix": "basic_",
+    "count": 24
+   },
    "chapters": [
     [
      1,
