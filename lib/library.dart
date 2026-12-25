@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'catalog.dart';
 import 'devsync.dart';
 import 'covers.dart';
+import 'kiip_center.dart';
 import 'filters.dart';
 import 'reader.dart';
 import 'pdfvault.dart';
@@ -1060,6 +1061,7 @@ class _LibraryPageState extends State<LibraryPage> {
               ],
             ),
           ),
+          if (widget.initialCategory == null) kiipCenterCard(context),
           SizedBox(
             height: 44,
             child: ListView(

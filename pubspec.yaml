@@ -1,7 +1,7 @@
 name: k_learn_studio
-description: K-Learn Studio v2.0.17
+description: K-Learn Studio v2.0.18
 publish_to: 'none'
-version: 2.0.17+217
+version: 2.0.18+218
 
 environment:
   sdk: '>=3.0.0 <5.0.0'

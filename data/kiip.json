@@ -1,0 +1,105 @@
+{
+ "rev": 1,
+ "resources": [
+  {
+   "id": "kiip-level-0",
+   "level": 0,
+   "type": "textbook",
+   "titleKo": "한국어와 한국문화 기초편",
+   "titleBn": "KIIP Level 0 মূল বই",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-0.jpg.b64",
+   "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "downloadUrl": "",
+   "size": 0
+  },
+  {
+   "id": "kiip-level-1",
+   "level": 1,
+   "type": "textbook",
+   "titleKo": "한국어와 한국문화 초급 1",
+   "titleBn": "KIIP Level 1 মূল বই",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-1.jpg.b64",
+   "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "downloadUrl": "",
+   "size": 0
+  },
+  {
+   "id": "kiip-level-2",
+   "level": 2,
+   "type": "textbook",
+   "titleKo": "한국어와 한국문화 초급 2",
+   "titleBn": "KIIP Level 2 মূল বই",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-2.jpg.b64",
+   "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "downloadUrl": "",
+   "size": 0
+  },
+  {
+   "id": "kiip-level-3",
+   "level": 3,
+   "type": "textbook",
+   "titleKo": "한국어와 한국문화 중급 1",
+   "titleBn": "KIIP Level 3 মূল বই",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-3.jpg.b64",
+   "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "downloadUrl": "",
+   "size": 0
+  },
+  {
+   "id": "kiip-level-4",
+   "level": 4,
+   "type": "textbook",
+   "titleKo": "한국어와 한국문화 중급 2",
+   "titleBn": "KIIP Level 4 মূল বই",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-4.jpg.b64",
+   "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "downloadUrl": "",
+   "size": 0
+  },
+  {
+   "id": "kiip-workbook-1",
+   "level": 1,
+   "type": "workbook",
+   "titleKo": "한국어와 한국문화 초급 1 익힘책",
+   "titleBn": "KIIP Level 1 ওয়ার্কবুক",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-1.jpg.b64",
+   "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "downloadUrl": "",
+   "size": 0
+  },
+  {
+   "id": "kiip-workbook-2",
+   "level": 2,
+   "type": "workbook",
+   "titleKo": "한국어와 한국문화 초급 2 익힘책",
+   "titleBn": "KIIP Level 2 ওয়ার্কবুক",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-2.jpg.b64",
+   "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "downloadUrl": "",
+   "size": 0
+  },
+  {
+   "id": "kiip-workbook-3",
+   "level": 3,
+   "type": "workbook",
+   "titleKo": "한국어와 한국문화 중급 1 익힘책",
+   "titleBn": "KIIP Level 3 ওয়ার্কবুক",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-3.jpg.b64",
+   "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "downloadUrl": "",
+   "size": 0
+  },
+  {
+   "id": "kiip-workbook-4",
+   "level": 4,
+   "type": "workbook",
+   "titleKo": "한국어와 한국문화 중급 2 익힘책",
+   "titleBn": "KIIP Level 4 ওয়ার্কবুক",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-4.jpg.b64",
+   "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "downloadUrl": "",
+   "size": 0
+  }
+ ],
+ "translations": []
+}
