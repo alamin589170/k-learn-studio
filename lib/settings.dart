@@ -48,6 +48,9 @@ class AppSettings {
         'CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)');
   }
 
+  // প্রথম স্ক্রিনের আগে লোড শেষ হয়েছে কিনা (ঝলক ঠেকাতে)
+  static bool loaded = false;
+
   static Future<void> load() async {
     await _ensure();
     final db = await Db.get();
@@ -99,6 +102,7 @@ class AppSettings {
     iconStyle.value = (istyle != null && istyle >= 0 && istyle <= 4)
         ? istyle
         : (premiumIcons.value ? 0 : 4);
+    loaded = true;
   }
 
   static Future<void> save(String k, String v) async {
@@ -297,7 +301,7 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _title('K-Learn Studio v2.0.23', 'অ্যাপের ভার্সন 2.0.23'),
+            _title('K-Learn Studio v2.0.24', 'অ্যাপের ভার্সন 2.0.24'),
             _title('থিম', 'পছন্দের থিম বেছে নিন — সব পেজে लागू হবে'),
             ValueListenableBuilder<int>(
               valueListenable: AppSettings.preset,

@@ -14,7 +14,7 @@ class ThemeRemote {
   // থিম বদলালে UI আবার আঁকার সংকেত
   static final ValueNotifier<int> rev = ValueNotifier(0);
 
-  static String appName = 'K-Learn Studio v2.0.23';
+  static String appName = 'K-Learn Studio v2.0.24';
   static double appNameSize = 14;
   static String heroLine1 = 'আজও মজা করে';
   static String heroLine2 = 'কোরিয়ান শিখি!';
@@ -23,22 +23,37 @@ class ThemeRemote {
   static double plateRadius = 26;
 
   static bool _started = false;
+  static String? _cachedBody;
+
+  // প্রথম স্ক্রিন আঁকার আগেই ক্যাশ করা থিম বসাও, যাতে ডিফল্ট
+  // চেহারা এক সেকেন্ড দেখা দিয়ে বদলে না যায় (ঝলক)।
+  static Future<void> loadCached() async {
+    try {
+      final cached = await _readCache();
+      if (cached != null && cached.isNotEmpty) {
+        _cachedBody = cached;
+        apply(cached);
+      }
+    } catch (_) {}
+  }
 
   static Future<void> start() async {
     if (_started) return;
     _started = true;
-    // আগে ক্যাশ করা থিম (অফলাইনেও শেষ সার্ভার থিম থাকবে)
-    try {
-      final cached = await _readCache();
-      if (cached != null && cached.isNotEmpty) apply(cached);
-    } catch (_) {}
-    // তারপর সার্ভার থেকে নতুনটা
+    if (_cachedBody == null) await loadCached();
+    // তারপর সার্ভার থেকে নতুনটা; ক্যাশের সঙ্গে হুবহু এক হলে
+    // আবার বসানো হয় না, তাই স্ক্রিন অকারণে বদলায় না।
     try {
       final res = await http
           .get(Uri.parse('$_url?t=${DateTime.now().millisecondsSinceEpoch}'))
           .timeout(const Duration(seconds: 12));
-      if (res.statusCode == 200 && res.body.isNotEmpty) {
-        if (apply(res.body)) await _saveCache(res.body);
+      if (res.statusCode == 200 &&
+          res.body.isNotEmpty &&
+          res.body != _cachedBody) {
+        if (apply(res.body)) {
+          _cachedBody = res.body;
+          await _saveCache(res.body);
+        }
       }
     } catch (_) {}
   }
@@ -79,7 +94,7 @@ class ThemeRemote {
         // সার্ভারের পুরনো theme.json-এ আগের ভার্সন থাকলেও হোমে এই
         // অ্যাপের আসল ভার্সনই দেখাবে (থিম/রঙ আগের মতোই সার্ভার থেকে)
         appName = (d['appName'] as String)
-            .replaceAll(RegExp(r'v\d+\.\d+\.\d+'), 'v2.0.23');
+            .replaceAll(RegExp(r'v\d+\.\d+\.\d+'), 'v2.0.24');
       }
       final size = (d['appNameSize'] as num?)?.toDouble();
       if (size != null) appNameSize = size.clamp(11, 16);

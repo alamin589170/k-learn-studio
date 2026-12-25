@@ -27,7 +27,20 @@ import 'verb_transform.dart';
 import 'translator.dart';
 import 'theme_remote.dart';
 
-void main() => runApp(const KLearnApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // প্রথম স্ক্রিন আঁকার আগেই সেভ করা থিম/আইকন/ওয়ালপেপার ও
+  // ক্যাশ করা সার্ভার থিম লোড করে নাও। আগে ডিফল্ট চেহারায়
+  // স্ক্রিন দেখা দিয়ে এক সেকেন্ড পর আসল থিম বসত (ঝলক)।
+  // লোড আটকে গেলে ৩ সেকেন্ড পর অ্যাপ এমনিতেই খুলবে।
+  try {
+    await Future.wait([
+      AppSettings.load(),
+      ThemeRemote.loadCached(),
+    ]).timeout(const Duration(seconds: 3));
+  } catch (_) {}
+  runApp(const KLearnApp());
+}
 
 class KLearnApp extends StatefulWidget {
   const KLearnApp({super.key});
@@ -43,7 +56,7 @@ class _KLearnAppState extends State<KLearnApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    AppSettings.load().catchError((_) {});
+    if (!AppSettings.loaded) AppSettings.load().catchError((_) {});
     ThemeRemote.start();
     StatsPing.start();
     Catalog.autoOnce();
