@@ -222,7 +222,7 @@ const Map<String, String> kBookCatBn = {
   'মডেল টেস্ট': 'মডেল টেস্ট',
   'SKILL TEST': 'স্কিল টেস্ট',
   'TRAINING BOOK AUDIO FILE 너도 나도': 'ট্রেনিং বুক (너도 나도)',
-  'KIIP বই': 'KIIP বই (অফিসিয়াল ই-বুক)',
+  'KIIP বই': 'KIIP বই (অফিসিয়াল ই-বুক — পড়তে সাইন-ইন লাগবে)',
 };
 
 
@@ -230,7 +230,27 @@ bool isExternalBook(Map<String, Object?> b) =>
     '${b['cid'] ?? ''}'.startsWith('ext:') &&
     '${b['url'] ?? ''}'.startsWith('http');
 
-Future<void> openExternalBook(Map<String, Object?> b) async {
+Future<void> openExternalBook(Map<String, Object?> b,
+    [BuildContext? context]) async {
+  if (context != null && context.mounted) {
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('KIIP বই — সাইন-ইন লাগবে'),
+        content: const Text(
+            'এই বইগুলো কোরিয়ার সরকারি অফিসিয়াল ই-বুক পেজে আছে। বই খুলে পড়তে ওই পেজে ফ্রি অ্যাকাউন্টে সাইন-ইন করতে হবে (Google/Naver/Kakao/ইমেইল দিয়ে করা যায়)। সাইন-ইন ছাড়া শুধু বইয়ের তালিকা দেখা যাবে।'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('বন্ধ করুন')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('অফিসিয়াল পেজে যাই')),
+        ],
+      ),
+    );
+    if (go != true) return;
+  }
   try {
     await launchUrl(Uri.parse('${b['url']}'),
         mode: LaunchMode.externalApplication);
@@ -294,7 +314,7 @@ class BookShelfState extends State<BookShelf> {
 
   Future<void> open(Map<String, Object?> b) async {
     if (isExternalBook(b)) {
-      await openExternalBook(b);
+      await openExternalBook(b, context);
       return;
     }
     await Navigator.push(
@@ -645,7 +665,7 @@ class _LibraryPageState extends State<LibraryPage> {
 
   Future<void> open(Map<String, Object?> b) async {
     if (isExternalBook(b)) {
-      await openExternalBook(b);
+      await openExternalBook(b, context);
       return;
     }
     await Navigator.push(
