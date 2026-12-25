@@ -14,6 +14,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'book_audio.dart';
 import 'covers.dart';
+import 'pdfvault.dart';
 import 'resume.dart';
 import 'style.dart';
 
@@ -140,9 +141,49 @@ class KiipFiles {
     }
   }
 
+  // ডাউনলোড করা PDF অ্যাপের private vault-এ (.kdat) থাকে — গ্যালারি/
+  // ফাইল ম্যানেজারে সরাসরি PDF হিসেবে দেখা/খোলা যায় না, শেয়ার বাটনও নেই।
+  static Future<File> vaultFileFor(KiipRes r) async {
+    final base = await getApplicationDocumentsDirectory();
+    final seed = 'kiip-${r.id}';
+    return File(p.join(base.path, 'pdfs',
+        'b${seed.hashCode.abs().toRadixString(16)}.kdat'));
+  }
+
+  // খোলার জন্য পথ: vault থাকলে সেটাই; পুরনো plain PDF থাকলে
+  // vault-এ বদলে (পুরনো ডাউনলোড ভাঙবে না) নতুন পথ দেয়।
+  static Future<String?> openPath(KiipRes r) async {
+    if (r.localPath.isNotEmpty) return r.localPath;
+    final vault = await vaultFileFor(r);
+    if (await vault.exists() && await vault.length() > 1024) {
+      return vault.path;
+    }
+    final plain = await fileFor(r);
+    if (await plain.exists() && await plain.length() > 1024) {
+      try {
+        return await vaultStore(plain, 'kiip-${r.id}');
+      } catch (_) {
+        return plain.path; // vault ব্যর্থ হলেও পুরনো ফাইল খুলবে
+      }
+    }
+    return null;
+  }
+
+  static Future<int> storedBytes(KiipRes r) async {
+    var n = 0;
+    for (final f in [await vaultFileFor(r), await fileFor(r)]) {
+      try {
+        if (await f.exists()) n += await f.length();
+      } catch (_) {}
+    }
+    return n;
+  }
+
   static Future<bool> downloaded(KiipRes r) async {
     if (r.localPath.isNotEmpty) return File(r.localPath).exists();
     if (r.isZip) return (await tracks(r)).isNotEmpty;
+    final vault = await vaultFileFor(r);
+    if (await vault.exists() && await vault.length() > 1024) return true;
     final f = await fileFor(r);
     return await f.exists() && await f.length() > 1024;
   }
@@ -193,6 +234,10 @@ class KiipDownloadManager {
       if (await dest.exists()) await dest.delete();
       await part.rename(dest.path);
       if (r.isZip) return await KiipFiles.extractZip(r, dest);
+      // PDF সরাসরি না রেখে private vault-এ রাখা হয়
+      try {
+        await vaultStore(dest, 'kiip-${r.id}');
+      } catch (_) {}
       return true;
     } catch (_) {
       return false;
@@ -214,6 +259,10 @@ class KiipDownloadManager {
   static Future<void> delete(KiipRes r) async {
     final f = await KiipFiles.fileFor(r);
     try { if (await f.exists()) await f.delete(); } catch (_) {}
+    try {
+      final v = await KiipFiles.vaultFileFor(r);
+      if (await v.exists()) await v.delete();
+    } catch (_) {}
     try {
       final d = Directory(p.join((await KiipFiles.dir()).path, r.id));
       if (await d.exists()) await d.delete(recursive: true);
@@ -371,7 +420,7 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
       _dl[r.id] = await KiipFiles.downloaded(r);
       _done[r.id] = (await Resume.getInt('kiip_done_${r.id}')) == 1;
       if (_dl[r.id] == true) {
-        try { bytes += await (await KiipFiles.fileFor(r)).length(); } catch (_) {}
+        bytes += await KiipFiles.storedBytes(r);
       }
     }
     _storageBytes = bytes;
@@ -379,12 +428,12 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
   }
 
   Future<String?> _ensurePdf(KiipRes r) async {
-    final f = await KiipFiles.fileFor(r);
-    if (await KiipFiles.downloaded(r)) return f.path;
+    final have = await KiipFiles.openPath(r);
+    if (have != null) return have;
     if (r.downloadUrl.isEmpty) return null;
     final ok = await KiipDownloadManager.download(r);
     _refresh();
-    return ok ? f.path : null;
+    return ok ? await KiipFiles.openPath(r) : null;
   }
 
   Future<void> _open(KiipRes r) async {
@@ -434,96 +483,135 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
   Widget _card(KiipRes r) {
     final dl = KiipDownloadManager.active[r.id];
     final have = _dl[r.id] == true;
+    const gold = Color(0xFFD4AF37);
+    final smallBtn = ButtonStyle(
+      padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 10, vertical: 5)),
+      minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      textStyle: const WidgetStatePropertyAll(
+          TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+    );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Container(
-        decoration: cardDeco(context, 18),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              cardBg(context),
+              Color.alphaBlend(gold.withOpacity(0.10), cardBg(context)),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: gold.withOpacity(0.55), width: 1.2),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(0.25),
+                blurRadius: 12,
+                offset: const Offset(0, 5)),
+          ],
+        ),
         padding: const EdgeInsets.all(12),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: SizedBox(
-              width: 64,
-              height: 86,
-              child: r.cover.isEmpty
-                  ? const ColoredBox(
-                      color: Color(0xFF3D5A80),
-                      child: Icon(Icons.menu_book, color: Colors.white))
-                  : BookCoverImage(
-                      thumb: r.cover,
-                      colors: const [Color(0xFF1B2F4A), Color(0xFF3D5A80)]),
+          // বড় প্রিমিয়াম কভার
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: gold.withOpacity(0.7), width: 1.2),
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.black.withOpacity(0.35),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5)),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(13),
+              child: SizedBox(
+                width: MediaQuery.of(context).size.width < 380 ? 96 : 112,
+                height: MediaQuery.of(context).size.width < 380 ? 132 : 152,
+                child: r.cover.isEmpty
+                    ? const ColoredBox(
+                        color: Color(0xFF3D5A80),
+                        child: Icon(Icons.menu_book,
+                            color: Colors.white, size: 44))
+                    : BookCoverImage(
+                        thumb: r.cover,
+                        colors: const [
+                          Color(0xFF1B2F4A),
+                          Color(0xFF3D5A80)
+                        ]),
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(r.titleBn,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  style: const TextStyle(
+                      fontSize: 17, fontWeight: FontWeight.w800)),
               Text(r.titleKo,
-                  style: TextStyle(fontSize: 13.5, color: softText(context))),
-              const SizedBox(height: 4),
+                  style:
+                      TextStyle(fontSize: 13.5, color: softText(context))),
+              const SizedBox(height: 6),
               Text(
                   have
                       ? '✅ ফোনে আছে — অফলাইনে চলবে'
                       : 'চাপলেই ডাউনলোড হয়ে খুলবে',
                   style: const TextStyle(fontSize: 12.5)),
-              Text('Level ${r.level}${r.size > 0 ? ' • ${(r.size / 1048576).toStringAsFixed(1)} MB' : ''}',
-                  style: TextStyle(fontSize: 12, color: softText(context))),
+              Text(
+                  'Level ${r.level}${r.size > 0 ? ' • ${(r.size / 1048576).toStringAsFixed(1)} MB' : ''}',
+                  style:
+                      TextStyle(fontSize: 12, color: softText(context))),
               if (dl != null) ...[
                 const SizedBox(height: 6),
-                LinearProgressIndicator(value: dl.progress > 0 ? dl.progress : null),
+                LinearProgressIndicator(
+                    value: dl.progress > 0 ? dl.progress : null),
                 Text('ডাউনলোড হচ্ছে ${(dl.progress * 100).toStringAsFixed(0)}%'),
               ],
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 4, children: [
+              const SizedBox(height: 10),
+              Wrap(spacing: 7, runSpacing: 6, children: [
                 FilledButton.icon(
+                  style: smallBtn,
                   onPressed: () => _open(r),
-                  icon: const Icon(Icons.menu_book, size: 18),
+                  icon: const Icon(Icons.menu_book, size: 15),
                   label: const Text('অধ্যায় দেখুন'),
                 ),
                 if (!have && r.downloadUrl.isNotEmpty && dl == null)
                   OutlinedButton.icon(
+                    style: smallBtn,
                     onPressed: () async {
                       final ok = await KiipDownloadManager.download(r);
-                      if (ok) { _failed.remove(r.id); } else { _failed.add(r.id); }
+                      if (ok) {
+                        _failed.remove(r.id);
+                      } else {
+                        _failed.add(r.id);
+                      }
                       if (mounted && !ok) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                            content: Text('ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text(
+                                    'ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')));
                       }
                       _refresh();
                     },
-                    icon: const Icon(Icons.download, size: 18),
-                    label: Text(_failed.contains(r.id) ? 'আবার চেষ্টা' : 'ডাউনলোড'),
+                    icon: const Icon(Icons.download, size: 15),
+                    label:
+                        Text(_failed.contains(r.id) ? 'আবার চেষ্টা' : 'ডাউনলোড'),
                   ),
                 if (dl != null)
                   OutlinedButton(
+                    style: smallBtn,
                     onPressed: () => KiipDownloadManager.cancel(r.id),
                     child: const Text('বাতিল'),
                   ),
-                if (have)
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final yes = await showDialog<bool>(
-                        context: context,
-                        builder: (ctx) => AlertDialog(
-                          title: const Text('ফাইল মুছবেন?'),
-                          content: Text('${r.titleBn} ফোন থেকে মুছে যাবে।'),
-                          actions: [
-                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('না')),
-                            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('মুছুন')),
-                          ],
-                        ),
-                      );
-                      if (yes == true) {
-                        await KiipDownloadManager.delete(r);
-                        _refresh();
-                      }
-                    },
-                    icon: const Icon(Icons.delete_outline, size: 18),
-                    label: const Text('মুছুন'),
-                  ),
                 FilterChip(
-                  label: const Text('শেষ করেছি'),
+                  label: const Text('শেষ করেছি',
+                      style: TextStyle(fontSize: 12.5)),
+                  visualDensity: VisualDensity.compact,
                   selected: _done[r.id] == true,
                   onSelected: (v) async {
                     await Resume.setInt('kiip_done_${r.id}', v ? 1 : 0);

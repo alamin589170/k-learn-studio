@@ -97,6 +97,8 @@ class AppSettings {
     fabX.value = double.tryParse(m['fabx'] ?? '') ?? 0.86;
     fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;
     fbOldStyle.value = (m['fbold'] ?? '0') == '1';
+    // প্রিমিয়াম ইন্টারফেস: ডিফল্ট OFF (Classic); ON করলেই Premium Vision Glass
+    premiumInterface.value = (m['premiumui'] ?? '0') == '1';
     premiumIcons.value = (m['premiumicons'] ?? '1') == '1';
     final istyle = int.tryParse(m['iconstyle'] ?? '');
     iconStyle.value = (istyle != null && istyle >= 0 && istyle <= 4)
@@ -150,6 +152,15 @@ class AppSettings {
     await save('bgimg', '');
     await setAccent(0);
     await setPreset(kGlassNightPreset);
+  }
+
+  // ইন্টারফেস ডিজাইন: false = Classic (বিদ্যমান), true = Premium Vision Glass।
+  // ডিফল্ট OFF; পছন্দ সেভ থাকে, রিস্টার্টেও থাকে।
+  static final ValueNotifier<bool> premiumInterface = ValueNotifier(false);
+
+  static Future<void> setPremiumInterface(bool on) async {
+    premiumInterface.value = on;
+    await save('premiumui', on ? '1' : '0');
   }
 
   static Future<void> setFbOldStyle(bool old) async {
@@ -301,7 +312,22 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _title('K-Learn Studio v2.0.24', 'অ্যাপের ভার্সন 2.0.24'),
+            _title('K-Learn Studio v2.0.25', 'অ্যাপের ভার্সন 2.0.25'),
+            _title('ইন্টারফেস ডিজাইন পরিবর্তন',
+                'ON = Premium Vision Glass (কালো ও সোনালি প্রিমিয়াম ডিজাইন) • OFF = Classic (আগের ডিজাইন)'),
+            ValueListenableBuilder<bool>(
+              valueListenable: AppSettings.premiumInterface,
+              builder: (c, on, _) => SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(on
+                    ? 'Premium Vision Glass চালু আছে'
+                    : 'Classic ডিজাইন চালু আছে'),
+                subtitle: const Text(
+                    'দুই ডিজাইনেই সব ফিচার, একই ডেটা ও একই নেভিগেশন থাকবে'),
+                value: on,
+                onChanged: (v) => AppSettings.setPremiumInterface(v),
+              ),
+            ),
             _title('থিম', 'পছন্দের থিম বেছে নিন — সব পেজে लागू হবে'),
             ValueListenableBuilder<int>(
               valueListenable: AppSettings.preset,

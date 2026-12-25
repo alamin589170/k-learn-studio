@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'catalog.dart';
 import 'connected.dart';
 import 'conversations.dart';
 import 'flags.dart';
@@ -46,6 +48,28 @@ Future<Uint8List> _menuIconBytes(String asset) =>
     });
 
 class _HomePageState extends State<HomePage> {
+  int? _bookCount;
+
+  @override
+  void initState() {
+    super.initState();
+    Catalog.changed.addListener(_loadBookCount);
+    _loadBookCount();
+  }
+
+  @override
+  void dispose() {
+    Catalog.changed.removeListener(_loadBookCount);
+    super.dispose();
+  }
+
+  Future<void> _loadBookCount() async {
+    try {
+      final books = await BookDb.books(cloud: true);
+      if (mounted) setState(() => _bookCount = books.length);
+    } catch (_) {}
+  }
+
   void push(Widget p) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => p));
   }
@@ -563,6 +587,493 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  // ---------- Premium Vision Glass (সেটিংসে ON করলে) ----------
+  // Apple Vision Glass × Luxury Black & Gold: কালো/চারকোল পটভূমি,
+  // সোনালি অ্যাকসেন্ট, গ্লাস কার্ড, বড় গ্রাফিক্যাল মেনু বাটন।
+  // হালকা: ভারী blur/বড় ছবি নেই, শুধু গ্রেডিয়েন্ট ও বর্ডার।
+  static const _gold = Color(0xFFD4AF37);
+  static const _goldLight = Color(0xFFF6D365);
+
+  Widget _premiumHeader() {
+    final top = MediaQuery.of(context).padding.top;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(8, top + 10, 14, 0),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.menu, color: _goldLight),
+            onPressed: widget.onMenu,
+          ),
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _gold.withOpacity(0.8), width: 1.4),
+              boxShadow: [
+                BoxShadow(
+                    color: _gold.withOpacity(0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4)),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(11),
+              child: Image.asset('assets/logo.png',
+                  height: 46, width: 46, fit: BoxFit.contain),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('🇰🇷 🇧🇩',
+                    style: TextStyle(fontSize: 13, height: 1.1)),
+                RichText(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  text: const TextSpan(
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white),
+                    children: [
+                      TextSpan(text: 'K-Learn '),
+                      TextSpan(
+                          text: 'Studio',
+                          style: TextStyle(color: _goldLight)),
+                    ],
+                  ),
+                ),
+                const Text('— বাংলা থেকে কোরিয়ান শিখুন —',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Color(0xFFCFC7E8), fontSize: 12.5)),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.search, color: _goldLight),
+            tooltip: 'শব্দ খুঁজুন',
+            onPressed: () => widget.goTab(0),
+          ),
+          LangBadge(onTap: () => push(const TranslatorPage())),
+        ],
+      ),
+    );
+  }
+
+  Widget _premiumNotices() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(14, 14, 14, 4),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1C1C28), Color(0xFF0D0D16), Color(0xFF23202E)],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: _gold.withOpacity(0.75), width: 1.4),
+        boxShadow: [
+          BoxShadow(
+              color: _gold.withOpacity(0.22),
+              blurRadius: 18,
+              offset: const Offset(0, 6)),
+          BoxShadow(
+              color: Colors.black.withOpacity(0.45),
+              blurRadius: 14,
+              offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                      colors: [Color(0xFFE53935), Color(0xFF8E1414)]),
+                ),
+                child: const Icon(Icons.campaign_rounded,
+                    color: Colors.white, size: 23),
+              ),
+              const SizedBox(width: 9),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFC62828),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Text('নোটিশ বোর্ড  New',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800)),
+              ),
+              const Spacer(),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => launchUrl(Uri.parse(BoeslNotices.home),
+                      mode: LaunchMode.externalApplication),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 13, vertical: 6),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                          colors: [_goldLight, _gold]),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Text('সব দেখুন ›',
+                        style: TextStyle(
+                            color: Color(0xFF241A00),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          // আসল নোটিশ ডেটা (carouselসহ) — ডার্ক থিমে যাতে কালো
+          // প্যানেলে লেখা সবসময় পড়া যায়
+          Theme(
+            data: buildTheme(kPresets[kGlassNightPreset], 0),
+            child: notices(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _premiumButton(_MenuItem m) {
+    final deep = Color.alphaBlend(Colors.black.withOpacity(0.42), m.color);
+    final bright = Color.alphaBlend(Colors.white.withOpacity(0.16), m.color);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: m.onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [bright, m.color, deep],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+                color: Colors.white.withOpacity(0.38), width: 1.1),
+            boxShadow: [
+              BoxShadow(
+                  color: m.color.withOpacity(0.45),
+                  blurRadius: 13,
+                  offset: const Offset(0, 6)),
+              BoxShadow(
+                  color: Colors.black.withOpacity(0.4),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4)),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 9),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                          color: Colors.black.withOpacity(0.35),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4)),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(15),
+                    child: FutureBuilder<Uint8List>(
+                      future: _menuIconBytes(m.asset),
+                      builder: (c, snap) {
+                        if (snap.hasData) {
+                          return Image.memory(snap.data!,
+                              width: 52, height: 52, fit: BoxFit.cover);
+                        }
+                        return Container(
+                          color: Colors.white.withOpacity(0.22),
+                          child:
+                              Icon(m.icon, size: 29, color: Colors.white),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Text(m.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        height: 1.12,
+                        fontWeight: FontWeight.w800,
+                        shadows: [
+                          Shadow(
+                              color: Colors.black45,
+                              blurRadius: 4,
+                              offset: Offset(0, 1.5))
+                        ])),
+                Text(m.sub,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: Colors.white.withOpacity(0.88),
+                        fontSize: 10.5,
+                        height: 1.15)),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.black.withOpacity(0.32),
+                      border: Border.all(
+                          color: Colors.white.withOpacity(0.65), width: 1),
+                    ),
+                    child: const Icon(Icons.chevron_right,
+                        size: 16, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _premiumWide({
+    required IconData icon,
+    required String title,
+    required String sub,
+    required List<Color> colors,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(26),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: colors,
+              ),
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: _gold.withOpacity(0.8), width: 1.3),
+              boxShadow: [
+                BoxShadow(
+                    color: _gold.withOpacity(0.28),
+                    blurRadius: 16,
+                    offset: const Offset(0, 7)),
+                BoxShadow(
+                    color: Colors.black.withOpacity(0.45),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5)),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.black.withOpacity(0.28),
+                      border: Border.all(
+                          color: Colors.white.withOpacity(0.55), width: 1.1),
+                    ),
+                    child: Icon(icon, size: 30, color: Colors.white),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 19,
+                                fontWeight: FontWeight.w900,
+                                shadows: [
+                                  Shadow(
+                                      color: Colors.black45,
+                                      blurRadius: 4,
+                                      offset: Offset(0, 1.5))
+                                ])),
+                        Text(sub,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: Colors.white.withOpacity(0.9),
+                                fontSize: 12.5)),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.black.withOpacity(0.35),
+                      border: Border.all(
+                          color: _goldLight.withOpacity(0.9), width: 1.2),
+                    ),
+                    child: const Icon(Icons.chevron_right,
+                        size: 20, color: _goldLight),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget premiumHome(List<_MenuItem> items) {
+    final width = MediaQuery.of(context).size.width;
+    // প্রথম ১১টি মেনু গ্রিডে; বইয়ের সংগ্রহ ও KIIP আলাদা বড় কার্ডে
+    final grid = items.take(11).toList();
+    final countText = _bookCount == null
+        ? 'কোরিয়ান বই'
+        : '${bnNum(_bookCount!)}টি কোরিয়ান বই';
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF05050A),
+            Color(0xFF12121E),
+            Color(0xFF1B1826),
+            Color(0xFF07070D),
+          ],
+          stops: [0, 0.35, 0.7, 1],
+        ),
+      ),
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 34),
+        children: [
+          _premiumHeader(),
+          _premiumNotices(),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: grid.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: width > 620 ? 4 : 3,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                mainAxisExtent: 156,
+              ),
+              itemBuilder: (c, i) => _premiumButton(grid[i]),
+            ),
+          ),
+          _premiumWide(
+            icon: Icons.library_books,
+            title: 'বইয়ের সংগ্রহ',
+            sub: countText,
+            colors: const [
+              Color(0xFF8A5A00),
+              Color(0xFFC9930A),
+              Color(0xFF5E3D00)
+            ],
+            onTap: () => widget.goTab(3),
+          ),
+          _premiumWide(
+            icon: Icons.school,
+            title: 'KIIP Learning Center',
+            sub: 'Level 0–4 বই, ওয়ার্কবুক ও অডিও',
+            colors: const [
+              Color(0xFF241A3E),
+              Color(0xFF3B2A6B),
+              Color(0xFF120E24)
+            ],
+            onTap: () => push(const KiipCenterPage()),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 12, 10),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text('বইয়ের সংগ্রহ:',
+                      style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white)),
+                ),
+                TextButton(
+                  onPressed: () => widget.goTab(3),
+                  child: const Text('সব দেখুন',
+                      style: TextStyle(color: _goldLight)),
+                ),
+              ],
+            ),
+          ),
+          Theme(
+            data: buildTheme(kPresets[kGlassNightPreset], 0),
+            child: const BookShelf(
+              emptyText:
+                  'বই আসছে... ইন্টারনেট চালু রাখুন, লাইব্রেরি ট্যাবে বই দেখা যাবে।',
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 22, 20, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text('Dream Bigger...\nLearn Korean...',
+                      style: TextStyle(
+                          color: Color(0xFFE8E2FF),
+                          fontSize: 17,
+                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.w600,
+                          height: 1.25)),
+                ),
+                Icon(Icons.workspace_premium,
+                    color: _goldLight, size: 30),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -571,7 +1082,11 @@ class _HomePageState extends State<HomePage> {
     final width = MediaQuery.of(context).size.width;
     return RefreshIndicator(
       onRefresh: () => BoeslNotices.ensure(force: true),
-      child: ListView(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: AppSettings.premiumInterface,
+        builder: (c, premium, _) => premium
+            ? premiumHome(items)
+            : ListView(
         padding: const EdgeInsets.only(bottom: 30),
         children: [
           header(),
@@ -629,7 +1144,8 @@ class _HomePageState extends State<HomePage> {
           const BookShelf(
             emptyText: 'বই আসছে... ইন্টারনেট চালু রাখুন, লাইব্রেরি ট্যাবে বই দেখা যাবে।',
           ),
-        ],
+            ],
+          ),
       ),
     );
   }

@@ -20,9 +20,11 @@ const String kBookTracksUrl =
 class BookChapterInfo {
   final int no;
   final String title;
-  final int page;
+  final int page; // PDF-এর পৃষ্ঠা (0 = জানা নেই, প্রথম পৃষ্ঠা থেকে খুলবে)
   final List<int> tracks;
-  const BookChapterInfo(this.no, this.title, this.page, this.tracks);
+  final String bn; // অধ্যায়ের বাংলা অর্থ (ডেটায় থাকলে)
+  const BookChapterInfo(this.no, this.title, this.page, this.tracks,
+      [this.bn = '']);
 }
 
 class BookAudioPack {
@@ -79,6 +81,8 @@ class BookTracks {
     for (final e in books) {
       final match = <String>{
         '${e['key'] ?? ''}',
+        if ('${e['title'] ?? ''}'.isNotEmpty) '${e['title']}',
+        if ('${e['titleBn'] ?? ''}'.isNotEmpty) '${e['titleBn']}',
         if (e['match'] is List)
           for (final m in e['match'] as List) '$m',
       };
@@ -99,17 +103,53 @@ class BookTracks {
         final chapters = <BookChapterInfo>[];
         if (e['chapters'] is List) {
           for (final c in e['chapters'] as List) {
+            // তালিকা রূপ: [নম্বর, নাম, পৃষ্ঠা, [ট্র্যাক...], "বাংলা অর্থ"]
+            // (বাংলা অর্থ/ট্র্যাকের ক্রম বদলালেও চলবে)
+            // ম্যাপ রূপ: {no, title, page, tracks, bn/meaning/titleBn}
             if (c is List && c.length >= 2) {
+              var page = 0;
+              var tracks = const <int>[];
+              var bn = '';
+              for (var i = 2; i < c.length; i++) {
+                final v = c[i];
+                if (v is List) {
+                  tracks = [
+                    for (final t in v)
+                      if (int.tryParse('$t') != null) int.parse('$t')
+                  ];
+                } else if (v is num) {
+                  if (page == 0) page = v.toInt();
+                } else if ('$v'.trim().isNotEmpty &&
+                    int.tryParse('$v') == null) {
+                  if (bn.isEmpty) bn = '$v'.trim();
+                } else if (page == 0) {
+                  page = int.tryParse('$v') ?? 0;
+                }
+              }
               chapters.add(BookChapterInfo(
                 int.tryParse('${c[0]}') ?? chapters.length + 1,
                 '${c[1]}',
-                c.length > 2 ? (int.tryParse('${c[2]}') ?? 0) : 0,
-                c.length > 3 && c[3] is List
+                page,
+                tracks,
+                bn,
+              ));
+            } else if (c is Map) {
+              final rawTracks = c['tracks'] ?? c['track'];
+              chapters.add(BookChapterInfo(
+                int.tryParse('${c['no'] ?? c['n'] ?? ''}') ??
+                    chapters.length + 1,
+                '${c['title'] ?? c['ko'] ?? c['name'] ?? ''}',
+                int.tryParse('${c['page'] ?? c['p'] ?? ''}') ?? 0,
+                rawTracks is List
                     ? [
-                        for (final t in c[3] as List)
+                        for (final t in rawTracks)
                           if (int.tryParse('$t') != null) int.parse('$t')
                       ]
-                    : const [],
+                    : (int.tryParse('$rawTracks') != null
+                        ? [int.parse('$rawTracks')]
+                        : const []),
+                '${c['bn'] ?? c['meaning'] ?? c['titleBn'] ?? c['bnTitle'] ?? ''}'
+                    .trim(),
               ));
             }
           }
@@ -493,8 +533,23 @@ class _BookChapterPageState extends State<BookChapterPage> {
                                       fontWeight: FontWeight.bold)),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Text(c.title,
-                                    style: const TextStyle(fontSize: 16)),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(c.title,
+                                        style: const TextStyle(fontSize: 16)),
+                                    if (c.bn.isNotEmpty)
+                                      Text(c.bn,
+                                          style: TextStyle(
+                                              fontSize: 13,
+                                              color: softText(context))),
+                                    if (c.page > 0)
+                                      Text('পৃষ্ঠা ${c.page}',
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              color: softText(context))),
+                                  ],
+                                ),
                               ),
                               if (c.tracks.isNotEmpty)
                                 Text(

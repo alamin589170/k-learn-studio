@@ -246,7 +246,7 @@ class BookShelf extends StatefulWidget {
 class BookShelfState extends State<BookShelf> {
   List<Map<String, Object?>> books = [];
   bool loading = true;
-  final PageController _pc = PageController(viewportFraction: 0.62);
+  final PageController _pc = PageController(viewportFraction: 0.68);
   double _page = 0;
 
   @override
@@ -308,8 +308,20 @@ class BookShelfState extends State<BookShelf> {
     return GestureDetector(
       onTap: () => open(b),
       child: Container(
-        decoration: cardDeco(context, 24),
-        child: Column(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+              color: const Color(0xFFD4AF37).withOpacity(0.65), width: 1.4),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(0.35),
+                blurRadius: 16,
+                offset: const Offset(0, 8)),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(23),
+          child: Column(
           children: [
             Expanded(
               child: ClipRRect(
@@ -395,7 +407,8 @@ class BookShelfState extends State<BookShelf> {
                 ],
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -418,7 +431,7 @@ class BookShelfState extends State<BookShelf> {
       );
     }
     return SizedBox(
-      height: 350,
+      height: 392,
       child: PageView.builder(
         controller: _pc,
         itemCount: books.length,
@@ -718,11 +731,23 @@ class _LibraryPageState extends State<LibraryPage> {
     final id = (b['id'] as int?) ?? 0;
     final col = _covers[id % _covers.length];
     final path = (b['path'] as String?) ?? '';
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: SizedBox(
-        width: w,
-        height: h,
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+            color: const Color(0xFFD4AF37).withOpacity(0.55), width: 1.1),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withOpacity(0.28),
+              blurRadius: 8,
+              offset: const Offset(0, 4)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11),
+        child: SizedBox(
+          width: w,
+          height: h,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -748,7 +773,8 @@ class _LibraryPageState extends State<LibraryPage> {
                 color: Colors.white70,
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -788,7 +814,7 @@ class _LibraryPageState extends State<LibraryPage> {
   Widget rowItem(Map<String, Object?> b) {
     final detail = view >= 6;
     final lvl = view % 3; // 0 বড়, 1 মাঝারি, 2 ছোট
-    final tw = lvl == 0 ? 62.0 : (lvl == 1 ? 48.0 : 36.0);
+    final tw = lvl == 0 ? 86.0 : (lvl == 1 ? 66.0 : 50.0);
     final th = tw * 1.35;
     final fs = lvl == 0 ? 16.0 : (lvl == 1 ? 14.0 : 12.5);
     final meta = metaLine(b, withCat: detail && lvl == 0);
@@ -845,7 +871,7 @@ class _LibraryPageState extends State<LibraryPage> {
           crossAxisCount: cols,
           crossAxisSpacing: 10,
           mainAxisSpacing: 12,
-          childAspectRatio: view == 0 ? 0.62 : 0.6,
+          childAspectRatio: view == 0 ? 0.57 : 0.55,
         ),
         itemCount: list.length,
         itemBuilder: (_, i) => gridItem(list[i]),
@@ -1337,7 +1363,6 @@ class _BookPageState extends State<BookPage> {
   List<Map<String, Object?>> list = [];
   late int count = (widget.book['chapters'] as int?) ?? 0;
   bool loading = true;
-  bool hinted = false;
   BookTrackInfo? trackInfo;
   bool audioHave = false;
   late String? localPath = widget.book['path'] as String?;
@@ -1360,7 +1385,7 @@ class _BookPageState extends State<BookPage> {
         cid: widget.book['cid'] as String?, title: title);
     final pack = trackInfo?.pack;
     if (pack != null) audioHave = await BookAudioFiles.downloaded(pack);
-    if (count <= 0 && (trackInfo?.chapters.isNotEmpty ?? false)) {
+    if ((trackInfo?.chapters.length ?? 0) > count) {
       count = trackInfo!.chapters.length;
     }
     if (count <= 0) {
@@ -1398,6 +1423,7 @@ class _BookPageState extends State<BookPage> {
               'title': serverCh.firstWhere((e) => e.no == c['no']).title,
               'page': serverCh.firstWhere((e) => e.no == c['no']).page,
               'tracks': serverCh.firstWhere((e) => e.no == c['no']).tracks,
+              'bn': serverCh.firstWhere((e) => e.no == c['no']).bn,
             }
           else
             c
@@ -1453,13 +1479,9 @@ class _BookPageState extends State<BookPage> {
   }
 
   void openChapter(Map<String, Object?> c) {
+    // অধ্যায়ে চাপ = সরাসরি ওই অধ্যায়ের পৃষ্ঠায় PDF (পৃষ্ঠা না থাকলে
+    // প্রথম পৃষ্ঠা), ওপরে অডিও বার (ট্র্যাক থাকলে)।
     final page = (c['page'] as int?) ?? 0;
-    if (page < 1 && !hinted) {
-      hinted = true;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text(
-              'এই অধ্যায়ের পৃষ্ঠা নম্বর দেওয়া নেই। অধ্যায় চেপে ধরে পৃষ্ঠা নম্বর বসান।')));
-    }
     final tracks = (c['tracks'] as List<int>?) ?? const <int>[];
     openReader(page, '${c['title']}',
         track: tracks.isNotEmpty ? tracks.first : 0);
@@ -1814,45 +1836,6 @@ class _BookPageState extends State<BookPage> {
     messenger.showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  Future<void> deleteBook() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(isCloud ? 'ডাউনলোড করা ফাইল মুছবেন?' : 'বইটি মুছবেন?'),
-        content: Text(isCloud
-            ? '$title\nফোনের জায়গা খালি হবে। পরে চাপলে আবার ডাউনলোড হবে।'
-            : title),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('না')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('মুছুন')),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    if (isCloud) {
-      final path = localPath;
-      if (path != null && path.isNotEmpty) {
-        try {
-          final f = File(path);
-          if (await f.exists()) await f.delete();
-        } catch (_) {}
-      }
-      await BookDb.setPath(id, null);
-      localPath = null;
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('ফাইল মোছা হয়েছে')));
-      }
-      return;
-    }
-    await BookDb.delete(widget.book);
-    if (mounted) Navigator.pop(context);
-  }
-
   Widget tile(Map<String, Object?> c) {
     final done = (c['done'] as int?) == 1;
     final dark = isDark(context);
@@ -1885,11 +1868,27 @@ class _BookPageState extends State<BookPage> {
                       margin: const EdgeInsets.only(right: 16),
                       color: Colors.black26),
                   Expanded(
-                    child: Text('${c['title']}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 19, fontWeight: FontWeight.w600)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${c['title']}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 19, fontWeight: FontWeight.w600)),
+                        if ('${c['bn'] ?? ''}'.isNotEmpty)
+                          Text('${c['bn']}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 14, color: softText(context))),
+                        if (((c['page'] as int?) ?? 0) > 0)
+                          Text('পৃষ্ঠা ${c['page']}',
+                              style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: softText(context))),
+                      ],
+                    ),
                   ),
                   if ((c['tracks'] as List<int>?)?.isNotEmpty ?? false) ...[
                     Text(
@@ -1936,7 +1935,6 @@ class _BookPageState extends State<BookPage> {
               if (v == 'bulk') bulk();
               if (v == 'count' || v == 'on') changeCount();
               if (v == 'off') chaptersOff();
-              if (v == 'del') deleteBook();
             },
             itemBuilder: (c) => [
               if (isCloud)
@@ -1954,9 +1952,6 @@ class _BookPageState extends State<BookPage> {
               if (count == 0)
                 const PopupMenuItem(
                     value: 'on', child: Text('অধ্যায় সিস্টেম চালু করুন')),
-              PopupMenuItem(
-                  value: 'del',
-                  child: Text(isCloud ? 'ডাউনলোড করা ফাইল মুছুন' : 'বই মুছুন')),
             ],
           ),
         ],
