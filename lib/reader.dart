@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart' as pdf;
+import 'book_audio.dart';
 import 'resume.dart';
 import 'pdfvault.dart';
 import 'style.dart';
@@ -40,12 +41,16 @@ class PdfReaderPage extends StatefulWidget {
   final String? path;
   final String? url;
   final int startPage;
+  final BookAudioPack? audioPack;
+  final int initialTrack;
   const PdfReaderPage(
       {super.key,
       required this.title,
       this.path,
       this.url,
-      this.startPage = 1});
+      this.startPage = 1,
+      this.audioPack,
+      this.initialTrack = 0});
   @override
   State<PdfReaderPage> createState() => _PdfReaderPageState();
 }
@@ -220,7 +225,15 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
           ),
         ],
       ),
-      body: SafeArea(child: viewer()),
+      body: SafeArea(
+        child: Column(children: [
+          if (widget.audioPack != null)
+            BookAudioBar(
+                pack: widget.audioPack!,
+                initialTrack: widget.initialTrack),
+          Expanded(child: viewer()),
+        ]),
+      ),
     );
   }
 }

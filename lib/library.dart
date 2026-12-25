@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'catalog.dart';
 import 'devsync.dart';
 import 'covers.dart';
-import 'kiip_center.dart';
+import 'book_audio.dart';
 import 'filters.dart';
 import 'reader.dart';
 import 'pdfvault.dart';
@@ -206,14 +206,15 @@ Future<bool> addBookDialog(BuildContext context) async {
 
 // বইয়ের ক্যাটাগরি: ক্রম ও বাংলা শিরোনাম
 const List<String> kBookCatOrder = [
-  'KIIP বই',
   'EPS-TOPIK Book Old and new',
   'Basic book',
   'Grammar',
   'ভোকাবুলারি',
+  'সমার্থক/বিপরীত শব্দ/একক/অন্যান্য',
   'মডেল টেস্ট',
   'SKILL TEST',
   'TRAINING BOOK AUDIO FILE 너도 나도',
+  'KIIP বই',
 ];
 const Map<String, String> kBookCatBn = {
   'EPS-TOPIK Book Old and new': 'EPS-TOPIK বই (পুরনো ও নতুন)',
@@ -223,40 +224,9 @@ const Map<String, String> kBookCatBn = {
   'মডেল টেস্ট': 'মডেল টেস্ট',
   'SKILL TEST': 'স্কিল টেস্ট',
   'TRAINING BOOK AUDIO FILE 너도 나도': 'ট্রেনিং বুক (너도 나도)',
-  'KIIP বই': 'KIIP বই (অফিসিয়াল ই-বুক — পড়তে সাইন-ইন লাগবে)',
+  'KIIP বই': 'KIIP বই',
 };
 
-
-bool isExternalBook(Map<String, Object?> b) =>
-    '${b['cid'] ?? ''}'.startsWith('ext:') &&
-    '${b['url'] ?? ''}'.startsWith('http');
-
-Future<void> openExternalBook(Map<String, Object?> b,
-    [BuildContext? context]) async {
-  if (context != null && context.mounted) {
-    final go = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('KIIP বই — সাইন-ইন লাগবে'),
-        content: const Text(
-            'এই বইগুলো কোরিয়ার সরকারি অফিসিয়াল ই-বুক পেজে আছে। বই খুলে পড়তে ওই পেজে ফ্রি অ্যাকাউন্টে সাইন-ইন করতে হবে (Google/Naver/Kakao/ইমেইল দিয়ে করা যায়)। সাইন-ইন ছাড়া শুধু বইয়ের তালিকা দেখা যাবে।'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('বন্ধ করুন')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('অফিসিয়াল পেজে যাই')),
-        ],
-      ),
-    );
-    if (go != true) return;
-  }
-  try {
-    await launchUrl(Uri.parse('${b['url']}'),
-        mode: LaunchMode.externalApplication);
-  } catch (_) {}
-}
 
 class BookShelf extends StatefulWidget {
   final int? limit;
@@ -314,10 +284,6 @@ class BookShelfState extends State<BookShelf> {
   }
 
   Future<void> open(Map<String, Object?> b) async {
-    if (isExternalBook(b)) {
-      await openExternalBook(b, context);
-      return;
-    }
     await Navigator.push(
         context, MaterialPageRoute(builder: (_) => BookPage(book: b)));
     reload();
@@ -665,10 +631,6 @@ class _LibraryPageState extends State<LibraryPage> {
   }
 
   Future<void> open(Map<String, Object?> b) async {
-    if (isExternalBook(b)) {
-      await openExternalBook(b, context);
-      return;
-    }
     await Navigator.push(
         context, MaterialPageRoute(builder: (_) => BookPage(book: b)));
     _load();
@@ -1061,7 +1023,6 @@ class _LibraryPageState extends State<LibraryPage> {
               ],
             ),
           ),
-          kiipCenterCard(context),
           SizedBox(
             height: 44,
             child: ListView(
@@ -1377,6 +1338,8 @@ class _BookPageState extends State<BookPage> {
   late int count = (widget.book['chapters'] as int?) ?? 0;
   bool loading = true;
   bool hinted = false;
+  BookTrackInfo? trackInfo;
+  bool audioHave = false;
   late String? localPath = widget.book['path'] as String?;
 
   bool get isCloud => widget.book['cid'] != null;
@@ -1392,6 +1355,14 @@ class _BookPageState extends State<BookPage> {
   }
 
   Future<void> load() async {
+    // সার্ভার থেকে অধ্যায়/ট্র্যাক মিল (থাকলে অধ্যায় তালিকা ও অডিও বার)
+    trackInfo ??= await BookTracks.forBook(
+        cid: widget.book['cid'] as String?, title: title);
+    final pack = trackInfo?.pack;
+    if (pack != null) audioHave = await BookAudioFiles.downloaded(pack);
+    if (count <= 0 && (trackInfo?.chapters.isNotEmpty ?? false)) {
+      count = trackInfo!.chapters.length;
+    }
     if (count <= 0) {
       if (!mounted) return;
       setState(() {
@@ -1417,6 +1388,21 @@ class _BookPageState extends State<BookPage> {
             c
       ];
     }
+    final serverCh = trackInfo?.chapters ?? const <BookChapterInfo>[];
+    if (serverCh.isNotEmpty) {
+      rows = [
+        for (final c in rows)
+          if (serverCh.any((e) => e.no == c['no']))
+            {
+              ...c,
+              'title': serverCh.firstWhere((e) => e.no == c['no']).title,
+              'page': serverCh.firstWhere((e) => e.no == c['no']).page,
+              'tracks': serverCh.firstWhere((e) => e.no == c['no']).tracks,
+            }
+          else
+            c
+      ];
+    }
     if (!mounted) return;
     setState(() {
       list = rows;
@@ -1424,7 +1410,7 @@ class _BookPageState extends State<BookPage> {
     });
   }
 
-  Future<void> openReader(int page, String sub) async {
+  Future<void> openReader(int page, String sub, {int track = 0}) async {
     var path = await vaultMigrate(localPath);
     if (path != localPath && path != null) {
       localPath = path;
@@ -1459,6 +1445,8 @@ class _BookPageState extends State<BookPage> {
           path: path,
           url: widget.book['url'] as String?,
           startPage: page < 1 ? 1 : page,
+          audioPack: trackInfo?.pack,
+          initialTrack: track,
         ),
       ),
     );
@@ -1472,7 +1460,9 @@ class _BookPageState extends State<BookPage> {
           content: Text(
               'এই অধ্যায়ের পৃষ্ঠা নম্বর দেওয়া নেই। অধ্যায় চেপে ধরে পৃষ্ঠা নম্বর বসান।')));
     }
-    openReader(page, '${c['title']}');
+    final tracks = (c['tracks'] as List<int>?) ?? const <int>[];
+    openReader(page, '${c['title']}',
+        track: tracks.isNotEmpty ? tracks.first : 0);
   }
 
   Future<void> toggleDone(Map<String, Object?> c) async {
@@ -1901,6 +1891,17 @@ class _BookPageState extends State<BookPage> {
                         style: const TextStyle(
                             fontSize: 19, fontWeight: FontWeight.w600)),
                   ),
+                  if ((c['tracks'] as List<int>?)?.isNotEmpty ?? false) ...[
+                    Text(
+                        '🎧 ${(c['tracks'] as List<int>).map((t) => t.toString().padLeft(2, '0')).join(', ')}',
+                        style: TextStyle(
+                            fontSize: 12, color: softText(context))),
+                    Icon(
+                        audioHave
+                            ? Icons.download_done
+                            : Icons.download,
+                        size: 19),
+                  ],
                   IconButton(
                     icon: Icon(
                       done ? Icons.check_circle : Icons.radio_button_unchecked,

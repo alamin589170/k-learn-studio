@@ -1,26 +1,22 @@
-// KIIP Learning Center — লাইব্রেরির ভিতরের আলাদা মডিউল।
-// বই/অডিওর তালিকা সার্ভারের data/kiip.json থেকে আসে; না পেলে নিচের
-// অফিসিয়াল ই-বুক তালিকাই দেখা যায়। পাইরেটেড PDF এখানে দেওয়া হয় না —
-// ডাউনলোড শুধু সার্ভার ক্যাটালগে বৈধ downloadUrl থাকলেই চলবে, অথবা
-// ব্যবহারকারী নিজের ফোন থেকে নিজের ফাইল যোগ করতে পারবেন।
+// KIIP Learning Center — হোম মেনুর আলাদা মডিউল।
+// বইয়ের তালিকা সার্ভারের data/kiip.json থেকে আসে; বই তাঁর নিজের
+// Google Drive থেকে সরাসরি ডাউনলোড হয়ে অ্যাপেই খোলে। অডিও আলাদা
+// সেকশনে নয় — বইয়ের অধ্যায় তালিকা ও পৃষ্ঠার ওপরে ট্র্যাক বার থাকে
+// (data/booktracks.json)।
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive_io.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'book_audio.dart';
 import 'covers.dart';
-import 'reader.dart';
 import 'resume.dart';
 import 'style.dart';
 
-const String kKiipOfficialUrl =
-    'https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do';
 const String kKiipCatalogUrl =
     'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip.json';
 
@@ -31,7 +27,6 @@ class KiipRes {
   final String titleKo;
   final String titleBn;
   final String cover;
-  final String officialUrl;
   final String downloadUrl;
   final int size;
   final String format; // pdf | zip | mp3
@@ -43,7 +38,6 @@ class KiipRes {
     required this.titleKo,
     required this.titleBn,
     this.cover = '',
-    this.officialUrl = kKiipOfficialUrl,
     this.downloadUrl = '',
     this.size = 0,
     this.format = '',
@@ -56,7 +50,6 @@ class KiipRes {
         titleKo: '${e['titleKo'] ?? e['title'] ?? ''}',
         titleBn: '${e['titleBn'] ?? ''}',
         cover: '${e['cover'] ?? ''}',
-        officialUrl: '${e['officialUrl'] ?? kKiipOfficialUrl}',
         downloadUrl: '${e['downloadUrl'] ?? ''}',
         size: int.tryParse('${e['size']}') ?? 0,
         format: '${e['format'] ?? ''}',
@@ -73,19 +66,21 @@ const List<List<String>> _levels = [
   ['Level 4', '중급 2', 'মাধ্যমিক ২'],
 ];
 
-String _cover(String id) =>
-    'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/$id.jpg.b64';
+String _cover(String driveId) =>
+    'https://drive.google.com/thumbnail?id=$driveId&sz=w600';
+String _dl(String driveId) =>
+    'https://drive.usercontent.google.com/download?id=$driveId&export=download&confirm=t';
 
 List<KiipRes> _builtin() => [
-      KiipRes(id: 'kiip-level-0', level: 0, type: 'textbook', titleKo: '한국어와 한국문화 기초편', titleBn: 'KIIP Level 0 মূল বই', cover: _cover('kiip-level-0')),
-      KiipRes(id: 'kiip-level-1', level: 1, type: 'textbook', titleKo: '한국어와 한국문화 초급 1', titleBn: 'KIIP Level 1 মূল বই', cover: _cover('kiip-level-1')),
-      KiipRes(id: 'kiip-level-2', level: 2, type: 'textbook', titleKo: '한국어와 한국문화 초급 2', titleBn: 'KIIP Level 2 মূল বই', cover: _cover('kiip-level-2')),
-      KiipRes(id: 'kiip-level-3', level: 3, type: 'textbook', titleKo: '한국어와 한국문화 중급 1', titleBn: 'KIIP Level 3 মূল বই', cover: _cover('kiip-level-3')),
-      KiipRes(id: 'kiip-level-4', level: 4, type: 'textbook', titleKo: '한국어와 한국문화 중급 2', titleBn: 'KIIP Level 4 মূল বই', cover: _cover('kiip-level-4')),
-      KiipRes(id: 'kiip-workbook-1', level: 1, type: 'workbook', titleKo: '한국어와 한국문화 초급 1 익힘책', titleBn: 'KIIP Level 1 ওয়ার্কবুক', cover: _cover('kiip-workbook-1')),
-      KiipRes(id: 'kiip-workbook-2', level: 2, type: 'workbook', titleKo: '한국어와 한국문화 초급 2 익힘책', titleBn: 'KIIP Level 2 ওয়ার্কবুক', cover: _cover('kiip-workbook-2')),
-      KiipRes(id: 'kiip-workbook-3', level: 3, type: 'workbook', titleKo: '한국어와 한국문화 중급 1 익힘책', titleBn: 'KIIP Level 3 ওয়ার্কবুক', cover: _cover('kiip-workbook-3')),
-      KiipRes(id: 'kiip-workbook-4', level: 4, type: 'workbook', titleKo: '한국어와 한국문화 중급 2 익힘책', titleBn: 'KIIP Level 4 ওয়ার্কবুক', cover: _cover('kiip-workbook-4')),
+      KiipRes(id: 'kiip-level-0', level: 0, type: 'textbook', titleKo: '한국어와 한국문화 기초편', titleBn: 'KIIP Level 0 মূল বই', cover: _cover('1jqiOvexZvfpGzpKLRNzdIhcJB693QDoS'), downloadUrl: _dl('1jqiOvexZvfpGzpKLRNzdIhcJB693QDoS'), format: 'pdf'),
+      KiipRes(id: 'kiip-level-1', level: 1, type: 'textbook', titleKo: '한국어와 한국문화 초급 1', titleBn: 'KIIP Level 1 মূল বই', cover: _cover('17sPZNzrHjU_iAXugxbw_RFX8TalMbaSm'), downloadUrl: _dl('17sPZNzrHjU_iAXugxbw_RFX8TalMbaSm'), format: 'pdf'),
+      KiipRes(id: 'kiip-level-2', level: 2, type: 'textbook', titleKo: '한국어와 한국문화 초급 2', titleBn: 'KIIP Level 2 মূল বই', cover: _cover('1KE7Jrkn9cZNZtDD4JO2rozaJWpCSeWwz'), downloadUrl: _dl('1KE7Jrkn9cZNZtDD4JO2rozaJWpCSeWwz'), format: 'pdf'),
+      KiipRes(id: 'kiip-level-3', level: 3, type: 'textbook', titleKo: '한국어와 한국문화 중급 1', titleBn: 'KIIP Level 3 মূল বই', cover: _cover('1uP1AF6k459I4WYJJW-n3yEhfWYqMJ1Sl'), downloadUrl: _dl('1uP1AF6k459I4WYJJW-n3yEhfWYqMJ1Sl'), format: 'pdf'),
+      KiipRes(id: 'kiip-level-4', level: 4, type: 'textbook', titleKo: '한국어와 한국문화 중급 2', titleBn: 'KIIP Level 4 মূল বই', cover: _cover('1dSZG73M_oVlaNibcJn86_VJIlTR3zcWE'), downloadUrl: _dl('1dSZG73M_oVlaNibcJn86_VJIlTR3zcWE'), format: 'pdf'),
+      KiipRes(id: 'kiip-workbook-1', level: 1, type: 'workbook', titleKo: '한국어와 한국문화 초급 1 익힘책', titleBn: 'KIIP Level 1 ওয়ার্কবুক', cover: _cover('1V94v7IQhu41aOzmjWtGWbdNyJMmxjSDs'), downloadUrl: _dl('1V94v7IQhu41aOzmjWtGWbdNyJMmxjSDs'), format: 'pdf'),
+      KiipRes(id: 'kiip-workbook-2', level: 2, type: 'workbook', titleKo: '한국어와 한국문화 초급 2 익힘책', titleBn: 'KIIP Level 2 ওয়ার্কবুক', cover: _cover('1kRrY6ROSw9zKKu8v4cnK1tqOt5kKyW35'), downloadUrl: _dl('1kRrY6ROSw9zKKu8v4cnK1tqOt5kKyW35'), format: 'pdf'),
+      KiipRes(id: 'kiip-workbook-3', level: 3, type: 'workbook', titleKo: '한국어와 한국문화 중급 1 익힘책', titleBn: 'KIIP Level 3 ওয়ার্কবুক', cover: _cover('1DWcrYh05g6P-H755m7nDtRy3UaBShoNh'), downloadUrl: _dl('1DWcrYh05g6P-H755m7nDtRy3UaBShoNh'), format: 'pdf'),
+      KiipRes(id: 'kiip-workbook-4', level: 4, type: 'workbook', titleKo: '한국어와 한국문화 중급 2 익힘책', titleBn: 'KIIP Level 4 ওয়ার্কবুক', cover: _cover('11TQVeQJLU9nFnESZYB6AxG9VFPhXhzzh'), downloadUrl: _dl('11TQVeQJLU9nFnESZYB6AxG9VFPhXhzzh'), format: 'pdf'),
     ];
 
 // ---------- ডাউনলোড ও স্থানীয় ফাইল ----------
@@ -335,7 +330,7 @@ class _KiipCenterPageState extends State<KiipCenterPage> {
             padding: const EdgeInsets.all(14),
             decoration: cardDeco(context, 18),
             child: const Text(
-                'বইগুলো কোরিয়ার সরকারি অফিসিয়াল ই-বুক পেজে আছে — পড়তে ফ্রি অ্যাকাউন্টে সাইন-ইন লাগতে পারে। নিজের কাছে বই/অডিওর ফাইল থাকলে লেভেলের ভিতরে “নিজের ফাইল যোগ” দিয়ে অ্যাপেই পড়া/শোনা যাবে।'),
+                'বইয়ে চাপ দিলে অধ্যায়ের তালিকা আসবে। অধ্যায় খুললে বইয়ের পৃষ্ঠার ওপরে অডিও ট্র্যাক বার থাকবে — ওই অধ্যায়ের ট্র্যাক বেছে শোনা যাবে।'),
           ),
         ],
       ),
@@ -383,50 +378,30 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _open(KiipRes r) async {
+  Future<String?> _ensurePdf(KiipRes r) async {
     final f = await KiipFiles.fileFor(r);
-    if (await KiipFiles.downloaded(r)) {
-      if (r.type == 'audio') {
-        if (!mounted) return;
-        await Navigator.push(context,
-            MaterialPageRoute(builder: (_) => KiipAudioPage(level: widget.level)));
-      } else {
-        if (!mounted) return;
-        await Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) => PdfReaderPage(title: r.titleBn, path: f.path)));
-      }
-      _refresh();
+    if (await KiipFiles.downloaded(r)) return f.path;
+    if (r.downloadUrl.isEmpty) return null;
+    final ok = await KiipDownloadManager.download(r);
+    _refresh();
+    return ok ? f.path : null;
+  }
+
+  Future<void> _open(KiipRes r) async {
+    if (!await KiipFiles.downloaded(r) && r.downloadUrl.isEmpty) {
+      await _pickOwn(r);
       return;
     }
-    // ডাউনলোড করা নেই: অফিসিয়াল পেজ / নিজের ফাইল যোগের সুযোগ
     if (!mounted) return;
-    final act = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(r.titleBn),
-        content: const Text(
-            'এই বইটি অফিসিয়াল ই-বুক পেজে পড়া যাবে (সাইন-ইন লাগতে পারে)। নিজের কাছে PDF/অডিও ফাইল থাকলে অ্যাপে যোগ করে অফলাইনে পড়া/শোনা যাবে।'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('বন্ধ')),
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, 'own'),
-              child: const Text('নিজের ফাইল যোগ')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, 'official'),
-              child: const Text('অফিসিয়াল পেজ')),
-        ],
-      ),
-    );
-    if (act == 'official') {
-      try {
-        await launchUrl(Uri.parse(r.officialUrl),
-            mode: LaunchMode.externalApplication);
-      } catch (_) {}
-    } else if (act == 'own') {
-      await _pickOwn(r);
-    }
+    await Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => BookChapterPage(
+                  title: r.titleBn,
+                  bookKey: r.id,
+                  ensurePdf: () => _ensurePdf(r),
+                )));
+    _refresh();
   }
 
   Future<void> _pickOwn(KiipRes r) async {
@@ -490,9 +465,7 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
               Text(
                   have
                       ? '✅ ফোনে আছে — অফলাইনে চলবে'
-                      : (r.downloadUrl.isNotEmpty
-                          ? 'ডাউনলোড করা যাবে'
-                          : 'অফিসিয়াল ই-বুক (সাইন-ইন লাগতে পারে)'),
+                      : 'চাপলেই ডাউনলোড হয়ে খুলবে',
                   style: const TextStyle(fontSize: 12.5)),
               Text('Level ${r.level}${r.size > 0 ? ' • ${(r.size / 1048576).toStringAsFixed(1)} MB' : ''}',
                   style: TextStyle(fontSize: 12, color: softText(context))),
@@ -505,8 +478,8 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
               Wrap(spacing: 8, runSpacing: 4, children: [
                 FilledButton.icon(
                   onPressed: () => _open(r),
-                  icon: Icon(r.type == 'audio' ? Icons.play_arrow : Icons.menu_book, size: 18),
-                  label: Text(r.type == 'audio' ? 'শুনুন' : 'পড়ুন'),
+                  icon: const Icon(Icons.menu_book, size: 18),
+                  label: const Text('অধ্যায় দেখুন'),
                 ),
                 if (!have && r.downloadUrl.isNotEmpty && dl == null)
                   OutlinedButton.icon(
@@ -577,9 +550,7 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: cardDeco(context, 18),
-          child: Text(type == 'audio'
-              ? 'এই লেভেলের অডিও এখনো যোগ হয়নি। যোগ হলেই এখানে আসবে।'
-              : 'এই লেভেলে এই ধরনের বই নেই।'),
+          child: const Text('এই লেভেলে এই ধরনের বই নেই।'),
         )
       else
         for (final r in items) _card(r),
@@ -598,7 +569,7 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [
           Builder(builder: (context) {
-            final all = KiipCatalog.resources.where((e) => e.level == widget.level).toList();
+            final all = KiipCatalog.resources.where((e) => e.level == widget.level && e.type != 'audio').toList();
             final doneCount = all.where((e) => _done[e.id] == true).length;
             final downloadable = all.where((e) => e.downloadUrl.isNotEmpty && _dl[e.id] != true).toList();
             return Container(
@@ -628,18 +599,6 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
           }),
           _section('📖 মূল বই (Textbook)', 'textbook'),
           _section('✏️ ওয়ার্কবুক (Workbook)', 'workbook'),
-          _section('🎧 অডিও লেসন (Audio)', 'audio'),
-          if (KiipCatalog.of(widget.level, 'audio').isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: FilledButton.icon(
-                onPressed: () => Navigator.push(context,
-                    MaterialPageRoute(
-                        builder: (_) => KiipAudioPage(level: widget.level))),
-                icon: const Icon(Icons.headphones),
-                label: const Text('অডিও প্লেয়ার খুলুন'),
-              ),
-            ),
           const Padding(
             padding: EdgeInsets.fromLTRB(0, 20, 0, 8),
             child: Text('🇧🇩 বাংলা অর্থ ও উচ্চারণ',
@@ -676,273 +635,29 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
   }
 }
 
-// ---------- অডিও প্লেয়ার ----------
-class KiipAudioPage extends StatefulWidget {
-  final int level;
-  const KiipAudioPage({super.key, required this.level});
-  @override
-  State<KiipAudioPage> createState() => _KiipAudioPageState();
-}
-
-class _KiipAudioPageState extends State<KiipAudioPage> {
-  final AudioPlayer _player = AudioPlayer();
-  List<KiipRes> tracks = [];
-  int index = 0;
-  bool playing = false;
-  double speed = 1.0;
-  int repeat = 0; // 0 বন্ধ, 1 একটা, 2 সব
-  Duration pos = Duration.zero;
-  Duration dur = Duration.zero;
-  StreamSubscription? _s1, _s2, _s3;
-  final Set<String> _audioDone = {};
-
-  @override
-  void initState() {
-    super.initState();
-    tracks = KiipCatalog.of(widget.level, 'audio');
-    () async {
-      await _expandTracks();
-      final last = await Resume.getInt('kiip_audio_last_${widget.level}');
-      for (final t in tracks) {
-        if ((await Resume.getInt('kiip_audio_done_${t.id}')) == 1) {
-          _audioDone.add(t.id);
-        }
-      }
-      if (mounted && last != null && last >= 0 && last < tracks.length) {
-        setState(() => index = last);
-      } else if (mounted) {
-        setState(() {});
-      }
-    }();
-    _s1 = _player.onPositionChanged.listen((d) {
-      if (mounted) setState(() => pos = d);
-      if (tracks.isNotEmpty) {
-        Resume.setInt('kiip_audio_pos_${tracks[index].id}', d.inSeconds);
-      }
-    });
-    _s2 = _player.onDurationChanged.listen((d) {
-      if (mounted) setState(() => dur = d);
-    });
-    _s3 = _player.onPlayerComplete.listen((_) async {
-      if (tracks.isEmpty) return;
-      await Resume.setInt('kiip_audio_done_${tracks[index].id}', 1);
-      if (repeat == 1) {
-        _play(index);
-      } else if (index + 1 < tracks.length) {
-        _play(index + 1);
-      } else if (repeat == 2) {
-        _play(0);
-      } else if (mounted) {
-        setState(() => playing = false);
-      }
-    });
-  }
-
-  Future<void> _expandTracks() async {
-    final expanded = <KiipRes>[];
-    for (final r in KiipCatalog.of(widget.level, 'audio')) {
-      final files = await KiipFiles.tracks(r);
-      if (files.isEmpty) {
-        expanded.add(r);
-      } else {
-        for (final f in files) {
-          expanded.add(KiipRes(
-            id: '${r.id}_${p.basename(f.path)}',
-            level: r.level,
-            type: 'audio',
-            titleKo: r.titleBn,
-            titleBn: p.basenameWithoutExtension(f.path),
-            localPath: f.path,
-          ));
-        }
-      }
-    }
-    if (mounted) setState(() => tracks = expanded);
-  }
-
-  @override
-  void dispose() {
-    _s1?.cancel();
-    _s2?.cancel();
-    _s3?.cancel();
-    _player.dispose();
-    super.dispose();
-  }
-
-  Future<void> _play(int i) async {
-    if (i < 0 || i >= tracks.length) return;
-    final r = tracks[i];
-    setState(() {
-      index = i;
-      playing = true;
-    });
-    await Resume.setInt('kiip_audio_last_${widget.level}', i);
-    final f = await KiipFiles.fileFor(r);
-    try {
-      if (r.localPath.isNotEmpty) {
-        await _player.play(DeviceFileSource(r.localPath));
-      } else if (r.isZip && !(await KiipFiles.downloaded(r)) && r.downloadUrl.isNotEmpty) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('অডিও ডাউনলোড হচ্ছে, একটু অপেক্ষা করুন…')));
-        }
-        final ok = await KiipDownloadManager.download(r);
-        if (!ok) {
-          if (mounted) setState(() => playing = false);
-          return;
-        }
-        await _expandTracks();
-        final first = tracks.indexWhere((t) => t.id.startsWith('${r.id}_'));
-        if (first >= 0) {
-          await _play(first);
-          return;
-        }
-        if (mounted) setState(() => playing = false);
-        return;
-      } else if (await KiipFiles.downloaded(r)) {
-        await _player.play(DeviceFileSource(f.path));
-      } else if (r.downloadUrl.isNotEmpty) {
-        await _player.play(UrlSource(r.downloadUrl));
-      } else {
-        if (mounted) {
-          setState(() => playing = false);
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('এই অডিও এখনো যোগ হয়নি।')));
-        }
-        return;
-      }
-      await _player.setPlaybackRate(speed);
-      final last = await Resume.getInt('kiip_audio_pos_${r.id}');
-      if (last != null && last > 3) {
-        await _player.seek(Duration(seconds: last));
-      }
-    } catch (_) {
-      if (mounted) setState(() => playing = false);
-    }
-  }
-
-  String _fmt(Duration d) =>
-      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('অডিও — ${_levels[widget.level][0]}')),
-      body: tracks.isEmpty
-          ? const Center(child: Text('এই লেভেলের অডিও এখনো যোগ হয়নি।'))
-          : Column(children: [
-              Expanded(
-                child: ListView.builder(
-                  itemCount: tracks.length,
-                  itemBuilder: (_, i) => ListTile(
-                    leading: Icon(i == index && playing
-                        ? Icons.equalizer
-                        : (_audioDone.contains(tracks[i].id)
-                            ? Icons.check_circle
-                            : Icons.audiotrack)),
-                    title: Text(tracks[i].titleBn.isEmpty
-                        ? tracks[i].titleKo
-                        : tracks[i].titleBn),
-                    subtitle: Text(tracks[i].titleKo),
-                    selected: i == index,
-                    onTap: () => _play(i),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                child: Column(children: [
-                  Slider(
-                    value: dur.inSeconds == 0
-                        ? 0
-                        : pos.inSeconds.clamp(0, dur.inSeconds).toDouble(),
-                    max: dur.inSeconds == 0 ? 1 : dur.inSeconds.toDouble(),
-                    onChanged: (v) =>
-                        _player.seek(Duration(seconds: v.toInt())),
-                  ),
-                  Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [Text(_fmt(pos)), Text(_fmt(dur))]),
-                  Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton(
-                            icon: const Icon(Icons.skip_previous, size: 32),
-                            onPressed: () => _play(index - 1)),
-                        IconButton(
-                          icon: Icon(
-                              playing ? Icons.pause_circle : Icons.play_circle,
-                              size: 56),
-                          onPressed: () async {
-                            if (playing) {
-                              await _player.pause();
-                              setState(() => playing = false);
-                            } else {
-                              await _player.resume();
-                              setState(() => playing = true);
-                            }
-                          },
-                        ),
-                        IconButton(
-                            icon: const Icon(Icons.skip_next, size: 32),
-                            onPressed: () => _play(index + 1)),
-                      ]),
-                  Wrap(spacing: 8, children: [
-                    for (final s in [0.75, 1.0, 1.25, 1.5])
-                      ChoiceChip(
-                        label: Text('${s}x'),
-                        selected: speed == s,
-                        onSelected: (_) async {
-                          setState(() => speed = s);
-                          await _player.setPlaybackRate(s);
-                        },
-                      ),
-                    ChoiceChip(
-                      label: Text(repeat == 0
-                          ? 'রিপিট বন্ধ'
-                          : (repeat == 1 ? 'রিপিট একটা' : 'রিপিট সব')),
-                      selected: repeat != 0,
-                      onSelected: (_) =>
-                          setState(() => repeat = (repeat + 1) % 3),
-                    ),
-                  ]),
-                ]),
-              ),
-            ]),
-    );
-  }
-}
-
-// লাইব্রেরির ওপরে দেখানোর কার্ড
+// ছোট বাটন (মূল এন্ট্রি হোম মেনুতে, ওয়েবসাইট হাবের নিচে)
 Widget kiipCenterCard(BuildContext context) {
   return Padding(
-    padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+    padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
     child: Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         onTap: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => const KiipCenterPage())),
         child: Container(
-          decoration: cardDeco(context, 20),
-          padding: const EdgeInsets.all(16),
+          decoration: cardDeco(context, 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(children: [
-            const CircleAvatar(
-                radius: 26, child: Icon(Icons.school, size: 28)),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('KIIP Learning Center',
-                        style: TextStyle(
-                            fontSize: 19, fontWeight: FontWeight.bold)),
-                    Text('কোরিয়ান ভাষা শিখুন ধাপে ধাপে — Level 0–4 বই, ওয়ার্কবুক ও অডিও',
-                        style:
-                            TextStyle(fontSize: 13, color: softText(context))),
-                  ]),
+            const Icon(Icons.school, size: 20),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text('KIIP Learning Center',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
             ),
-            const Icon(Icons.chevron_right),
+            Text('Level 0–4',
+                style: TextStyle(fontSize: 12, color: softText(context))),
+            const Icon(Icons.chevron_right, size: 18),
           ]),
         ),
       ),

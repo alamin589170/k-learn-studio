@@ -1,7 +1,7 @@
 name: k_learn_studio
-description: K-Learn Studio v2.0.22
+description: K-Learn Studio v2.0.23
 publish_to: 'none'
-version: 2.0.22+222
+version: 2.0.23+223
 
 environment:
   sdk: '>=3.0.0 <5.0.0'
@@ -26,6 +26,7 @@ dependencies:
   webview_flutter: ^4.10.0
   speech_to_text: ^7.0.0
   google_mlkit_translation: ^1.0.3
+  package_info_plus: ^8.3.0
 
 dev_dependencies:
   flutter_test:

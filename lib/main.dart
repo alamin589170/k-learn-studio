@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'vocab.dart';
 import 'wordimg.dart';
@@ -455,7 +456,7 @@ class _ShellState extends State<Shell> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 2, 18, 10),
+                padding: const EdgeInsets.fromLTRB(42, 0, 42, 8),
                 child: Material(
                   color: const Color(0xFF1675D1),
                   borderRadius: BorderRadius.circular(999),
@@ -465,19 +466,23 @@ class _ShellState extends State<Shell> {
                         Uri.parse(
                             'https://muse.ai/s/k-learn-studio-xgxj6y1wxq80cxa/0UzMmdmJOWXngyxbmiTk80PxSo0qJjG76Uf9TIwAcjc'),
                         mode: LaunchMode.externalApplication),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 9),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
                       child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.open_in_new,
-                                size: 16, color: Colors.white),
-                            SizedBox(width: 6),
-                            Text('K-Learn ওয়েব পেজ (আপডেট অ্যাপ)',
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white)),
+                            const Icon(Icons.open_in_new,
+                                size: 13, color: Colors.white),
+                            const SizedBox(width: 5),
+                            FutureBuilder<PackageInfo>(
+                              future: PackageInfo.fromPlatform(),
+                              builder: (c, snap) => Text(
+                                  'K-Learn ওয়েব পেজ • v${snap.data?.version ?? ''}',
+                                  style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white)),
+                            ),
                           ]),
                     ),
                   ),

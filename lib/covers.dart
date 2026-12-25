@@ -44,18 +44,40 @@ class _BookCoverImageState extends State<BookCoverImage> {
       final base = await getApplicationDocumentsDirectory();
       final d = Directory('${base.path}/covers');
       if (!await d.exists()) await d.create(recursive: true);
-      final f = File('${d.path}/${t.hashCode.toUnsigned(32)}.img');
+      // স্থির ক্যাশ নাম (hashCode প্রতি রানে বদলাতে পারে, তাই FNV-1a)
+      var h = 0x811c9dc5;
+      for (final c in t.codeUnits) {
+        h = ((h ^ c) * 0x01000193) & 0xffffffff;
+      }
+      final f = File('${d.path}/v2_$h.img');
       if (await f.exists()) {
         if (mounted && widget.thumb == t) setState(() => file = f);
         return;
       }
-      final r = await http.get(Uri.parse(t)).timeout(const Duration(seconds: 20));
-      if (r.statusCode != 200 || r.bodyBytes.length < 1500) return;
-      // ডেভেলপারের সংশোধিত কভার .b64 লেখা হিসেবে থাকে
-      final bytes = t.endsWith('.b64')
-          ? base64Decode(utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
-          : r.bodyBytes;
-      if (bytes.length < 1500) return;
+      List<int>? bytes;
+      for (var attempt = 0; attempt < 2 && bytes == null; attempt++) {
+        try {
+          final r =
+              await http.get(Uri.parse(t)).timeout(const Duration(seconds: 20));
+          if (r.statusCode != 200 || r.bodyBytes.length < 800) continue;
+          // ডেভেলপারের সংশোধিত কভার .b64 লেখা হিসেবে থাকে
+          final b = t.endsWith('.b64')
+              ? base64Decode(
+                  utf8.decode(r.bodyBytes).replaceAll(RegExp(r'\s'), ''))
+              : r.bodyBytes;
+          // আসল ছবি কিনা যাচাই (JPG/PNG/WebP/GIF)
+          final isImg = b.length > 800 &&
+              ((b[0] == 0xFF && b[1] == 0xD8) ||
+                  (b[0] == 0x89 && b[1] == 0x50) ||
+                  (b[0] == 0x47 && b[1] == 0x49) ||
+                  (b.length > 12 &&
+                      b[0] == 0x52 &&
+                      b[8] == 0x57 &&
+                      b[9] == 0x45));
+          if (isImg) bytes = b;
+        } catch (_) {}
+      }
+      if (bytes == null) return;
       await f.writeAsBytes(bytes);
       if (mounted && widget.thumb == t) setState(() => file = f);
     } catch (_) {}

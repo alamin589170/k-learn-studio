@@ -1,5 +1,5 @@
 {
- "rev": 16,
+ "rev": 17,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1",
@@ -23,7 +23,7 @@
    "title": "Old EPS TOPIK Book 1",
    "drive": "https://drive.google.com/file/d/1VQ-heHAq_x4RcVpR1yZFnXXNMfy2Dizx/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://drive.google.com/thumbnail?id=1hkGfwd0iZ_UkolgDkLVKCj5olQ1EET01&sz=w600",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/old-eps1.jpg.b64",
    "category": "EPS-TOPIK Book Old and new",
    "size": 271015138,
    "modified": "2026-12-05T12:34:18.233Z"
@@ -32,46 +32,10 @@
    "title": "Old EPS TOPIK Book 2",
    "drive": "https://drive.google.com/file/d/1XeZF6RLe8iyqoJ6nCODCWUaO-J-b58ti/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://drive.google.com/thumbnail?id=1a3I1wXlNjxbwqz-domhhnqaPnCbRx4Mz&sz=w600",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/old-eps2.jpg.b64",
    "category": "EPS-TOPIK Book Old and new",
    "size": 270125745,
    "modified": "2026-12-05T12:34:10.106Z"
-  },
-  {
-   "title": "100 Set(13 and 14 Question)",
-   "drive": "https://drive.google.com/file/d/1rqg6D9jQiZzNgRGfeMM0ysKC6oWCX5UG/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 5970431,
-   "modified": "2026-12-05T15:59:42.037Z"
-  },
-  {
-   "title": "115 Page Update Hit Keyword Eftekhar Uzzaman Sir",
-   "drive": "https://drive.google.com/file/d/1ffOZgx_RavoWwPoRxCbJ81T8u0CgVhXD/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 26432682,
-   "modified": "2026-12-05T15:59:43.857Z"
-  },
-  {
-   "title": "1500-একই অক্ষর দিয়ে অনেক শব্দ (1)",
-   "drive": "https://drive.google.com/file/d/1A9UiGe_JJq1WDLgFYrQKlEyI7QhxeOyw/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 812261,
-   "modified": "2026-12-05T15:59:44.800Z"
-  },
-  {
-   "title": "21 এর সমার্থক শব্দ-삽비르",
-   "drive": "https://drive.google.com/file/d/1IC3SkIrvioQq-MmmWbhqZdNFbb9sz6OT/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 7528518,
-   "modified": "2026-12-05T15:59:47.667Z"
   },
   {
    "title": "50-60 অধ্যায় 정보- 삽비르",
@@ -83,24 +47,6 @@
    "modified": "2026-12-05T12:33:48.742Z"
   },
   {
-   "title": "Adjectives-Synonym",
-   "drive": "https://drive.google.com/file/d/1mplDSVqRUgu1r-JAnw97elnC02dtsZze/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 2247020,
-   "modified": "2026-12-05T15:59:53.134Z"
-  },
-  {
-   "title": "Eftekhar-Uzzaman-Sir-HIT-Keyword",
-   "drive": "https://drive.google.com/file/d/1fla--gboaaJyYPymlwLrUhQjXGfbbxt-/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 7601726,
-   "modified": "2026-12-05T15:59:55.443Z"
-  },
-  {
    "title": "EPS Text Book ওয়ার্ড বাই ওয়ার্ড [ 06- 50 ]",
    "drive": "https://drive.google.com/file/d/1kgmhgD1kysY3RWdx687-bn7ZQbt7ELW6/view?usp=drivesdk",
    "chapters": 0,
@@ -108,60 +54,6 @@
    "category": "EPS-TOPIK Book Old and new",
    "size": 16648417,
    "modified": "2026-12-05T12:33:50.458Z"
-  },
-  {
-   "title": "eps topik important photos and sign",
-   "drive": "https://drive.google.com/file/d/1zFHr2LlhsCCOVghAG2afmnmpx4oQa7Kk/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 8029944,
-   "modified": "2026-12-05T15:59:57.714Z"
-  },
-  {
-   "title": "Final Hit Keyword Sheet ইফতেখার স্যার",
-   "drive": "https://drive.google.com/file/d/1R_7e5N-xNU0bJ2W7JJcnh05xRRrnLVev/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 3021147,
-   "modified": "2026-12-05T16:00:02.288Z"
-  },
-  {
-   "title": "Final-Hit-sheet ইফতেখার স্যার",
-   "drive": "https://drive.google.com/file/d/1f-SOmz23CIgccqbNqs0sfSBqtz4Yel7G/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 1695720,
-   "modified": "2026-12-05T16:00:03.300Z"
-  },
-  {
-   "title": "Hit Note ৩১ ৪০ চ্যাপটার ইফতেখার স্যার 1",
-   "drive": "https://drive.google.com/file/d/1uPk2-e6QAgKNCwpe-71hN_kGk9crJulp/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 500155,
-   "modified": "2026-12-05T16:00:04.310Z"
-  },
-  {
-   "title": "kiip-3단계 শব্দার্থ-pdf",
-   "drive": "https://drive.google.com/file/d/1zqtC0A06BuIsUv0yYvhoQtQiLgc2luZQ/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 4579905,
-   "modified": "2026-12-05T16:00:06.586Z"
-  },
-  {
-   "title": "kiip-4단계 শব্দার্থ-pdf",
-   "drive": "https://drive.google.com/file/d/1uC3tdipdT7Z0kj6JRTlUT0aLJredme_o/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 3222213,
-   "modified": "2026-12-05T16:00:07.638Z"
   },
   {
    "title": "KIIPlevel0",
@@ -173,24 +65,6 @@
    "modified": "2026-12-05T12:33:51.664Z"
   },
   {
-   "title": "Korean Update moonhua 2026",
-   "drive": "https://drive.google.com/file/d/1T6tGOckGFBbCTA967QwRTpSVxyRgi4WM/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 1072596,
-   "modified": "2026-12-05T16:00:08.837Z"
-  },
-  {
-   "title": "Korean word(1)",
-   "drive": "https://drive.google.com/file/d/19wm1dXRiSlXB2zUJpPSuaC-wa1pqz7ze/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 5411723,
-   "modified": "2026-12-05T16:00:10.409Z"
-  },
-  {
    "title": "Main Text Book 51 -60 Bangla Holy Mission",
    "drive": "https://drive.google.com/file/d/1Iq-8hwG4jf9LhOnUlqVHvvVq2fUvLkuF/view?usp=drivesdk",
    "chapters": 0,
@@ -198,24 +72,6 @@
    "category": "EPS-TOPIK Book Old and new",
    "size": 17943141,
    "modified": "2026-12-05T12:33:52.236Z"
-  },
-  {
-   "title": "Textbook Munoa L1-20",
-   "drive": "https://drive.google.com/file/d/1isLPRjai3ROOduUhEtQfR7XmNkTsIOfD/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 1953057,
-   "modified": "2026-12-05T16:00:15.260Z"
-  },
-  {
-   "title": "TEXTBOOKসকল প্রশ্ন একসাথে অনুবাদ সহ",
-   "drive": "https://drive.google.com/file/d/15R5SMdKbq5sZGLcWYEvAC0SNWWQ5yKYz/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 19725201,
-   "modified": "2026-12-05T16:00:16.924Z"
   },
   {
    "title": "Topic level",
@@ -263,15 +119,6 @@
    "modified": "2026-12-05T12:34:27.377Z"
   },
   {
-   "title": "একক PDF 2 পেজ-삽비르",
-   "drive": "https://drive.google.com/file/d/1m_JHvWMxfmLrntTqLLgNm0Sj9J3_fkPl/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 1612319,
-   "modified": "2026-12-05T16:00:19.239Z"
-  },
-  {
    "title": "একুশ ল্যাংগুয়েজ কোরিয়ান সংস্কৃতি ও তথ্যঝংবো",
    "drive": "https://drive.google.com/file/d/1tHrl1oZHFnzbyKobJ1TafnwzvVYz5fIH/view?usp=drivesdk",
    "chapters": 0,
@@ -279,24 +126,6 @@
    "category": "EPS-TOPIK Book Old and new",
    "size": 12691081,
    "modified": "2026-12-05T12:34:28.133Z"
-  },
-  {
-   "title": "কোরিয়ান সমার্থক শব্দ",
-   "drive": "https://drive.google.com/file/d/16kbcS4cnD9nq3iU_r_tUFClBl4E0IzO9/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 1610230,
-   "modified": "2026-12-05T16:00:20.406Z"
-  },
-  {
-   "title": "গণনার একক-1 (1)",
-   "drive": "https://drive.google.com/file/d/1S2sXFS3At4mANXaxQepIdQYTSHlAPw1P/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 251026,
-   "modified": "2026-12-05T16:00:21.460Z"
   },
   {
    "title": "টেক্সবুকের বর্ধিত অনুশীলনী 06 59 অধ্যায় প্রশ্ন 삽비르",
@@ -308,42 +137,6 @@
    "modified": "2026-12-05T12:34:29.044Z"
   },
   {
-   "title": "প্রেসক্রিপশন এর সুত্র গ্রাফ,টিকিট docx",
-   "drive": "https://drive.google.com/file/d/1sGeH67k4ayOw-Rj-B4-tQJ34o2ECL804/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 622422,
-   "modified": "2026-12-05T16:00:22.543Z"
-  },
-  {
-   "title": "সমার্থক শব্দ Best Korean Language Institute সামার্থক শব্দ",
-   "drive": "https://drive.google.com/file/d/1aRbZFwfjH0iSF4qhP8c5FMSfqC01Hxjr/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 395090,
-   "modified": "2026-12-05T16:00:24.755Z"
-  },
-  {
-   "title": "২১ এর সমার্থকএ বং বিপরীত শব্দ 삽비르",
-   "drive": "https://drive.google.com/file/d/1ttJm9abzAohsZB8-yfox8pFrJTRj4toz/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 25152333,
-   "modified": "2026-12-05T15:59:49.944Z"
-  },
-  {
-   "title": "২১ গ্রামার চ্যাপটার শুন্যস্থানের ব্যবহার",
-   "drive": "https://drive.google.com/file/d/1P858WvXek4fEO8pVuyo_fTpJxzs0KuDt/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
-   "size": 4190485,
-   "modified": "2026-12-05T15:59:51.050Z"
-  },
-  {
    "title": "৬ ৫০ সহজ পদ্ধতিতে টেক্সবুক ১&২ অনুবাদ করা বাংলা।",
    "drive": "https://drive.google.com/file/d/1z-QfU9Fuf2oBAIvY8kuEmNvb--bf7si8/view?usp=drivesdk",
    "chapters": 0,
@@ -351,6 +144,24 @@
    "category": "EPS-TOPIK Book Old and new",
    "size": 17565411,
    "modified": "2026-12-05T12:33:49.360Z"
+  },
+  {
+   "title": "Eps topik textbook grammer-1(practice)",
+   "drive": "https://drive.google.com/file/d/1q80rE3KwYwJ4I-qWR8ubm70cavTyUusj/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "EPS-TOPIK Book Old and new",
+   "size": 24657471,
+   "modified": "2026-12-05T15:46:54.029Z"
+  },
+  {
+   "title": "Eps topik textbook grammer-2(practice)",
+   "drive": "https://drive.google.com/file/d/1swfP7vKmrkNpsa8q6V9Aimq3EujhtMft/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "EPS-TOPIK Book Old and new",
+   "size": 21703502,
+   "modified": "2026-12-05T15:46:56.492Z"
   },
   {
    "title": "বেসিক কোরিয়ান ভাষা শিক্ষা আনাস কোচিং",
@@ -461,24 +272,6 @@
    "modified": "2026-12-05T15:46:52.617Z"
   },
   {
-   "title": "Eps topik textbook grammer-1(practice)",
-   "drive": "https://drive.google.com/file/d/1q80rE3KwYwJ4I-qWR8ubm70cavTyUusj/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
-   "size": 24657471,
-   "modified": "2026-12-05T15:46:54.029Z"
-  },
-  {
-   "title": "Eps topik textbook grammer-2(practice)",
-   "drive": "https://drive.google.com/file/d/1swfP7vKmrkNpsa8q6V9Aimq3EujhtMft/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
-   "size": 21703502,
-   "modified": "2026-12-05T15:46:56.492Z"
-  },
-  {
    "title": "Korean Grammar(jpg.pdf)",
    "drive": "https://drive.google.com/file/d/1bBA0htfp_zdKrtcU6L9YIHwFJJkZrLJT/view?usp=drivesdk",
    "chapters": 0,
@@ -558,6 +351,213 @@
    "category": "ভোকাবুলারি",
    "size": 24492534,
    "modified": "2026-12-05T12:06:30.396Z"
+  },
+  {
+   "title": "100 Set(13 and 14 Question)",
+   "drive": "https://drive.google.com/file/d/1rqg6D9jQiZzNgRGfeMM0ysKC6oWCX5UG/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 5970431,
+   "modified": "2026-12-05T15:59:42.037Z"
+  },
+  {
+   "title": "115 Page Update Hit Keyword Eftekhar Uzzaman Sir",
+   "drive": "https://drive.google.com/file/d/1ffOZgx_RavoWwPoRxCbJ81T8u0CgVhXD/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 26432682,
+   "modified": "2026-12-05T15:59:43.857Z"
+  },
+  {
+   "title": "1500-একই অক্ষর দিয়ে অনেক শব্দ (1)",
+   "drive": "https://drive.google.com/file/d/1A9UiGe_JJq1WDLgFYrQKlEyI7QhxeOyw/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 812261,
+   "modified": "2026-12-05T15:59:44.800Z"
+  },
+  {
+   "title": "21 এর সমার্থক শব্দ-삽비르",
+   "drive": "https://drive.google.com/file/d/1IC3SkIrvioQq-MmmWbhqZdNFbb9sz6OT/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 7528518,
+   "modified": "2026-12-05T15:59:47.667Z"
+  },
+  {
+   "title": "Adjectives-Synonym",
+   "drive": "https://drive.google.com/file/d/1mplDSVqRUgu1r-JAnw97elnC02dtsZze/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 2247020,
+   "modified": "2026-12-05T15:59:53.134Z"
+  },
+  {
+   "title": "Eftekhar-Uzzaman-Sir-HIT-Keyword",
+   "drive": "https://drive.google.com/file/d/1fla--gboaaJyYPymlwLrUhQjXGfbbxt-/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 7601726,
+   "modified": "2026-12-05T15:59:55.443Z"
+  },
+  {
+   "title": "eps topik important photos and sign",
+   "drive": "https://drive.google.com/file/d/1zFHr2LlhsCCOVghAG2afmnmpx4oQa7Kk/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 8029944,
+   "modified": "2026-12-05T15:59:57.714Z"
+  },
+  {
+   "title": "Final Hit Keyword Sheet ইফতেখার স্যার",
+   "drive": "https://drive.google.com/file/d/1R_7e5N-xNU0bJ2W7JJcnh05xRRrnLVev/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 3021147,
+   "modified": "2026-12-05T16:00:02.288Z"
+  },
+  {
+   "title": "Final-Hit-sheet ইফতেখার স্যার",
+   "drive": "https://drive.google.com/file/d/1f-SOmz23CIgccqbNqs0sfSBqtz4Yel7G/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 1695720,
+   "modified": "2026-12-05T16:00:03.300Z"
+  },
+  {
+   "title": "Hit Note ৩১ ৪০ চ্যাপটার ইফতেখার স্যার 1",
+   "drive": "https://drive.google.com/file/d/1uPk2-e6QAgKNCwpe-71hN_kGk9crJulp/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 500155,
+   "modified": "2026-12-05T16:00:04.310Z"
+  },
+  {
+   "title": "kiip-3단계 শব্দার্থ-pdf",
+   "drive": "https://drive.google.com/file/d/1zqtC0A06BuIsUv0yYvhoQtQiLgc2luZQ/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 4579905,
+   "modified": "2026-12-05T16:00:06.586Z"
+  },
+  {
+   "title": "kiip-4단계 শব্দার্থ-pdf",
+   "drive": "https://drive.google.com/file/d/1uC3tdipdT7Z0kj6JRTlUT0aLJredme_o/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 3222213,
+   "modified": "2026-12-05T16:00:07.638Z"
+  },
+  {
+   "title": "Korean Update moonhua 2026",
+   "drive": "https://drive.google.com/file/d/1T6tGOckGFBbCTA967QwRTpSVxyRgi4WM/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 1072596,
+   "modified": "2026-12-05T16:00:08.837Z"
+  },
+  {
+   "title": "Korean word(1)",
+   "drive": "https://drive.google.com/file/d/19wm1dXRiSlXB2zUJpPSuaC-wa1pqz7ze/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 5411723,
+   "modified": "2026-12-05T16:00:10.409Z"
+  },
+  {
+   "title": "Textbook Munoa L1-20",
+   "drive": "https://drive.google.com/file/d/1isLPRjai3ROOduUhEtQfR7XmNkTsIOfD/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 1953057,
+   "modified": "2026-12-05T16:00:15.260Z"
+  },
+  {
+   "title": "TEXTBOOKসকল প্রশ্ন একসাথে অনুবাদ সহ",
+   "drive": "https://drive.google.com/file/d/15R5SMdKbq5sZGLcWYEvAC0SNWWQ5yKYz/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 19725201,
+   "modified": "2026-12-05T16:00:16.924Z"
+  },
+  {
+   "title": "একক PDF 2 পেজ-삽비르",
+   "drive": "https://drive.google.com/file/d/1m_JHvWMxfmLrntTqLLgNm0Sj9J3_fkPl/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 1612319,
+   "modified": "2026-12-05T16:00:19.239Z"
+  },
+  {
+   "title": "কোরিয়ান সমার্থক শব্দ",
+   "drive": "https://drive.google.com/file/d/16kbcS4cnD9nq3iU_r_tUFClBl4E0IzO9/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 1610230,
+   "modified": "2026-12-05T16:00:20.406Z"
+  },
+  {
+   "title": "গণনার একক-1 (1)",
+   "drive": "https://drive.google.com/file/d/1S2sXFS3At4mANXaxQepIdQYTSHlAPw1P/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 251026,
+   "modified": "2026-12-05T16:00:21.460Z"
+  },
+  {
+   "title": "প্রেসক্রিপশন এর সুত্র গ্রাফ,টিকিট docx",
+   "drive": "https://drive.google.com/file/d/1sGeH67k4ayOw-Rj-B4-tQJ34o2ECL804/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 622422,
+   "modified": "2026-12-05T16:00:22.543Z"
+  },
+  {
+   "title": "সমার্থক শব্দ Best Korean Language Institute সামার্থক শব্দ",
+   "drive": "https://drive.google.com/file/d/1aRbZFwfjH0iSF4qhP8c5FMSfqC01Hxjr/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 395090,
+   "modified": "2026-12-05T16:00:24.755Z"
+  },
+  {
+   "title": "২১ এর সমার্থকএ বং বিপরীত শব্দ 삽비르",
+   "drive": "https://drive.google.com/file/d/1ttJm9abzAohsZB8-yfox8pFrJTRj4toz/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 25152333,
+   "modified": "2026-12-05T15:59:49.944Z"
+  },
+  {
+   "title": "২১ গ্রামার চ্যাপটার শুন্যস্থানের ব্যবহার",
+   "drive": "https://drive.google.com/file/d/1P858WvXek4fEO8pVuyo_fTpJxzs0KuDt/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
+   "size": 4190485,
+   "modified": "2026-12-05T15:59:51.050Z"
   },
   {
    "title": "উরি মডেল টেস্ট ২৫ সেট",
@@ -767,114 +767,663 @@
    "modified": "2026-12-05T17:53:34.293Z"
   },
   {
-   "id": "kiip-level-0",
-   "title": "KIIP Level 0 — 한국어와 한국문화 기초편",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-0.jpg.b64",
+   "title": "KIIP Level 0 মূল বই — 한국어와 한국문화 기초편",
+   "drive": "https://drive.google.com/file/d/1jqiOvexZvfpGzpKLRNzdIhcJB693QDoS/view?usp=drivesdk",
+   "chapters": 4,
+   "cover": "https://drive.google.com/thumbnail?id=1jqiOvexZvfpGzpKLRNzdIhcJB693QDoS&sz=w600",
    "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
+   "size": 20046781,
+   "modified": "2026-12-25T00:00:00.000Z",
+   "chapter_list": [
+    [
+     "0. 한글의 기초",
+     8
+    ],
+    [
+     "1. 모음과 자음 I",
+     14
+    ],
+    [
+     "2. 모음과 자음 II",
+     28
+    ],
+    [
+     "3. 받침과 유용한 표현",
+     39
+    ]
+   ]
   },
   {
-   "id": "kiip-level-1",
-   "title": "KIIP Level 1 — 한국어와 한국문화 초급 1",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-1.jpg.b64",
+   "title": "KIIP Level 1 মূল বই — 한국어와 한국문화 초급 1",
+   "drive": "https://drive.google.com/file/d/17sPZNzrHjU_iAXugxbw_RFX8TalMbaSm/view?usp=drivesdk",
+   "chapters": 18,
+   "cover": "https://drive.google.com/thumbnail?id=17sPZNzrHjU_iAXugxbw_RFX8TalMbaSm&sz=w600",
    "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
+   "size": 118017683,
+   "modified": "2026-12-25T00:00:00.000Z",
+   "chapter_list": [
+    [
+     "안녕하세요?",
+     12
+    ],
+    [
+     "방에 책상이 있어요",
+     22
+    ],
+    [
+     "한국어를 배워요",
+     32
+    ],
+    [
+     "라흐만 씨가 식당에 가요",
+     42
+    ],
+    [
+     "오늘은 5월 5일이에요",
+     52
+    ],
+    [
+     "9시부터 6시까지 일해요",
+     62
+    ],
+    [
+     "김치찌개 하나 주세요",
+     72
+    ],
+    [
+     "칫솔하고 치약을 삽니다",
+     82
+    ],
+    [
+     "지난 주말에 친구를 만났어요",
+     92
+    ],
+    [
+     "아버지는 요리를 잘하세요",
+     112
+    ],
+    [
+     "어버이날에 부모님께 꽃을 드려요",
+     122
+    ],
+    [
+     "이번 휴가에 뭐 할 거예요?",
+     132
+    ],
+    [
+     "버스로 공항에 가요",
+     142
+    ],
+    [
+     "저녁 7시에 만날까요?",
+     152
+    ],
+    [
+     "오늘 날씨가 정말 덥네요",
+     162
+    ],
+    [
+     "배가 아파서 병원에 가요",
+     172
+    ],
+    [
+     "사진을 찍지 마세요",
+     182
+    ],
+    [
+     "한국 생활은 조금 힘든데 재미있어요",
+     192
+    ]
+   ]
   },
   {
-   "id": "kiip-level-2",
-   "title": "KIIP Level 2 — 한국어와 한국문화 초급 2",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-2.jpg.b64",
+   "title": "KIIP Level 2 মূল বই — 한국어와 한국문화 초급 2",
+   "drive": "https://drive.google.com/file/d/1KE7Jrkn9cZNZtDD4JO2rozaJWpCSeWwz/view?usp=drivesdk",
+   "chapters": 18,
+   "cover": "https://drive.google.com/thumbnail?id=1KE7Jrkn9cZNZtDD4JO2rozaJWpCSeWwz&sz=w600",
    "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
+   "size": 123544647,
+   "modified": "2026-12-25T00:00:00.000Z",
+   "chapter_list": [
+    [
+     "제 고향은 경치가 아름다운 곳이에요",
+     12
+    ],
+    [
+     "쓰레기는 내가 버릴게요",
+     22
+    ],
+    [
+     "이걸로 한번 입어 보세요",
+     32
+    ],
+    [
+     "지금 통화할 수 있어요?",
+     42
+    ],
+    [
+     "많이 아프면 이 약을 드세요",
+     52
+    ],
+    [
+     "맛있는 음식을 먹을 때 행복해요",
+     62
+    ],
+    [
+     "집들이니까 세제나 휴지를 가져갈게요",
+     72
+    ],
+    [
+     "9월부터 한국어 수업을 듣기로 했어요",
+     82
+    ],
+    [
+     "근처에 자주 가는 식당이 있어요",
+     92
+    ],
+    [
+     "시청 옆에 있는데 가까워요",
+     112
+    ],
+    [
+     "보름달을 보면서 소원을 빌어요",
+     122
+    ],
+    [
+     "실수를 자주 하는 편이에요",
+     132
+    ],
+    [
+     "소포를 보내려고 하는데요",
+     142
+    ],
+    [
+     "비자 연장 신청을 하려면 어떻게 해야 돼요?",
+     152
+    ],
+    [
+     "무역 회사에서 번역 일을 하고 있어요",
+     162
+    ],
+    [
+     "그 행사에는 가족이나 친구를 데려가도 되거든요",
+     172
+    ],
+    [
+     "잠을 푹 자면 좋겠어요",
+     182
+    ],
+    [
+     "이 수업을 신청하는 게 어때요?",
+     192
+    ]
+   ]
   },
   {
-   "id": "kiip-level-3",
-   "title": "KIIP Level 3 — 한국어와 한국문화 중급 1",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-3.jpg.b64",
+   "title": "KIIP Level 3 মূল বই — 한국어와 한국문화 중급 1",
+   "drive": "https://drive.google.com/file/d/1uP1AF6k459I4WYJJW-n3yEhfWYqMJ1Sl/view?usp=drivesdk",
+   "chapters": 16,
+   "cover": "https://drive.google.com/thumbnail?id=1uP1AF6k459I4WYJJW-n3yEhfWYqMJ1Sl&sz=w600",
    "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
+   "size": 123562044,
+   "modified": "2026-12-25T00:00:00.000Z",
+   "chapter_list": [
+    [
+     "대인 관계",
+     12
+    ],
+    [
+     "성격",
+     24
+    ],
+    [
+     "지역 복지 서비스",
+     36
+    ],
+    [
+     "교환과 환불",
+     48
+    ],
+    [
+     "소비와 절약",
+     60
+    ],
+    [
+     "주거 환경",
+     72
+    ],
+    [
+     "문화생활",
+     84
+    ],
+    [
+     "음식과 요리",
+     96
+    ],
+    [
+     "고장과 수리",
+     118
+    ],
+    [
+     "취업",
+     130
+    ],
+    [
+     "부동산",
+     142
+    ],
+    [
+     "전통 명절",
+     154
+    ],
+    [
+     "직장 생활",
+     166
+    ],
+    [
+     "인터넷과 스마트폰",
+     178
+    ],
+    [
+     "고민과 상담",
+     190
+    ],
+    [
+     "기후와 날씨",
+     202
+    ]
+   ]
   },
   {
-   "id": "kiip-level-4",
-   "title": "KIIP Level 4 — 한국어와 한국문화 중급 2",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-4.jpg.b64",
+   "title": "KIIP Level 4 মূল বই — 한국어와 한국문화 중급 2",
+   "drive": "https://drive.google.com/file/d/1dSZG73M_oVlaNibcJn86_VJIlTR3zcWE/view?usp=drivesdk",
+   "chapters": 16,
+   "cover": "https://drive.google.com/thumbnail?id=1dSZG73M_oVlaNibcJn86_VJIlTR3zcWE&sz=w600",
    "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
+   "size": 128839795,
+   "modified": "2026-12-25T00:00:00.000Z",
+   "chapter_list": [
+    [
+     "한국 생활 적응",
+     12
+    ],
+    [
+     "가족의 변화",
+     24
+    ],
+    [
+     "생활 속의 과학",
+     36
+    ],
+    [
+     "한국의 의례",
+     48
+    ],
+    [
+     "문화유산",
+     60
+    ],
+    [
+     "국제화 시대",
+     72
+    ],
+    [
+     "현대인의 질병",
+     84
+    ],
+    [
+     "정보화 사회",
+     96
+    ],
+    [
+     "사건과 사고",
+     120
+    ],
+    [
+     "언어생활",
+     132
+    ],
+    [
+     "교육 제도",
+     144
+    ],
+    [
+     "선거와 투표",
+     156
+    ],
+    [
+     "환경 보호",
+     168
+    ],
+    [
+     "생활과 경제",
+     180
+    ],
+    [
+     "법과 질서",
+     192
+    ],
+    [
+     "이민 생활",
+     204
+    ]
+   ]
   },
   {
-   "id": "kiip-workbook-1",
-   "title": "KIIP 초급 1 익힘책 (ওয়ার্কবুক)",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-1.jpg.b64",
+   "title": "KIIP Level 1 ওয়ার্কবুক — 한국어와 한국문화 초급 1 익힘책",
+   "drive": "https://drive.google.com/file/d/1V94v7IQhu41aOzmjWtGWbdNyJMmxjSDs/view?usp=drivesdk",
+   "chapters": 18,
+   "cover": "https://drive.google.com/thumbnail?id=1V94v7IQhu41aOzmjWtGWbdNyJMmxjSDs&sz=w600",
    "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
+   "size": 44866545,
+   "modified": "2026-12-25T00:00:00.000Z",
+   "chapter_list": [
+    [
+     "안녕하세요?",
+     10
+    ],
+    [
+     "방에 책상이 있어요",
+     16
+    ],
+    [
+     "한국어를 배워요",
+     22
+    ],
+    [
+     "라흐만 씨가 식당에 가요",
+     28
+    ],
+    [
+     "오늘은 5월 5일이에요",
+     34
+    ],
+    [
+     "9시부터 6시까지 일해요",
+     40
+    ],
+    [
+     "김치찌개 하나 주세요",
+     46
+    ],
+    [
+     "칫솔하고 치약을 삽니다",
+     52
+    ],
+    [
+     "지난 주말에 친구를 만났어요",
+     58
+    ],
+    [
+     "아버지는 요리를 잘하세요",
+     64
+    ],
+    [
+     "어버이날에 부모님께 꽃을 드려요",
+     70
+    ],
+    [
+     "이번 휴가에 뭐 할 거예요?",
+     76
+    ],
+    [
+     "버스로 공항에 가요",
+     82
+    ],
+    [
+     "저녁 7시에 만날까요?",
+     88
+    ],
+    [
+     "오늘 날씨가 정말 덥네요",
+     94
+    ],
+    [
+     "배가 아파서 병원에 가요",
+     100
+    ],
+    [
+     "사진을 찍지 마세요",
+     106
+    ],
+    [
+     "한국 생활은 조금 힘든데 재미있어요",
+     112
+    ]
+   ]
   },
   {
-   "id": "kiip-workbook-2",
-   "title": "KIIP 초급 2 익힘책 (ওয়ার্কবুক)",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-2.jpg.b64",
+   "title": "KIIP Level 2 ওয়ার্কবুক — 한국어와 한국문화 초급 2 익힘책",
+   "drive": "https://drive.google.com/file/d/1kRrY6ROSw9zKKu8v4cnK1tqOt5kKyW35/view?usp=drivesdk",
+   "chapters": 18,
+   "cover": "https://drive.google.com/thumbnail?id=1kRrY6ROSw9zKKu8v4cnK1tqOt5kKyW35&sz=w600",
    "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
+   "size": 48791313,
+   "modified": "2026-12-25T00:00:00.000Z",
+   "chapter_list": [
+    [
+     "제 고향은 경치가 아름다운 곳이에요",
+     10
+    ],
+    [
+     "쓰레기는 내가 버릴게요",
+     16
+    ],
+    [
+     "이걸로 한번 입어 보세요",
+     22
+    ],
+    [
+     "지금 통화할 수 있어요?",
+     28
+    ],
+    [
+     "많이 아프면 약을 드세요",
+     34
+    ],
+    [
+     "맛있는 음식을 먹을 때 행복해요",
+     40
+    ],
+    [
+     "집들이니까 세제나 휴지를 가져갈게요",
+     46
+    ],
+    [
+     "9월부터 한국어 수업을 듣기로 했어요",
+     52
+    ],
+    [
+     "근처에 자주 가는 식당이 있어요",
+     58
+    ],
+    [
+     "시청 옆에 있는데 가까워요",
+     64
+    ],
+    [
+     "보름달을 보면서 소원을 빌어요",
+     70
+    ],
+    [
+     "실수를 자주 하는 편이에요",
+     76
+    ],
+    [
+     "소포를 보내려고 하는데요",
+     82
+    ],
+    [
+     "비자 연장 신청을 하려면 어떻게 해야 돼요?",
+     88
+    ],
+    [
+     "무역 회사에서 번역 일을 하고 있어요",
+     94
+    ],
+    [
+     "그 행사에는 가족이나 친구를 데려가도 되거든요",
+     100
+    ],
+    [
+     "잠을 푹 자면 좋겠어요",
+     106
+    ],
+    [
+     "이 수업을 신청하는 게 어때요?",
+     112
+    ]
+   ]
   },
   {
-   "id": "kiip-workbook-3",
-   "title": "KIIP 중급 1 익힘책 (ওয়ার্কবুক)",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-3.jpg.b64",
+   "title": "KIIP Level 3 ওয়ার্কবুক — 한국어와 한국문화 중급 1 익힘책",
+   "drive": "https://drive.google.com/file/d/1DWcrYh05g6P-H755m7nDtRy3UaBShoNh/view?usp=drivesdk",
+   "chapters": 16,
+   "cover": "https://drive.google.com/thumbnail?id=1DWcrYh05g6P-H755m7nDtRy3UaBShoNh&sz=w600",
    "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
+   "size": 56444210,
+   "modified": "2026-12-25T00:00:00.000Z",
+   "chapter_list": [
+    [
+     "대인 관계",
+     10
+    ],
+    [
+     "성격",
+     18
+    ],
+    [
+     "지역 복지 서비스",
+     26
+    ],
+    [
+     "교환과 환불",
+     34
+    ],
+    [
+     "소비와 절약",
+     42
+    ],
+    [
+     "주거 환경",
+     50
+    ],
+    [
+     "문화생활",
+     58
+    ],
+    [
+     "음식과 요리",
+     66
+    ],
+    [
+     "고장과 수리",
+     74
+    ],
+    [
+     "취업",
+     82
+    ],
+    [
+     "부동산",
+     90
+    ],
+    [
+     "전통 명절",
+     98
+    ],
+    [
+     "직장 생활",
+     106
+    ],
+    [
+     "인터넷과 스마트폰",
+     114
+    ],
+    [
+     "고민과 상담",
+     122
+    ],
+    [
+     "기후와 날씨",
+     130
+    ]
+   ]
   },
   {
-   "id": "kiip-workbook-4",
-   "title": "KIIP 중급 2 익힘책 (ওয়ার্কবুক)",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-4.jpg.b64",
+   "title": "KIIP Level 4 ওয়ার্কবুক — 한국어와 한국문화 중급 2 익힘책",
+   "drive": "https://drive.google.com/file/d/11TQVeQJLU9nFnESZYB6AxG9VFPhXhzzh/view?usp=drivesdk",
+   "chapters": 16,
+   "cover": "https://drive.google.com/thumbnail?id=11TQVeQJLU9nFnESZYB6AxG9VFPhXhzzh&sz=w600",
    "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
-  },
-  {
-   "id": "kiip-level-5-basic",
-   "title": "KIIP Level 5 — 한국사회 이해 기본",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-5-basic.jpg.b64",
-   "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
-  },
-  {
-   "id": "kiip-level-5-advanced",
-   "title": "KIIP Level 5 — 한국사회 이해 심화",
-   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
-   "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-5-advanced.jpg.b64",
-   "category": "KIIP বই",
-   "size": 0,
-   "modified": "2026-12-25T00:00:00.000Z"
+   "size": 55085450,
+   "modified": "2026-12-25T00:00:00.000Z",
+   "chapter_list": [
+    [
+     "한국 생활 적응",
+     10
+    ],
+    [
+     "가족의 변화",
+     18
+    ],
+    [
+     "생활 속의 과학",
+     26
+    ],
+    [
+     "한국의 의례",
+     34
+    ],
+    [
+     "문화유산",
+     42
+    ],
+    [
+     "국제화 시대",
+     50
+    ],
+    [
+     "현대인의 질병",
+     58
+    ],
+    [
+     "정보화 사회",
+     66
+    ],
+    [
+     "사건과 사고",
+     74
+    ],
+    [
+     "언어생활",
+     82
+    ],
+    [
+     "교육 제도",
+     90
+    ],
+    [
+     "선거와 투표",
+     98
+    ],
+    [
+     "환경 보호",
+     106
+    ],
+    [
+     "생활과 경제",
+     114
+    ],
+    [
+     "법과 질서",
+     122
+    ],
+    [
+     "이민 생활",
+     130
+    ]
+   ]
   }
  ],
  "apps": [

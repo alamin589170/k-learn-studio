@@ -21,7 +21,7 @@ String? driveId(String s) {
 }
 
 String driveThumb(String id) =>
-    'https://drive.google.com/thumbnail?id=$id&sz=w500';
+    'https://drive.google.com/thumbnail?id=$id&sz=w600';
 
 bool _tablesOk = false;
 

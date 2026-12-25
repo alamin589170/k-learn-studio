@@ -8,6 +8,7 @@ import 'conversations.dart';
 import 'flags.dart';
 import 'flashcards.dart';
 import 'hub.dart';
+import 'kiip_center.dart';
 import 'library.dart';
 import 'numbers.dart';
 import 'settings.dart';
@@ -75,6 +76,10 @@ class _HomePageState extends State<HomePage> {
             'শেখার সহায়ক অ্যাপ', 'assets/menu-apps.jpg.b64', () => push(const ConnectedPage())),
         _MenuItem(Icons.language, const Color(0xFF3F8F4F), 'ওয়েবসাইট হাব',
             'দরকারি লিংক', 'assets/menu-web.jpg.b64', () => push(const HubPage())),
+        _MenuItem(Icons.school, const Color(0xFF7C4DBD),
+            'KIIP Learning Center', 'Level 0–4 বই, ওয়ার্কবুক ও অডিও',
+            'assets/menu-grammar.jpg.b64',
+            () => push(const KiipCenterPage())),
       ];
 
   // অ্যাপের নাম: সাধারণ লেখার সাইজে ছোট (সব থিমে)
