@@ -115,6 +115,23 @@ const int kGlassNightPreset = 4;
 const int kDefaultDark = kGlassNightPreset;
 const int kDefaultLight = 11;
 
+// সার্ভার (data/theme.json deletedThemes) থেকে মুছে ফেলা থিমের নাম।
+// ওনার সেটিংস থেকে ডিলিট করলে সবার অ্যাপ থেকে ওই থিম সরে যায়।
+// index বদলায় না বলে সেভ করা পছন্দ ভাঙে না; শুধু তালিকায় দেখা যায় না।
+Set<String> kDeletedThemes = <String>{};
+
+bool presetDeleted(int i) =>
+    i >= 0 && i < kPresets.length && kDeletedThemes.contains(kPresets[i].name);
+
+// চলমান/ডিফল্ট থিম মুছে গেলে নিরাপদ থিম
+int safeFallbackPreset() {
+  if (!presetDeleted(kGlassNightPreset)) return kGlassNightPreset;
+  for (var i = 0; i < kPresets.length; i++) {
+    if (!presetDeleted(i)) return i;
+  }
+  return kGlassNightPreset;
+}
+
 // ---------- থিমের সঙ্গে বাঁধা রঙ ----------
 class Pal extends ThemeExtension<Pal> {
   final Color card, head1, head2, soft, border;

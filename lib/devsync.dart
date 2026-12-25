@@ -114,6 +114,18 @@ class DevSync {
     return 'সার্ভারে পাঠানো যায়নি';
   }
 
+  // থিম মুছে ফেলা (শুধু ওনার টোকেনে): data/theme.json-এর
+  // deletedThemes-এ নাম যোগ হয়, সব ব্যবহারকারীর অ্যাপ থেকে সরে যায়।
+  static Future<String> deleteTheme(String name) {
+    return _mutateJson('data/theme.json', 'থিম মুছে ফেলা: $name', (d) {
+      final list = (d['deletedThemes'] is List)
+          ? List.of(d['deletedThemes'] as List)
+          : <dynamic>[];
+      if (!list.contains(name)) list.add(name);
+      d['deletedThemes'] = list;
+    }, okMsg: 'থিম সার্ভার থেকে মুছে গেছে ✔');
+  }
+
   // ছবির ফাইল সার্ভারে .b64 লেখা হিসেবে জমা (অন্য ছবির মতোই পদ্ধতি)।
   // সফল হলে সবার অ্যাপে চলবে এমন raw লিংক ফেরে, নইলে null।
   static Future<String?> uploadImageB64(String file, String localPath) async {
