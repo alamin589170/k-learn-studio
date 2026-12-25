@@ -1376,7 +1376,20 @@ class _BookPageState extends State<BookPage> {
   @override
   void initState() {
     super.initState();
+    BookAudioFiles.changed.addListener(_audioRefresh);
     load();
+  }
+
+  @override
+  void dispose() {
+    BookAudioFiles.changed.removeListener(_audioRefresh);
+    super.dispose();
+  }
+
+  void _audioRefresh() async {
+    final pack = trackInfo?.pack;
+    if (pack != null) audioHave = await BookAudioFiles.downloaded(pack);
+    if (mounted) setState(() {});
   }
 
   Future<void> load() async {
@@ -1836,76 +1849,124 @@ class _BookPageState extends State<BookPage> {
     messenger.showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  // কমপ্যাক্ট অধ্যায় সারি: নম্বর + কোরিয়ান শিরোনাম এক লাইনে,
+  // নিচে ছোট বাংলা অর্থ • পৃষ্ঠা, ডানে ছোট গোল অডিও ডাউনলোড বাটন।
   Widget tile(Map<String, Object?> c) {
     final done = (c['done'] as int?) == 1;
     final dark = isDark(context);
     final bg = done
         ? (dark ? const Color(0xFF2F6B45) : const Color(0xFFD8EBCB))
         : cardBg(context);
+    final tracks = (c['tracks'] as List<int>?) ?? const <int>[];
+    final pack = trackInfo?.pack;
+    final hasAudio = pack != null && tracks.isNotEmpty;
+    final dl = pack == null ? null : BookAudioFiles.progress[pack.id];
+    final bn = '${c['bn'] ?? ''}'.trim();
+    final page = (c['page'] as int?) ?? 0;
+    final sub = [
+      if (bn.isNotEmpty) bn,
+      if (page > 0) 'পৃষ্ঠা $page',
+      if (tracks.isNotEmpty) '🎧 ${tracks.length}টি ট্র্যাক',
+    ].join(' • ');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
       child: Container(
-        decoration: cardDeco(context, 24, bg),
+        decoration: cardDeco(context, 12, bg),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(12),
             onTap: () => openChapter(c),
             onLongPress: () => editChapter(c),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
               child: Row(
                 children: [
                   SizedBox(
-                    width: 48,
-                    child: Text('${c['no']}',
+                    width: 34,
+                    child: Text('${c['no']}.',
+                        maxLines: 1,
                         style: const TextStyle(
-                            fontSize: 26, fontWeight: FontWeight.bold)),
+                            fontSize: 16, fontWeight: FontWeight.bold)),
                   ),
-                  Container(
-                      width: 2,
-                      height: 34,
-                      margin: const EdgeInsets.only(right: 16),
-                      color: Colors.black26),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text('${c['title']}',
-                            maxLines: 2,
+                            maxLines: 1,
+                            softWrap: false,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 19, fontWeight: FontWeight.w600)),
-                        if ('${c['bn'] ?? ''}'.isNotEmpty)
-                          Text('${c['bn']}',
-                              maxLines: 2,
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w600)),
+                        if (sub.isNotEmpty)
+                          Text(sub,
+                              maxLines: 1,
+                              softWrap: false,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  fontSize: 14, color: softText(context))),
-                        if (((c['page'] as int?) ?? 0) > 0)
-                          Text('পৃষ্ঠা ${c['page']}',
-                              style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: softText(context))),
+                                  fontSize: 12, color: softText(context))),
                       ],
                     ),
                   ),
-                  if ((c['tracks'] as List<int>?)?.isNotEmpty ?? false) ...[
-                    Text(
-                        '🎧 ${(c['tracks'] as List<int>).map((t) => t.toString().padLeft(2, '0')).join(', ')}',
-                        style: TextStyle(
-                            fontSize: 12, color: softText(context))),
-                    Icon(
-                        audioHave
-                            ? Icons.download_done
-                            : Icons.download,
-                        size: 19),
-                  ],
+                  if (hasAudio)
+                    Material(
+                      color: audioHave
+                          ? const Color(0xFF2F9E5F)
+                          : (dark ? Colors.white : const Color(0xFF222222)),
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: audioHave || dl != null
+                            ? null
+                            : () async {
+                                final ok =
+                                    await BookAudioFiles.download(pack);
+                                if (!mounted) return;
+                                setState(() => audioHave = ok);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content: Text(ok
+                                            ? 'অডিও ডাউনলোড হয়েছে'
+                                            : 'অডিও ডাউনলোড হয়নি। ইন্টারনেট দেখুন।')));
+                              },
+                        child: SizedBox(
+                          width: 34,
+                          height: 34,
+                          child: dl != null
+                              ? Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      value: dl > 0 ? dl : null,
+                                      color: dark
+                                          ? Colors.black
+                                          : Colors.white),
+                                )
+                              : Icon(
+                                  audioHave
+                                      ? Icons.download_done
+                                      : Icons.download,
+                                  size: 18,
+                                  color: audioHave
+                                      ? Colors.white
+                                      : (dark
+                                          ? Colors.black
+                                          : Colors.white)),
+                        ),
+                      ),
+                    ),
                   IconButton(
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints:
+                        const BoxConstraints(minWidth: 36, minHeight: 36),
                     icon: Icon(
                       done ? Icons.check_circle : Icons.radio_button_unchecked,
                       color: done ? const Color(0xFF00B000) : Colors.grey,
-                      size: 32,
+                      size: 22,
                     ),
                     onPressed: () => toggleDone(c),
                   ),

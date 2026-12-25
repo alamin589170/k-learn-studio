@@ -508,72 +508,125 @@ class _BookChapterPageState extends State<BookChapterPage> {
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 30),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
                   itemCount: chapters.length,
                   itemBuilder: (_, i) {
                     final c = chapters[i];
                     final dl = pack == null
                         ? null
                         : BookAudioFiles.progress[pack.id];
+                    final hasAudio = pack != null && c.tracks.isNotEmpty;
+                    final sub = [
+                      if (c.bn.isNotEmpty) c.bn,
+                      if (c.page > 0) 'পৃষ্ঠা ${c.page}',
+                      if (c.tracks.isNotEmpty)
+                        '🎧 ${c.tracks.length}টি ট্র্যাক',
+                    ].join(' • ');
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(bottom: 6),
                       child: Material(
                         color: Colors.transparent,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(12),
                           onTap: () => _openChapter(c),
                           child: Container(
-                            decoration: cardDeco(context, 14),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 14),
+                            decoration: cardDeco(context, 12),
+                            padding:
+                                const EdgeInsets.fromLTRB(12, 8, 8, 8),
                             child: Row(children: [
-                              Text('${c.no}.',
-                                  style: const TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.bold)),
-                              const SizedBox(width: 12),
+                              SizedBox(
+                                width: 34,
+                                child: Text('${c.no}.',
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold)),
+                              ),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(c.title,
-                                        style: const TextStyle(fontSize: 16)),
-                                    if (c.bn.isNotEmpty)
-                                      Text(c.bn,
-                                          style: TextStyle(
-                                              fontSize: 13,
-                                              color: softText(context))),
-                                    if (c.page > 0)
-                                      Text('পৃষ্ঠা ${c.page}',
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                            fontSize: 15.5,
+                                            fontWeight: FontWeight.w600)),
+                                    if (sub.isNotEmpty)
+                                      Text(sub,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
                                               fontSize: 12,
                                               color: softText(context))),
                                   ],
                                 ),
                               ),
-                              if (c.tracks.isNotEmpty)
-                                Text(
-                                    '🎧 ${c.tracks.map((t) => t.toString().padLeft(2, '0')).join(', ')}',
-                                    style: TextStyle(
-                                        fontSize: 12.5,
-                                        color: softText(context))),
-                              const SizedBox(width: 6),
-                              if (pack != null && c.tracks.isNotEmpty)
-                                Icon(
-                                    audioHave
-                                        ? Icons.download_done
-                                        : Icons.download,
-                                    size: 20),
-                              if (dl != null)
-                                Text(' ${(dl * 100).toStringAsFixed(0)}%',
-                                    style: const TextStyle(fontSize: 12)),
+                              if (hasAudio)
+                                Material(
+                                  color: audioHave
+                                      ? const Color(0xFF2F9E5F)
+                                      : (isDark(context)
+                                          ? Colors.white
+                                          : const Color(0xFF222222)),
+                                  shape: const CircleBorder(),
+                                  child: InkWell(
+                                    customBorder: const CircleBorder(),
+                                    onTap: audioHave || dl != null
+                                        ? null
+                                        : () async {
+                                            final ok =
+                                                await BookAudioFiles.download(
+                                                    pack);
+                                            if (!mounted) return;
+                                            setState(() => audioHave = ok);
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(SnackBar(
+                                                    content: Text(ok
+                                                        ? 'অডিও ডাউনলোড হয়েছে'
+                                                        : 'অডিও ডাউনলোড হয়নি। ইন্টারনেট দেখুন।')));
+                                          },
+                                    child: SizedBox(
+                                      width: 34,
+                                      height: 34,
+                                      child: dl != null
+                                          ? Padding(
+                                              padding:
+                                                  const EdgeInsets.all(8),
+                                              child:
+                                                  CircularProgressIndicator(
+                                                      strokeWidth: 2.5,
+                                                      value: dl > 0
+                                                          ? dl
+                                                          : null,
+                                                      color: isDark(context)
+                                                          ? Colors.black
+                                                          : Colors.white),
+                                            )
+                                          : Icon(
+                                              audioHave
+                                                  ? Icons.download_done
+                                                  : Icons.download,
+                                              size: 18,
+                                              color: audioHave
+                                                  ? Colors.white
+                                                  : (isDark(context)
+                                                      ? Colors.black
+                                                      : Colors.white)),
+                                    ),
+                                  ),
+                                ),
                             ]),
                           ),
                         ),
                       ),
                     );
                   },
-                ),
+                )
     );
   }
 }
