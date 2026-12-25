@@ -247,7 +247,7 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardW = (MediaQuery.of(context).size.width - 32 - 20) / 3; // ছোট থিম বাটন
+    final cardW = (MediaQuery.of(context).size.width - 32 - 24) / 4; // খুব ছোট থিম বাটন, এক সারিতে ৪টা
     return Scaffold(
       appBar: AppBar(title: const Text('সেটিংস')),
       body: SafeArea(
@@ -541,13 +541,13 @@ class _ThemeSectionState extends State<_ThemeSection> {
         children: [
           Container(
             width: widget.cardW,
-            padding: const EdgeInsets.all(7),
+            padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [p.bg1, p.bg2]),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
                   color: (sel || prev) ? p.primary : Colors.white24,
                   width: (sel || prev) ? 3 : 1),
@@ -556,7 +556,7 @@ class _ThemeSectionState extends State<_ThemeSection> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  height: 24,
+                  height: 16,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
                     color: p.card,
@@ -564,7 +564,7 @@ class _ThemeSectionState extends State<_ThemeSection> {
                   ),
                   child: Row(
                     children: [
-                      CircleAvatar(radius: 8, backgroundColor: p.primary),
+                      CircleAvatar(radius: 5, backgroundColor: p.primary),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Container(
@@ -576,19 +576,19 @@ class _ThemeSectionState extends State<_ThemeSection> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 Row(
                   children: [
                     Expanded(
                       child: Text(p.name,
                           maxLines: 2,
                           style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                               color: p.text)),
                     ),
                     if (sel)
-                      Icon(Icons.check_circle, color: p.primary, size: 18),
+                      Icon(Icons.check_circle, color: p.primary, size: 13),
                   ],
                 ),
               ],
@@ -605,7 +605,7 @@ class _ThemeSectionState extends State<_ThemeSection> {
                   decoration: const BoxDecoration(
                       color: Colors.red, shape: BoxShape.circle),
                   child: const Icon(Icons.delete,
-                      color: Colors.white, size: 14),
+                      color: Colors.white, size: 11),
                 ),
               ),
             ),
@@ -744,8 +744,8 @@ class _ThemeSectionState extends State<_ThemeSection> {
               _preview(prev),
               const SizedBox(height: 14),
               Wrap(
-                spacing: 10,
-                runSpacing: 10,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final i in visible) _card(i, cur == i, prev == i),
                 ],
