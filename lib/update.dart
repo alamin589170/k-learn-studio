@@ -13,7 +13,7 @@ import 'vocab.dart';
 class AppUpdate {
   // প্রতিটি নতুন বিল্ডে এই ট্যাগ বদলাতে হবে, যাতে হাতে ইনস্টল করা
   // সংস্করণ নিজেকেই আবার আপডেট বলে না দেখায়।
-  static const _buildTag = 'b259-v2010';
+  static const _buildTag = 'b222-v2022';
   static DateTime? _lastAutoCheck;
   static const _api =
       'https://api.github.com/repos/alamin589170/k-learn-studio/releases/tags/latest';
@@ -264,21 +264,41 @@ class AppUpdate {
         }
         return;
       }
-      final client = http.Client();
-      final req = http.Request('GET', Uri.parse(url));
-      final res = await client.send(req);
-      if (res.statusCode != 200) throw Exception('download failed');
-      final total = res.contentLength ?? 0;
+      // ডাউনলোড মাঝপথে কেটে গেলে নিজে থেকে ৩ বার পর্যন্ত আবার চেষ্টা
       var received = 0;
-      final sink = file.openWrite();
-      await for (final chunk in res.stream) {
-        if (cancelled) break;
-        sink.add(chunk);
-        received += chunk.length;
-        if (total > 0) progress.value = received / total;
+      var total = 0;
+      for (var attempt = 0; attempt < 3 && !cancelled; attempt++) {
+        final client = http.Client();
+        try {
+          final req = http.Request('GET', Uri.parse(url));
+          final res = await client.send(req).timeout(const Duration(seconds: 30));
+          if (res.statusCode != 200) throw Exception('download failed');
+          total = res.contentLength ?? 0;
+          received = 0;
+          progress.value = 0;
+          final part = File('${file.path}.part');
+          final sink = part.openWrite();
+          await for (final chunk in res.stream.timeout(const Duration(seconds: 60))) {
+            if (cancelled) break;
+            sink.add(chunk);
+            received += chunk.length;
+            if (total > 0) progress.value = received / total;
+          }
+          await sink.close();
+          if (cancelled) break;
+          if (total > 0 && received != total) {
+            throw Exception('incomplete $received/$total');
+          }
+          if (await file.exists()) await file.delete();
+          await part.rename(file.path);
+          break;
+        } catch (e) {
+          if (attempt == 2 || cancelled) rethrow;
+          await Future.delayed(const Duration(seconds: 3));
+        } finally {
+          client.close();
+        }
       }
-      await sink.close();
-      client.close();
       removeEntry();
       if (cancelled) return;
       if (!context.mounted) return;
