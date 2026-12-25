@@ -206,6 +206,7 @@ Future<bool> addBookDialog(BuildContext context) async {
 
 // বইয়ের ক্যাটাগরি: ক্রম ও বাংলা শিরোনাম
 const List<String> kBookCatOrder = [
+  'KIIP বই',
   'EPS-TOPIK Book Old and new',
   'Basic book',
   'Grammar',
@@ -213,7 +214,6 @@ const List<String> kBookCatOrder = [
   'মডেল টেস্ট',
   'SKILL TEST',
   'TRAINING BOOK AUDIO FILE 너도 나도',
-  'KIIP বই',
 ];
 const Map<String, String> kBookCatBn = {
   'EPS-TOPIK Book Old and new': 'EPS-TOPIK বই (পুরনো ও নতুন)',
@@ -1061,7 +1061,7 @@ class _LibraryPageState extends State<LibraryPage> {
               ],
             ),
           ),
-          if (widget.initialCategory == null) kiipCenterCard(context),
+          kiipCenterCard(context),
           SizedBox(
             height: 44,
             child: ListView(
