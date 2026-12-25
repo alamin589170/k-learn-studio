@@ -1,5 +1,5 @@
 {
- "rev": 17,
+ "rev": 18,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1",
@@ -36,6 +36,886 @@
    "category": "EPS-TOPIK Book Old and new",
    "size": 270125745,
    "modified": "2026-12-05T12:34:10.106Z"
+  },
+  {
+   "title": "KIIP Level 0 মূল বই — 한국어와 한국문화 기초편",
+   "drive": "https://drive.google.com/file/d/1hemF3mJnKBy9pztVB3fGWqhC_MyGIyKR/view?usp=drivesdk",
+   "chapters": 4,
+   "cover": "https://drive.google.com/thumbnail?id=1hemF3mJnKBy9pztVB3fGWqhC_MyGIyKR&sz=w600",
+   "category": "KIIP বই",
+   "size": 20046781,
+   "modified": "2026-12-25T13:16:00.000Z",
+   "chapter_list": [
+    [
+     "0. 한글의 기초",
+     8,
+     "হাঙ্গুলের ভিত্তি"
+    ],
+    [
+     "1. 모음과 자음 I",
+     14,
+     "স্বরবর্ণ ও ব্যঞ্জনবর্ণ ১"
+    ],
+    [
+     "2. 모음과 자음 II",
+     28,
+     "স্বরবর্ণ ও ব্যঞ্জনবর্ণ ২"
+    ],
+    [
+     "3. 받침과 유용한 표현",
+     39,
+     "বাচিম ও দরকারি বাক্য"
+    ]
+   ]
+  },
+  {
+   "title": "KIIP Level 1 মূল বই — 한국어와 한국문화 초급 1",
+   "drive": "https://drive.google.com/file/d/1oIFsOAvHXMx7rRNkhZoKd3-GEiW6Kl1Y/view?usp=drivesdk",
+   "chapters": 18,
+   "cover": "https://drive.google.com/thumbnail?id=1oIFsOAvHXMx7rRNkhZoKd3-GEiW6Kl1Y&sz=w600",
+   "category": "KIIP বই",
+   "size": 118017683,
+   "modified": "2026-12-25T13:16:00.000Z",
+   "chapter_list": [
+    [
+     "안녕하세요?",
+     12,
+     "হ্যালো / কেমন আছেন?"
+    ],
+    [
+     "방에 책상이 있어요",
+     22,
+     "ঘরে একটি টেবিল আছে"
+    ],
+    [
+     "한국어를 배워요",
+     32,
+     "কোরিয়ান ভাষা শিখি"
+    ],
+    [
+     "라흐만 씨가 식당에 가요",
+     42,
+     "রহমান সাহেব রেস্তোরাঁয় যান"
+    ],
+    [
+     "오늘은 5월 5일이에요",
+     52,
+     "আজ ৫ মে"
+    ],
+    [
+     "9시부터 6시까지 일해요",
+     62,
+     "৯টা থেকে ৬টা পর্যন্ত কাজ করি"
+    ],
+    [
+     "김치찌개 하나 주세요",
+     72,
+     "একটি কিমচি-জিগে দিন"
+    ],
+    [
+     "칫솔하고 치약을 삽니다",
+     82,
+     "টুথব্রাশ ও টুথপেস্ট কিনি"
+    ],
+    [
+     "지난 주말에 친구를 만났어요",
+     92,
+     "গত সপ্তাহান্তে বন্ধুর সঙ্গে দেখা হয়েছিল"
+    ],
+    [
+     "아버지는 요리를 잘하세요",
+     112,
+     "বাবা ভালো রান্না করেন"
+    ],
+    [
+     "어버이날에 부모님께 꽃을 드려요",
+     122,
+     "বাবা-মা দিবসে বাবা-মাকে ফুল দিই"
+    ],
+    [
+     "이번 휴가에 뭐 할 거예요?",
+     132,
+     "এবারের ছুটিতে কী করবেন?"
+    ],
+    [
+     "버스로 공항에 가요",
+     142,
+     "বাসে বিমানবন্দরে যাই"
+    ],
+    [
+     "저녁 7시에 만날까요?",
+     152,
+     "সন্ধ্যা ৭টায় দেখা করব কি?"
+    ],
+    [
+     "오늘 날씨가 정말 덥네요",
+     162,
+     "আজ আবহাওয়া সত্যিই গরম"
+    ],
+    [
+     "배가 아파서 병원에 가요",
+     172,
+     "পেট ব্যথা বলে হাসপাতালে যাই"
+    ],
+    [
+     "사진을 찍지 마세요",
+     182,
+     "ছবি তুলবেন না"
+    ],
+    [
+     "한국 생활은 조금 힘든데 재미있어요",
+     192,
+     "কোরিয়ার জীবন একটু কষ্টের, তবে মজার"
+    ]
+   ]
+  },
+  {
+   "title": "KIIP Level 1 ওয়ার্কবুক — 한국어와 한국문화 초급 1 익힘책",
+   "drive": "https://drive.google.com/file/d/1DcTsTNE0Ibb8ppoY9-1gXHv2pUiSEntF/view?usp=drivesdk",
+   "chapters": 18,
+   "cover": "https://drive.google.com/thumbnail?id=1DcTsTNE0Ibb8ppoY9-1gXHv2pUiSEntF&sz=w600",
+   "category": "KIIP বই",
+   "size": 44866545,
+   "modified": "2026-12-25T13:16:00.000Z",
+   "chapter_list": [
+    [
+     "안녕하세요?",
+     10,
+     "হ্যালো / কেমন আছেন?"
+    ],
+    [
+     "방에 책상이 있어요",
+     16,
+     "ঘরে একটি টেবিল আছে"
+    ],
+    [
+     "한국어를 배워요",
+     22,
+     "কোরিয়ান ভাষা শিখি"
+    ],
+    [
+     "라흐만 씨가 식당에 가요",
+     28,
+     "রহমান সাহেব রেস্তোরাঁয় যান"
+    ],
+    [
+     "오늘은 5월 5일이에요",
+     34,
+     "আজ ৫ মে"
+    ],
+    [
+     "9시부터 6시까지 일해요",
+     40,
+     "৯টা থেকে ৬টা পর্যন্ত কাজ করি"
+    ],
+    [
+     "김치찌개 하나 주세요",
+     46,
+     "একটি কিমচি-জিগে দিন"
+    ],
+    [
+     "칫솔하고 치약을 삽니다",
+     52,
+     "টুথব্রাশ ও টুথপেস্ট কিনি"
+    ],
+    [
+     "지난 주말에 친구를 만났어요",
+     58,
+     "গত সপ্তাহান্তে বন্ধুর সঙ্গে দেখা হয়েছিল"
+    ],
+    [
+     "아버지는 요리를 잘하세요",
+     64,
+     "বাবা ভালো রান্না করেন"
+    ],
+    [
+     "어버이날에 부모님께 꽃을 드려요",
+     70,
+     "বাবা-মা দিবসে বাবা-মাকে ফুল দিই"
+    ],
+    [
+     "이번 휴가에 뭐 할 거예요?",
+     76,
+     "এবারের ছুটিতে কী করবেন?"
+    ],
+    [
+     "버스로 공항에 가요",
+     82,
+     "বাসে বিমানবন্দরে যাই"
+    ],
+    [
+     "저녁 7시에 만날까요?",
+     88,
+     "সন্ধ্যা ৭টায় দেখা করব কি?"
+    ],
+    [
+     "오늘 날씨가 정말 덥네요",
+     94,
+     "আজ আবহাওয়া সত্যিই গরম"
+    ],
+    [
+     "배가 아파서 병원에 가요",
+     100,
+     "পেট ব্যথা বলে হাসপাতালে যাই"
+    ],
+    [
+     "사진을 찍지 마세요",
+     106,
+     "ছবি তুলবেন না"
+    ],
+    [
+     "한국 생활은 조금 힘든데 재미있어요",
+     112,
+     "কোরিয়ার জীবন একটু কষ্টের, তবে মজার"
+    ]
+   ]
+  },
+  {
+   "title": "KIIP Level 2 মূল বই — 한국어와 한국문화 초급 2",
+   "drive": "https://drive.google.com/file/d/1w8zPZllYRjJ52e1k5o8T3kR2Kq8dM03e/view?usp=drivesdk",
+   "chapters": 18,
+   "cover": "https://drive.google.com/thumbnail?id=1w8zPZllYRjJ52e1k5o8T3kR2Kq8dM03e&sz=w600",
+   "category": "KIIP বই",
+   "size": 123544647,
+   "modified": "2026-12-25T13:16:00.000Z",
+   "chapter_list": [
+    [
+     "제 고향은 경치가 아름다운 곳이에요",
+     12,
+     "আমার নিজের এলাকা সুন্দর দৃশ্যের জায়গা"
+    ],
+    [
+     "쓰레기는 내가 버릴게요",
+     22,
+     "ময়লাটা আমিই ফেলব"
+    ],
+    [
+     "이걸로 한번 입어 보세요",
+     32,
+     "এটা একবার পরে দেখুন"
+    ],
+    [
+     "지금 통화할 수 있어요?",
+     42,
+     "এখন কি ফোনে কথা বলতে পারবেন?"
+    ],
+    [
+     "많이 아프면 이 약을 드세요",
+     52,
+     "বেশি অসুস্থ হলে এই ওষুধ খান"
+    ],
+    [
+     "맛있는 음식을 먹을 때 행복해요",
+     62,
+     "মজার খাবার খাওয়ার সময় সুখী লাগে"
+    ],
+    [
+     "집들이니까 세제나 휴지를 가져갈게요",
+     72,
+     "গৃহপ্রবেশের অনুষ্ঠান বলে ডিটারজেন্ট বা টিস্যু নিয়ে যাব"
+    ],
+    [
+     "9월부터 한국어 수업을 듣기로 했어요",
+     82,
+     "সেপ্টেম্বর থেকে কোরিয়ান ক্লাস নেওয়ার সিদ্ধান্ত নিয়েছি"
+    ],
+    [
+     "근처에 자주 가는 식당이 있어요",
+     92,
+     "কাছে প্রায়ই যাই এমন একটি রেস্তোরাঁ আছে"
+    ],
+    [
+     "시청 옆에 있는데 가까워요",
+     112,
+     "সিটি হলের পাশে, কাছে"
+    ],
+    [
+     "보름달을 보면서 소원을 빌어요",
+     122,
+     "পূর্ণিমার চাঁদ দেখতে দেখতে মনের ইচ্ছা বলি"
+    ],
+    [
+     "실수를 자주 하는 편이에요",
+     132,
+     "আমি প্রায়ই ভুল করার মতো মানুষ"
+    ],
+    [
+     "소포를 보내려고 하는데요",
+     142,
+     "একটি পার্সেল পাঠাতে চাই"
+    ],
+    [
+     "비자 연장 신청을 하려면 어떻게 해야 돼요?",
+     152,
+     "ভিসা বাড়ানোর আবেদন করতে হলে কী করতে হবে?"
+    ],
+    [
+     "무역 회사에서 번역 일을 하고 있어요",
+     162,
+     "বাণিজ্য কোম্পানিতে অনুবাদের কাজ করছি"
+    ],
+    [
+     "그 행사에는 가족이나 친구를 데려가도 되거든요",
+     172,
+     "ওই অনুষ্ঠানে পরিবার বা বন্ধুকে নিয়ে যাওয়া যায়"
+    ],
+    [
+     "잠을 푹 자면 좋겠어요",
+     182,
+     "ভালো করে ঘুমাতে পারলে ভালো হতো"
+    ],
+    [
+     "이 수업을 신청하는 게 어때요?",
+     192,
+     "এই ক্লাসে আবেদন করলে কেমন হয়?"
+    ]
+   ]
+  },
+  {
+   "title": "KIIP Level 2 ওয়ার্কবুক — 한국어와 한국문화 초급 2 익힘책",
+   "drive": "https://drive.google.com/file/d/1quZzCDGqgfLC8sM532ElZUwzeXPMRpnF/view?usp=drivesdk",
+   "chapters": 18,
+   "cover": "https://drive.google.com/thumbnail?id=1quZzCDGqgfLC8sM532ElZUwzeXPMRpnF&sz=w600",
+   "category": "KIIP বই",
+   "size": 48791313,
+   "modified": "2026-12-25T13:16:00.000Z",
+   "chapter_list": [
+    [
+     "제 고향은 경치가 아름다운 곳이에요",
+     10,
+     "আমার নিজের এলাকা সুন্দর দৃশ্যের জায়গা"
+    ],
+    [
+     "쓰레기는 내가 버릴게요",
+     16,
+     "ময়লাটা আমিই ফেলব"
+    ],
+    [
+     "이걸로 한번 입어 보세요",
+     22,
+     "এটা একবার পরে দেখুন"
+    ],
+    [
+     "지금 통화할 수 있어요?",
+     28,
+     "এখন কি ফোনে কথা বলতে পারবেন?"
+    ],
+    [
+     "많이 아프면 약을 드세요",
+     34,
+     "বেশি অসুস্থ হলে ওষুধ খান"
+    ],
+    [
+     "맛있는 음식을 먹을 때 행복해요",
+     40,
+     "মজার খাবার খাওয়ার সময় সুখী লাগে"
+    ],
+    [
+     "집들이니까 세제나 휴지를 가져갈게요",
+     46,
+     "গৃহপ্রবেশের অনুষ্ঠান বলে ডিটারজেন্ট বা টিস্যু নিয়ে যাব"
+    ],
+    [
+     "9월부터 한국어 수업을 듣기로 했어요",
+     52,
+     "সেপ্টেম্বর থেকে কোরিয়ান ক্লাস নেওয়ার সিদ্ধান্ত নিয়েছি"
+    ],
+    [
+     "근처에 자주 가는 식당이 있어요",
+     58,
+     "কাছে প্রায়ই যাই এমন একটি রেস্তোরাঁ আছে"
+    ],
+    [
+     "시청 옆에 있는데 가까워요",
+     64,
+     "সিটি হলের পাশে, কাছে"
+    ],
+    [
+     "보름달을 보면서 소원을 빌어요",
+     70,
+     "পূর্ণিমার চাঁদ দেখতে দেখতে মনের ইচ্ছা বলি"
+    ],
+    [
+     "실수를 자주 하는 편이에요",
+     76,
+     "আমি প্রায়ই ভুল করার মতো মানুষ"
+    ],
+    [
+     "소포를 보내려고 하는데요",
+     82,
+     "একটি পার্সেল পাঠাতে চাই"
+    ],
+    [
+     "비자 연장 신청을 하려면 어떻게 해야 돼요?",
+     88,
+     "ভিসা বাড়ানোর আবেদন করতে হলে কী করতে হবে?"
+    ],
+    [
+     "무역 회사에서 번역 일을 하고 있어요",
+     94,
+     "বাণিজ্য কোম্পানিতে অনুবাদের কাজ করছি"
+    ],
+    [
+     "그 행사에는 가족이나 친구를 데려가도 되거든요",
+     100,
+     "ওই অনুষ্ঠানে পরিবার বা বন্ধুকে নিয়ে যাওয়া যায়"
+    ],
+    [
+     "잠을 푹 자면 좋겠어요",
+     106,
+     "ভালো করে ঘুমাতে পারলে ভালো হতো"
+    ],
+    [
+     "이 수업을 신청하는 게 어때요?",
+     112,
+     "এই ক্লাসে আবেদন করলে কেমন হয়?"
+    ]
+   ]
+  },
+  {
+   "title": "KIIP Level 3 মূল বই — 한국어와 한국문화 중급 1",
+   "drive": "https://drive.google.com/file/d/1MPcK5VAGp-rGS4zNjleItDM4nLYVe3VA/view?usp=drivesdk",
+   "chapters": 16,
+   "cover": "https://drive.google.com/thumbnail?id=1MPcK5VAGp-rGS4zNjleItDM4nLYVe3VA&sz=w600",
+   "category": "KIIP বই",
+   "size": 123562044,
+   "modified": "2026-12-25T13:16:00.000Z",
+   "chapter_list": [
+    [
+     "대인 관계",
+     12,
+     "মানুষের সঙ্গে সম্পর্ক"
+    ],
+    [
+     "성격",
+     24,
+     "ব্যক্তিত্ব / স্বভাব"
+    ],
+    [
+     "지역 복지 서비스",
+     36,
+     "এলাকার কল্যাণ সেবা"
+    ],
+    [
+     "교환과 환불",
+     48,
+     "বদলি ও টাকা ফেরত"
+    ],
+    [
+     "소비와 절약",
+     60,
+     "খরচ ও সাশ্রয়"
+    ],
+    [
+     "주거 환경",
+     72,
+     "বাসস্থানের পরিবেশ"
+    ],
+    [
+     "문화생활",
+     84,
+     "সাংস্কৃতিক জীবন"
+    ],
+    [
+     "음식과 요리",
+     96,
+     "খাবার ও রান্না"
+    ],
+    [
+     "고장과 수리",
+     118,
+     "নষ্ট হওয়া ও মেরামত"
+    ],
+    [
+     "취업",
+     130,
+     "চাকরি পাওয়া"
+    ],
+    [
+     "부동산",
+     142,
+     "জমি-বাড়ি / রিয়েল এস্টেট"
+    ],
+    [
+     "전통 명절",
+     154,
+     "ঐতিহ্যবাহী উৎসব"
+    ],
+    [
+     "직장 생활",
+     166,
+     "কর্মজীবন"
+    ],
+    [
+     "인터넷과 스마트폰",
+     178,
+     "ইন্টারনেট ও স্মার্টফোন"
+    ],
+    [
+     "고민과 상담",
+     190,
+     "দুশ্চিন্তা ও পরামর্শ"
+    ],
+    [
+     "기후와 날씨",
+     202,
+     "জলবায়ু ও আবহাওয়া"
+    ]
+   ]
+  },
+  {
+   "title": "KIIP Level 3 ওয়ার্কবুক — 한국어와 한국문화 중급 1 익힘책",
+   "drive": "https://drive.google.com/file/d/1FQUD2ZYgHY7C45q660JJwozF8sLaTb0e/view?usp=drivesdk",
+   "chapters": 16,
+   "cover": "https://drive.google.com/thumbnail?id=1FQUD2ZYgHY7C45q660JJwozF8sLaTb0e&sz=w600",
+   "category": "KIIP বই",
+   "size": 56444210,
+   "modified": "2026-12-25T13:16:00.000Z",
+   "chapter_list": [
+    [
+     "대인 관계",
+     10,
+     "মানুষের সঙ্গে সম্পর্ক"
+    ],
+    [
+     "성격",
+     18,
+     "ব্যক্তিত্ব / স্বভাব"
+    ],
+    [
+     "지역 복지 서비스",
+     26,
+     "এলাকার কল্যাণ সেবা"
+    ],
+    [
+     "교환과 환불",
+     34,
+     "বদলি ও টাকা ফেরত"
+    ],
+    [
+     "소비와 절약",
+     42,
+     "খরচ ও সাশ্রয়"
+    ],
+    [
+     "주거 환경",
+     50,
+     "বাসস্থানের পরিবেশ"
+    ],
+    [
+     "문화생활",
+     58,
+     "সাংস্কৃতিক জীবন"
+    ],
+    [
+     "음식과 요리",
+     66,
+     "খাবার ও রান্না"
+    ],
+    [
+     "고장과 수리",
+     74,
+     "নষ্ট হওয়া ও মেরামত"
+    ],
+    [
+     "취업",
+     82,
+     "চাকরি পাওয়া"
+    ],
+    [
+     "부동산",
+     90,
+     "জমি-বাড়ি / রিয়েল এস্টেট"
+    ],
+    [
+     "전통 명절",
+     98,
+     "ঐতিহ্যবাহী উৎসব"
+    ],
+    [
+     "직장 생활",
+     106,
+     "কর্মজীবন"
+    ],
+    [
+     "인터넷과 스마트폰",
+     114,
+     "ইন্টারনেট ও স্মার্টফোন"
+    ],
+    [
+     "고민과 상담",
+     122,
+     "দুশ্চিন্তা ও পরামর্শ"
+    ],
+    [
+     "기후와 날씨",
+     130,
+     "জলবায়ু ও আবহাওয়া"
+    ]
+   ]
+  },
+  {
+   "title": "KIIP Level 4 মূল বই — 한국어와 한국문화 중급 2",
+   "drive": "https://drive.google.com/file/d/1VdvlYTaNVFTO2XEXWDc78H_lsCNUTsDS/view?usp=drivesdk",
+   "chapters": 16,
+   "cover": "https://drive.google.com/thumbnail?id=1VdvlYTaNVFTO2XEXWDc78H_lsCNUTsDS&sz=w600",
+   "category": "KIIP বই",
+   "size": 128839795,
+   "modified": "2026-12-25T13:16:00.000Z",
+   "chapter_list": [
+    [
+     "한국 생활 적응",
+     12,
+     "কোরিয়ার জীবনের সঙ্গে মানিয়ে নেওয়া"
+    ],
+    [
+     "가족의 변화",
+     24,
+     "পরিবারের পরিবর্তন"
+    ],
+    [
+     "생활 속의 과학",
+     36,
+     "দৈনন্দিন জীবনে বিজ্ঞান"
+    ],
+    [
+     "한국의 의례",
+     48,
+     "কোরিয়ার আচার-অনুষ্ঠান"
+    ],
+    [
+     "문화유산",
+     60,
+     "সাংস্কৃতিক ঐতিহ্য"
+    ],
+    [
+     "국제화 시대",
+     72,
+     "আন্তর্জাতিকীকরণের যুগ"
+    ],
+    [
+     "현대인의 질병",
+     84,
+     "আধুনিক মানুষের রোগ"
+    ],
+    [
+     "정보화 사회",
+     96,
+     "তথ্য-সমাজ"
+    ],
+    [
+     "사건과 사고",
+     120,
+     "ঘটনা ও দুর্ঘটনা"
+    ],
+    [
+     "언어생활",
+     132,
+     "ভাষা-জীবন"
+    ],
+    [
+     "교육 제도",
+     144,
+     "শিক্ষা ব্যবস্থা"
+    ],
+    [
+     "선거와 투표",
+     156,
+     "নির্বাচন ও ভোট"
+    ],
+    [
+     "환경 보호",
+     168,
+     "পরিবেশ রক্ষা"
+    ],
+    [
+     "생활과 경제",
+     180,
+     "জীবন ও অর্থনীতি"
+    ],
+    [
+     "법과 질서",
+     192,
+     "আইন ও শৃঙ্খলা"
+    ],
+    [
+     "이민 생활",
+     204,
+     "অভিবাসী জীবন"
+    ]
+   ]
+  },
+  {
+   "title": "KIIP Level 4 ওয়ার্কবুক — 한국어와 한국문화 중급 2 익힘책",
+   "drive": "https://drive.google.com/file/d/1kun9l1b-IBlWRk5HJGTMDrg3x3_CJe5v/view?usp=drivesdk",
+   "chapters": 16,
+   "cover": "https://drive.google.com/thumbnail?id=1kun9l1b-IBlWRk5HJGTMDrg3x3_CJe5v&sz=w600",
+   "category": "KIIP বই",
+   "size": 55085450,
+   "modified": "2026-12-25T13:16:00.000Z",
+   "chapter_list": [
+    [
+     "한국 생활 적응",
+     10,
+     "কোরিয়ার জীবনের সঙ্গে মানিয়ে নেওয়া"
+    ],
+    [
+     "가족의 변화",
+     18,
+     "পরিবারের পরিবর্তন"
+    ],
+    [
+     "생활 속의 과학",
+     26,
+     "দৈনন্দিন জীবনে বিজ্ঞান"
+    ],
+    [
+     "한국의 의례",
+     34,
+     "কোরিয়ার আচার-অনুষ্ঠান"
+    ],
+    [
+     "문화유산",
+     42,
+     "সাংস্কৃতিক ঐতিহ্য"
+    ],
+    [
+     "국제화 시대",
+     50,
+     "আন্তর্জাতিকীকরণের যুগ"
+    ],
+    [
+     "현대인의 질병",
+     58,
+     "আধুনিক মানুষের রোগ"
+    ],
+    [
+     "정보화 사회",
+     66,
+     "তথ্য-সমাজ"
+    ],
+    [
+     "사건과 사고",
+     74,
+     "ঘটনা ও দুর্ঘটনা"
+    ],
+    [
+     "언어생활",
+     82,
+     "ভাষা-জীবন"
+    ],
+    [
+     "교육 제도",
+     90,
+     "শিক্ষা ব্যবস্থা"
+    ],
+    [
+     "선거와 투표",
+     98,
+     "নির্বাচন ও ভোট"
+    ],
+    [
+     "환경 보호",
+     106,
+     "পরিবেশ রক্ষা"
+    ],
+    [
+     "생활과 경제",
+     114,
+     "জীবন ও অর্থনীতি"
+    ],
+    [
+     "법과 질서",
+     122,
+     "আইন ও শৃঙ্খলা"
+    ],
+    [
+     "이민 생활",
+     130,
+     "অভিবাসী জীবন"
+    ]
+   ]
+  },
+  {
+   "title": "বেসিক কোরিয়ান ভাষা শিক্ষা আনাস কোচিং",
+   "drive": "https://drive.google.com/file/d/14mVhqtb2ygUakKHgkvGk5OBBVfnOsip-/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "Basic book",
+   "size": 9676869,
+   "modified": "2026-12-05T11:37:17.101Z"
+  },
+  {
+   "title": "BASIC BOOK(BIJOY ১৩৯ পেজ)",
+   "drive": "https://drive.google.com/file/d/1f3-DDfXNz665KwwORztn9JTbOC9suNXw/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "Basic book",
+   "size": 9203630,
+   "modified": "2026-12-05T11:37:07.315Z"
+  },
+  {
+   "title": "BASIC BOOK(BIJOY)",
+   "drive": "https://drive.google.com/file/d/1QRYazCdlWR42tZbgdhYu70kpIt5n3Ynb/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "Basic book",
+   "size": 9268263,
+   "modified": "2026-12-05T11:37:08.276Z"
+  },
+  {
+   "title": "BDM-Baisik-book",
+   "drive": "https://drive.google.com/file/d/1eLIYvwiZjCTsyD2TwTEOAY6Qcm8NU-Kh/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "Basic book",
+   "size": 7548093,
+   "modified": "2026-12-05T11:37:08.843Z"
+  },
+  {
+   "title": "Bijoy Institute Word Book",
+   "drive": "https://drive.google.com/file/d/1GrHmBaSctsg5F0SZxpjKyQOx0KC19YIR/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "Basic book",
+   "size": 204604439,
+   "modified": "2026-12-05T11:37:14.017Z"
+  },
+  {
+   "title": "KLC Basic Book Standard Version-05",
+   "drive": "https://drive.google.com/file/d/1Os9oVyk4LWizeR7hXcwdM49BcUd7EwEt/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "Basic book",
+   "size": 44372852,
+   "modified": "2026-12-05T11:37:16.103Z"
+  },
+  {
+   "title": "Korean DKLTC বেসিক",
+   "drive": "https://drive.google.com/file/d/1YHo2YLok2vlFoVrd5kmD-gKsVsJe200-/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "Basic book",
+   "size": 16387412,
+   "modified": "2026-12-05T11:37:16.650Z"
+  },
+  {
+   "title": "বেসিক বই শনিরআখড়া রাজকীয় কোরিয়ান ল্যাঙ্গুয়েক সেন্টার",
+   "drive": "https://drive.google.com/file/d/1px6Ld9aWlSRaeEHBgRG397-VdEsKjZkQ/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "Basic book",
+   "size": 76361308,
+   "modified": "2026-12-05T11:37:19.404Z"
+  },
+  {
+   "title": "মডান কোচিং শিট",
+   "drive": "https://drive.google.com/file/d/1J_thzg3UVfeLbwEYrucByl8ohme3TeH5/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "drive",
+   "category": "Basic book",
+   "size": 161975702,
+   "modified": "2026-12-05T11:37:23.614Z"
   },
   {
    "title": "50-60 অধ্যায় 정보- 삽비르",
@@ -162,87 +1042,6 @@
    "category": "EPS-TOPIK Book Old and new",
    "size": 21703502,
    "modified": "2026-12-05T15:46:56.492Z"
-  },
-  {
-   "title": "বেসিক কোরিয়ান ভাষা শিক্ষা আনাস কোচিং",
-   "drive": "https://drive.google.com/file/d/14mVhqtb2ygUakKHgkvGk5OBBVfnOsip-/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "Basic book",
-   "size": 9676869,
-   "modified": "2026-12-05T11:37:17.101Z"
-  },
-  {
-   "title": "BASIC BOOK(BIJOY ১৩৯ পেজ)",
-   "drive": "https://drive.google.com/file/d/1f3-DDfXNz665KwwORztn9JTbOC9suNXw/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "Basic book",
-   "size": 9203630,
-   "modified": "2026-12-05T11:37:07.315Z"
-  },
-  {
-   "title": "BASIC BOOK(BIJOY)",
-   "drive": "https://drive.google.com/file/d/1QRYazCdlWR42tZbgdhYu70kpIt5n3Ynb/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "Basic book",
-   "size": 9268263,
-   "modified": "2026-12-05T11:37:08.276Z"
-  },
-  {
-   "title": "BDM-Baisik-book",
-   "drive": "https://drive.google.com/file/d/1eLIYvwiZjCTsyD2TwTEOAY6Qcm8NU-Kh/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "Basic book",
-   "size": 7548093,
-   "modified": "2026-12-05T11:37:08.843Z"
-  },
-  {
-   "title": "Bijoy Institute Word Book",
-   "drive": "https://drive.google.com/file/d/1GrHmBaSctsg5F0SZxpjKyQOx0KC19YIR/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "Basic book",
-   "size": 204604439,
-   "modified": "2026-12-05T11:37:14.017Z"
-  },
-  {
-   "title": "KLC Basic Book Standard Version-05",
-   "drive": "https://drive.google.com/file/d/1Os9oVyk4LWizeR7hXcwdM49BcUd7EwEt/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "Basic book",
-   "size": 44372852,
-   "modified": "2026-12-05T11:37:16.103Z"
-  },
-  {
-   "title": "Korean DKLTC বেসিক",
-   "drive": "https://drive.google.com/file/d/1YHo2YLok2vlFoVrd5kmD-gKsVsJe200-/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "Basic book",
-   "size": 16387412,
-   "modified": "2026-12-05T11:37:16.650Z"
-  },
-  {
-   "title": "বেসিক বই শনিরআখড়া রাজকীয় কোরিয়ান ল্যাঙ্গুয়েক সেন্টার",
-   "drive": "https://drive.google.com/file/d/1px6Ld9aWlSRaeEHBgRG397-VdEsKjZkQ/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "Basic book",
-   "size": 76361308,
-   "modified": "2026-12-05T11:37:19.404Z"
-  },
-  {
-   "title": "মডান কোচিং শিট",
-   "drive": "https://drive.google.com/file/d/1J_thzg3UVfeLbwEYrucByl8ohme3TeH5/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "Basic book",
-   "size": 161975702,
-   "modified": "2026-12-05T11:37:23.614Z"
   },
   {
    "title": "Short Grammar",
@@ -765,665 +1564,6 @@
    "category": "TRAINING BOOK AUDIO FILE 너도 나도",
    "size": 22755790,
    "modified": "2026-12-05T17:53:34.293Z"
-  },
-  {
-   "title": "KIIP Level 0 মূল বই — 한국어와 한국문화 기초편",
-   "drive": "https://drive.google.com/file/d/1jqiOvexZvfpGzpKLRNzdIhcJB693QDoS/view?usp=drivesdk",
-   "chapters": 4,
-   "cover": "https://drive.google.com/thumbnail?id=1jqiOvexZvfpGzpKLRNzdIhcJB693QDoS&sz=w600",
-   "category": "KIIP বই",
-   "size": 20046781,
-   "modified": "2026-12-25T00:00:00.000Z",
-   "chapter_list": [
-    [
-     "0. 한글의 기초",
-     8
-    ],
-    [
-     "1. 모음과 자음 I",
-     14
-    ],
-    [
-     "2. 모음과 자음 II",
-     28
-    ],
-    [
-     "3. 받침과 유용한 표현",
-     39
-    ]
-   ]
-  },
-  {
-   "title": "KIIP Level 1 মূল বই — 한국어와 한국문화 초급 1",
-   "drive": "https://drive.google.com/file/d/17sPZNzrHjU_iAXugxbw_RFX8TalMbaSm/view?usp=drivesdk",
-   "chapters": 18,
-   "cover": "https://drive.google.com/thumbnail?id=17sPZNzrHjU_iAXugxbw_RFX8TalMbaSm&sz=w600",
-   "category": "KIIP বই",
-   "size": 118017683,
-   "modified": "2026-12-25T00:00:00.000Z",
-   "chapter_list": [
-    [
-     "안녕하세요?",
-     12
-    ],
-    [
-     "방에 책상이 있어요",
-     22
-    ],
-    [
-     "한국어를 배워요",
-     32
-    ],
-    [
-     "라흐만 씨가 식당에 가요",
-     42
-    ],
-    [
-     "오늘은 5월 5일이에요",
-     52
-    ],
-    [
-     "9시부터 6시까지 일해요",
-     62
-    ],
-    [
-     "김치찌개 하나 주세요",
-     72
-    ],
-    [
-     "칫솔하고 치약을 삽니다",
-     82
-    ],
-    [
-     "지난 주말에 친구를 만났어요",
-     92
-    ],
-    [
-     "아버지는 요리를 잘하세요",
-     112
-    ],
-    [
-     "어버이날에 부모님께 꽃을 드려요",
-     122
-    ],
-    [
-     "이번 휴가에 뭐 할 거예요?",
-     132
-    ],
-    [
-     "버스로 공항에 가요",
-     142
-    ],
-    [
-     "저녁 7시에 만날까요?",
-     152
-    ],
-    [
-     "오늘 날씨가 정말 덥네요",
-     162
-    ],
-    [
-     "배가 아파서 병원에 가요",
-     172
-    ],
-    [
-     "사진을 찍지 마세요",
-     182
-    ],
-    [
-     "한국 생활은 조금 힘든데 재미있어요",
-     192
-    ]
-   ]
-  },
-  {
-   "title": "KIIP Level 2 মূল বই — 한국어와 한국문화 초급 2",
-   "drive": "https://drive.google.com/file/d/1KE7Jrkn9cZNZtDD4JO2rozaJWpCSeWwz/view?usp=drivesdk",
-   "chapters": 18,
-   "cover": "https://drive.google.com/thumbnail?id=1KE7Jrkn9cZNZtDD4JO2rozaJWpCSeWwz&sz=w600",
-   "category": "KIIP বই",
-   "size": 123544647,
-   "modified": "2026-12-25T00:00:00.000Z",
-   "chapter_list": [
-    [
-     "제 고향은 경치가 아름다운 곳이에요",
-     12
-    ],
-    [
-     "쓰레기는 내가 버릴게요",
-     22
-    ],
-    [
-     "이걸로 한번 입어 보세요",
-     32
-    ],
-    [
-     "지금 통화할 수 있어요?",
-     42
-    ],
-    [
-     "많이 아프면 이 약을 드세요",
-     52
-    ],
-    [
-     "맛있는 음식을 먹을 때 행복해요",
-     62
-    ],
-    [
-     "집들이니까 세제나 휴지를 가져갈게요",
-     72
-    ],
-    [
-     "9월부터 한국어 수업을 듣기로 했어요",
-     82
-    ],
-    [
-     "근처에 자주 가는 식당이 있어요",
-     92
-    ],
-    [
-     "시청 옆에 있는데 가까워요",
-     112
-    ],
-    [
-     "보름달을 보면서 소원을 빌어요",
-     122
-    ],
-    [
-     "실수를 자주 하는 편이에요",
-     132
-    ],
-    [
-     "소포를 보내려고 하는데요",
-     142
-    ],
-    [
-     "비자 연장 신청을 하려면 어떻게 해야 돼요?",
-     152
-    ],
-    [
-     "무역 회사에서 번역 일을 하고 있어요",
-     162
-    ],
-    [
-     "그 행사에는 가족이나 친구를 데려가도 되거든요",
-     172
-    ],
-    [
-     "잠을 푹 자면 좋겠어요",
-     182
-    ],
-    [
-     "이 수업을 신청하는 게 어때요?",
-     192
-    ]
-   ]
-  },
-  {
-   "title": "KIIP Level 3 মূল বই — 한국어와 한국문화 중급 1",
-   "drive": "https://drive.google.com/file/d/1uP1AF6k459I4WYJJW-n3yEhfWYqMJ1Sl/view?usp=drivesdk",
-   "chapters": 16,
-   "cover": "https://drive.google.com/thumbnail?id=1uP1AF6k459I4WYJJW-n3yEhfWYqMJ1Sl&sz=w600",
-   "category": "KIIP বই",
-   "size": 123562044,
-   "modified": "2026-12-25T00:00:00.000Z",
-   "chapter_list": [
-    [
-     "대인 관계",
-     12
-    ],
-    [
-     "성격",
-     24
-    ],
-    [
-     "지역 복지 서비스",
-     36
-    ],
-    [
-     "교환과 환불",
-     48
-    ],
-    [
-     "소비와 절약",
-     60
-    ],
-    [
-     "주거 환경",
-     72
-    ],
-    [
-     "문화생활",
-     84
-    ],
-    [
-     "음식과 요리",
-     96
-    ],
-    [
-     "고장과 수리",
-     118
-    ],
-    [
-     "취업",
-     130
-    ],
-    [
-     "부동산",
-     142
-    ],
-    [
-     "전통 명절",
-     154
-    ],
-    [
-     "직장 생활",
-     166
-    ],
-    [
-     "인터넷과 스마트폰",
-     178
-    ],
-    [
-     "고민과 상담",
-     190
-    ],
-    [
-     "기후와 날씨",
-     202
-    ]
-   ]
-  },
-  {
-   "title": "KIIP Level 4 মূল বই — 한국어와 한국문화 중급 2",
-   "drive": "https://drive.google.com/file/d/1dSZG73M_oVlaNibcJn86_VJIlTR3zcWE/view?usp=drivesdk",
-   "chapters": 16,
-   "cover": "https://drive.google.com/thumbnail?id=1dSZG73M_oVlaNibcJn86_VJIlTR3zcWE&sz=w600",
-   "category": "KIIP বই",
-   "size": 128839795,
-   "modified": "2026-12-25T00:00:00.000Z",
-   "chapter_list": [
-    [
-     "한국 생활 적응",
-     12
-    ],
-    [
-     "가족의 변화",
-     24
-    ],
-    [
-     "생활 속의 과학",
-     36
-    ],
-    [
-     "한국의 의례",
-     48
-    ],
-    [
-     "문화유산",
-     60
-    ],
-    [
-     "국제화 시대",
-     72
-    ],
-    [
-     "현대인의 질병",
-     84
-    ],
-    [
-     "정보화 사회",
-     96
-    ],
-    [
-     "사건과 사고",
-     120
-    ],
-    [
-     "언어생활",
-     132
-    ],
-    [
-     "교육 제도",
-     144
-    ],
-    [
-     "선거와 투표",
-     156
-    ],
-    [
-     "환경 보호",
-     168
-    ],
-    [
-     "생활과 경제",
-     180
-    ],
-    [
-     "법과 질서",
-     192
-    ],
-    [
-     "이민 생활",
-     204
-    ]
-   ]
-  },
-  {
-   "title": "KIIP Level 1 ওয়ার্কবুক — 한국어와 한국문화 초급 1 익힘책",
-   "drive": "https://drive.google.com/file/d/1V94v7IQhu41aOzmjWtGWbdNyJMmxjSDs/view?usp=drivesdk",
-   "chapters": 18,
-   "cover": "https://drive.google.com/thumbnail?id=1V94v7IQhu41aOzmjWtGWbdNyJMmxjSDs&sz=w600",
-   "category": "KIIP বই",
-   "size": 44866545,
-   "modified": "2026-12-25T00:00:00.000Z",
-   "chapter_list": [
-    [
-     "안녕하세요?",
-     10
-    ],
-    [
-     "방에 책상이 있어요",
-     16
-    ],
-    [
-     "한국어를 배워요",
-     22
-    ],
-    [
-     "라흐만 씨가 식당에 가요",
-     28
-    ],
-    [
-     "오늘은 5월 5일이에요",
-     34
-    ],
-    [
-     "9시부터 6시까지 일해요",
-     40
-    ],
-    [
-     "김치찌개 하나 주세요",
-     46
-    ],
-    [
-     "칫솔하고 치약을 삽니다",
-     52
-    ],
-    [
-     "지난 주말에 친구를 만났어요",
-     58
-    ],
-    [
-     "아버지는 요리를 잘하세요",
-     64
-    ],
-    [
-     "어버이날에 부모님께 꽃을 드려요",
-     70
-    ],
-    [
-     "이번 휴가에 뭐 할 거예요?",
-     76
-    ],
-    [
-     "버스로 공항에 가요",
-     82
-    ],
-    [
-     "저녁 7시에 만날까요?",
-     88
-    ],
-    [
-     "오늘 날씨가 정말 덥네요",
-     94
-    ],
-    [
-     "배가 아파서 병원에 가요",
-     100
-    ],
-    [
-     "사진을 찍지 마세요",
-     106
-    ],
-    [
-     "한국 생활은 조금 힘든데 재미있어요",
-     112
-    ]
-   ]
-  },
-  {
-   "title": "KIIP Level 2 ওয়ার্কবুক — 한국어와 한국문화 초급 2 익힘책",
-   "drive": "https://drive.google.com/file/d/1kRrY6ROSw9zKKu8v4cnK1tqOt5kKyW35/view?usp=drivesdk",
-   "chapters": 18,
-   "cover": "https://drive.google.com/thumbnail?id=1kRrY6ROSw9zKKu8v4cnK1tqOt5kKyW35&sz=w600",
-   "category": "KIIP বই",
-   "size": 48791313,
-   "modified": "2026-12-25T00:00:00.000Z",
-   "chapter_list": [
-    [
-     "제 고향은 경치가 아름다운 곳이에요",
-     10
-    ],
-    [
-     "쓰레기는 내가 버릴게요",
-     16
-    ],
-    [
-     "이걸로 한번 입어 보세요",
-     22
-    ],
-    [
-     "지금 통화할 수 있어요?",
-     28
-    ],
-    [
-     "많이 아프면 약을 드세요",
-     34
-    ],
-    [
-     "맛있는 음식을 먹을 때 행복해요",
-     40
-    ],
-    [
-     "집들이니까 세제나 휴지를 가져갈게요",
-     46
-    ],
-    [
-     "9월부터 한국어 수업을 듣기로 했어요",
-     52
-    ],
-    [
-     "근처에 자주 가는 식당이 있어요",
-     58
-    ],
-    [
-     "시청 옆에 있는데 가까워요",
-     64
-    ],
-    [
-     "보름달을 보면서 소원을 빌어요",
-     70
-    ],
-    [
-     "실수를 자주 하는 편이에요",
-     76
-    ],
-    [
-     "소포를 보내려고 하는데요",
-     82
-    ],
-    [
-     "비자 연장 신청을 하려면 어떻게 해야 돼요?",
-     88
-    ],
-    [
-     "무역 회사에서 번역 일을 하고 있어요",
-     94
-    ],
-    [
-     "그 행사에는 가족이나 친구를 데려가도 되거든요",
-     100
-    ],
-    [
-     "잠을 푹 자면 좋겠어요",
-     106
-    ],
-    [
-     "이 수업을 신청하는 게 어때요?",
-     112
-    ]
-   ]
-  },
-  {
-   "title": "KIIP Level 3 ওয়ার্কবুক — 한국어와 한국문화 중급 1 익힘책",
-   "drive": "https://drive.google.com/file/d/1DWcrYh05g6P-H755m7nDtRy3UaBShoNh/view?usp=drivesdk",
-   "chapters": 16,
-   "cover": "https://drive.google.com/thumbnail?id=1DWcrYh05g6P-H755m7nDtRy3UaBShoNh&sz=w600",
-   "category": "KIIP বই",
-   "size": 56444210,
-   "modified": "2026-12-25T00:00:00.000Z",
-   "chapter_list": [
-    [
-     "대인 관계",
-     10
-    ],
-    [
-     "성격",
-     18
-    ],
-    [
-     "지역 복지 서비스",
-     26
-    ],
-    [
-     "교환과 환불",
-     34
-    ],
-    [
-     "소비와 절약",
-     42
-    ],
-    [
-     "주거 환경",
-     50
-    ],
-    [
-     "문화생활",
-     58
-    ],
-    [
-     "음식과 요리",
-     66
-    ],
-    [
-     "고장과 수리",
-     74
-    ],
-    [
-     "취업",
-     82
-    ],
-    [
-     "부동산",
-     90
-    ],
-    [
-     "전통 명절",
-     98
-    ],
-    [
-     "직장 생활",
-     106
-    ],
-    [
-     "인터넷과 스마트폰",
-     114
-    ],
-    [
-     "고민과 상담",
-     122
-    ],
-    [
-     "기후와 날씨",
-     130
-    ]
-   ]
-  },
-  {
-   "title": "KIIP Level 4 ওয়ার্কবুক — 한국어와 한국문화 중급 2 익힘책",
-   "drive": "https://drive.google.com/file/d/11TQVeQJLU9nFnESZYB6AxG9VFPhXhzzh/view?usp=drivesdk",
-   "chapters": 16,
-   "cover": "https://drive.google.com/thumbnail?id=11TQVeQJLU9nFnESZYB6AxG9VFPhXhzzh&sz=w600",
-   "category": "KIIP বই",
-   "size": 55085450,
-   "modified": "2026-12-25T00:00:00.000Z",
-   "chapter_list": [
-    [
-     "한국 생활 적응",
-     10
-    ],
-    [
-     "가족의 변화",
-     18
-    ],
-    [
-     "생활 속의 과학",
-     26
-    ],
-    [
-     "한국의 의례",
-     34
-    ],
-    [
-     "문화유산",
-     42
-    ],
-    [
-     "국제화 시대",
-     50
-    ],
-    [
-     "현대인의 질병",
-     58
-    ],
-    [
-     "정보화 사회",
-     66
-    ],
-    [
-     "사건과 사고",
-     74
-    ],
-    [
-     "언어생활",
-     82
-    ],
-    [
-     "교육 제도",
-     90
-    ],
-    [
-     "선거와 투표",
-     98
-    ],
-    [
-     "환경 보호",
-     106
-    ],
-    [
-     "생활과 경제",
-     114
-    ],
-    [
-     "법과 질서",
-     122
-    ],
-    [
-     "이민 생활",
-     130
-    ]
-   ]
   }
  ],
  "apps": [
