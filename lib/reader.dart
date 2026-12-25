@@ -100,6 +100,49 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
     });
   }
 
+  Future<List<int>> _bookmarks() async {
+    final raw = await Resume.getStr('bm_${_key}') ?? '';
+    return raw.split(',').map(int.tryParse).whereType<int>().toList()..sort();
+  }
+
+  Future<void> _addBookmark() async {
+    final n = ctrl.pageNumber;
+    if (n == null || n < 1) return;
+    final list = await _bookmarks();
+    if (!list.contains(n)) list.add(n);
+    await Resume.setStr('bm_${_key}', list.join(','));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('বুকমার্ক যোগ হয়েছে: পৃষ্ঠা $n')));
+    }
+  }
+
+  Future<void> _showBookmarks() async {
+    final list = await _bookmarks();
+    if (!mounted) return;
+    if (list.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('বুকমার্ক নেই। বুকমার্ক আইকনে চাপলে এই পৃষ্ঠা সেভ হবে।')));
+      return;
+    }
+    final n = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('বুকমার্ক'),
+        children: [
+          for (final b in list)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, b),
+              child: Text('পৃষ্ঠা $b'),
+            ),
+        ],
+      ),
+    );
+    if (n != null) {
+      try { await ctrl.goToPage(pageNumber: n); } catch (_) {}
+    }
+  }
+
   Future<void> jump() async {
     final c = TextEditingController();
     final n = await showDialog<int>(
@@ -160,6 +203,16 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
         title:
             Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.bookmark_add_outlined),
+            tooltip: 'বুকমার্ক যোগ',
+            onPressed: _addBookmark,
+          ),
+          IconButton(
+            icon: const Icon(Icons.bookmarks_outlined),
+            tooltip: 'বুকমার্ক তালিকা',
+            onPressed: _showBookmarks,
+          ),
           IconButton(
             icon: const Icon(Icons.tag),
             tooltip: 'পৃষ্ঠায় যান',

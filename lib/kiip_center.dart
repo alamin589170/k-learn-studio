@@ -295,6 +295,8 @@ class KiipLevelPage extends StatefulWidget {
 class _KiipLevelPageState extends State<KiipLevelPage> {
   final Map<String, bool> _dl = {};
   final Map<String, bool> _done = {};
+  final Set<String> _failed = {};
+  int _storageBytes = 0;
 
   @override
   void initState() {
@@ -310,10 +312,15 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
   }
 
   Future<void> _refresh() async {
+    var bytes = 0;
     for (final r in KiipCatalog.resources.where((e) => e.level == widget.level)) {
       _dl[r.id] = await KiipFiles.downloaded(r);
       _done[r.id] = (await Resume.getInt('kiip_done_${r.id}')) == 1;
+      if (_dl[r.id] == true) {
+        try { bytes += await (await KiipFiles.fileFor(r)).length(); } catch (_) {}
+      }
     }
+    _storageBytes = bytes;
     if (mounted) setState(() {});
   }
 
@@ -420,6 +427,8 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
                           ? 'ডাউনলোড করা যাবে'
                           : 'অফিসিয়াল ই-বুক (সাইন-ইন লাগতে পারে)'),
                   style: const TextStyle(fontSize: 12.5)),
+              Text('Level ${r.level}${r.size > 0 ? ' • ${(r.size / 1048576).toStringAsFixed(1)} MB' : ''}',
+                  style: TextStyle(fontSize: 12, color: softText(context))),
               if (dl != null) ...[
                 const SizedBox(height: 6),
                 LinearProgressIndicator(value: dl.progress > 0 ? dl.progress : null),
@@ -436,6 +445,7 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
                   OutlinedButton.icon(
                     onPressed: () async {
                       final ok = await KiipDownloadManager.download(r);
+                      if (ok) { _failed.remove(r.id); } else { _failed.add(r.id); }
                       if (mounted && !ok) {
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                             content: Text('ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')));
@@ -443,7 +453,7 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
                       _refresh();
                     },
                     icon: const Icon(Icons.download, size: 18),
-                    label: const Text('ডাউনলোড'),
+                    label: Text(_failed.contains(r.id) ? 'আবার চেষ্টা' : 'ডাউনলোড'),
                   ),
                 if (dl != null)
                   OutlinedButton(
@@ -520,6 +530,35 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [
+          Builder(builder: (context) {
+            final all = KiipCatalog.resources.where((e) => e.level == widget.level).toList();
+            final doneCount = all.where((e) => _done[e.id] == true).length;
+            final downloadable = all.where((e) => e.downloadUrl.isNotEmpty && _dl[e.id] != true).toList();
+            return Container(
+              padding: const EdgeInsets.all(14),
+              decoration: cardDeco(context, 18),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('প্রোগ্রেস: $doneCount/${all.length} শেষ${all.isEmpty ? '' : ' (${(doneCount * 100 / all.length).toStringAsFixed(0)}%)'}',
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text('ফোনে জায়গা নিয়েছে: ${(_storageBytes / 1048576).toStringAsFixed(1)} MB',
+                    style: TextStyle(fontSize: 13, color: softText(context))),
+                if (downloadable.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      for (final r in downloadable) {
+                        await KiipDownloadManager.download(r);
+                      }
+                      _refresh();
+                    },
+                    icon: const Icon(Icons.download, size: 18),
+                    label: Text('এই লেভেলের সব ডাউনলোড (${downloadable.length})'),
+                  ),
+                ],
+              ]),
+            );
+          }),
           _section('📖 মূল বই (Textbook)', 'textbook'),
           _section('✏️ ওয়ার্কবুক (Workbook)', 'workbook'),
           _section('🎧 অডিও লেসন (Audio)', 'audio'),
@@ -588,11 +627,25 @@ class _KiipAudioPageState extends State<KiipAudioPage> {
   Duration pos = Duration.zero;
   Duration dur = Duration.zero;
   StreamSubscription? _s1, _s2, _s3;
+  final Set<String> _audioDone = {};
 
   @override
   void initState() {
     super.initState();
     tracks = KiipCatalog.of(widget.level, 'audio');
+    () async {
+      final last = await Resume.getInt('kiip_audio_last_${widget.level}');
+      for (final t in tracks) {
+        if ((await Resume.getInt('kiip_audio_done_${t.id}')) == 1) {
+          _audioDone.add(t.id);
+        }
+      }
+      if (mounted && last != null && last >= 0 && last < tracks.length) {
+        setState(() => index = last);
+      } else if (mounted) {
+        setState(() {});
+      }
+    }();
     _s1 = _player.onPositionChanged.listen((d) {
       if (mounted) setState(() => pos = d);
       if (tracks.isNotEmpty) {
@@ -674,7 +727,9 @@ class _KiipAudioPageState extends State<KiipAudioPage> {
                   itemBuilder: (_, i) => ListTile(
                     leading: Icon(i == index && playing
                         ? Icons.equalizer
-                        : Icons.audiotrack),
+                        : (_audioDone.contains(tracks[i].id)
+                            ? Icons.check_circle
+                            : Icons.audiotrack)),
                     title: Text(tracks[i].titleBn.isEmpty
                         ? tracks[i].titleKo
                         : tracks[i].titleBn),
