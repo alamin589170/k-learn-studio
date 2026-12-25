@@ -115,6 +115,7 @@ class Catalog {
           columns: ['id', 'cid', 'avail', 'avail_ts'],
           where: 'cid IS NOT NULL');
       final stale = rows.where((r) {
+        if ('${r['cid']}'.startsWith('ext:')) return false;
         final ts = (r['avail_ts'] as int?) ?? 0;
         return now - ts > ttl;
       }).toList();
@@ -193,7 +194,13 @@ class Catalog {
       for (final e in books) {
         ordIdx++;
         if (e is! Map) continue;
-        final id = driveId('${e['drive'] ?? e['id'] ?? ''}');
+        final extUrl = '${e['url'] ?? ''}'.trim();
+        final rawId = '${e['id'] ?? ''}'.trim();
+        // বাইরের অফিসিয়াল ই-বুক (যেমন KIIP): Drive PDF নেই, লিংক খুলবে
+        final id = driveId('${e['drive'] ?? e['id'] ?? ''}') ??
+            (extUrl.startsWith('http') && rawId.isNotEmpty
+                ? 'ext:$rawId'
+                : null);
         final title = '${e['title'] ?? ''}'.trim();
         if (id == null || title.isEmpty) continue;
         keep.add(id);
@@ -221,11 +228,12 @@ class Catalog {
             'cat': categ,
             'size': bsize,
             'modified': bmod,
+            'url': extUrl.isEmpty ? null : extUrl,
           });
         } else {
           bid = ex.first['id'] as int;
           await db.update(
-              'pdf_books', {'title': title, 'chapters': count, 'thumb': thumb, 'ord': ordIdx, 'cat': categ, 'size': bsize, 'modified': bmod},
+              'pdf_books', {'title': title, 'chapters': count, 'thumb': thumb, 'ord': ordIdx, 'cat': categ, 'size': bsize, 'modified': bmod, 'url': extUrl.isEmpty ? null : extUrl},
               where: 'id = ?', whereArgs: [bid]);
         }
         if (cl is List) {

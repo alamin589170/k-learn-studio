@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'catalog.dart';
 import 'devsync.dart';
 import 'covers.dart';
@@ -211,6 +212,7 @@ const List<String> kBookCatOrder = [
   'মডেল টেস্ট',
   'SKILL TEST',
   'TRAINING BOOK AUDIO FILE 너도 나도',
+  'KIIP বই',
 ];
 const Map<String, String> kBookCatBn = {
   'EPS-TOPIK Book Old and new': 'EPS-TOPIK বই (পুরনো ও নতুন)',
@@ -220,7 +222,20 @@ const Map<String, String> kBookCatBn = {
   'মডেল টেস্ট': 'মডেল টেস্ট',
   'SKILL TEST': 'স্কিল টেস্ট',
   'TRAINING BOOK AUDIO FILE 너도 나도': 'ট্রেনিং বুক (너도 나도)',
+  'KIIP বই': 'KIIP বই (অফিসিয়াল ই-বুক)',
 };
+
+
+bool isExternalBook(Map<String, Object?> b) =>
+    '${b['cid'] ?? ''}'.startsWith('ext:') &&
+    '${b['url'] ?? ''}'.startsWith('http');
+
+Future<void> openExternalBook(Map<String, Object?> b) async {
+  try {
+    await launchUrl(Uri.parse('${b['url']}'),
+        mode: LaunchMode.externalApplication);
+  } catch (_) {}
+}
 
 class BookShelf extends StatefulWidget {
   final int? limit;
@@ -278,6 +293,10 @@ class BookShelfState extends State<BookShelf> {
   }
 
   Future<void> open(Map<String, Object?> b) async {
+    if (isExternalBook(b)) {
+      await openExternalBook(b);
+      return;
+    }
     await Navigator.push(
         context, MaterialPageRoute(builder: (_) => BookPage(book: b)));
     reload();
@@ -625,6 +644,10 @@ class _LibraryPageState extends State<LibraryPage> {
   }
 
   Future<void> open(Map<String, Object?> b) async {
+    if (isExternalBook(b)) {
+      await openExternalBook(b);
+      return;
+    }
     await Navigator.push(
         context, MaterialPageRoute(builder: (_) => BookPage(book: b)));
     _load();

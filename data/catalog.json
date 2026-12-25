@@ -1,5 +1,5 @@
 {
- "rev": 13,
+ "rev": 14,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1",
@@ -765,6 +765,116 @@
    "category": "TRAINING BOOK AUDIO FILE 너도 나도",
    "size": 22755790,
    "modified": "2026-12-05T17:53:34.293Z"
+  },
+  {
+   "id": "kiip-level-0",
+   "title": "KIIP Level 0 — 한국어와 한국문화 기초편",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-0.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
+  },
+  {
+   "id": "kiip-level-1",
+   "title": "KIIP Level 1 — 한국어와 한국문화 초급 1",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-1.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
+  },
+  {
+   "id": "kiip-level-2",
+   "title": "KIIP Level 2 — 한국어와 한국문화 초급 2",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-2.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
+  },
+  {
+   "id": "kiip-level-3",
+   "title": "KIIP Level 3 — 한국어와 한국문화 중급 1",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-3.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
+  },
+  {
+   "id": "kiip-level-4",
+   "title": "KIIP Level 4 — 한국어와 한국문화 중급 2",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-4.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
+  },
+  {
+   "id": "kiip-workbook-1",
+   "title": "KIIP 초급 1 익힘책 (ওয়ার্কবুক)",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-1.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
+  },
+  {
+   "id": "kiip-workbook-2",
+   "title": "KIIP 초급 2 익힘책 (ওয়ার্কবুক)",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-2.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
+  },
+  {
+   "id": "kiip-workbook-3",
+   "title": "KIIP 중급 1 익힘책 (ওয়ার্কবুক)",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-3.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
+  },
+  {
+   "id": "kiip-workbook-4",
+   "title": "KIIP 중급 2 익힘책 (ওয়ার্কবুক)",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-4.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
+  },
+  {
+   "id": "kiip-level-5-basic",
+   "title": "KIIP Level 5 — 한국사회 이해 기본",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-5-basic.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
+  },
+  {
+   "id": "kiip-level-5-advanced",
+   "title": "KIIP Level 5 — 한국사회 이해 심화",
+   "url": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-5-advanced.jpg.b64",
+   "category": "KIIP বই",
+   "size": 0,
+   "modified": "2026-12-25T00:00:00.000Z"
   }
  ],
  "apps": [
