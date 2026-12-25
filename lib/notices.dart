@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'settings.dart';
 import 'style.dart';
 
 class Notice {
@@ -565,29 +564,10 @@ class _NewsBoxState extends State<NewsBox> {
 
   @override
   Widget build(BuildContext context) {
-    // ফেসবুক বক্স: নতুন কার্ড স্টাইল (ডিফল্ট) বা আগের স্ক্রলিং লেখা (ব্যাকআপ)
-    if (widget.source.key == 'facebook') {
-      return ValueListenableBuilder<bool>(
-        valueListenable: AppSettings.fbOldStyle,
-        builder: (c, old, _) => old ? _ticker(context) : _cards(context),
-      );
-    }
+    // ফেসবুক বক্স: কার্ড স্টাইল
+    if (widget.source.key == 'facebook') return _cards(context);
     return _ticker(context);
   }
-
-  Widget _styleToggle(bool old) => GestureDetector(
-        onTap: () => AppSettings.setFbOldStyle(!old),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: widget.accent.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: widget.accent.withOpacity(0.5)),
-          ),
-          child: Text(old ? 'নতুন স্টাইল' : 'আগের স্টাইল',
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-        ),
-      );
 
   Widget _thumb(Notice n) {
     if (n.img.isNotEmpty) {
@@ -652,7 +632,6 @@ class _NewsBoxState extends State<NewsBox> {
                     style:
                         TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
               ),
-              _styleToggle(false),
             ],
           ),
           const SizedBox(height: 8),
@@ -804,10 +783,6 @@ class _NewsBoxState extends State<NewsBox> {
                 ),
               ),
             ),
-            if (widget.source.key == 'facebook') ...[
-              const SizedBox(width: 8),
-              _styleToggle(true),
-            ],
           ],
         ),
       ),

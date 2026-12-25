@@ -98,6 +98,23 @@ class BookDb {
   }
 }
 
+// কভার কোথা থেকে আসবে: catalog-এর cover লিংক থাকলে সেটাই (covers.dart
+// নেট থেকে এনে ফোনে ক্যাশ করে — বই ডাউনলোড ছাড়াই কভার দেখা যায়)।
+// cover ফাঁকা/'drive'/'drive:<আইডি>' হলে Drive PDF-এর প্রথম পেজের
+// থাম্বনেইল URL বানানো হয়, যাতে catalog.dart পুরনো হলেও কভার আসে।
+String resolveCoverThumb(Map<String, Object?> b) {
+  final t = '${b['thumb'] ?? ''}'.trim();
+  if (t.startsWith('http')) return t;
+  if (t.startsWith('drive:')) {
+    final id = t.substring(6).trim();
+    if (id.isNotEmpty) return driveThumb(id);
+  }
+  if (t.isNotEmpty && t != 'drive') return t; // নিজের ফোনে বাছা কভারের পথ
+  final cid = '${b['cid'] ?? ''}'.trim();
+  if (cid.isNotEmpty && !cid.startsWith('ext:')) return driveThumb(cid);
+  return '';
+}
+
 const List<List<Color>> _covers = [
   [Color(0xFF1B2F4A), Color(0xFF3D5A80)],
   [Color(0xFFC05A2B), Color(0xFFE8955F)],
@@ -305,7 +322,7 @@ class BookShelfState extends State<BookShelf> {
     final total = (b['chapters'] as int?) ?? 0;
     final done = (b['donec'] as int?) ?? 0;
     final col = _covers[id % _covers.length];
-    final thumb = (b['thumb'] as String?) ?? '';
+    final thumb = resolveCoverThumb(b);
     final isCloud = b['cid'] != null;
     final path = (b['path'] as String?) ?? '';
     final hasFile = path.isNotEmpty;
@@ -381,33 +398,37 @@ class BookShelfState extends State<BookShelf> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              child: total == 0
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.menu_book,
-                            size: 18, color: Theme.of(context).colorScheme.primary),
-                        const SizedBox(width: 6),
-                        Text('পড়ুন',
-                            style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: softText(context))),
-                      ],
-                    )
-                  : Column(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+              child: Column(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: total == 0 ? 0 : done / total,
-                      minHeight: 8,
+                  if (total > 0) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: done / total,
+                        minHeight: 6,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('${bnNum(done)}/${bnNum(total)} অধ্যায়',
+                        style:
+                            TextStyle(fontSize: 12, color: softText(context))),
+                    const SizedBox(height: 6),
+                  ],
+                  // কভার বড়, নিচে ছোট বাটন
+                  SizedBox(
+                    height: 34,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 14)),
+                      icon: Icon(
+                          hasFile ? Icons.menu_book : Icons.download,
+                          size: 16),
+                      label: Text(hasFile ? 'পড়ুন' : 'ডাউনলোড',
+                          style: const TextStyle(fontSize: 13)),
+                      onPressed: () => open(b),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text('$done/$total অধ্যায়',
-                      style: TextStyle(fontSize: 13, color: softText(context))),
                 ],
               ),
             ),
@@ -763,7 +784,7 @@ class _LibraryPageState extends State<LibraryPage> {
                     colors: col),
               ),
             ),
-            BookCoverImage(thumb: (b['thumb'] as String?) ?? '', colors: col),
+            BookCoverImage(thumb: resolveCoverThumb(b), colors: col),
             Positioned(
               top: 4,
               right: 4,
@@ -799,17 +820,50 @@ class _LibraryPageState extends State<LibraryPage> {
 
   Widget gridItem(Map<String, Object?> b) {
     final fs = view == 0 ? 14.0 : (view == 1 ? 12.5 : 11.0);
+    final hasFile = '${b['path'] ?? ''}'.isNotEmpty;
+    final sz = bnSize(bookSize(b));
     return GestureDetector(
       onTap: () => open(b),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // আসল কভার বড় করে
           Expanded(child: thumb(b, double.infinity, double.infinity)),
           const SizedBox(height: 6),
           Text('${b['title']}',
               maxLines: view == 2 ? 1 : 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          // নিচে ছোট বাটন + সাইজ
+          Row(
+            children: [
+              SizedBox(
+                height: 28,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  icon: Icon(hasFile ? Icons.menu_book : Icons.download,
+                      size: 14),
+                  label: Text(hasFile ? 'পড়ুন' : 'ডাউনলোড',
+                      style: const TextStyle(fontSize: 11.5)),
+                  onPressed: () => open(b),
+                ),
+              ),
+              if (sz.isNotEmpty && view != 2) ...[
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(sz,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          TextStyle(fontSize: 11, color: softText(context))),
+                ),
+              ],
+            ],
+          ),
         ],
       ),
     );
@@ -851,6 +905,31 @@ class _LibraryPageState extends State<LibraryPage> {
                             style: TextStyle(
                                 fontSize: fs - 2.5, color: softText(context))),
                       ],
+                      const SizedBox(height: 6),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          height: 30,
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            icon: Icon(
+                                '${b['path'] ?? ''}'.isNotEmpty
+                                    ? Icons.menu_book
+                                    : Icons.download,
+                                size: 15),
+                            label: Text(
+                                '${b['path'] ?? ''}'.isNotEmpty
+                                    ? 'পড়ুন'
+                                    : 'ডাউনলোড',
+                                style: const TextStyle(fontSize: 12)),
+                            onPressed: () => open(b),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -875,7 +954,7 @@ class _LibraryPageState extends State<LibraryPage> {
           crossAxisCount: cols,
           crossAxisSpacing: 10,
           mainAxisSpacing: 12,
-          childAspectRatio: view == 0 ? 0.52 : 0.50,
+          childAspectRatio: view == 0 ? 0.46 : 0.44,
         ),
         itemCount: list.length,
         itemBuilder: (_, i) => gridItem(list[i]),
@@ -1369,31 +1448,50 @@ class _BookPageState extends State<BookPage> {
   bool loading = true;
   BookTrackInfo? trackInfo;
   bool audioHave = false;
+  Map<int, String> chapterFiles = {};
+  bool wholeBusy = false;
   late String? localPath = widget.book['path'] as String?;
+
+  String get bookKey =>
+      (widget.book['cid'] as String?) ?? 'localbook_$id';
+  bool get hasWhole =>
+      localPath != null &&
+      localPath!.isNotEmpty &&
+      File(localPath!).existsSync();
 
   bool get isCloud => widget.book['cid'] != null;
   int get id => widget.book['id'] as int;
   late String _title = '${widget.book['title']}';
-  late String _thumb = '${widget.book['thumb'] ?? ''}';
+  late String _thumb = resolveCoverThumb(widget.book);
   String get title => _title;
 
   @override
   void initState() {
     super.initState();
     BookAudioFiles.changed.addListener(_audioRefresh);
+    ChapterDownloads.changed.addListener(_audioRefresh);
     load();
   }
 
   @override
   void dispose() {
     BookAudioFiles.changed.removeListener(_audioRefresh);
+    ChapterDownloads.changed.removeListener(_audioRefresh);
     super.dispose();
   }
 
   void _audioRefresh() async {
     final pack = trackInfo?.pack;
     if (pack != null) audioHave = await BookAudioFiles.downloaded(pack);
+    chapterFiles = await ChapterDownloads.forBook(bookKey);
     if (mounted) setState(() {});
+  }
+
+  void _snack(String msg) {
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   Future<void> load() async {
@@ -1441,16 +1539,121 @@ class _BookPageState extends State<BookPage> {
               'page': serverCh.firstWhere((e) => e.no == c['no']).page,
               'tracks': serverCh.firstWhere((e) => e.no == c['no']).tracks,
               'bn': serverCh.firstWhere((e) => e.no == c['no']).bn,
+              'pron': serverCh.firstWhere((e) => e.no == c['no']).pron,
+              'pdf': serverCh.firstWhere((e) => e.no == c['no']).pdf,
             }
           else
             c
       ];
     }
+    chapterFiles = await ChapterDownloads.forBook(bookKey);
     if (!mounted) return;
     setState(() {
       list = rows;
       loading = false;
     });
+  }
+
+  // সম্পূর্ণ বই একবারে ডাউনলোড (শুধু চাপলেই; অটো নয়)
+  Future<void> downloadWhole() async {
+    final cid = widget.book['cid'] as String?;
+    if (cid == null || wholeBusy) return;
+    if (hasWhole) {
+      openReader(1, '');
+      return;
+    }
+    setState(() => wholeBusy = true);
+    final got = await downloadDrivePdf(context, cid, title);
+    if (!mounted) return;
+    setState(() => wholeBusy = false);
+    if (got == null) {
+      _snack('ডাউনলোড হয়নি। ইন্টারনেট দেখুন।');
+      return;
+    }
+    localPath = got;
+    await BookDb.setPath(id, got);
+    if (mounted) setState(() {});
+    _snack('পুরো বই ডাউনলোড হয়েছে');
+  }
+
+  Future<void> deleteWhole() async {
+    final path = localPath;
+    if (path != null && path.isNotEmpty) {
+      try {
+        await File(path).delete();
+      } catch (_) {}
+    }
+    localPath = null;
+    await BookDb.setPath(id, null);
+    if (mounted) setState(() {});
+    _snack('বইয়ের ডাউনলোড মুছে ফেলা হয়েছে (অধ্যায়ের সেভ থাকল)');
+  }
+
+  Future<void> downloadAudioPack() async {
+    final pack = trackInfo?.pack;
+    if (pack == null || audioHave) return;
+    final ok = await BookAudioFiles.download(pack);
+    if (!mounted) return;
+    setState(() => audioHave = ok);
+    _snack(ok
+        ? 'পুরো বইয়ের অডিও ডাউনলোড হয়েছে'
+        : 'অডিও ডাউনলোড হয়নি। ইন্টারনেট দেখুন।');
+  }
+
+  // শুধু এই অধ্যায়ের PDF: split থাকলে সেটাই নামে; না থাকলে পুরো বই
+  // একবার নামিয়ে অধ্যায়ের পেজ আলাদা সেভ হয় (আগে জানিয়ে নেওয়া হয়)।
+  Future<void> downloadChapter(Map<String, Object?> c) async {
+    final no = c['no'] as int;
+    if (chapterFiles.containsKey(no)) {
+      _snack('এই অধ্যায় আগেই ডাউনলোড করা আছে');
+      return;
+    }
+    final split = '${c['pdf'] ?? ''}'.trim();
+    if (split.isNotEmpty) {
+      final got = await ChapterDownloads.downloadSplit(bookKey, no, split);
+      _audioRefresh();
+      _snack(got != null
+          ? 'অধ্যায় ${bnNum(no)} ডাউনলোড হয়েছে'
+          : 'ডাউনলোড হয়নি। ইন্টারনেট দেখুন।');
+      return;
+    }
+    final page = (c['page'] as int?) ?? 0;
+    if (page < 1) {
+      _snack('এই অধ্যায়ের পৃষ্ঠা জানা নেই, আলাদা করা যাবে না। পুরো বই পড়ুন।');
+      return;
+    }
+    if (!hasWhole) {
+      final sz = bnSize((widget.book['size'] as int?) ?? 0);
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('অধ্যায় ডাউনলোড'),
+          content: Text(
+              'সার্ভারে অধ্যায়ের আলাদা ফাইল নেই। প্রথমবার পুরো বইটা একবার ডাউনলোড হবে${sz.isEmpty ? '' : ' ($sz)'}, তারপর এই অধ্যায়ের পেজ আলাদা করে সেভ থাকবে। পরের অধ্যায়ে আর পুরো বই নামাতে হবে না।'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('বাতিল')),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('ডাউনলোড করুন')),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+      await downloadWhole();
+      if (!hasWhole) return;
+    }
+    final idx = list.indexWhere((e) => e['no'] == no);
+    final end = (idx >= 0 && idx + 1 < list.length)
+        ? (((list[idx + 1]['page'] as int?) ?? 0) - 1)
+        : 0;
+    final got =
+        await ChapterDownloads.extract(bookKey, no, localPath!, page, end);
+    _audioRefresh();
+    _snack(got != null
+        ? 'অধ্যায় ${bnNum(no)} আলাদা সেভ হয়েছে'
+        : 'অধ্যায় আলাদা করা যায়নি। পুরো বই থেকে পড়ুন।');
   }
 
   Future<void> openReader(int page, String sub, {int track = 0}) async {
@@ -1496,10 +1699,27 @@ class _BookPageState extends State<BookPage> {
   }
 
   void openChapter(Map<String, Object?> c) {
-    // অধ্যায়ে চাপ = সরাসরি ওই অধ্যায়ের পৃষ্ঠায় PDF (পৃষ্ঠা না থাকলে
-    // প্রথম পৃষ্ঠা), ওপরে অডিও বার (ট্র্যাক থাকলে)।
-    final page = (c['page'] as int?) ?? 0;
+    // অধ্যায়ে চাপ = ওই অধ্যায়ের PDF। আলাদা সেভ থাকলে শুধু ওই অংশ,
+    // না থাকলে পুরো বইয়ের ওই পৃষ্ঠা (প্রথমবার চাপলেই পুরো বই নামবে)।
+    // ওপরে অডিও বার ওই অধ্যায়ের প্রথম ট্র্যাক থেকে (লিসেনিং অধ্যায় অনুযায়ী)।
     final tracks = (c['tracks'] as List<int>?) ?? const <int>[];
+    final saved = chapterFiles[c['no']];
+    if (saved != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PdfReaderPage(
+            title: '$title – ${c['title']}',
+            path: saved,
+            startPage: 1,
+            audioPack: trackInfo?.pack,
+            initialTrack: tracks.isNotEmpty ? tracks.first : 0,
+          ),
+        ),
+      );
+      return;
+    }
+    final page = (c['page'] as int?) ?? 0;
     openReader(page, '${c['title']}',
         track: tracks.isNotEmpty ? tracks.first : 0);
   }
@@ -1703,8 +1923,8 @@ class _BookPageState extends State<BookPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 190,
-              height: 250,
+              width: 220,
+              height: 300,
               decoration: cardDeco(context, 26),
               clipBehavior: Clip.antiAlias,
               child: BookCoverImage(
@@ -1717,16 +1937,48 @@ class _BookPageState extends State<BookPage> {
                 style:
                     const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             const SizedBox(height: 18),
-            FilledButton.icon(
-              icon: const Icon(Icons.menu_book),
-              label: const Text('পড়া শুরু করুন'),
-              onPressed: () => openReader(1, ''),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.pin_outlined),
-              label: const Text('পৃষ্ঠা নম্বরে যান'),
-              onPressed: gotoPage,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                SizedBox(
+                  height: 38,
+                  child: FilledButton.icon(
+                    icon: Icon(hasWhole ? Icons.menu_book : Icons.download,
+                        size: 17),
+                    label: Text(hasWhole ? 'পড়া শুরু করুন' : 'পুরো বই ডাউনলোড',
+                        style: const TextStyle(fontSize: 13.5)),
+                    onPressed: wholeBusy
+                        ? null
+                        : () =>
+                            hasWhole ? openReader(1, '') : downloadWhole(),
+                  ),
+                ),
+                SizedBox(
+                  height: 38,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.pin_outlined, size: 17),
+                    label: const Text('পৃষ্ঠা নম্বরে যান',
+                        style: TextStyle(fontSize: 13.5)),
+                    onPressed: gotoPage,
+                  ),
+                ),
+                if (trackInfo?.pack != null)
+                  SizedBox(
+                    height: 38,
+                    child: OutlinedButton.icon(
+                      icon: Icon(
+                          audioHave
+                              ? Icons.download_done
+                              : Icons.headphones,
+                          size: 17),
+                      label: Text(audioHave ? 'অডিও আছে' : 'অডিও ডাউনলোড',
+                          style: const TextStyle(fontSize: 13.5)),
+                      onPressed: audioHave ? null : downloadAudioPack,
+                    ),
+                  ),
+              ],
             ),
           ],
         ),
@@ -1853,6 +2105,125 @@ class _BookPageState extends State<BookPage> {
     messenger.showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  // বইয়ের হেডার: বড় কভার, পাশে নাম/তথ্য, নিচে ছোট বাটন —
+  // পুরো বই ডাউনলোড ও পুরো অডিও ডাউনলোড (দুটোই শুধু চাপলে)।
+  Widget headerCard() {
+    final pack = trackInfo?.pack;
+    final dlAudio = pack == null ? null : BookAudioFiles.progress[pack.id];
+    final sz = bnSize((widget.book['size'] as int?) ?? 0);
+    final done = list.where((c) => (c['done'] as int?) == 1).length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+      child: Container(
+        decoration: cardDeco(context, 18),
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 104,
+              height: 142,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                    color: const Color(0xFFD4AF37).withOpacity(0.55),
+                    width: 1.1),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: BookCoverImage(
+                  thumb: _thumb, colors: _covers[id % _covers.length]),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 16.5, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(
+                    [
+                      if (sz.isNotEmpty) sz,
+                      '${bnNum(count)} অধ্যায়',
+                      if (done > 0) '${bnNum(done)}টি শেষ',
+                      if (chapterFiles.isNotEmpty)
+                        '${bnNum(chapterFiles.length)} অধ্যায় সেভ',
+                    ].join(' • '),
+                    style:
+                        TextStyle(fontSize: 12.5, color: softText(context)),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      SizedBox(
+                        height: 34,
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12)),
+                          icon: wholeBusy
+                              ? const SizedBox(
+                                  width: 15,
+                                  height: 15,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2))
+                              : Icon(
+                                  hasWhole
+                                      ? Icons.menu_book
+                                      : Icons.download,
+                                  size: 16),
+                          label: Text(
+                              hasWhole ? 'পুরো বই পড়ুন' : 'পুরো বই ডাউনলোড',
+                              style: const TextStyle(fontSize: 12.5)),
+                          onPressed: wholeBusy
+                              ? null
+                              : () => hasWhole
+                                  ? openReader(1, '')
+                                  : downloadWhole(),
+                        ),
+                      ),
+                      if (pack != null)
+                        SizedBox(
+                          height: 34,
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12)),
+                            icon: dlAudio != null
+                                ? const SizedBox(
+                                    width: 15,
+                                    height: 15,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2))
+                                : Icon(
+                                    audioHave
+                                        ? Icons.download_done
+                                        : Icons.headphones,
+                                    size: 16),
+                            label: Text(
+                                audioHave ? 'অডিও আছে' : 'অডিও ডাউনলোড',
+                                style: const TextStyle(fontSize: 12.5)),
+                            onPressed: audioHave || dlAudio != null
+                                ? null
+                                : downloadAudioPack,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // কমপ্যাক্ট অধ্যায় সারি: নম্বর + কোরিয়ান শিরোনাম এক লাইনে,
   // নিচে ছোট বাংলা অর্থ • পৃষ্ঠা, ডানে ছোট গোল অডিও ডাউনলোড বাটন।
   Widget tile(Map<String, Object?> c) {
@@ -1866,12 +2237,18 @@ class _BookPageState extends State<BookPage> {
     final hasAudio = pack != null && tracks.isNotEmpty;
     final dl = pack == null ? null : BookAudioFiles.progress[pack.id];
     final bn = '${c['bn'] ?? ''}'.trim();
+    final pron = '${c['pron'] ?? ''}'.trim();
     final page = (c['page'] as int?) ?? 0;
+    // শিরোনামের নিচে ছোট ফন্টে উচ্চারণ ও বাংলা অর্থ
     final sub = [
+      if (pron.isNotEmpty) pron,
       if (bn.isNotEmpty) bn,
-      if (page > 0) 'পৃষ্ঠা $page',
-      if (tracks.isNotEmpty) '🎧 ${tracks.length}টি ট্র্যাক',
+      if (page > 0) 'পৃষ্ঠা ${bnNum(page)}',
+      if (tracks.isNotEmpty) '🎧 ${bnNum(tracks.length)}টি ট্র্যাক',
     ].join(' • ');
+    final chSaved = chapterFiles.containsKey(c['no']);
+    final chBusy =
+        ChapterDownloads.busy.contains('${bookKey}_${c['no']}');
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
       child: Container(
@@ -1907,13 +2284,35 @@ class _BookPageState extends State<BookPage> {
                                 fontWeight: FontWeight.w600)),
                         if (sub.isNotEmpty)
                           Text(sub,
-                              maxLines: 1,
-                              softWrap: false,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                   fontSize: 12, color: softText(context))),
                       ],
                     ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints:
+                        const BoxConstraints(minWidth: 36, minHeight: 36),
+                    tooltip: chSaved
+                        ? 'অধ্যায় ডাউনলোড করা আছে'
+                        : 'শুধু এই অধ্যায় ডাউনলোড',
+                    icon: chBusy
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child:
+                                CircularProgressIndicator(strokeWidth: 2))
+                        : Icon(
+                            chSaved
+                                ? Icons.download_done
+                                : Icons.download_for_offline_outlined,
+                            size: 21,
+                            color:
+                                chSaved ? const Color(0xFF2F9E5F) : null),
+                    onPressed: chBusy ? null : () => downloadChapter(c),
                   ),
                   if (hasAudio)
                     Material(
@@ -1996,12 +2395,17 @@ class _BookPageState extends State<BookPage> {
           ),
           PopupMenuButton<String>(
             onSelected: (v) {
+              if (v == 'delwhole') deleteWhole();
               if (v == 'edit') editBook();
               if (v == 'bulk') bulk();
               if (v == 'count' || v == 'on') changeCount();
               if (v == 'off') chaptersOff();
             },
             itemBuilder: (c) => [
+              if (hasWhole)
+                const PopupMenuItem(
+                    value: 'delwhole',
+                    child: Text('বইয়ের ডাউনলোড মুছুন')),
               if (isCloud)
                 const PopupMenuItem(
                     value: 'edit', child: Text('বই সংশোধন (নাম/কভার)')),
@@ -2027,8 +2431,9 @@ class _BookPageState extends State<BookPage> {
               ? simpleBody()
               : ListView.builder(
                   padding: const EdgeInsets.only(top: 8, bottom: 30),
-                  itemCount: list.length,
-                  itemBuilder: (c, i) => tile(list[i]),
+                  itemCount: list.length + 1,
+                  itemBuilder: (c, i) =>
+                      i == 0 ? headerCard() : tile(list[i - 1]),
                 ),
     );
   }

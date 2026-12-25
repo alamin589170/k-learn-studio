@@ -918,33 +918,99 @@ Future<_Result> _koToBn(String input) async {
   return r;
 }
 
-Future<String?> _online(String text, bool bnToKo) async {
+// অনলাইন ফলব্যাক (কী লাগে না): ১) MyMemory, ২) Google-এর
+// translate_a/gtx এন্ডপয়েন্ট। দ্বিতীয়টি আনুষ্ঠানিক API নয় —
+// যেকোনো সময় বন্ধ হতে পারে, তাই এটা শুধু শেষ ভরসা; মূল
+// পথ অফলাইন অভিধান-ইঞ্জিনই। কোনোটাই না চললে null ফেরে
+// এবং পেজ সৎ বার্তা দেখায়, ভুয়া ফল নয়।
+bool _badOnline(String t, String src) {
+  final low = t.toLowerCase();
+  return t.isEmpty ||
+      t == src.trim() ||
+      low.contains('invalid') ||
+      low.contains('mymemory warning') ||
+      low.contains('query length limit') ||
+      low.contains('quota') ||
+      low.contains('please select two distinct languages');
+}
+
+Future<String?> _onlineMyMemory(String text, bool bnToKo) async {
   try {
     final pair = bnToKo ? 'bn|ko' : 'ko|bn';
     final uri = Uri.parse(
         'https://api.mymemory.translated.net/get?q=${Uri.encodeComponent(text)}&langpair=$pair');
-    final res = await http.get(uri).timeout(const Duration(seconds: 6));
+    final res = await http.get(uri).timeout(const Duration(seconds: 8));
     if (res.statusCode != 200) return null;
     final data = jsonDecode(res.body) as Map<String, dynamic>;
+    // MyMemory কোটা শেষ হলে HTTP 200 দিয়েই সতর্কবার্তা পাঠায়;
+    // responseStatus না দেখলে ওই বার্তাই "অনুবাদ" হয়ে যেত।
+    final status = int.tryParse('${data['responseStatus']}') ?? 200;
+    if (status != 200) return null;
     final t = (data['responseData']?['translatedText'] ?? '').toString().trim();
-    if (t.isEmpty || t.toLowerCase().contains('invalid')) return null;
+    if (_badOnline(t, text)) return null;
     return t;
   } catch (_) {
     return null;
   }
 }
 
+Future<String?> _onlineGtx(String text, bool bnToKo) async {
+  try {
+    final sl = bnToKo ? 'bn' : 'ko';
+    final tl = bnToKo ? 'ko' : 'bn';
+    final uri = Uri.parse(
+        'https://translate.googleapis.com/translate_a/single?client=gtx&sl=$sl&tl=$tl&dt=t&q=${Uri.encodeComponent(text)}');
+    final res = await http.get(uri).timeout(const Duration(seconds: 8));
+    if (res.statusCode != 200) return null;
+    final data = jsonDecode(res.body);
+    if (data is! List || data.isEmpty || data.first is! List) return null;
+    final buf = StringBuffer();
+    for (final seg in data.first as List) {
+      if (seg is List && seg.isNotEmpty) buf.write('${seg.first ?? ''}');
+    }
+    final t = buf.toString().trim();
+    if (_badOnline(t, text)) return null;
+    return t;
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<String?> _online(String text, bool bnToKo) async {
+  // লম্বা লেখা MyMemory-র সীমা (৫০০ অক্ষর) ছাড়ালে সরাসরি gtx।
+  if (text.length <= 450) {
+    final a = await _onlineMyMemory(text, bnToKo);
+    if (a != null) return a;
+  }
+  return _onlineGtx(text, bnToKo);
+}
+
+// translator_new.dart-এর জন্য public অনলাইন ফলব্যাক।
+Future<String?> onlineTranslate(String text, {required bool koToBn}) =>
+    _online(text.trim(), !koToBn);
+
 
 // ── নতুন অনুবাদক পেজের জন্য অফলাইন অভিধান-ইঞ্জিন (public) ──
 // ML Kit মডেল নামতে না পারলেও অ্যাপের নিজের অভিধান+ব্যাকরণ
 // ইঞ্জিনে অফলাইন অনুবাদ চলবে।
-Future<String> offlineDictTranslate(String text, {required bool koToBn}) async {
+// weak=true মানে অভিধানে পুরো বাক্য মেলেনি (আংশিক/প্রতিধ্বনি হতে
+// পারে)। ডাকার পেজ তখন অনলাইন ফলব্যাক চেষ্টা করবে, না হলে
+// সৎ বার্তা দেখাবে — মূল লেখাকেই অনুবাদ বলে চালাবে না।
+Future<({String text, bool weak})> offlineDictTranslateDetailed(
+    String text, {required bool koToBn}) async {
   try {
     final r = koToBn ? await _koToBn(text) : await _bnToKo(text, 1);
-    return r.text.trim();
+    final out = r.text.trim();
+    final echo = out == text.trim();
+    return (text: echo ? '' : out, weak: r.weak || echo || out.isEmpty);
   } catch (_) {
-    return '';
+    return (text: '', weak: true);
   }
+}
+
+Future<String> offlineDictTranslate(String text, {required bool koToBn}) async {
+  final r = await offlineDictTranslateDetailed(text, koToBn: koToBn);
+  return r.weak ? '' : r.text;
 }
 
 // ── পেজ ────────────────────────────────────────────────────────────
@@ -1116,7 +1182,19 @@ class _TranslatorPageState extends State<TranslatorPage> {
           r.weak = false;
         }
       }
-      if (r.text.trim().isEmpty) r.text = 'অনুবাদ করা যায়নি';
+      if (r.text.trim().isEmpty || (r.weak && !r.verbFound)) {
+        // অফলাইনেও মেলেনি, অনলাইনেও হয়নি: মূল লেখা/আংশিক ফলকে
+        // অনুবাদ বলে দেখানো, ইতিহাসে রাখা বা ভয়েসে পড়া হবে না।
+        if (!mounted) return;
+        setState(() {
+          result = '';
+          pron = '';
+          notes = [];
+          status =
+              'এই লেখাটা অনুবাদ করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন, অথবা ছোট শব্দ/বাক্যে ভেঙে লিখুন।';
+        });
+        return;
+      }
       if (!mounted) return;
       setState(() {
         result = r.text;
@@ -1469,18 +1547,26 @@ class _TranslatorPageState extends State<TranslatorPage> {
     try {
       setState(() => ocrBusy = true);
       final picker = ImagePicker();
+      // বড় ছবি সরাসরি দিলে ধীর হয়/মেমরি শেষ হতে পারে (ocr.dart-এর মতো সীমা)।
       final img = await picker.pickImage(
-          source: camera ? ImageSource.camera : ImageSource.gallery);
+          source: camera ? ImageSource.camera : ImageSource.gallery,
+          maxWidth: 2200,
+          imageQuality: 92);
       if (img == null) {
         if (mounted) setState(() => ocrBusy = false);
         return;
       }
       final recognizer =
           TextRecognizer(script: TextRecognitionScript.korean);
-      final recognized =
-          await recognizer.processImage(InputImage.fromFilePath(img.path));
-      await recognizer.close();
-      final text = recognized.text.trim();
+      final String text;
+      try {
+        final recognized =
+            await recognizer.processImage(InputImage.fromFilePath(img.path));
+        text = recognized.text.trim();
+      } finally {
+        // ব্যর্থ হলেও recognizer বন্ধ হবে (আগে close() শুধু সফল পথে ছিল)।
+        await recognizer.close();
+      }
       if (!mounted) return;
       setState(() {
         ocrBusy = false;
@@ -1495,11 +1581,20 @@ class _TranslatorPageState extends State<TranslatorPage> {
       } else {
         setState(() => status = 'ছবিতে কোরিয়ান লেখা পাওয়া যায়নি');
       }
+    } on PlatformException catch (e) {
+      if (mounted) {
+        setState(() {
+          ocrBusy = false;
+          status = e.code.contains('denied') || e.code.contains('permission')
+              ? 'ক্যামেরার অনুমতি দিন: ফোনের সেটিংসে অ্যাপের ক্যামেরা অনুমতি চালু করুন'
+              : 'ছবি পড়া যায়নি (${e.code})। আবার চেষ্টা করুন';
+        });
+      }
     } catch (_) {
       if (mounted) {
         setState(() {
           ocrBusy = false;
-          status = 'ছবি পড়া যায়নি';
+          status = 'ছবি পড়া যায়নি। স্পষ্ট ছাপা কোরিয়ান লেখার ছবি নিয়ে আবার চেষ্টা করুন';
         });
       }
     }

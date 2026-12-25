@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -73,10 +74,12 @@ class _TranslatorPageState extends State<TranslatorPage> {
 
   Future<void> _checkModels() async {
     try {
-      final ko = await _modelManager.isModelDownloaded(
-          TranslateLanguage.korean.bcpCode);
-      final bn = await _modelManager.isModelDownloaded(
-          TranslateLanguage.bengali.bcpCode);
+      final ko = await _modelManager
+          .isModelDownloaded(TranslateLanguage.korean.bcpCode)
+          .timeout(const Duration(seconds: 15));
+      final bn = await _modelManager
+          .isModelDownloaded(TranslateLanguage.bengali.bcpCode)
+          .timeout(const Duration(seconds: 15));
       if (!mounted) return;
       setState(() {
         _modelsReady = ko && bn;
@@ -98,7 +101,28 @@ class _TranslatorPageState extends State<TranslatorPage> {
   // ML Kit on-device মডেল: APK-তে bundled নয়, বাটনে ডাউনলোড হয়।
   // downloadModel-এ শতাংশ callback নেই, তাই ধাপভিত্তিক progress
   // (কোরিয়ান শেষে ৫০%, বাংলা শেষে ১০০%) — ভুয়া শতাংশ নয়।
+  // ML Kit মডেল Play Services দিয়ে নামে; সেটা আটকে গেলে
+  // downloadModel অনির্দিষ্টকাল ঝুলে থাকতে পারে (আগে timeout
+  // ছিল না, Retry বাটনও _checking-এর আড়ালে লুকিয়ে থাকত)।
+  Future<bool> _downloadOne(TranslateLanguage lang) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final ok = await _modelManager
+            .downloadModel(lang.bcpCode, isWifiRequired: false)
+            .timeout(const Duration(seconds: 90));
+        if (ok) return true;
+      } on TimeoutException {
+        // নিচে একবার আবার চেষ্টা, তারপর সৎ ব্যর্থ বার্তা।
+      }
+      if (attempt == 0) {
+        await Future<void>.delayed(const Duration(seconds: 3));
+      }
+    }
+    return false;
+  }
+
   Future<void> _prepareModels() async {
+    if (!mounted || _checking && _status == 'Downloading') return;
     setState(() {
       _checking = true;
       _error = '';
@@ -107,25 +131,21 @@ class _TranslatorPageState extends State<TranslatorPage> {
       _modelInfo = 'কোরিয়ান মডেল ডাউনলোড হচ্ছে… (Downloading)';
     });
     try {
-      var okKo = await _modelManager.downloadModel(
-          TranslateLanguage.korean.bcpCode, isWifiRequired: false);
+      final okKo = await _downloadOne(TranslateLanguage.korean);
       if (!okKo) {
-        okKo = await _modelManager.downloadModel(
-            TranslateLanguage.korean.bcpCode, isWifiRequired: false);
+        throw Exception(
+            'কোরিয়ান মডেল নামেনি — ইন্টারনেট ও Google Play Services আপডেট আছে কিনা দেখুন');
       }
-      if (!okKo) throw Exception('কোরিয়ান মডেল নামেনি');
       if (!mounted) return;
       setState(() {
         _progress = 0.5;
         _modelInfo = 'বাংলা মডেল ডাউনলোড হচ্ছে… (Downloading)';
       });
-      var okBn = await _modelManager.downloadModel(
-          TranslateLanguage.bengali.bcpCode, isWifiRequired: false);
+      final okBn = await _downloadOne(TranslateLanguage.bengali);
       if (!okBn) {
-        okBn = await _modelManager.downloadModel(
-            TranslateLanguage.bengali.bcpCode, isWifiRequired: false);
+        throw Exception(
+            'বাংলা মডেল নামেনি — ইন্টারনেট ও Google Play Services আপডেট আছে কিনা দেখুন');
       }
-      if (!okBn) throw Exception('বাংলা মডেল নামেনি');
       if (!mounted) return;
       setState(() {
         _progress = 1;
@@ -189,15 +209,33 @@ class _TranslatorPageState extends State<TranslatorPage> {
           await _translator?.close();
           _translator = OnDeviceTranslator(
               sourceLanguage: _source, targetLanguage: _target);
-          translated = await _translator!.translateText(text);
+          translated = await _translator!
+              .translateText(text)
+              .timeout(const Duration(seconds: 20));
         } catch (_) {
           translated = '';
         }
       }
+      var sourceLabel = 'অফলাইন মডেল (ডিভাইসেই)';
+      if (translated.trim().isEmpty || translated.trim() == text) {
+        // অফলাইন অভিধান-ইঞ্জিন (অ্যাপের নিজের, মডেল ছাড়াই চলে)।
+        // weak ফল (আংশিক/প্রতিধ্বনি) অনুবাদ বলে চালানো হবে না।
+        final dict = await engine.offlineDictTranslateDetailed(text,
+            koToBn: _koToBn);
+        if (!dict.weak && dict.text.isNotEmpty) {
+          translated = dict.text;
+          sourceLabel = 'অফলাইন অভিধান-ইঞ্জিন (ডিভাইসেই)';
+        } else {
+          translated = '';
+        }
+      }
       if (translated.trim().isEmpty) {
-        // অফলাইন অভিধান-ইঞ্জিন (অ্যাপের নিজের, মডেল ছাড়াই চলে)
-        translated =
-            await engine.offlineDictTranslate(text, koToBn: _koToBn);
+        // শেষ ভরসা: কী-ছাড়া অনলাইন ফলব্যাক (ইন্টারনেট লাগবে)।
+        final on = await engine.onlineTranslate(text, koToBn: _koToBn);
+        if (on != null && on.trim().isNotEmpty) {
+          translated = on;
+          sourceLabel = 'অনলাইন অনুবাদ (ইন্টারনেটে হয়েছে)';
+        }
       }
       if (translated.trim().isEmpty) {
         throw Exception('empty');
@@ -206,7 +244,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
       setState(() {
         _result = translated.trim();
         _busy = false;
-        _modelInfo = 'অনুবাদ সম্পন্ন • ডিভাইসেই প্রক্রিয়াকরণ (অফলাইন)';
+        _modelInfo = 'অনুবাদ সম্পন্ন • $sourceLabel';
       });
       final koText = _koToBn ? text : translated.trim();
       if (koText.isNotEmpty) await _makePronunciation(koText, id);
@@ -214,7 +252,8 @@ class _TranslatorPageState extends State<TranslatorPage> {
       if (!mounted || id != _request) return;
       setState(() {
         _busy = false;
-        _error = 'এই লেখাটা অনুবাদ করা যায়নি। অন্য শব্দ/বাক্যে চেষ্টা করুন।';
+        _error =
+            'এই লেখাটা অনুবাদ করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন, অথবা ছোট শব্দ/বাক্যে ভেঙে লিখুন।';
         _modelInfo = 'অনুবাদে সমস্যা হয়েছে';
       });
     }
@@ -433,16 +472,20 @@ class _TranslatorPageState extends State<TranslatorPage> {
   // ইনপুটে বসিয়ে সঙ্গে সঙ্গে অনুবাদ।
   Future<void> _cameraOcr() async {
     try {
-      final img = await ImagePicker()
-          .pickImage(source: ImageSource.camera, imageQuality: 85);
+      final img = await ImagePicker().pickImage(
+          source: ImageSource.camera, maxWidth: 2200, imageQuality: 92);
       if (img == null) return;
       _snack('ছবির লেখা পড়া হচ্ছে…');
       final recognizer =
           TextRecognizer(script: TextRecognitionScript.korean);
-      final recognized =
-          await recognizer.processImage(InputImage.fromFilePath(img.path));
-      await recognizer.close();
-      final text = recognized.text.trim();
+      final String text;
+      try {
+        final recognized =
+            await recognizer.processImage(InputImage.fromFilePath(img.path));
+        text = recognized.text.trim();
+      } finally {
+        await recognizer.close();
+      }
       if (!mounted) return;
       if (text.isEmpty) {
         _snack('ছবিতে কোরিয়ান লেখা পাওয়া যায়নি');
@@ -454,8 +497,16 @@ class _TranslatorPageState extends State<TranslatorPage> {
         _input.text = text;
       });
       await _translate();
+    } on PlatformException catch (e) {
+      if (mounted) {
+        _snack(e.code.contains('denied') || e.code.contains('permission')
+            ? 'ক্যামেরার অনুমতি দিন: ফোনের সেটিংসে অ্যাপের ক্যামেরা অনুমতি চালু করুন'
+            : 'ক্যামেরা/ছবি পড়া যায়নি (${e.code})');
+      }
     } catch (_) {
-      if (mounted) _snack('ক্যামেরা/ছবি পড়া যায়নি');
+      if (mounted) {
+        _snack('ক্যামেরা/ছবি পড়া যায়নি। স্পষ্ট ছাপা কোরিয়ান লেখার ছবি নিন');
+      }
     }
   }
 

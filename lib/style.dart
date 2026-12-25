@@ -730,3 +730,329 @@ class IconCircle extends StatelessWidget {
     );
   }
 }
+
+// ---------- নমুনা-ধাঁচের মেনু আইকন (কোডে আঁকা, asset লাগে না) ----------
+// kind: vocab flash verb voice daily grammar quiz saved numbers
+//       connected web library kiip
+class MenuArtIcon extends StatelessWidget {
+  final String kind;
+  final double size;
+  const MenuArtIcon(this.kind, {super.key, this.size = 52});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _MenuArtPainter(kind)),
+      );
+}
+
+String menuArtKind(String title, String asset) {
+  if (asset.contains('vocab')) return 'vocab';
+  if (asset.contains('flash')) return 'flash';
+  if (asset.contains('verb')) return 'verb';
+  if (asset.contains('voice')) return 'voice';
+  if (asset.contains('chat')) return 'daily';
+  if (asset.contains('quiz')) return 'quiz';
+  if (asset.contains('saved')) return 'saved';
+  if (asset.contains('numbers')) return 'numbers';
+  if (asset.contains('apps')) return 'connected';
+  if (asset.contains('web')) return 'web';
+  if (title.contains('KIIP')) return 'kiip';
+  if (title.contains('বইয়ের')) return 'library';
+  return 'grammar';
+}
+
+class _MenuArtPainter extends CustomPainter {
+  final String kind;
+  const _MenuArtPainter(this.kind);
+
+  Paint _f(Color c) => Paint()..color = c;
+  Paint _s(Color c, double w) => Paint()
+    ..color = c
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = w
+    ..strokeCap = StrokeCap.round;
+
+  void _rr(Canvas cv, Rect r, double rad, Color c) =>
+      cv.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(rad)), _f(c));
+  void _poly(Canvas cv, List<Offset> pts, Color c) {
+    final p = Path()..moveTo(pts.first.dx, pts.first.dy);
+    for (final o in pts.skip(1)) {
+      p.lineTo(o.dx, o.dy);
+    }
+    p.close();
+    cv.drawPath(p, _f(c));
+  }
+
+  void _text(Canvas cv, String t, Offset at, double fs, Color c,
+      {FontWeight w = FontWeight.w900}) {
+    final tp = TextPainter(
+      text: TextSpan(
+          text: t,
+          style: TextStyle(fontSize: fs, fontWeight: w, color: c, height: 1)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(cv, at - Offset(tp.width / 2, tp.height / 2));
+  }
+
+  void _book(Canvas cv, Rect r, Color cover) {
+    _rr(cv, r.translate(0, 3), 4, cover);
+    _rr(cv, Rect.fromLTRB(r.left + 4, r.top + 3, r.right - 2, r.bottom - 2),
+        3, Colors.white);
+    cv.drawLine(Offset(r.left + 8, r.center.dy),
+        Offset(r.right - 8, r.center.dy), _s(const Color(0xFFB9C4D6), 2));
+  }
+
+  void _globe(Canvas cv, Offset c, double r, {bool www = false}) {
+    cv.drawCircle(c, r, _f(const Color(0xFF1D7FE0)));
+    cv.drawCircle(
+        c, r, _s(const Color(0xFFBFE3FF), 2.5));
+    // মহাদেশের ছোপ
+    cv.drawCircle(c + Offset(-r * .38, -r * .30), r * .30,
+        _f(const Color(0xFF43C465)));
+    cv.drawCircle(c + Offset(r * .30, -r * .05), r * .34,
+        _f(const Color(0xFF7ED957)));
+    cv.drawCircle(c + Offset(-r * .05, r * .48), r * .26,
+        _f(const Color(0xFF43C465)));
+    cv.drawOval(Rect.fromCenter(center: c, width: r * .9, height: r * 2),
+        _s(Colors.white.withOpacity(.75), 1.8));
+    cv.drawLine(c + Offset(-r, 0), c + Offset(r, 0),
+        _s(Colors.white.withOpacity(.75), 1.8));
+    if (www) {
+      _rr(cv, Rect.fromCenter(center: c, width: r * 1.9, height: r * .62), 4,
+          const Color(0xFF0B4FA8));
+      _text(cv, 'WWW', c, r * .52, Colors.white);
+    }
+  }
+
+  @override
+  void paint(Canvas cv, Size size) {
+    cv.save();
+    cv.scale(size.width / 100, size.height / 100);
+    // নরম মাটির ছায়া (3D ভাব)
+    cv.drawOval(const Rect.fromLTRB(14, 84, 86, 96),
+        _f(Colors.black.withOpacity(.28)));
+    switch (kind) {
+      case 'vocab': // খোলা বই + 가
+        _poly(cv, const [Offset(50, 30), Offset(14, 20), Offset(14, 76),
+          Offset(50, 86)], const Color(0xFFD92B3A));
+        _poly(cv, const [Offset(50, 30), Offset(86, 20), Offset(86, 76),
+          Offset(50, 86)], const Color(0xFFB81F30));
+        _poly(cv, const [Offset(50, 27), Offset(18, 18), Offset(18, 70),
+          Offset(50, 80)], Colors.white);
+        _poly(cv, const [Offset(50, 27), Offset(82, 18), Offset(82, 70),
+          Offset(50, 80)], const Color(0xFFF2F6FF));
+        cv.drawLine(const Offset(50, 27), const Offset(50, 80),
+            _s(const Color(0xFFC9D4E8), 2));
+        for (var i = 0; i < 3; i++) {
+          cv.drawLine(Offset(25, 34.0 + i * 11), Offset(43, 38.0 + i * 11),
+              _s(const Color(0xFF9FB2CC), 2.4));
+        }
+        _text(cv, '가', const Offset(66, 46), 30, const Color(0xFF155EEF));
+        break;
+      case 'flash': // স্তূপ ছবির কার্ড, পাহাড়+সূর্য
+        cv.save();
+        cv.translate(50, 52);
+        cv.rotate(-.16);
+        _rr(cv, const Rect.fromLTRB(-34, -30, 30, 32), 8,
+            const Color(0xFF9FD8FF));
+        cv.restore();
+        _rr(cv, const Rect.fromLTRB(24, 14, 84, 82), 9, Colors.white);
+        _rr(cv, const Rect.fromLTRB(30, 20, 78, 76), 6,
+            const Color(0xFFBFE6FF));
+        cv.drawCircle(const Offset(66, 34), 8, _f(const Color(0xFFFFC531)));
+        _poly(cv, const [Offset(30, 76), Offset(48, 44), Offset(60, 62),
+          Offset(68, 50), Offset(78, 76)], const Color(0xFF2E9E63));
+        _text(cv, '3D', const Offset(30, 88), 17, Colors.white);
+        break;
+      case 'verb': // স্ক্রল + সোনালি পালক
+        _rr(cv, const Rect.fromLTRB(16, 18, 68, 82), 7,
+            const Color(0xFFF6E3B8));
+        _rr(cv, const Rect.fromLTRB(12, 12, 72, 26), 7,
+            const Color(0xFFE8C98A));
+        _rr(cv, const Rect.fromLTRB(12, 74, 72, 88), 7,
+            const Color(0xFFE8C98A));
+        for (var i = 0; i < 4; i++) {
+          cv.drawLine(Offset(25, 36.0 + i * 10), Offset(59, 36.0 + i * 10),
+              _s(const Color(0xFFB08A4F), 2.6));
+        }
+        final feather = Path()
+          ..moveTo(58, 86)
+          ..quadraticBezierTo(62, 40, 92, 12)
+          ..quadraticBezierTo(94, 52, 66, 82)
+          ..close();
+        cv.drawPath(feather, _f(const Color(0xFFFFB81C)));
+        cv.drawLine(const Offset(58, 88), const Offset(90, 16),
+            _s(const Color(0xFFB96A00), 2.6));
+        break;
+      case 'voice': // মাইক + শব্দতরঙ্গ
+        _rr(cv, const Rect.fromLTRB(38, 12, 62, 58), 12,
+            const Color(0xFF26324D));
+        _rr(cv, const Rect.fromLTRB(44, 18, 56, 40), 6,
+            const Color(0xFFFF5C8A));
+        cv.drawArc(const Rect.fromLTRB(28, 34, 72, 78), 0, 3.14159, false,
+            _s(const Color(0xFF26324D), 5));
+        cv.drawLine(const Offset(50, 78), const Offset(50, 88),
+            _s(const Color(0xFF26324D), 5));
+        cv.drawLine(const Offset(36, 90), const Offset(64, 90),
+            _s(const Color(0xFF26324D), 5));
+        for (var i = 0; i < 2; i++) {
+          cv.drawArc(Rect.fromLTRB(64.0 + i * 9, 26.0 - i * 7,
+                  92.0 + i * 4, 58.0 + i * 7),
+              -.9, 1.8, false, _s(const Color(0xFF19C2B8), 4));
+        }
+        break;
+      case 'daily': // হেডফোন পরা মেয়ে + শব্দতরঙ্গ
+        _poly(cv, const [Offset(28, 92), Offset(26, 34), Offset(42, 14),
+          Offset(62, 20), Offset(66, 92)], const Color(0xFF2B211C));
+        cv.drawCircle(const Offset(47, 44), 19, _f(const Color(0xFFFFD9BE)));
+        _poly(cv, const [Offset(28, 42), Offset(32, 20), Offset(52, 16),
+          Offset(64, 30), Offset(60, 44), Offset(52, 28), Offset(38, 30)],
+            const Color(0xFF2B211C));
+        cv.drawCircle(const Offset(41, 45), 2.4, _f(Colors.black87));
+        cv.drawCircle(const Offset(54, 45), 2.4, _f(Colors.black87));
+        cv.drawArc(const Rect.fromLTRB(42, 50, 54, 60), .3, 2.4, false,
+            _s(const Color(0xFFD6455B), 2.6));
+        cv.drawArc(const Rect.fromLTRB(24, 22, 72, 66), 3.35, 2.7, false,
+            _s(const Color(0xFF2E6BFF), 6));
+        _rr(cv, const Rect.fromLTRB(20, 40, 32, 62), 6,
+            const Color(0xFF57A8FF));
+        _rr(cv, const Rect.fromLTRB(62, 40, 74, 62), 6,
+            const Color(0xFF57A8FF));
+        _poly(cv, const [Offset(26, 92), Offset(34, 70), Offset(62, 70),
+          Offset(70, 92)], const Color(0xFFF4F7F2));
+        for (var i = 0; i < 2; i++) {
+          cv.drawArc(Rect.fromLTRB(70.0 + i * 8, 30.0 - i * 6,
+                  94.0 + i * 3, 56.0 + i * 6),
+              -.9, 1.8, false, _s(const Color(0xFF19E3C2), 4));
+        }
+        break;
+      case 'grammar': // গ্র্যাজুয়েশন টুপি + বইয়ের স্তূপ
+        _book(cv, const Rect.fromLTRB(22, 68, 78, 84),
+            const Color(0xFF14919B));
+        _book(cv, const Rect.fromLTRB(26, 54, 74, 70),
+            const Color(0xFFF2A81D));
+        _poly(cv, const [Offset(50, 14), Offset(90, 34), Offset(50, 54),
+          Offset(10, 34)], const Color(0xFF17202E));
+        _poly(cv, const [Offset(32, 44), Offset(68, 44), Offset(68, 60),
+          Offset(50, 68), Offset(32, 60)], const Color(0xFF26324D));
+        cv.drawLine(const Offset(86, 36), const Offset(86, 58),
+            _s(const Color(0xFFFFC531), 3.4));
+        cv.drawCircle(const Offset(86, 62), 5, _f(const Color(0xFFFFC531)));
+        break;
+      case 'quiz': // ক্লিপবোর্ড + টিক + পেন্সিল
+        _rr(cv, const Rect.fromLTRB(22, 16, 72, 88), 7,
+            const Color(0xFF26324D));
+        _rr(cv, const Rect.fromLTRB(27, 24, 67, 84), 5, Colors.white);
+        _rr(cv, const Rect.fromLTRB(40, 10, 54, 26), 5,
+            const Color(0xFFF2A81D));
+        cv.drawCircle(const Offset(47, 16), 3.4, _f(Colors.white));
+        for (var i = 0; i < 3; i++) {
+          final y = 40.0 + i * 15;
+          cv.drawLine(Offset(33, y), Offset(38, y + 5),
+              _s(const Color(0xFF19A974), 3.4));
+          cv.drawLine(Offset(38, y + 5), Offset(45, y - 5),
+              _s(const Color(0xFF19A974), 3.4));
+          cv.drawLine(Offset(49, y), Offset(62, y),
+              _s(const Color(0xFF9FB2CC), 3));
+        }
+        cv.save();
+        cv.translate(72, 62);
+        cv.rotate(.7);
+        _rr(cv, const Rect.fromLTRB(-6, -34, 6, 22), 3,
+            const Color(0xFFFFB81C));
+        _poly(cv, const [Offset(-6, 22), Offset(6, 22), Offset(0, 36)],
+            const Color(0xFFFFD9BE));
+        cv.restore();
+        break;
+      case 'saved': // সোনালি বুকমার্ক + তারা
+        _poly(cv, const [Offset(28, 12), Offset(72, 12), Offset(72, 90),
+          Offset(50, 72), Offset(28, 90)], const Color(0xFFFFB81C));
+        _poly(cv, const [Offset(34, 18), Offset(66, 18), Offset(66, 80),
+          Offset(50, 66), Offset(34, 80)], const Color(0xFFFFC94D));
+        final star = Path();
+        for (var i = 0; i < 10; i++) {
+          final r = i.isEven ? 15.0 : 6.5;
+          final a = -1.5708 + i * .6283;
+          final o = Offset(50 + r * _cos(a), 42 + r * _sin(a));
+          if (i == 0) {
+            star.moveTo(o.dx, o.dy);
+          } else {
+            star.lineTo(o.dx, o.dy);
+          }
+        }
+        star.close();
+        cv.drawPath(star, _f(Colors.white));
+        break;
+      case 'numbers': // ক্যালেন্ডার 31
+        _rr(cv, const Rect.fromLTRB(18, 20, 82, 88), 9, Colors.white);
+        _rr(cv, const Rect.fromLTRB(18, 20, 82, 42), 9,
+            const Color(0xFFE53935));
+        cv.drawRect(const Rect.fromLTRB(18, 34, 82, 42),
+            _f(const Color(0xFFE53935)));
+        for (final x in [34.0, 66.0]) {
+          cv.drawCircle(Offset(x, 18), 6, _f(const Color(0xFF26324D)));
+          cv.drawCircle(Offset(x, 18), 2.6, _f(Colors.white));
+        }
+        _text(cv, '31', const Offset(50, 66), 38, const Color(0xFF123A7A));
+        break;
+      case 'connected': // গ্লোব + ম্যাগনিফাইং গ্লাস
+        _globe(cv, const Offset(44, 48), 34);
+        cv.drawCircle(const Offset(68, 64), 17,
+            _f(Colors.white.withOpacity(.28)));
+        cv.drawCircle(const Offset(68, 64), 17, _s(Colors.white, 5));
+        cv.drawLine(const Offset(80, 77), const Offset(93, 90),
+            _s(const Color(0xFF26324D), 8));
+        break;
+      case 'web': // WWW গ্লোব
+        _globe(cv, const Offset(50, 50), 38, www: true);
+        break;
+      case 'library': // বইয়ের স্তূপ
+        _book(cv, const Rect.fromLTRB(18, 70, 84, 86),
+            const Color(0xFF2E6BFF));
+        _book(cv, const Rect.fromLTRB(23, 52, 80, 68),
+            const Color(0xFF14919B));
+        _book(cv, const Rect.fromLTRB(27, 34, 78, 50),
+            const Color(0xFFD92B3A));
+        _rr(cv, const Rect.fromLTRB(58, 28, 72, 38), 3,
+            const Color(0xFFFFC531));
+        break;
+      default: // kiip: টুপি + খোলা বই
+        _poly(cv, const [Offset(50, 52), Offset(16, 42), Offset(16, 82),
+          Offset(50, 90)], Colors.white);
+        _poly(cv, const [Offset(50, 52), Offset(84, 42), Offset(84, 82),
+          Offset(50, 90)], const Color(0xFFF2F6FF));
+        _poly(cv, const [Offset(50, 12), Offset(90, 30), Offset(50, 48),
+          Offset(10, 30)], const Color(0xFF17202E));
+        cv.drawLine(const Offset(86, 32), const Offset(86, 54),
+            _s(const Color(0xFFFFC531), 3.4));
+        cv.drawCircle(const Offset(86, 58), 5, _f(const Color(0xFFFFC531)));
+    }
+    cv.restore();
+  }
+
+  double _cos(double a) {
+    var x = a % 6.283185307;
+    if (x > 3.14159265) x -= 6.283185307;
+    var r = 1.0, t = 1.0;
+    for (var i = 1; i <= 6; i++) {
+      t *= -x * x / ((2 * i - 1) * (2 * i));
+      r += t;
+    }
+    return r;
+  }
+
+  double _sin(double a) {
+    var x = a % 6.283185307;
+    if (x > 3.14159265) x -= 6.283185307;
+    var r = x, t = x;
+    for (var i = 1; i <= 6; i++) {
+      t *= -x * x / ((2 * i) * (2 * i + 1));
+      r += t;
+    }
+    return r;
+  }
+
+  @override
+  bool shouldRepaint(_MenuArtPainter old) => old.kind != kind;
+}

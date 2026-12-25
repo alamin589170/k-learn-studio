@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:pdfrx/pdfrx.dart' as pdf;
+import 'pdfvault.dart';
 import 'reader.dart';
 import 'style.dart';
 
@@ -23,8 +25,12 @@ class BookChapterInfo {
   final int page; // PDF-এর পৃষ্ঠা (0 = জানা নেই, প্রথম পৃষ্ঠা থেকে খুলবে)
   final List<int> tracks;
   final String bn; // অধ্যায়ের বাংলা অর্থ (ডেটায় থাকলে)
+  final String pron; // বাংলা উচ্চারণ (বইয়ের নিয়মে; অনিশ্চিত হলে খালি)
+  // সার্ভারে অধ্যায়ের আলাদা (split) PDF থাকলে তার Drive আইডি/লিংক;
+  // খালি থাকলে পুরো বই থেকে পেজ-রেঞ্জ আলাদা করে সেভ হয়।
+  final String pdf;
   const BookChapterInfo(this.no, this.title, this.page, this.tracks,
-      [this.bn = '']);
+      [this.bn = '', this.pron = '', this.pdf = '']);
 }
 
 class BookAudioPack {
@@ -110,6 +116,7 @@ class BookTracks {
               var page = 0;
               var tracks = const <int>[];
               var bn = '';
+              var pron = '';
               for (var i = 2; i < c.length; i++) {
                 final v = c[i];
                 if (v is List) {
@@ -121,7 +128,12 @@ class BookTracks {
                   if (page == 0) page = v.toInt();
                 } else if ('$v'.trim().isNotEmpty &&
                     int.tryParse('$v') == null) {
-                  if (bn.isEmpty) bn = '$v'.trim();
+                  // প্রথম লেখা = বাংলা অর্থ, দ্বিতীয় লেখা = উচ্চারণ
+                  if (bn.isEmpty) {
+                    bn = '$v'.trim();
+                  } else if (pron.isEmpty) {
+                    pron = '$v'.trim();
+                  }
                 } else if (page == 0) {
                   page = int.tryParse('$v') ?? 0;
                 }
@@ -132,6 +144,7 @@ class BookTracks {
                 page,
                 tracks,
                 bn,
+                pron,
               ));
             } else if (c is Map) {
               final rawTracks = c['tracks'] ?? c['track'];
@@ -150,6 +163,8 @@ class BookTracks {
                         : const []),
                 '${c['bn'] ?? c['meaning'] ?? c['titleBn'] ?? c['bnTitle'] ?? ''}'
                     .trim(),
+                '${c['pron'] ?? c['pronunciation'] ?? ''}'.trim(),
+                '${c['pdf'] ?? c['split'] ?? c['drive'] ?? ''}'.trim(),
               ));
             }
           }
@@ -240,6 +255,196 @@ class BookAudioFiles {
     } finally {
       client.close();
       progress.remove(pack.id);
+      changed.value++;
+    }
+  }
+}
+
+
+// ---------- অধ্যায়ের আলাদা PDF ডাউনলোড/সংরক্ষণ ----------
+// সার্ভারে অধ্যায়ের split PDF থাকলে শুধু সেটাই নামে। না থাকলে
+// (এখনকার অবস্থা) পুরো বই ফোনে থাকলে তার থেকে ওই অধ্যায়ের
+// পেজ-রেঞ্জ আলাদা PDF বানিয়ে vault-এ সেভ হয় — পরে অধ্যায়
+// খুললে শুধু ওই অংশই খোলে। সৎ সীমা: split না থাকলে প্রথমবার
+// পুরো বইটা একবার নামাতেই হয় (Drive থেকে মাঝখানের পেজ আলাদা
+// করে নামানোর উপায় নেই); তারপর অধ্যায় আলাদা ফাইল হয়ে থাকে।
+class ChapterDownloads {
+  static final ValueNotifier<int> changed = ValueNotifier(0);
+  static final Set<String> busy = {};
+
+  static String _id(String bookKey, int no) => '${bookKey}_$no';
+
+  static Future<File> _indexFile() async {
+    final base = await getApplicationDocumentsDirectory();
+    final d = Directory(p.join(base.path, 'chapterpdf'));
+    await d.create(recursive: true);
+    return File(p.join(d.path, 'index.json'));
+  }
+
+  static Future<Map<String, dynamic>> _index() async {
+    try {
+      final f = await _indexFile();
+      if (await f.exists()) {
+        final d = jsonDecode(await f.readAsString());
+        if (d is Map) return Map<String, dynamic>.from(d);
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  static Future<void> _saveIndex(Map<String, dynamic> m) async {
+    try {
+      await (await _indexFile()).writeAsString(jsonEncode(m));
+    } catch (_) {}
+    changed.value++;
+  }
+
+  /// এই বইয়ের কোন কোন অধ্যায় আলাদা সেভ আছে: অধ্যায় নম্বর -> ফাইলের পথ
+  static Future<Map<int, String>> forBook(String bookKey) async {
+    final m = await _index();
+    final out = <int, String>{};
+    for (final e in m.entries) {
+      if (!e.key.startsWith('${bookKey}_')) continue;
+      final no = int.tryParse(e.key.substring(bookKey.length + 1));
+      final path = '${e.value}';
+      if (no != null && path.isNotEmpty && await File(path).exists()) {
+        out[no] = path;
+      }
+    }
+    return out;
+  }
+
+  static Future<String?> fileFor(String bookKey, int no) async {
+    final m = await forBook(bookKey);
+    return m[no];
+  }
+
+  static Future<void> remove(String bookKey, int no) async {
+    final m = await _index();
+    final path = m.remove(_id(bookKey, no));
+    if (path != null) {
+      try {
+        await File('$path').delete();
+      } catch (_) {}
+    }
+    await _saveIndex(m);
+  }
+
+  /// সার্ভারের split PDF (Drive আইডি বা সরাসরি লিংক) শুধু অধ্যায়ের জন্য নামায়।
+  static Future<String?> downloadSplit(
+      String bookKey, int no, String pdfRef) async {
+    final id = _id(bookKey, no);
+    if (busy.contains(id)) return null;
+    busy.add(id);
+    changed.value++;
+    final client = http.Client();
+    try {
+      final ref = pdfRef.trim();
+      final url = ref.startsWith('http') && !ref.contains('drive.google')
+          ? ref
+          : 'https://drive.usercontent.google.com/download?id=${_driveId(ref)}&export=download&confirm=t';
+      final res = await client
+          .send(http.Request('GET', Uri.parse(url)))
+          .timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200) return null;
+      final base = await getApplicationDocumentsDirectory();
+      final tmp = File(p.join(base.path, 'chapterpdf', 'tmp_$id.pdf'));
+      await tmp.parent.create(recursive: true);
+      final sink = tmp.openWrite();
+      await for (final chunk in res.stream) {
+        sink.add(chunk);
+      }
+      await sink.close();
+      if (!await _looksPdf(tmp)) {
+        try {
+          await tmp.delete();
+        } catch (_) {}
+        return null;
+      }
+      final stored = await vaultStore(tmp, 'ch_$id');
+      final m = await _index();
+      m[id] = stored;
+      await _saveIndex(m);
+      return stored;
+    } catch (_) {
+      return null;
+    } finally {
+      client.close();
+      busy.remove(id);
+      changed.value++;
+    }
+  }
+
+  static String _driveId(String s) {
+    final a = RegExp(r'/d/([A-Za-z0-9_-]{10,})').firstMatch(s);
+    if (a != null) return a.group(1)!;
+    final b = RegExp(r'[?&]id=([A-Za-z0-9_-]{10,})').firstMatch(s);
+    if (b != null) return b.group(1)!;
+    return s.trim();
+  }
+
+  static Future<bool> _looksPdf(File f) async {
+    try {
+      final raf = await f.open();
+      final b = await raf.read(5);
+      await raf.close();
+      return String.fromCharCodes(b) == '%PDF-';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// পুরো বইয়ের ফাইল থেকে startPage..endPage (1-ভিত্তিক, endPage 0 =
+  /// বইয়ের শেষ) আলাদা PDF বানিয়ে vault-এ সেভ করে।
+  static Future<String?> extract(
+      String bookKey, int no, String bookPath, int startPage, int endPage) async {
+    final id = _id(bookKey, no);
+    if (busy.contains(id) || startPage < 1) return null;
+    busy.add(id);
+    changed.value++;
+    String? openPath;
+    pdf.PdfDocument? src;
+    pdf.PdfDocument? dst;
+    try {
+      var path = await vaultMigrate(bookPath);
+      if (path == null || !await File(path).exists()) return null;
+      if (isVaultPath(path)) {
+        openPath = await vaultOpen(path);
+        if (openPath == null) return null;
+        path = openPath;
+      }
+      src = await pdf.PdfDocument.openFile(path);
+      final total = src.pages.length;
+      final from = startPage.clamp(1, total);
+      final to = (endPage <= 0 ? total : endPage).clamp(from, total);
+      dst = await pdf.PdfDocument.createNew(sourceName: 'chapter_$id.pdf');
+      dst.pages = src.pages.sublist(from - 1, to);
+      final bytes = await dst.encodePdf();
+      if (bytes.length < 1024) return null;
+      final base = await getApplicationDocumentsDirectory();
+      final tmp = File(p.join(base.path, 'chapterpdf', 'tmp_$id.pdf'));
+      await tmp.parent.create(recursive: true);
+      await tmp.writeAsBytes(bytes);
+      final stored = await vaultStore(tmp, 'ch_$id');
+      final m = await _index();
+      m[id] = stored;
+      await _saveIndex(m);
+      return stored;
+    } catch (_) {
+      return null;
+    } finally {
+      try {
+        await dst?.dispose();
+      } catch (_) {}
+      try {
+        await src?.dispose();
+      } catch (_) {}
+      if (openPath != null) {
+        try {
+          await File(openPath).delete();
+        } catch (_) {}
+      }
+      busy.remove(id);
       changed.value++;
     }
   }
@@ -432,23 +637,28 @@ class _BookChapterPageState extends State<BookChapterPage> {
   BookTrackInfo? info;
   bool loading = true;
   bool audioHave = false;
+  Map<int, String> chapterFiles = {};
+  bool bookBusy = false;
 
   @override
   void initState() {
     super.initState();
     BookAudioFiles.changed.addListener(_refresh);
+    ChapterDownloads.changed.addListener(_refresh);
     _load();
   }
 
   @override
   void dispose() {
     BookAudioFiles.changed.removeListener(_refresh);
+    ChapterDownloads.changed.removeListener(_refresh);
     super.dispose();
   }
 
   void _refresh() async {
     final pack = info?.pack;
     if (pack != null) audioHave = await BookAudioFiles.downloaded(pack);
+    chapterFiles = await ChapterDownloads.forBook(widget.bookKey);
     if (mounted) setState(() {});
   }
 
@@ -456,10 +666,102 @@ class _BookChapterPageState extends State<BookChapterPage> {
     info = await BookTracks.forBook(key: widget.bookKey);
     final pack = info?.pack;
     if (pack != null) audioHave = await BookAudioFiles.downloaded(pack);
+    chapterFiles = await ChapterDownloads.forBook(widget.bookKey);
     if (mounted) setState(() => loading = false);
   }
 
+  void _snack(String msg) {
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  // অধ্যায়ের আলাদা PDF: split থাকলে শুধু সেটা; না থাকলে পুরো বই
+  // (একবার) নামিয়ে ওই অধ্যায়ের পেজ আলাদা সেভ — আগেই জানিয়ে নেওয়া হয়।
+  Future<void> _downloadChapter(BookChapterInfo c) async {
+    if (chapterFiles.containsKey(c.no)) {
+      _snack('এই অধ্যায় আগেই ডাউনলোড করা আছে');
+      return;
+    }
+    if (c.pdf.isNotEmpty) {
+      final got =
+          await ChapterDownloads.downloadSplit(widget.bookKey, c.no, c.pdf);
+      _refresh();
+      _snack(got != null
+          ? 'অধ্যায় ${c.no} ডাউনলোড হয়েছে'
+          : 'ডাউনলোড হয়নি। ইন্টারনেট দেখুন।');
+      return;
+    }
+    if (c.page < 1) {
+      _snack('এই অধ্যায়ের পৃষ্ঠা জানা নেই, আলাদা করা যাবে না। পুরো বই পড়ুন।');
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('অধ্যায় ডাউনলোড'),
+        content: const Text(
+            'সার্ভারে অধ্যায়ের আলাদা ফাইল নেই। প্রথমবার পুরো বইটা একবার ডাউনলোড হবে, তারপর এই অধ্যায়ের পেজ আলাদা করে সেভ থাকবে। পরের অধ্যায়ে আর পুরো বই নামাতে হবে না।'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('বাতিল')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('ডাউনলোড করুন')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => bookBusy = true);
+    final path = await widget.ensurePdf();
+    if (!mounted) return;
+    setState(() => bookBusy = false);
+    if (path == null) {
+      _snack('বই ডাউনলোড হয়নি। ইন্টারনেট দেখুন।');
+      return;
+    }
+    final chapters = info?.chapters ?? const <BookChapterInfo>[];
+    final idx = chapters.indexWhere((e) => e.no == c.no);
+    final end = (idx >= 0 && idx + 1 < chapters.length)
+        ? chapters[idx + 1].page - 1
+        : 0;
+    final got = await ChapterDownloads.extract(
+        widget.bookKey, c.no, path, c.page, end);
+    _refresh();
+    _snack(got != null
+        ? 'অধ্যায় ${c.no} আলাদা সেভ হয়েছে'
+        : 'অধ্যায় আলাদা করা যায়নি। পুরো বই থেকে পড়ুন।');
+  }
+
+  Future<void> _downloadAudio() async {
+    final pack = info?.pack;
+    if (pack == null || audioHave) return;
+    final ok = await BookAudioFiles.download(pack);
+    if (!mounted) return;
+    setState(() => audioHave = ok);
+    _snack(ok ? 'পুরো বইয়ের অডিও ডাউনলোড হয়েছে' : 'অডিও ডাউনলোড হয়নি। ইন্টারনেট দেখুন।');
+  }
+
   Future<void> _openChapter(BookChapterInfo? c) async {
+    // অধ্যায় আলাদা সেভ থাকলে পুরো বই না খুলে ওই অংশই খোলে
+    final saved = c == null ? null : chapterFiles[c.no];
+    if (saved != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PdfReaderPage(
+            title: '${c!.no}과 ${c.title}',
+            path: saved,
+            startPage: 1,
+            audioPack: info?.pack,
+            initialTrack: c.tracks.isNotEmpty ? c.tracks.first : 0,
+          ),
+        ),
+      );
+      return;
+    }
     final path = await widget.ensurePdf();
     if (!mounted) return;
     if (path == null) {
@@ -509,19 +811,73 @@ class _BookChapterPageState extends State<BookChapterPage> {
                 )
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-                  itemCount: chapters.length,
+                  itemCount: chapters.length + 1,
                   itemBuilder: (_, i) {
-                    final c = chapters[i];
+                    if (i == 0) {
+                      final dlAudio =
+                          pack == null ? null : BookAudioFiles.progress[pack.id];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              icon: bookBusy
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2))
+                                  : const Icon(Icons.menu_book, size: 18),
+                              label: const Text('পুরো বই',
+                                  style: TextStyle(fontSize: 13)),
+                              onPressed:
+                                  bookBusy ? null : () => _openChapter(null),
+                            ),
+                          ),
+                          if (pack != null) ...[
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                icon: dlAudio != null
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2))
+                                    : Icon(
+                                        audioHave
+                                            ? Icons.download_done
+                                            : Icons.headphones,
+                                        size: 18),
+                                label: Text(
+                                    audioHave
+                                        ? 'অডিও আছে'
+                                        : 'অডিও ডাউনলোড',
+                                    style: const TextStyle(fontSize: 13)),
+                                onPressed: audioHave || dlAudio != null
+                                    ? null
+                                    : _downloadAudio,
+                              ),
+                            ),
+                          ],
+                        ]),
+                      );
+                    }
+                    final c = chapters[i - 1];
                     final dl = pack == null
                         ? null
                         : BookAudioFiles.progress[pack.id];
                     final hasAudio = pack != null && c.tracks.isNotEmpty;
                     final sub = [
+                      if (c.pron.isNotEmpty) c.pron,
                       if (c.bn.isNotEmpty) c.bn,
                       if (c.page > 0) 'পৃষ্ঠা ${c.page}',
                       if (c.tracks.isNotEmpty)
                         '🎧 ${c.tracks.length}টি ট্র্যাক',
                     ].join(' • ');
+                    final chSaved = chapterFiles.containsKey(c.no);
+                    final chBusy = ChapterDownloads.busy
+                        .contains('${widget.bookKey}_${c.no}');
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Material(
@@ -557,14 +913,40 @@ class _BookChapterPageState extends State<BookChapterPage> {
                                             fontWeight: FontWeight.w600)),
                                     if (sub.isNotEmpty)
                                       Text(sub,
-                                          maxLines: 1,
-                                          softWrap: false,
+                                          maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
                                               fontSize: 12,
                                               color: softText(context))),
                                   ],
                                 ),
+                              ),
+                              // অধ্যায়ের আলাদা PDF ডাউনলোড (ছোট বাটন)
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                    minWidth: 36, minHeight: 36),
+                                tooltip: chSaved
+                                    ? 'অধ্যায় ডাউনলোড করা আছে'
+                                    : 'শুধু এই অধ্যায় ডাউনলোড',
+                                icon: chBusy
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2))
+                                    : Icon(
+                                        chSaved
+                                            ? Icons.download_done
+                                            : Icons.download_for_offline_outlined,
+                                        size: 21,
+                                        color: chSaved
+                                            ? const Color(0xFF2F9E5F)
+                                            : null),
+                                onPressed: chBusy
+                                    ? null
+                                    : () => _downloadChapter(c),
                               ),
                               if (hasAudio)
                                 Material(

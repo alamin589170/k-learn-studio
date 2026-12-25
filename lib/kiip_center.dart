@@ -323,10 +323,10 @@ class _KiipCenterPageState extends State<KiipCenterPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('KIIP Learning Center')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 40),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 32),
         children: [
           const Text('কোরিয়ান ভাষা শিখুন ধাপে ধাপে',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text('KIIP (사회통합프로그램) Level 0–4 — মূল বই, ওয়ার্কবুক ও অডিও।',
               style: TextStyle(fontSize: 13.5, color: softText(context))),
@@ -334,41 +334,41 @@ class _KiipCenterPageState extends State<KiipCenterPage> {
             padding: EdgeInsets.only(top: 10),
             child: LinearProgressIndicator(),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           for (var i = 0; i < 5; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 6),
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(14),
                   onTap: () => Navigator.push(context,
                       MaterialPageRoute(builder: (_) => KiipLevelPage(level: i))),
                   child: Container(
-                    decoration: cardDeco(context, 18),
-                    padding: const EdgeInsets.all(14),
+                    decoration: cardDeco(context, 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                     child: Row(children: [
                       CircleAvatar(
-                        radius: 24,
+                        radius: 17,
                         child: Text('$i',
                             style: const TextStyle(
-                                fontSize: 20, fontWeight: FontWeight.bold)),
+                                fontSize: 15, fontWeight: FontWeight.bold)),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('${_levels[i][0]} — ${_levels[i][1]}',
                                 style: const TextStyle(
-                                    fontSize: 17, fontWeight: FontWeight.w700)),
+                                    fontSize: 15, fontWeight: FontWeight.w700)),
                             Text(_levels[i][2],
                                 style: TextStyle(
-                                    fontSize: 13, color: softText(context))),
+                                    fontSize: 12, color: softText(context))),
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right),
+                      const Icon(Icons.chevron_right, size: 20),
                     ]),
                   ),
                 ),
@@ -376,8 +376,8 @@ class _KiipCenterPageState extends State<KiipCenterPage> {
             ),
           const SizedBox(height: 6),
           Container(
-            padding: const EdgeInsets.all(14),
-            decoration: cardDeco(context, 18),
+            padding: const EdgeInsets.all(11),
+            decoration: cardDeco(context, 14),
             child: const Text(
                 'বইয়ে চাপ দিলে অধ্যায়ের তালিকা আসবে। অধ্যায় খুললে বইয়ের পৃষ্ঠার ওপরে অডিও ট্র্যাক বার থাকবে — ওই অধ্যায়ের ট্র্যাক বেছে শোনা যাবে।'),
           ),
@@ -400,6 +400,9 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
   final Map<String, bool> _done = {};
   final Set<String> _failed = {};
   int _storageBytes = 0;
+  final PageController _coverCtrl =
+      PageController(viewportFraction: 0.58);
+  int _coverPage = 0;
 
   @override
   void initState() {
@@ -411,6 +414,7 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
   @override
   void dispose() {
     KiipDownloadManager.changed.removeListener(_refresh);
+    _coverCtrl.dispose();
     super.dispose();
   }
 
@@ -626,13 +630,127 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
     );
   }
 
+
+  // কভার 3D স্লাইড: পাশের কভার perspective-এ ঘোরানো, মাঝেরটা বড়
+  Widget _coverCarousel() {
+    final items = KiipCatalog.resources
+        .where((e) => e.level == widget.level && e.type != 'audio')
+        .toList();
+    if (items.isEmpty) return const SizedBox.shrink();
+    const gold = Color(0xFFD4AF37);
+    return Column(
+      children: [
+        SizedBox(
+          height: 248,
+          child: PageView.builder(
+            controller: _coverCtrl,
+            itemCount: items.length,
+            onPageChanged: (i) => setState(() => _coverPage = i),
+            itemBuilder: (c, i) {
+              final r = items[i];
+              return AnimatedBuilder(
+                animation: _coverCtrl,
+                builder: (c, child) {
+                  var delta = 0.0;
+                  if (_coverCtrl.hasClients &&
+                      _coverCtrl.position.haveDimensions) {
+                    delta = (_coverCtrl.page ?? _coverPage.toDouble()) - i;
+                  } else {
+                    delta = (_coverPage - i).toDouble();
+                  }
+                  final t = delta.clamp(-1.0, 1.0);
+                  final scale = 1 - t.abs() * 0.14;
+                  return Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()
+                      ..setEntry(3, 2, 0.0016)
+                      ..rotateY(t * 0.62)
+                      ..scale(scale),
+                    child: child,
+                  );
+                },
+                child: GestureDetector(
+                  onTap: () => _open(r),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                              color: gold.withOpacity(0.75), width: 1.3),
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black.withOpacity(0.40),
+                                blurRadius: 14,
+                                offset: const Offset(0, 8)),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(13),
+                          child: SizedBox(
+                            width: 138,
+                            height: 186,
+                            child: r.cover.isEmpty
+                                ? const ColoredBox(
+                                    color: Color(0xFF3D5A80),
+                                    child: Icon(Icons.menu_book,
+                                        color: Colors.white, size: 44))
+                                : BookCoverImage(
+                                    thumb: r.cover,
+                                    colors: const [
+                                      Color(0xFF1B2F4A),
+                                      Color(0xFF3D5A80)
+                                    ]),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(r.titleBn,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 13.5, fontWeight: FontWeight.w800)),
+                      Text(
+                          r.type == 'workbook' ? 'ওয়ার্কবুক' : 'মূল বই',
+                          style: TextStyle(
+                              fontSize: 11.5, color: softText(context))),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: i == _coverPage ? 18 : 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: i == _coverPage
+                      ? gold
+                      : softText(context).withOpacity(0.45),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _section(String title, String type) {
     final items = KiipCatalog.of(widget.level, type);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
+        padding: const EdgeInsets.fromLTRB(0, 14, 0, 7),
         child: Text(title,
-            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
       ),
       if (items.isEmpty)
         Container(
@@ -685,6 +803,8 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
               ]),
             );
           }),
+          const SizedBox(height: 12),
+          _coverCarousel(),
           _section('📖 মূল বই (Textbook)', 'textbook'),
           _section('✏️ ওয়ার্কবুক (Workbook)', 'workbook'),
           const Padding(
@@ -726,7 +846,7 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
 // ছোট বাটন (মূল এন্ট্রি হোম মেনুতে, ওয়েবসাইট হাবের নিচে)
 Widget kiipCenterCard(BuildContext context) {
   return Padding(
-    padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+    padding: const EdgeInsets.fromLTRB(14, 5, 14, 2),
     child: Material(
       color: Colors.transparent,
       child: InkWell(
@@ -737,11 +857,11 @@ Widget kiipCenterCard(BuildContext context) {
           decoration: cardDeco(context, 14),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(children: [
-            const Icon(Icons.school, size: 20),
+            const MenuArtIcon('kiip', size: 30),
             const SizedBox(width: 8),
             const Expanded(
               child: Text('KIIP Learning Center',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold)),
             ),
             Text('Level 0–4',
                 style: TextStyle(fontSize: 12, color: softText(context))),

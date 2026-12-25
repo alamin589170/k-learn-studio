@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'settings.dart';
 import 'vocab.dart';
@@ -21,7 +22,11 @@ import 'vocab.dart';
 class AppUpdate {
   // প্রতিটি নতুন বিল্ডে এই ট্যাগ বদলাতে হবে, যাতে হাতে ইনস্টল করা
   // সংস্করণ নিজেকেই আবার আপডেট বলে না দেখায়।
-  static const _buildTag = 'b224-v2024';
+  // ⚠️ প্রতিটি রিলিজে বদলাতে হবে। আগের মান 'b224-v2024'
+  // v2.0.26 (build 226) পর্যন্ত বদলানো হয়নি — তাতে পুরনো
+  // বিল্ডের ব্যবহারকারী নতুন asset পেলেও পপ-আপের হিসাব
+  // এলোমেলো হতে পারে।
+  static const _buildTag = 'b227-v2027';
   static DateTime? _lastAutoCheck;
   static bool _busy = false;
   // এইবার অ্যাপ খোলা অবস্থায় "পরে" চাপা বা ইনস্টল শুরু করা
@@ -31,6 +36,51 @@ class AppUpdate {
       'https://api.github.com/repos/alamin589170/k-learn-studio/releases/tags/latest';
   static const _fallbackUrl =
       'https://github.com/alamin589170/k-learn-studio/releases/download/latest/K-Learn-Studio.apk';
+  // সার্ভার-নিয়ন্ত্রণ: data/version.json-এ
+  // {"version":1,"updatePopup":false,"offeredVersion":"2.0.18"}
+  // থাকলে অটো পপ-আপ আসবে না, আর offeredVersion বর্তমান
+  // সংস্করণের সমান/পুরনো হলে ডাউনগ্রেডের পপ-আপও আসবে না।
+  // নোট: এই কোড যে বিল্ডে নেই (যেমন ইতিমধ্যে ইনস্টল করা
+  // v2.0.18), সেখানে সার্ভার বদলে পপ-আপ বন্ধ করা যাবে না —
+  // ওই বিল্ড শুধু release asset-এর id বদল দেখে পপ-আপ দেয়।
+  static const _controlUrl =
+      'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/version.json';
+
+  static List<int> _verParts(String v) => v
+      .split('.')
+      .map((e) => int.tryParse(e.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0)
+      .toList();
+
+  static bool _verLe(String a, String b) {
+    final pa = _verParts(a), pb = _verParts(b);
+    for (var i = 0; i < 3; i++) {
+      final x = i < pa.length ? pa[i] : 0;
+      final y = i < pb.length ? pb[i] : 0;
+      if (x != y) return x < y;
+    }
+    return true;
+  }
+
+  // true = পপ-আপ দেখানো যাবে। সার্ভার পড়া না গেলে আগের
+  // আচরণই থাকবে (পপ-আপ চলবে), যাতে ভুলে আপডেট আটকে না যায়।
+  static Future<bool> _popupAllowed() async {
+    try {
+      final res = await http
+          .get(Uri.parse(_controlUrl))
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return true;
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      if (data['updatePopup'] == false) return false;
+      final offered = '${data['offeredVersion'] ?? ''}'.trim();
+      if (offered.isNotEmpty) {
+        final info = await PackageInfo.fromPlatform();
+        if (_verLe(offered, info.version)) return false;
+      }
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
 
   static Future<String?> _stored(String k) async {
     try {
@@ -102,6 +152,10 @@ class AppUpdate {
     }
     _busy = true;
     try {
+      if (!manual && !await _popupAllowed()) {
+        _lastAutoCheck = DateTime.now();
+        return;
+      }
       final found = await _latest();
       if (found == null) {
         // ইন্টারনেট না থাকলে সময়টা ধরে রাখা হয় না,

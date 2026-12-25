@@ -1,7 +1,4 @@
-import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:typed_data';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'catalog.dart';
@@ -39,14 +36,6 @@ class _MenuItem {
       this.onTap);
 }
 
-// iPhone-স্টাইল জীবন্ত আইকন ছবি (.b64 asset, একবার decode করে cache)
-final Map<String, Future<Uint8List>> _menuIconCache = {};
-Future<Uint8List> _menuIconBytes(String asset) =>
-    _menuIconCache.putIfAbsent(asset, () async {
-      final data = await rootBundle.loadString(asset);
-      return base64Decode(data.trim());
-    });
-
 class _HomePageState extends State<HomePage> {
   int? _bookCount;
 
@@ -75,34 +64,34 @@ class _HomePageState extends State<HomePage> {
   }
 
   List<_MenuItem> menuItems(ColorScheme cs) => [
-        _MenuItem(Icons.translate, cs.primary, 'শব্দভাণ্ডার',
-            'ছবি, উচ্চারণ ও অর্থসহ শব্দ', 'assets/menu-vocab.jpg.b64', () => widget.goTab(0)),
-        _MenuItem(Icons.style, const Color(0xFF2A7F6B), '3D ফ্ল্যাশকার্ড',
-            'সোয়াইপ করে শিখুন', 'assets/menu-flash.jpg.b64', () => push(const FlashcardPage())),
-        _MenuItem(Icons.swap_horiz, const Color(0xFF0E9594),
-            'Verb Conjugation', '가다 বা যাওয়া লিখলেই সব রূপ', 'assets/menu-verb.jpg.b64',
+        _MenuItem(Icons.translate, const Color(0xFF7B2FF7), 'শব্দভাণ্ডার',
+            'শব্দ শিখুন', 'assets/menu-vocab.jpg.b64', () => widget.goTab(0)),
+        _MenuItem(Icons.style, const Color(0xFF0B6FE0), '3D ফ্ল্যাশকার্ড',
+            'মনে রাখুন সহজে', 'assets/menu-flash.jpg.b64', () => push(const FlashcardPage())),
+        _MenuItem(Icons.swap_horiz, const Color(0xFFD98A00),
+            'Verb Conjugation', 'ক্রিয়ার সব রূপ', 'assets/menu-verb.jpg.b64',
             () => push(const VerbTransformPage())),
         _MenuItem(Icons.record_voice_over, const Color(0xFFD6336C),
-            'ভয়েস অনুবাদক', 'বাংলা ও কোরিয়ান মুখে বললেই অনুবাদ', 'assets/menu-voice.jpg.b64',
+            'ভয়েস অনুবাদক', 'মুখে বললেই অনুবাদ', 'assets/menu-voice.jpg.b64',
             () => push(const TranslatorPage())),
-        _MenuItem(Icons.forum, const Color(0xFF2E7D6B), 'দৈনন্দিন কথাবার্তা',
-            'কর্মক্ষেত্র, বাজার, হাসপাতালের কথা', 'assets/menu-chat.jpg.b64',
+        _MenuItem(Icons.forum, const Color(0xFF0E9E4A), 'দৈনন্দিন কথাবার্তা',
+            'শুনুন ও শিখুন', 'assets/menu-chat.jpg.b64',
             () => push(const ConversationPage())),
-        _MenuItem(Icons.menu_book, const Color(0xFF2F6DB5), 'গ্রামার',
-            'ব্যাকরণ, পাঠ ও PDF', 'assets/menu-grammar.jpg.b64', () => widget.goTab(1)),
-        _MenuItem(Icons.quiz, const Color(0xFF6A55C8), 'কুইজ ও টেস্ট',
+        _MenuItem(Icons.menu_book, const Color(0xFF0796B8), 'গ্রামার',
+            'ব্যাকরণ শিখুন', 'assets/menu-grammar.jpg.b64', () => widget.goTab(1)),
+        _MenuItem(Icons.quiz, const Color(0xFF8B3DFF), 'কুইজ ও টেস্ট',
             'নিজেকে যাচাই করুন', 'assets/menu-quiz.jpg.b64', () => push(const QuizPage())),
-        _MenuItem(Icons.bookmark, const Color(0xFFB8860B), 'সংরক্ষিত শব্দ',
-            'আপনার বুকমার্ক করা শব্দ', 'assets/menu-saved.jpg.b64', () => widget.goTab(4)),
-        _MenuItem(Icons.pin, const Color(0xFF0E7C86), 'সংখ্যা, ঘড়ি ও তারিখ',
-            'Sino ও Pure সংখ্যা, জীবন্ত ঘড়ি', 'assets/menu-numbers.jpg.b64', () => push(const NumbersPage())),
-        _MenuItem(Icons.apps, const Color(0xFFD0457F), 'কানেক্টেড অ্যাপস',
-            'শেখার সহায়ক অ্যাপ', 'assets/menu-apps.jpg.b64', () => push(const ConnectedPage())),
-        _MenuItem(Icons.language, const Color(0xFF3F8F4F), 'ওয়েবসাইট হাব',
-            'দরকারি লিংক', 'assets/menu-web.jpg.b64', () => push(const HubPage())),
+        _MenuItem(Icons.bookmark, const Color(0xFF0E9E4A), 'সংরক্ষিত শব্দ',
+            'আপনার বুকমার্ক', 'assets/menu-saved.jpg.b64', () => widget.goTab(4)),
+        _MenuItem(Icons.pin, const Color(0xFFE86A00), 'সংখ্যা, ঘড়ি ও তারিখ',
+            'দেখুন ও শিখুন', 'assets/menu-numbers.jpg.b64', () => push(const NumbersPage())),
+        _MenuItem(Icons.apps, const Color(0xFF0B6FE0), 'কানেক্টেড অ্যাপস',
+            'সহায়ক অ্যাপস', 'assets/menu-apps.jpg.b64', () => push(const ConnectedPage())),
+        _MenuItem(Icons.language, const Color(0xFF5B3DF0), 'ওয়েবসাইট হাব',
+            'প্রয়োজনীয় লিংক', 'assets/menu-web.jpg.b64', () => push(const HubPage())),
         _MenuItem(Icons.school, const Color(0xFF7C4DBD),
             'KIIP Learning Center', 'Level 0–4 বই, ওয়ার্কবুক ও অডিও',
-            'assets/menu-grammar.jpg.b64',
+            'assets/menu-kiip.jpg.b64',
             () => push(const KiipCenterPage())),
       ];
 
@@ -353,7 +342,7 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               child: Row(
                 children: [
-                  IconCircle(icon: m.icon, color: m.color, size: 42),
+                  MenuArtIcon(menuArtKind(m.title, m.asset), size: 44),
                   const SizedBox(width: 11),
                   Expanded(
                     child: Column(
@@ -452,7 +441,7 @@ class _HomePageState extends State<HomePage> {
                                   offset: const Offset(0, 3)),
                             ],
                           ),
-                          child: Icon(m.icon, color: m.color, size: 27),
+                          child: Center(child: MenuArtIcon(menuArtKind(m.title, m.asset), size: 44)),
                         ),
                         const SizedBox(width: 9),
                         Expanded(
@@ -507,20 +496,20 @@ class _HomePageState extends State<HomePage> {
 
   // প্রিমিয়াম আইকন বাটন: একই প্যাটার্নে কালারফুল 3D আইকন + লেবেল
   // গ্রিড (প্রতিটি আইকনে আলাদা রঙ, গ্রেডিয়েন্ট ও গভীর ছায়া)।
-  // সেটিংসে বন্ধ করলে আগের স্টাইল (হোমে বাটন নেই)।
+  // ক্লাসিক স্টাইলে তালিকা-আকারে দেখায় (হোমে বাটন নেই)।
   Widget premiumGrid(List<_MenuItem> items, int iconStyle) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: items.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 4,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 18,
-          mainAxisExtent: 112,
+          crossAxisSpacing: 6,
+          mainAxisSpacing: 8,
+          mainAxisExtent: 92,
         ),
         itemBuilder: (c, i) {
           final m = items[i];
@@ -530,54 +519,41 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                // iPhone-স্টাইল জীবন্ত আইকন ছবি: কাজ অনুযায়ী গ্রাফিক্স,
-                // গোল-কোণা চকচকে টাইল ও গভীর ছায়া
                 Container(
-                  width: 60,
-                  height: 60,
+                  width: 54,
+                  height: 54,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.alphaBlend(Colors.white.withOpacity(0.22), m.color),
+                        Color.alphaBlend(Colors.black.withOpacity(0.30), m.color),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                        color: Colors.white.withOpacity(0.45), width: 1),
                     boxShadow: [
                       BoxShadow(
-                          color: m.color.withOpacity(0.55),
-                          offset: const Offset(0, 6),
-                          blurRadius: 10),
-                      BoxShadow(
-                          color: Colors.black.withOpacity(0.35),
-                          offset: const Offset(0, 3),
-                          blurRadius: 4),
+                          color: m.color.withOpacity(0.50),
+                          offset: const Offset(0, 5),
+                          blurRadius: 9),
                     ],
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(15),
-                    child: FutureBuilder<Uint8List>(
-                      future: _menuIconBytes(iconStyle == 0
-                              ? m.asset
-                              : m.asset.replaceFirst('assets/menu-',
-                                  'assets/menu-s${iconStyle == 1 ? 1 : iconStyle == 2 ? 4 : 5}-')),
-                      builder: (c, snap) {
-                        if (snap.hasData) {
-                          return Image.memory(snap.data!,
-                              width: 60, height: 60, fit: BoxFit.cover);
-                        }
-                        return Container(
-                          color: m.color,
-                          child: Icon(m.icon,
-                              size: 30, color: Colors.white),
-                        );
-                      },
-                    ),
-                  ),
+                  child: Center(
+                      child: MenuArtIcon(menuArtKind(m.title, m.asset),
+                          size: 46)),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 5),
                 Text(m.title,
                     maxLines: 2,
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.15,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 11.5,
+                        height: 1.12,
+                        fontWeight: FontWeight.w700,
                         color: cs.onSurface)),
               ],
             ),
@@ -597,7 +573,7 @@ class _HomePageState extends State<HomePage> {
   Widget _premiumHeader() {
     final top = MediaQuery.of(context).padding.top;
     return Padding(
-      padding: EdgeInsets.fromLTRB(8, top + 10, 14, 0),
+      padding: EdgeInsets.fromLTRB(6, top + 4, 12, 0),
       child: Row(
         children: [
           IconButton(
@@ -620,7 +596,7 @@ class _HomePageState extends State<HomePage> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(11),
               child: Image.asset('assets/logo.png',
-                  height: 46, width: 46, fit: BoxFit.contain),
+                  height: 36, width: 36, fit: BoxFit.contain),
             ),
           ),
           const SizedBox(width: 12),
@@ -636,7 +612,7 @@ class _HomePageState extends State<HomePage> {
                   overflow: TextOverflow.ellipsis,
                   text: const TextSpan(
                     style: TextStyle(
-                        fontSize: 24,
+                        fontSize: 20,
                         fontWeight: FontWeight.w900,
                         color: Colors.white),
                     children: [
@@ -667,8 +643,8 @@ class _HomePageState extends State<HomePage> {
 
   Widget _premiumNotices() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(14, 14, 14, 4),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 2),
+      padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -694,8 +670,8 @@ class _HomePageState extends State<HomePage> {
           Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 32,
+                height: 32,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
@@ -743,7 +719,7 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           // আসল নোটিশ ডেটা (carouselসহ) — ডার্ক থিমে যাতে কালো
           // প্যানেলে লেখা সবসময় পড়া যায়
           Theme(
@@ -757,11 +733,11 @@ class _HomePageState extends State<HomePage> {
 
   Widget _premiumButton(_MenuItem m) {
     final deep = Color.alphaBlend(Colors.black.withOpacity(0.42), m.color);
-    final bright = Color.alphaBlend(Colors.white.withOpacity(0.16), m.color);
+    final bright = Color.alphaBlend(Colors.white.withOpacity(0.20), m.color);
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         onTap: m.onTap,
         child: Ink(
           decoration: BoxDecoration(
@@ -770,94 +746,72 @@ class _HomePageState extends State<HomePage> {
               end: Alignment.bottomRight,
               colors: [bright, m.color, deep],
             ),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
-                color: Colors.white.withOpacity(0.38), width: 1.1),
+                color: Colors.white.withOpacity(0.42), width: 1.1),
             boxShadow: [
               BoxShadow(
                   color: m.color.withOpacity(0.45),
-                  blurRadius: 13,
-                  offset: const Offset(0, 6)),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5)),
               BoxShadow(
                   color: Colors.black.withOpacity(0.4),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4)),
+                  blurRadius: 6,
+                  offset: const Offset(0, 3)),
             ],
           ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 9),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 6, 6, 5),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    MenuArtIcon(menuArtKind(m.title, m.asset), size: 46),
+                    const SizedBox(height: 3),
+                    Text(m.title,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            height: 1.1,
+                            fontWeight: FontWeight.w800,
+                            shadows: [
+                              Shadow(
+                                  color: Colors.black45,
+                                  blurRadius: 4,
+                                  offset: Offset(0, 1.5))
+                            ])),
+                    Text(m.sub,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontSize: 9.5,
+                            height: 1.1)),
+                  ],
+                ),
+              ),
+              Positioned(
+                right: 6,
+                bottom: 6,
+                child: Container(
+                  width: 20,
+                  height: 20,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    boxShadow: [
-                      BoxShadow(
-                          color: Colors.black.withOpacity(0.35),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4)),
-                    ],
+                    shape: BoxShape.circle,
+                    color: Colors.black.withOpacity(0.32),
+                    border: Border.all(
+                        color: Colors.white.withOpacity(0.65), width: 1),
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(15),
-                    child: FutureBuilder<Uint8List>(
-                      future: _menuIconBytes(m.asset),
-                      builder: (c, snap) {
-                        if (snap.hasData) {
-                          return Image.memory(snap.data!,
-                              width: 52, height: 52, fit: BoxFit.cover);
-                        }
-                        return Container(
-                          color: Colors.white.withOpacity(0.22),
-                          child:
-                              Icon(m.icon, size: 29, color: Colors.white),
-                        );
-                      },
-                    ),
-                  ),
+                  child: const Icon(Icons.chevron_right,
+                      size: 14, color: Colors.white),
                 ),
-                const Spacer(),
-                Text(m.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        height: 1.12,
-                        fontWeight: FontWeight.w800,
-                        shadows: [
-                          Shadow(
-                              color: Colors.black45,
-                              blurRadius: 4,
-                              offset: Offset(0, 1.5))
-                        ])),
-                Text(m.sub,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        color: Colors.white.withOpacity(0.88),
-                        fontSize: 10.5,
-                        height: 1.15)),
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black.withOpacity(0.32),
-                      border: Border.all(
-                          color: Colors.white.withOpacity(0.65), width: 1),
-                    ),
-                    child: const Icon(Icons.chevron_right,
-                        size: 16, color: Colors.white),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -865,14 +819,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _premiumWide({
-    required IconData icon,
+    required String kind,
     required String title,
     required String sub,
     required List<Color> colors,
     required VoidCallback onTap,
   }) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -899,21 +853,11 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+              padding: const EdgeInsets.fromLTRB(14, 9, 12, 9),
               child: Row(
                 children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black.withOpacity(0.28),
-                      border: Border.all(
-                          color: Colors.white.withOpacity(0.55), width: 1.1),
-                    ),
-                    child: Icon(icon, size: 30, color: Colors.white),
-                  ),
-                  const SizedBox(width: 13),
+                  MenuArtIcon(kind, size: 52),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -923,7 +867,7 @@ class _HomePageState extends State<HomePage> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 19,
+                                fontSize: 17,
                                 fontWeight: FontWeight.w900,
                                 shadows: [
                                   Shadow(
@@ -941,8 +885,8 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   Container(
-                    width: 34,
-                    height: 34,
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: Colors.black.withOpacity(0.35),
@@ -950,7 +894,7 @@ class _HomePageState extends State<HomePage> {
                           color: _goldLight.withOpacity(0.9), width: 1.2),
                     ),
                     child: const Icon(Icons.chevron_right,
-                        size: 20, color: _goldLight),
+                        size: 17, color: _goldLight),
                   ),
                 ],
               ),
@@ -987,24 +931,24 @@ class _HomePageState extends State<HomePage> {
         children: [
           _premiumHeader(),
           _premiumNotices(),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: grid.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: width > 620 ? 4 : 3,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                mainAxisExtent: 156,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                mainAxisExtent: 102,
               ),
               itemBuilder: (c, i) => _premiumButton(grid[i]),
             ),
           ),
           _premiumWide(
-            icon: Icons.library_books,
+            kind: 'library',
             title: 'বইয়ের সংগ্রহ',
             sub: countText,
             colors: const [
@@ -1015,7 +959,7 @@ class _HomePageState extends State<HomePage> {
             onTap: () => widget.goTab(3),
           ),
           _premiumWide(
-            icon: Icons.school,
+            kind: 'kiip',
             title: 'KIIP Learning Center',
             sub: 'Level 0–4 বই, ওয়ার্কবুক ও অডিও',
             colors: const [
