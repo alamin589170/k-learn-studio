@@ -1,12 +1,12 @@
 {
- "rev": 18,
+ "rev": 19,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1",
    "drive": "https://drive.google.com/file/d/1SfP5BYKfVRWugu-5HHyToW9J1VIIVcX0/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/eps1.jpg",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS নতুন বই",
    "size": 303466752,
    "modified": "2026-12-05T12:34:02.260Z"
   },
@@ -15,7 +15,7 @@
    "drive": "https://drive.google.com/file/d/1fvr1oL17b5teAahbhFAJ1nbJCTzRnoK5/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/eps2.jpg",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS নতুন বই",
    "size": 71008263,
    "modified": "2026-12-05T12:33:54.014Z"
   },
@@ -24,7 +24,7 @@
    "drive": "https://drive.google.com/file/d/1VQ-heHAq_x4RcVpR1yZFnXXNMfy2Dizx/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/old-eps1.jpg.b64",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS পুরাতন বই",
    "size": 271015138,
    "modified": "2026-12-05T12:34:18.233Z"
   },
@@ -33,7 +33,7 @@
    "drive": "https://drive.google.com/file/d/1XeZF6RLe8iyqoJ6nCODCWUaO-J-b58ti/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/old-eps2.jpg.b64",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS পুরাতন বই",
    "size": 270125745,
    "modified": "2026-12-05T12:34:10.106Z"
   },
@@ -922,7 +922,7 @@
    "drive": "https://drive.google.com/file/d/1evbNwFpbe1ChtQ1P3pliuXvBDXmY8yse/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 9623424,
    "modified": "2026-12-05T12:33:48.742Z"
   },
@@ -931,7 +931,7 @@
    "drive": "https://drive.google.com/file/d/1kgmhgD1kysY3RWdx687-bn7ZQbt7ELW6/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 16648417,
    "modified": "2026-12-05T12:33:50.458Z"
   },
@@ -940,7 +940,7 @@
    "drive": "https://drive.google.com/file/d/1GwR-Y_xnz6Eqsl_qMIZtmTpaApRt72mN/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 20046781,
    "modified": "2026-12-05T12:33:51.664Z"
   },
@@ -949,7 +949,7 @@
    "drive": "https://drive.google.com/file/d/1Iq-8hwG4jf9LhOnUlqVHvvVq2fUvLkuF/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 17943141,
    "modified": "2026-12-05T12:33:52.236Z"
   },
@@ -958,7 +958,7 @@
    "drive": "https://drive.google.com/file/d/1fOLDXNeS-SdqPfV-LCSiE071WZPL3yFC/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 78041469,
    "modified": "2026-12-05T12:34:20.721Z"
   },
@@ -967,7 +967,7 @@
    "drive": "https://drive.google.com/file/d/17Se4NAOgt8yaI65GpWXb5HNNSCFlWW6O/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 40609546,
    "modified": "2026-12-05T12:34:22.244Z"
   },
@@ -976,7 +976,7 @@
    "drive": "https://drive.google.com/file/d/1Q0Z05PvWKy0ewLjCSUnDyB6J3unlS2r7/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 53683375,
    "modified": "2026-12-05T12:34:24.302Z"
   },
@@ -985,7 +985,7 @@
    "drive": "https://drive.google.com/file/d/1jA4ArX6dD12QxRAjnhl9m1UcemKPBQnC/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 6729066,
    "modified": "2026-12-05T16:00:18.152Z"
   },
@@ -994,7 +994,7 @@
    "drive": "https://drive.google.com/file/d/1JqLV5cZqMR0m1nL4Vho-ejStDe0Eo8H5/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 86451059,
    "modified": "2026-12-05T12:34:27.377Z"
   },
@@ -1003,7 +1003,7 @@
    "drive": "https://drive.google.com/file/d/1tHrl1oZHFnzbyKobJ1TafnwzvVYz5fIH/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 12691081,
    "modified": "2026-12-05T12:34:28.133Z"
   },
@@ -1012,7 +1012,7 @@
    "drive": "https://drive.google.com/file/d/1Utpj0uikhra1BNJJjrnzEUuZV2B1ewVm/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 6192727,
    "modified": "2026-12-05T12:34:29.044Z"
   },
@@ -1021,7 +1021,7 @@
    "drive": "https://drive.google.com/file/d/1z-QfU9Fuf2oBAIvY8kuEmNvb--bf7si8/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 17565411,
    "modified": "2026-12-05T12:33:49.360Z"
   },
@@ -1030,7 +1030,7 @@
    "drive": "https://drive.google.com/file/d/1q80rE3KwYwJ4I-qWR8ubm70cavTyUusj/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 24657471,
    "modified": "2026-12-05T15:46:54.029Z"
   },
@@ -1039,7 +1039,7 @@
    "drive": "https://drive.google.com/file/d/1swfP7vKmrkNpsa8q6V9Aimq3EujhtMft/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
-   "category": "EPS-TOPIK Book Old and new",
+   "category": "EPS সহায়িকা বই",
    "size": 21703502,
    "modified": "2026-12-05T15:46:56.492Z"
   },

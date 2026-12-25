@@ -206,18 +206,22 @@ Future<bool> addBookDialog(BuildContext context) async {
 
 // বইয়ের ক্যাটাগরি: ক্রম ও বাংলা শিরোনাম
 const List<String> kBookCatOrder = [
-  'EPS-TOPIK Book Old and new',
+  'EPS নতুন বই',
+  'EPS পুরাতন বই',
+  'KIIP বই',
   'Basic book',
+  'EPS সহায়িকা বই',
   'Grammar',
   'ভোকাবুলারি',
   'সমার্থক/বিপরীত শব্দ/একক/অন্যান্য',
   'মডেল টেস্ট',
   'SKILL TEST',
   'TRAINING BOOK AUDIO FILE 너도 나도',
-  'KIIP বই',
 ];
 const Map<String, String> kBookCatBn = {
-  'EPS-TOPIK Book Old and new': 'EPS-TOPIK বই (পুরনো ও নতুন)',
+  'EPS নতুন বই': 'EPS নতুন বই',
+  'EPS পুরাতন বই': 'EPS পুরাতন বই',
+  'EPS সহায়িকা বই': 'EPS সহায়িকা বই',
   'Basic book': 'বেসিক বই',
   'Grammar': 'গ্রামার বই',
   'ভোকাবুলারি': 'ভোকাবুলারি',
