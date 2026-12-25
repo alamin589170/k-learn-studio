@@ -1,7 +1,7 @@
 name: k_learn_studio
-description: K-Learn Studio v2.0.20
+description: K-Learn Studio v2.0.21
 publish_to: 'none'
-version: 2.0.20+220
+version: 2.0.21+221
 
 environment:
   sdk: '>=3.0.0 <5.0.0'
@@ -20,6 +20,7 @@ dependencies:
   record: ^6.2.0
   sherpa_onnx: ^2.0.3
   audioplayers: ^6.0.0
+  archive: ^4.0.7
   file_picker: ^13.4.0
   pdfrx: ^2.6.4
   webview_flutter: ^4.10.0

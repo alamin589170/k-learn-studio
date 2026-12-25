@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:archive/archive_io.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +34,8 @@ class KiipRes {
   final String officialUrl;
   final String downloadUrl;
   final int size;
+  final String format; // pdf | zip | mp3
+  final String localPath;
   KiipRes({
     required this.id,
     required this.level,
@@ -43,6 +46,8 @@ class KiipRes {
     this.officialUrl = kKiipOfficialUrl,
     this.downloadUrl = '',
     this.size = 0,
+    this.format = '',
+    this.localPath = '',
   });
   factory KiipRes.fromJson(Map e) => KiipRes(
         id: '${e['id'] ?? ''}',
@@ -54,8 +59,10 @@ class KiipRes {
         officialUrl: '${e['officialUrl'] ?? kKiipOfficialUrl}',
         downloadUrl: '${e['downloadUrl'] ?? ''}',
         size: int.tryParse('${e['size']}') ?? 0,
+        format: '${e['format'] ?? ''}',
       );
-  String get ext => type == 'audio' ? 'mp3' : 'pdf';
+  String get ext => format.isNotEmpty ? format : (type == 'audio' ? 'mp3' : 'pdf');
+  bool get isZip => format == 'zip';
 }
 
 const List<List<String>> _levels = [
@@ -93,7 +100,54 @@ class KiipFiles {
   static Future<File> fileFor(KiipRes r) async =>
       File(p.join((await dir()).path, '${r.id}.${r.ext}'));
 
+  static Future<Directory> audioDir(KiipRes r) async {
+    final d = Directory(p.join((await dir()).path, r.id));
+    await d.create(recursive: true);
+    return d;
+  }
+
+  static Future<List<File>> tracks(KiipRes r) async {
+    final d = Directory(p.join((await dir()).path, r.id));
+    if (!await d.exists()) return [];
+    final files = <File>[];
+    await for (final e in d.list()) {
+      if (e is File && RegExp(r'\.(mp3|m4a|wav)$', caseSensitive: false).hasMatch(e.path)) {
+        files.add(e);
+      }
+    }
+    files.sort((a, b) => a.path.compareTo(b.path));
+    return files;
+  }
+
+  static Future<bool> extractZip(KiipRes r, File zip) async {
+    try {
+      final out = await audioDir(r);
+      final input = InputFileStream(zip.path);
+      final archive = ZipDecoder().decodeStream(input);
+      var count = 0;
+      for (final entry in archive) {
+        if (!entry.isFile) continue;
+        final name = p.basename(entry.name);
+        if (!RegExp(r'\.(mp3|m4a|wav)$', caseSensitive: false).hasMatch(name)) continue;
+        final dest = File(p.join(out.path, name));
+        final output = OutputFileStream(dest.path);
+        entry.writeContent(output);
+        await output.close();
+        count++;
+      }
+      await input.close();
+      if (count > 0) {
+        try { await zip.delete(); } catch (_) {}
+      }
+      return count > 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<bool> downloaded(KiipRes r) async {
+    if (r.localPath.isNotEmpty) return File(r.localPath).exists();
+    if (r.isZip) return (await tracks(r)).isNotEmpty;
     final f = await fileFor(r);
     return await f.exists() && await f.length() > 1024;
   }
@@ -143,6 +197,7 @@ class KiipDownloadManager {
       }
       if (await dest.exists()) await dest.delete();
       await part.rename(dest.path);
+      if (r.isZip) return await KiipFiles.extractZip(r, dest);
       return true;
     } catch (_) {
       return false;
@@ -164,6 +219,10 @@ class KiipDownloadManager {
   static Future<void> delete(KiipRes r) async {
     final f = await KiipFiles.fileFor(r);
     try { if (await f.exists()) await f.delete(); } catch (_) {}
+    try {
+      final d = Directory(p.join((await KiipFiles.dir()).path, r.id));
+      if (await d.exists()) await d.delete(recursive: true);
+    } catch (_) {}
     changed.value++;
   }
 }
@@ -374,13 +433,21 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
     try {
       final files = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: r.type == 'audio' ? ['mp3', 'm4a', 'wav'] : ['pdf'],
+        allowedExtensions: r.type == 'audio' ? ['mp3', 'm4a', 'wav', 'zip'] : ['pdf'],
       );
       if (files.isEmpty) return;
-      final dest = await KiipFiles.fileFor(r);
+      final pickedName = files.first.name.toLowerCase();
+      final dest = pickedName.endsWith('.zip')
+          ? File(p.join((await KiipFiles.dir()).path, '${r.id}.zip'))
+          : await KiipFiles.fileFor(r);
       final sink = dest.openWrite();
       await sink.addStream(files.first.readAsByteStream());
       await sink.close();
+      if (pickedName.endsWith('.zip')) {
+        await KiipFiles.extractZip(
+            KiipRes(id: r.id, level: r.level, type: r.type, titleKo: r.titleKo, titleBn: r.titleBn, format: 'zip'),
+            dest);
+      }
       await _refresh();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -634,6 +701,7 @@ class _KiipAudioPageState extends State<KiipAudioPage> {
     super.initState();
     tracks = KiipCatalog.of(widget.level, 'audio');
     () async {
+      await _expandTracks();
       final last = await Resume.getInt('kiip_audio_last_${widget.level}');
       for (final t in tracks) {
         if ((await Resume.getInt('kiip_audio_done_${t.id}')) == 1) {
@@ -670,6 +738,28 @@ class _KiipAudioPageState extends State<KiipAudioPage> {
     });
   }
 
+  Future<void> _expandTracks() async {
+    final expanded = <KiipRes>[];
+    for (final r in KiipCatalog.of(widget.level, 'audio')) {
+      final files = await KiipFiles.tracks(r);
+      if (files.isEmpty) {
+        expanded.add(r);
+      } else {
+        for (final f in files) {
+          expanded.add(KiipRes(
+            id: '${r.id}_${p.basename(f.path)}',
+            level: r.level,
+            type: 'audio',
+            titleKo: r.titleBn,
+            titleBn: p.basenameWithoutExtension(f.path),
+            localPath: f.path,
+          ));
+        }
+      }
+    }
+    if (mounted) setState(() => tracks = expanded);
+  }
+
   @override
   void dispose() {
     _s1?.cancel();
@@ -689,7 +779,27 @@ class _KiipAudioPageState extends State<KiipAudioPage> {
     await Resume.setInt('kiip_audio_last_${widget.level}', i);
     final f = await KiipFiles.fileFor(r);
     try {
-      if (await KiipFiles.downloaded(r)) {
+      if (r.localPath.isNotEmpty) {
+        await _player.play(DeviceFileSource(r.localPath));
+      } else if (r.isZip && !(await KiipFiles.downloaded(r)) && r.downloadUrl.isNotEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('অডিও ডাউনলোড হচ্ছে, একটু অপেক্ষা করুন…')));
+        }
+        final ok = await KiipDownloadManager.download(r);
+        if (!ok) {
+          if (mounted) setState(() => playing = false);
+          return;
+        }
+        await _expandTracks();
+        final first = tracks.indexWhere((t) => t.id.startsWith('${r.id}_'));
+        if (first >= 0) {
+          await _play(first);
+          return;
+        }
+        if (mounted) setState(() => playing = false);
+        return;
+      } else if (await KiipFiles.downloaded(r)) {
         await _player.play(DeviceFileSource(f.path));
       } else if (r.downloadUrl.isNotEmpty) {
         await _player.play(UrlSource(r.downloadUrl));

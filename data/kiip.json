@@ -1,5 +1,5 @@
 {
- "rev": 3,
+ "rev": 4,
  "resources": [
   {
    "id": "kiip-level-0",
@@ -10,7 +10,8 @@
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-0.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
    "downloadUrl": "https://drive.usercontent.google.com/download?id=1jqiOvexZvfpGzpKLRNzdIhcJB693QDoS&export=download&confirm=t",
-   "size": 20046781
+   "size": 20046781,
+   "format": "pdf"
   },
   {
    "id": "kiip-level-1",
@@ -21,7 +22,8 @@
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-1.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
    "downloadUrl": "https://drive.usercontent.google.com/download?id=17sPZNzrHjU_iAXugxbw_RFX8TalMbaSm&export=download&confirm=t",
-   "size": 118017683
+   "size": 118017683,
+   "format": "pdf"
   },
   {
    "id": "kiip-level-2",
@@ -32,7 +34,8 @@
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-2.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
    "downloadUrl": "https://drive.usercontent.google.com/download?id=1KE7Jrkn9cZNZtDD4JO2rozaJWpCSeWwz&export=download&confirm=t",
-   "size": 123544647
+   "size": 123544647,
+   "format": "pdf"
   },
   {
    "id": "kiip-level-3",
@@ -43,7 +46,8 @@
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-3.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
    "downloadUrl": "https://drive.usercontent.google.com/download?id=1uP1AF6k459I4WYJJW-n3yEhfWYqMJ1Sl&export=download&confirm=t",
-   "size": 123562044
+   "size": 123562044,
+   "format": "pdf"
   },
   {
    "id": "kiip-level-4",
@@ -54,7 +58,8 @@
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-4.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
    "downloadUrl": "https://drive.usercontent.google.com/download?id=1dSZG73M_oVlaNibcJn86_VJIlTR3zcWE&export=download&confirm=t",
-   "size": 128839795
+   "size": 128839795,
+   "format": "pdf"
   },
   {
    "id": "kiip-workbook-1",
@@ -65,7 +70,8 @@
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-1.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
    "downloadUrl": "https://drive.usercontent.google.com/download?id=1V94v7IQhu41aOzmjWtGWbdNyJMmxjSDs&export=download&confirm=t",
-   "size": 44866545
+   "size": 44866545,
+   "format": "pdf"
   },
   {
    "id": "kiip-workbook-2",
@@ -76,7 +82,8 @@
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-2.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
    "downloadUrl": "https://drive.usercontent.google.com/download?id=1kRrY6ROSw9zKKu8v4cnK1tqOt5kKyW35&export=download&confirm=t",
-   "size": 48791313
+   "size": 48791313,
+   "format": "pdf"
   },
   {
    "id": "kiip-workbook-3",
@@ -87,7 +94,8 @@
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-3.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
    "downloadUrl": "https://drive.usercontent.google.com/download?id=1DWcrYh05g6P-H755m7nDtRy3UaBShoNh&export=download&confirm=t",
-   "size": 56444210
+   "size": 56444210,
+   "format": "pdf"
   },
   {
    "id": "kiip-workbook-4",
@@ -98,7 +106,8 @@
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-4.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do",
    "downloadUrl": "https://drive.usercontent.google.com/download?id=11TQVeQJLU9nFnESZYB6AxG9VFPhXhzzh&export=download&confirm=t",
-   "size": 55085450
+   "size": 55085450,
+   "format": "pdf"
   },
   {
    "id": "kiip-audio-0",
@@ -108,8 +117,9 @@
    "titleBn": "KIIP Level 0 অডিও",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-0.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do?categorySeq=428",
-   "downloadUrl": "",
-   "size": 0
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1vqKhE1XH6B2ewfvnYV-mP6hQo42rIP4L&export=download&confirm=t",
+   "size": 20965263,
+   "format": "zip"
   },
   {
    "id": "kiip-audio-1",
@@ -163,8 +173,9 @@
    "titleBn": "KIIP Level 1 ওয়ার্কবুক অডিও",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-1.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do?categorySeq=428",
-   "downloadUrl": "",
-   "size": 0
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1NkIaukDLJ2IqQE6rIiBamnCiHDLB4chu&export=download&confirm=t",
+   "size": 34760438,
+   "format": "zip"
   },
   {
    "id": "kiip-workbook-audio-2",
@@ -174,8 +185,9 @@
    "titleBn": "KIIP Level 2 ওয়ার্কবুক অডিও",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-2.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do?categorySeq=428",
-   "downloadUrl": "",
-   "size": 0
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1dP_N3a6hvUH6Jj_HCVjGOARRULO_E5LC&export=download&confirm=t",
+   "size": 36358146,
+   "format": "zip"
   },
   {
    "id": "kiip-workbook-audio-3",
@@ -185,8 +197,9 @@
    "titleBn": "KIIP Level 3 ওয়ার্কবুক অডিও",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-3.jpg.b64",
    "officialUrl": "https://klp.korean.go.kr/kcenter/teaching/dmstc/settler.do?categorySeq=428",
-   "downloadUrl": "",
-   "size": 0
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1t35JoZLKMXFO2irYKp3W6owakvW9V4Cw&export=download&confirm=t",
+   "size": 35124879,
+   "format": "zip"
   },
   {
    "id": "kiip-workbook-audio-4",
