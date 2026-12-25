@@ -10,7 +10,7 @@ import 'style.dart';
 import 'vocab.dart';
 
 class AppSettings {
-  static final ValueNotifier<int> preset = ValueNotifier(kLuxuryPreset);
+  static final ValueNotifier<int> preset = ValueNotifier(kGlassNightPreset);
   static int lastDark = kDefaultDark;
   static int lastLight = kDefaultLight;
   static final ValueNotifier<int> accent = ValueNotifier(0);
@@ -68,7 +68,7 @@ class AppSettings {
     } else {
       final p = int.tryParse(m['preset3'] ?? '');
       preset.value = (p == null || p < 0 || p >= 17)
-          ? kLuxuryPreset
+          ? kGlassNightPreset
           : p;
     }
     if (kPresets[preset.value].dark) {
@@ -145,7 +145,7 @@ class AppSettings {
     bgImage.value = '';
     await save('bgimg', '');
     await setAccent(0);
-    await setPreset(kLuxuryPreset);
+    await setPreset(kGlassNightPreset);
   }
 
   static Future<void> setFbOldStyle(bool old) async {
