@@ -246,7 +246,7 @@ class BookShelf extends StatefulWidget {
 class BookShelfState extends State<BookShelf> {
   List<Map<String, Object?>> books = [];
   bool loading = true;
-  final PageController _pc = PageController(viewportFraction: 0.68);
+  final PageController _pc = PageController(viewportFraction: 0.74);
   double _page = 0;
 
   @override
@@ -814,7 +814,7 @@ class _LibraryPageState extends State<LibraryPage> {
   Widget rowItem(Map<String, Object?> b) {
     final detail = view >= 6;
     final lvl = view % 3; // 0 বড়, 1 মাঝারি, 2 ছোট
-    final tw = lvl == 0 ? 86.0 : (lvl == 1 ? 66.0 : 50.0);
+    final tw = lvl == 0 ? 112.0 : (lvl == 1 ? 86.0 : 64.0);
     final th = tw * 1.35;
     final fs = lvl == 0 ? 16.0 : (lvl == 1 ? 14.0 : 12.5);
     final meta = metaLine(b, withCat: detail && lvl == 0);
@@ -871,7 +871,7 @@ class _LibraryPageState extends State<LibraryPage> {
           crossAxisCount: cols,
           crossAxisSpacing: 10,
           mainAxisSpacing: 12,
-          childAspectRatio: view == 0 ? 0.57 : 0.55,
+          childAspectRatio: view == 0 ? 0.52 : 0.50,
         ),
         itemCount: list.length,
         itemBuilder: (_, i) => gridItem(list[i]),

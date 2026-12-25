@@ -530,8 +530,8 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(13),
               child: SizedBox(
-                width: MediaQuery.of(context).size.width < 380 ? 96 : 112,
-                height: MediaQuery.of(context).size.width < 380 ? 132 : 152,
+                width: MediaQuery.of(context).size.width < 380 ? 112 : 132,
+                height: MediaQuery.of(context).size.width < 380 ? 152 : 180,
                 child: r.cover.isEmpty
                     ? const ColoredBox(
                         color: Color(0xFF3D5A80),
