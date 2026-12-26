@@ -134,7 +134,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
         _progress = null;
         _status = 'Error';
         _error =
-            'ML Kit মডেল নামেনি: ${e.message ?? e.code}। তবে অ্যাপের নিজের অফলাইন অভিধান-ইঞ্জিনে এখনই অনুবাদ চলবে — ইন্টারনেট ভালো হলে আবার চেষ্টা করুন (Retry)।';
+            'অফলাইন মডেল এখনো নামেনি। তবে অ্যাপের নিজের অভিধান ও অনলাইন অনুবাদ এখনই চলবে — ইন্টারনেট ভালো হলে আবার চেষ্টা করুন (Retry)।';
         _modelInfo = 'অফলাইন অভিধান-ইঞ্জিন প্রস্তুত (ML Kit মডেল বাকি)';
       });
     } catch (e) {
@@ -144,7 +144,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
         _progress = null;
         _status = 'Error';
         _error =
-            'ML Kit মডেল নামেনি ($e)। তবে অ্যাপের নিজের অফলাইন অভিধান-ইঞ্জিনে এখনই অনুবাদ চলবে — ইন্টারনেট ভালো হলে আবার চেষ্টা করুন (Retry)।';
+            'অফলাইন মডেল এখনো নামেনি। তবে অ্যাপের নিজের অভিধান ও অনলাইন অনুবাদ এখনই চলবে — ইন্টারনেট ভালো হলে আবার চেষ্টা করুন (Retry)।';
         _modelInfo = 'অফলাইন অভিধান-ইঞ্জিন প্রস্তুত (ML Kit মডেল বাকি)';
       });
     }
@@ -268,35 +268,83 @@ class _TranslatorPageState extends State<TranslatorPage> {
     }
   }
 
+  bool _speechReady = false;
+
   Future<void> _listen() async {
     try {
-      final available = await _speech.initialize();
-      if (!available) {
-        _snack('এই ফোনে Speech Recognition প্রস্তুত নেই।');
-        return;
-      }
       if (_listening) {
         await _speech.stop();
-        setState(() => _listening = false);
+        if (mounted) setState(() => _listening = false);
         return;
       }
-      setState(() => _listening = true);
+      if (!_speechReady) {
+        _speechReady = await _speech.initialize(
+          onError: (e) {
+            if (!mounted) return;
+            setState(() => _listening = false);
+            _snack(e.errorMsg.contains('permission') ||
+                    e.errorMsg.contains('not_allowed')
+                ? 'মাইক্রোফোনের অনুমতি দিন: ফোনের সেটিংসে অ্যাপের মাইক্রোফোন অনুমতি চালু করুন'
+                : 'কথা শোনা যায়নি — আবার মাইকে চাপ দিয়ে স্পষ্ট করে বলুন');
+          },
+          onStatus: (status) {
+            if (!mounted) return;
+            if (status == 'done' || status == 'notListening') {
+              setState(() => _listening = false);
+            }
+          },
+        );
+      }
+      if (!_speechReady) {
+        _snack(
+            'এই ফোনে ভয়েস সার্ভিস প্রস্তুত নেই। Google অ্যাপ আপডেট করে আবার চেষ্টা করুন');
+        return;
+      }
+      // ফোনে সত্যি আছে এমন locale-ই ব্যবহার হবে; না থাকলে কাছেরটা,
+      // তাও না থাকলে ফোনের নিজের ভাষা (ভুল locale দিলে শোনাই বন্ধ হয়)।
+      String? localeId;
+      try {
+        final locales = await _speech.locales();
+        final want = _koToBn ? 'ko' : 'bn';
+        for (final l in locales) {
+          if (l.localeId.toLowerCase().startsWith(want)) {
+            localeId = l.localeId;
+            break;
+          }
+        }
+      } catch (_) {}
+      if (!mounted) return;
+      setState(() {
+        _listening = true;
+        _error = '';
+      });
       await _speech.listen(
-        localeId: _koToBn ? 'ko_KR' : 'bn_BD',
-        listenFor: const Duration(seconds: 40),
+        listenOptions: stt.SpeechListenOptions(
+          localeId: localeId,
+          listenFor: const Duration(seconds: 40),
+          pauseFor: const Duration(seconds: 4),
+          partialResults: true,
+          cancelOnError: false,
+          listenMode: stt.ListenMode.dictation,
+        ),
         onResult: (r) {
           if (!mounted) return;
           setState(() {
             _input.text = r.recognizedWords;
-            _input.selection = TextSelection.collapsed(
-                offset: _input.text.length);
+            _input.selection =
+                TextSelection.collapsed(offset: _input.text.length);
+            if (r.finalResult) _listening = false;
           });
+          // এক বাক্য শেষ হলেই নিজে নিজে অনুবাদ
+          if (r.finalResult && r.recognizedWords.trim().isNotEmpty) {
+            _translate();
+          }
         },
         onSoundLevelChange: (_) {},
       );
     } catch (_) {
       if (mounted) setState(() => _listening = false);
-      _snack('ভয়েস ইনপুট চালু করা যায়নি।');
+      _snack('ভয়েস ইনপুট চালু করা যায়নি। মাইক্রোফোনের অনুমতি আছে কিনা দেখুন');
     }
   }
 

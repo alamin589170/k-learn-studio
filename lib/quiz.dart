@@ -131,80 +131,290 @@ class _QuizPageState extends State<QuizPage> {
     _save();
   }
 
-  Widget _menu() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('কুইজ ও টেস্ট',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            const Text('১০টি প্রশ্ন, প্রতিটিতে ৪টি উত্তর'),
-            const SizedBox(height: 28),
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: () => _start(true),
-                child: const Text('কোরিয়ান → বাংলা',
-                    style: TextStyle(fontSize: 18)),
+  // রঙ: তাঁর দেওয়া QUIZ TIME ছবির উষ্ণ ক্রিম/বাদামি + প্রশ্ন-শব্দ
+  // কার্ডের প্যাস্টেল (গোলাপি/নীল/সবুজ/বেগুনি)।
+  static const _cream = Color(0xFFFFF6E9);
+  static const _card = Color(0xFFFFFBF2);
+  static const _brown = Color(0xFF7A4A21);
+  static const _dark = Color(0xFF2B1D12);
+  static const _pastels = [
+    Color(0xFFFFE3EC),
+    Color(0xFFDFF1FF),
+    Color(0xFFDFF5E3),
+    Color(0xFFE9E2FF),
+  ];
+
+  Widget _header() {
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8C39A),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: const Text('EPS · TOPIK কুইজ',
+              style: TextStyle(
+                  color: _dark, fontSize: 12, fontWeight: FontWeight.w800)),
+        ),
+        const SizedBox(height: 8),
+        const Text('QUIZ TIME!',
+            style: TextStyle(
+                color: _dark,
+                fontSize: 38,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1)),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          decoration: BoxDecoration(
+            color: _dark,
+            borderRadius: BorderRadius.circular(99),
+          ),
+          child: const Text('১০টি প্রশ্ন · প্রতিটিতে ৪টি উত্তর',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700)),
+        ),
+      ],
+    );
+  }
+
+  Widget _modeCard({
+    required int colorIndex,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: _pastels[colorIndex % _pastels.length],
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: _brown.withOpacity(.35), width: 1.4),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 58,
+                height: 58,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: _brown, size: 30),
               ),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: () => _start(false),
-                child: const Text('বাংলা → কোরিয়ান',
-                    style: TextStyle(fontSize: 18)),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: const TextStyle(
+                            color: _dark,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 3),
+                    Text(subtitle,
+                        style: TextStyle(
+                            color: _dark.withOpacity(.72),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600)),
+                  ],
+                ),
               ),
-            ),
-          ],
+              const Icon(Icons.arrow_forward_ios_rounded,
+                  color: _brown, size: 20),
+            ],
+          ),
         ),
       ),
     );
   }
 
+  Widget _menu() {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+      children: [
+        _header(),
+        const SizedBox(height: 28),
+        _modeCard(
+          colorIndex: 0,
+          icon: Icons.translate_rounded,
+          title: 'কোরিয়ান → বাংলা',
+          subtitle: 'কোরিয়ান শব্দ দেখে বাংলা অর্থ বাছুন',
+          onTap: () => _start(true),
+        ),
+        const SizedBox(height: 16),
+        _modeCard(
+          colorIndex: 1,
+          icon: Icons.menu_book_rounded,
+          title: 'বাংলা → কোরিয়ান',
+          subtitle: 'বাংলা অর্থ দেখে কোরিয়ান শব্দ বাছুন',
+          onTap: () => _start(false),
+        ),
+        const SizedBox(height: 22),
+        const Center(
+          child: Text('★ সঠিক উত্তর বাছুন, নিজেকে যাচাই করুন ★',
+              style: TextStyle(
+                  color: _brown, fontSize: 13, fontWeight: FontWeight.w800)),
+        ),
+      ],
+    );
+  }
+
   Widget _result() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('কুইজ শেষ!',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            Text('আপনার স্কোর: $_score / ${_qs.length}',
-                style: const TextStyle(fontSize: 22)),
-            const SizedBox(height: 28),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: () => _start(_mode ?? true),
-                child: const Text('আবার খেলুন', style: TextStyle(fontSize: 18)),
-              ),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+      children: [
+        _header(),
+        const SizedBox(height: 28),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+          decoration: BoxDecoration(
+            color: _card,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: _brown.withOpacity(.45), width: 1.6),
+            boxShadow: [
+              BoxShadow(
+                  color: _brown.withOpacity(.14),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8)),
+            ],
+          ),
+          child: Column(
+            children: [
+              const Icon(Icons.emoji_events_rounded,
+                  color: _brown, size: 54),
+              const SizedBox(height: 12),
+              const Text('কুইজ শেষ!',
+                  style: TextStyle(
+                      color: _dark,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w900)),
+              const SizedBox(height: 10),
+              Text('আপনার স্কোর: $_score / ${_qs.length}',
+                  style: const TextStyle(
+                      color: _brown,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w900)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          height: 56,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _dark,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(99)),
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: OutlinedButton(
-                onPressed: () {
-                  setState(() {
-                    _mode = null;
-                    _done = false;
-                  });
-                  _save();
-                },
-                child: const Text('মোড বদলান', style: TextStyle(fontSize: 18)),
-              ),
+            onPressed: () => _start(_mode ?? true),
+            child: const Text('আবার খেলুন',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 54,
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _brown,
+              side: const BorderSide(color: _brown, width: 1.5),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(99)),
             ),
-          ],
+            onPressed: () {
+              setState(() {
+                _mode = null;
+                _done = false;
+              });
+              _save();
+            },
+            child: const Text('মোড বদলান',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _option(_Q q, int index, String o) {
+    final isAnswer = o == q.answer;
+    final isPicked = o == _picked;
+    final revealed = _picked != null;
+    Color bg = _card;
+    Color letterBg = _brown;
+    if (revealed && isAnswer) {
+      bg = const Color(0xFFDFF5E3);
+      letterBg = const Color(0xFF2E7D32);
+    } else if (revealed && isPicked) {
+      bg = const Color(0xFFFFE0E0);
+      letterBg = const Color(0xFFC62828);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: revealed ? null : () => _pick(o),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                  color: revealed && (isAnswer || isPicked)
+                      ? letterBg
+                      : _brown.withOpacity(.35),
+                  width: revealed && (isAnswer || isPicked) ? 2 : 1.3),
+              boxShadow: [
+                BoxShadow(
+                    color: _brown.withOpacity(.10),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4)),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration:
+                      BoxDecoration(color: letterBg, shape: BoxShape.circle),
+                  child: Text('${'ABCD'[index]}.',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(o,
+                      style: const TextStyle(
+                          color: _dark,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700)),
+                ),
+                if (revealed && isAnswer)
+                  const Icon(Icons.check_circle_rounded,
+                      color: Color(0xFF2E7D32), size: 26),
+                if (revealed && isPicked && !isAnswer)
+                  const Icon(Icons.cancel_rounded,
+                      color: Color(0xFFC62828), size: 26),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -212,64 +422,125 @@ class _QuizPageState extends State<QuizPage> {
 
   Widget _question() {
     final q = _qs[_i];
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: ListView(
-        children: [
-          Text('প্রশ্ন ${_i + 1} / ${_qs.length}',
-              style: const TextStyle(fontSize: 16)),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(value: (_i + 1) / _qs.length),
-          const SizedBox(height: 24),
-          Center(
-            child: Text(q.question,
-                textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+      children: [
+        Row(
+          children: [
+            Text('প্রশ্ন ${_i + 1} / ${_qs.length}',
+                style: const TextStyle(
+                    color: _dark, fontSize: 15, fontWeight: FontWeight.w800)),
+            const Spacer(),
+            Text('স্কোর: $_score',
+                style: const TextStyle(
+                    color: _brown, fontSize: 15, fontWeight: FontWeight.w900)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(
+            value: (_i + 1) / _qs.length,
+            minHeight: 9,
+            backgroundColor: _brown.withOpacity(.18),
+            valueColor: const AlwaysStoppedAnimation<Color>(_brown),
           ),
-          const SizedBox(height: 24),
-          for (final o in q.options)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.all(16),
-                    backgroundColor: _picked == null
-                        ? null
-                        : (o == q.answer
-                            ? Colors.green.shade300
-                            : (o == _picked ? Colors.red.shade300 : null)),
-                  ),
-                  onPressed: () => _pick(o),
-                  child: Text(o,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 18)),
+        ),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
+          decoration: BoxDecoration(
+            color: _card,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: _brown.withOpacity(.5), width: 1.6),
+            boxShadow: [
+              BoxShadow(
+                  color: _brown.withOpacity(.15),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8)),
+            ],
+          ),
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                      color: _brown, shape: BoxShape.circle),
+                  child: Text('Q${_i + 1}',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w900)),
                 ),
               ),
+              const SizedBox(height: 16),
+              Text(q.question,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      color: _dark,
+                      fontSize: 36,
+                      fontWeight: FontWeight.w900,
+                      height: 1.25)),
+              const SizedBox(height: 12),
+              Text(
+                  _mode == true
+                      ? 'এই কোরিয়ান শব্দের বাংলা অর্থ কোনটি?'
+                      : 'এই বাংলা অর্থের কোরিয়ান শব্দ কোনটি?',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: _dark.withOpacity(.68),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        for (var j = 0; j < q.options.length; j++) _option(q, j, q.options[j]),
+        if (_picked != null) ...[
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+            decoration: BoxDecoration(
+              color: _picked == q.answer
+                  ? const Color(0xFFDFF5E3)
+                  : const Color(0xFFFFE0E0),
+              borderRadius: BorderRadius.circular(16),
             ),
-          if (_picked != null) ...[
-            const SizedBox(height: 8),
-            Text(
+            child: Text(
               _picked == q.answer
-                  ? 'সঠিক!'
+                  ? 'সঠিক! খুব ভালো হয়েছে'
                   : 'ভুল। সঠিক উত্তর: ${q.answer}',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  color: _picked == q.answer
+                      ? const Color(0xFF1B5E20)
+                      : const Color(0xFF7F1D1D),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900),
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _next,
-                child: Text(_i + 1 >= _qs.length ? 'ফলাফল দেখুন' : 'পরের প্রশ্ন',
-                    style: const TextStyle(fontSize: 18)),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 56,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _dark,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(99)),
               ),
+              onPressed: _next,
+              child: Text(_i + 1 >= _qs.length ? 'ফলাফল দেখুন' : 'পরের প্রশ্ন',
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w800)),
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 
@@ -284,7 +555,15 @@ class _QuizPageState extends State<QuizPage> {
       body = _question();
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('কুইজ ও টেস্ট')),
+      backgroundColor: _cream,
+      appBar: AppBar(
+        backgroundColor: _cream,
+        foregroundColor: _dark,
+        elevation: 0,
+        centerTitle: true,
+        title: const Text('কুইজ ও টেস্ট',
+            style: TextStyle(fontWeight: FontWeight.w900)),
+      ),
       body: SafeArea(child: body),
     );
   }
