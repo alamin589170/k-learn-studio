@@ -29,8 +29,17 @@ class BookChapterInfo {
   // সার্ভারে অধ্যায়ের আলাদা (split) PDF থাকলে তার Drive আইডি/লিংক;
   // খালি থাকলে পুরো বই থেকে পেজ-রেঞ্জ আলাদা করে সেভ হয়।
   final String pdf;
+  // সার্ভারে শুধু এই অধ্যায়ের অডিও zip থাকলে তার Drive আইডি/লিংক।
+  final String audio;
+  final int pdfSize;
+  final int audioSize;
   const BookChapterInfo(this.no, this.title, this.page, this.tracks,
-      [this.bn = '', this.pron = '', this.pdf = '']);
+      [this.bn = '',
+      this.pron = '',
+      this.pdf = '',
+      this.audio = '',
+      this.pdfSize = 0,
+      this.audioSize = 0]);
 }
 
 class BookAudioPack {
@@ -39,12 +48,16 @@ class BookAudioPack {
   final int size;
   final String prefix; // ট্র্যাক ফাইলের নামের শুরু, যেমন track / basic_
   final int count; // মোট ট্র্যাক (0 থেকে count-1)
+  // ট্র্যাক -> ওই অধ্যায়ের আলাদা অডিও zip (থাকলে পুরো প্যাক না নামিয়ে
+  // শুধু অধ্যায়ের অডিও নামবে)
+  final Map<int, String> chapterAudioByTrack;
   const BookAudioPack(
       {required this.id,
       required this.zipUrl,
       this.size = 0,
       this.prefix = 'track',
-      this.count = 0});
+      this.count = 0,
+      this.chapterAudioByTrack = const {}});
   String fileName(int track) =>
       '$prefix${track.toString().padLeft(2, '0')}.mp3';
 }
@@ -117,6 +130,8 @@ class BookTracks {
               var tracks = const <int>[];
               var bn = '';
               var pron = '';
+              var pdfRef = '';
+              var audioRef = '';
               for (var i = 2; i < c.length; i++) {
                 final v = c[i];
                 if (v is List) {
@@ -133,6 +148,10 @@ class BookTracks {
                     bn = '$v'.trim();
                   } else if (pron.isEmpty) {
                     pron = '$v'.trim();
+                  } else if (pdfRef.isEmpty) {
+                    pdfRef = '$v'.trim();
+                  } else if (audioRef.isEmpty) {
+                    audioRef = '$v'.trim();
                   }
                 } else if (page == 0) {
                   page = int.tryParse('$v') ?? 0;
@@ -145,6 +164,8 @@ class BookTracks {
                 tracks,
                 bn,
                 pron,
+                pdfRef,
+                audioRef,
               ));
             } else if (c is Map) {
               final rawTracks = c['tracks'] ?? c['track'];
@@ -165,8 +186,31 @@ class BookTracks {
                     .trim(),
                 '${c['pron'] ?? c['pronunciation'] ?? ''}'.trim(),
                 '${c['pdf'] ?? c['split'] ?? c['drive'] ?? ''}'.trim(),
+                '${c['audio'] ?? c['audioZip'] ?? c['chapterAudio'] ?? ''}'
+                    .trim(),
+                int.tryParse('${c['pdfSize'] ?? c['splitSize'] ?? ''}') ?? 0,
+                int.tryParse('${c['audioSize'] ?? ''}') ?? 0,
               ));
             }
+          }
+        }
+        if (pack != null) {
+          final byTrack = <int, String>{};
+          for (final c in chapters) {
+            if (c.audio.isEmpty) continue;
+            for (final t in c.tracks) {
+              byTrack[t] = c.audio;
+            }
+          }
+          if (byTrack.isNotEmpty) {
+            pack = BookAudioPack(
+              id: pack.id,
+              zipUrl: pack.zipUrl,
+              size: pack.size,
+              prefix: pack.prefix,
+              count: pack.count,
+              chapterAudioByTrack: byTrack,
+            );
           }
         }
         return BookTrackInfo('${e['key'] ?? ''}', pack, chapters);
@@ -203,6 +247,103 @@ class BookAudioFiles {
     if (pack.count == 0) return false;
     return await trackFile(pack, pack.count - 1) != null ||
         await trackFile(pack, 0) != null;
+  }
+
+  static Future<bool> chapterDownloaded(
+      BookAudioPack pack, List<int> tracks) async {
+    if (tracks.isEmpty) return false;
+    for (final t in tracks) {
+      if (await trackFile(pack, t) == null) return false;
+    }
+    return true;
+  }
+
+  static String _zipUrl(String ref) {
+    final r = ref.trim();
+    if (r.startsWith('http') && !r.contains('drive.google')) return r;
+    final a = RegExp(r'/d/([A-Za-z0-9_-]{10,})').firstMatch(r);
+    final b = RegExp(r'[?&]id=([A-Za-z0-9_-]{10,})').firstMatch(r);
+    final id = a?.group(1) ?? b?.group(1) ?? r;
+    return 'https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t';
+  }
+
+  /// শুধু এক অধ্যায়ের অডিও zip নামিয়ে ওই অধ্যায়ের ট্র্যাকগুলো রাখে।
+  /// পুরো প্যাক নামে না।
+  static Future<bool> downloadChapter(
+      BookAudioPack pack, BookChapterInfo chapter) async {
+    if (await chapterDownloaded(pack, chapter.tracks)) return true;
+    if (chapter.audio.isEmpty) return false;
+    final ok = await _downloadZipRef(pack, chapter.audio,
+        progressKey: '${pack.id}_ch${chapter.no}',
+        expectedSize: chapter.audioSize);
+    return ok && await chapterDownloaded(pack, chapter.tracks);
+  }
+
+  static Future<bool> downloadChapterRef(
+      BookAudioPack pack, String ref, int track) async {
+    if (await trackFile(pack, track) != null) return true;
+    final ok = await _downloadZipRef(pack, ref,
+        progressKey: '${pack.id}_track$track');
+    return ok && await trackFile(pack, track) != null;
+  }
+
+  static Future<bool> _downloadZipRef(BookAudioPack pack, String ref,
+      {required String progressKey, int expectedSize = 0}) async {
+    if (progress.containsKey(progressKey)) return false;
+    progress[progressKey] = 0;
+    changed.value++;
+    final client = http.Client();
+    File? zip;
+    try {
+      final res = await client
+          .send(http.Request('GET', Uri.parse(_zipUrl(ref))))
+          .timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200) return false;
+      final total = res.contentLength ?? expectedSize;
+      final d = await _dir(pack.id);
+      zip = File(p.join(d.path, 'chapter_$progressKey.zip.part'));
+      final sink = zip.openWrite();
+      var got = 0;
+      await for (final chunk in res.stream) {
+        sink.add(chunk);
+        got += chunk.length;
+        if (total > 0) {
+          progress[progressKey] = got / total;
+          changed.value++;
+        }
+      }
+      await sink.close();
+      if (expectedSize > 0 && got != expectedSize) return false;
+      final input = InputFileStream(zip.path);
+      final archive = ZipDecoder().decodeStream(input);
+      var count = 0;
+      for (final entry in archive) {
+        if (!entry.isFile) continue;
+        final name = p.basename(entry.name);
+        if (!RegExp(r'\.(mp3|m4a|wav)$', caseSensitive: false)
+            .hasMatch(name)) {
+          continue;
+        }
+        final dest = File(p.join(d.path, name));
+        final output = OutputFileStream(dest.path);
+        entry.writeContent(output);
+        await output.close();
+        count++;
+      }
+      await input.close();
+      return count > 0;
+    } catch (_) {
+      return false;
+    } finally {
+      client.close();
+      if (zip != null) {
+        try {
+          await zip.delete();
+        } catch (_) {}
+      }
+      progress.remove(progressKey);
+      changed.value++;
+    }
   }
 
   static Future<bool> download(BookAudioPack pack) async {
@@ -510,7 +651,10 @@ class _BookAudioBarState extends State<BookAudioBar> {
     });
     var f = await BookAudioFiles.trackFile(widget.pack, t);
     if (f == null) {
-      final ok = await BookAudioFiles.download(widget.pack);
+      final chapterRef = widget.pack.chapterAudioByTrack[t];
+      final ok = chapterRef != null && chapterRef.isNotEmpty
+          ? await BookAudioFiles.downloadChapterRef(widget.pack, chapterRef, t)
+          : await BookAudioFiles.download(widget.pack);
       if (!ok) {
         if (mounted) {
           setState(() => busy = false);
@@ -637,6 +781,7 @@ class _BookChapterPageState extends State<BookChapterPage> {
   BookTrackInfo? info;
   bool loading = true;
   bool audioHave = false;
+  Set<int> chapterAudioHave = {};
   Map<int, String> chapterFiles = {};
   bool bookBusy = false;
 
@@ -657,7 +802,13 @@ class _BookChapterPageState extends State<BookChapterPage> {
 
   void _refresh() async {
     final pack = info?.pack;
-    if (pack != null) audioHave = await BookAudioFiles.downloaded(pack);
+    if (pack != null) {
+      audioHave = await BookAudioFiles.downloaded(pack);
+      chapterAudioHave = {
+        for (final c in info?.chapters ?? const <BookChapterInfo>[])
+          if (await BookAudioFiles.chapterDownloaded(pack, c.tracks)) c.no
+      };
+    }
     chapterFiles = await ChapterDownloads.forBook(widget.bookKey);
     if (mounted) setState(() {});
   }
@@ -665,7 +816,13 @@ class _BookChapterPageState extends State<BookChapterPage> {
   Future<void> _load() async {
     info = await BookTracks.forBook(key: widget.bookKey);
     final pack = info?.pack;
-    if (pack != null) audioHave = await BookAudioFiles.downloaded(pack);
+    if (pack != null) {
+      audioHave = await BookAudioFiles.downloaded(pack);
+      chapterAudioHave = {
+        for (final c in info?.chapters ?? const <BookChapterInfo>[])
+          if (await BookAudioFiles.chapterDownloaded(pack, c.tracks)) c.no
+      };
+    }
     chapterFiles = await ChapterDownloads.forBook(widget.bookKey);
     if (mounted) setState(() => loading = false);
   }
@@ -851,8 +1008,8 @@ class _BookChapterPageState extends State<BookChapterPage> {
                                         size: 18),
                                 label: Text(
                                     audioHave
-                                        ? 'অডিও আছে'
-                                        : 'অডিও ডাউনলোড',
+                                        ? 'পুরো অডিও আছে'
+                                        : 'পুরো অডিও ডাউনলোড',
                                     style: const TextStyle(fontSize: 13)),
                                 onPressed: audioHave || dlAudio != null
                                     ? null
@@ -866,8 +1023,10 @@ class _BookChapterPageState extends State<BookChapterPage> {
                     final c = chapters[i - 1];
                     final dl = pack == null
                         ? null
-                        : BookAudioFiles.progress[pack.id];
+                        : BookAudioFiles.progress['${pack.id}_ch${c.no}'];
                     final hasAudio = pack != null && c.tracks.isNotEmpty;
+                    final chapterAudioSaved =
+                        chapterAudioHave.contains(c.no);
                     final sub = [
                       if (c.pron.isNotEmpty) c.pron,
                       if (c.bn.isNotEmpty) c.bn,
@@ -950,7 +1109,7 @@ class _BookChapterPageState extends State<BookChapterPage> {
                               ),
                               if (hasAudio)
                                 Material(
-                                  color: audioHave
+                                  color: chapterAudioSaved
                                       ? const Color(0xFF2F9E5F)
                                       : (isDark(context)
                                           ? Colors.white
@@ -958,18 +1117,20 @@ class _BookChapterPageState extends State<BookChapterPage> {
                                   shape: const CircleBorder(),
                                   child: InkWell(
                                     customBorder: const CircleBorder(),
-                                    onTap: audioHave || dl != null
+                                    onTap: chapterAudioSaved || dl != null
                                         ? null
                                         : () async {
-                                            final ok =
-                                                await BookAudioFiles.download(
-                                                    pack);
+                                            final ok = c.audio.isNotEmpty
+                                                ? await BookAudioFiles
+                                                    .downloadChapter(pack, c)
+                                                : await BookAudioFiles
+                                                    .download(pack);
+                                            _refresh();
                                             if (!mounted) return;
-                                            setState(() => audioHave = ok);
                                             ScaffoldMessenger.of(context)
                                                 .showSnackBar(SnackBar(
                                                     content: Text(ok
-                                                        ? 'অডিও ডাউনলোড হয়েছে'
+                                                        ? 'এই অধ্যায়ের অডিও ডাউনলোড হয়েছে'
                                                         : 'অডিও ডাউনলোড হয়নি। ইন্টারনেট দেখুন।')));
                                           },
                                     child: SizedBox(
@@ -990,11 +1151,11 @@ class _BookChapterPageState extends State<BookChapterPage> {
                                                           : Colors.white),
                                             )
                                           : Icon(
-                                              audioHave
+                                              chapterAudioSaved
                                                   ? Icons.download_done
-                                                  : Icons.download,
+                                                  : Icons.headphones,
                                               size: 18,
-                                              color: audioHave
+                                              color: chapterAudioSaved
                                                   ? Colors.white
                                                   : (isDark(context)
                                                       ? Colors.black

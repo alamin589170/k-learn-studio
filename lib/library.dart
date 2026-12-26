@@ -1448,6 +1448,7 @@ class _BookPageState extends State<BookPage> {
   bool loading = true;
   BookTrackInfo? trackInfo;
   bool audioHave = false;
+  Set<int> chapterAudioHave = {};
   Map<int, String> chapterFiles = {};
   bool wholeBusy = false;
   late String? localPath = widget.book['path'] as String?;
@@ -1482,7 +1483,13 @@ class _BookPageState extends State<BookPage> {
 
   void _audioRefresh() async {
     final pack = trackInfo?.pack;
-    if (pack != null) audioHave = await BookAudioFiles.downloaded(pack);
+    if (pack != null) {
+      audioHave = await BookAudioFiles.downloaded(pack);
+      chapterAudioHave = {
+        for (final c in trackInfo?.chapters ?? const <BookChapterInfo>[])
+          if (await BookAudioFiles.chapterDownloaded(pack, c.tracks)) c.no
+      };
+    }
     chapterFiles = await ChapterDownloads.forBook(bookKey);
     if (mounted) setState(() {});
   }
@@ -1499,7 +1506,13 @@ class _BookPageState extends State<BookPage> {
     trackInfo ??= await BookTracks.forBook(
         cid: widget.book['cid'] as String?, title: title);
     final pack = trackInfo?.pack;
-    if (pack != null) audioHave = await BookAudioFiles.downloaded(pack);
+    if (pack != null) {
+      audioHave = await BookAudioFiles.downloaded(pack);
+      chapterAudioHave = {
+        for (final c in trackInfo?.chapters ?? const <BookChapterInfo>[])
+          if (await BookAudioFiles.chapterDownloaded(pack, c.tracks)) c.no
+      };
+    }
     if ((trackInfo?.chapters.length ?? 0) > count) {
       count = trackInfo!.chapters.length;
     }
@@ -1541,6 +1554,10 @@ class _BookPageState extends State<BookPage> {
               'bn': serverCh.firstWhere((e) => e.no == c['no']).bn,
               'pron': serverCh.firstWhere((e) => e.no == c['no']).pron,
               'pdf': serverCh.firstWhere((e) => e.no == c['no']).pdf,
+              'audio': serverCh.firstWhere((e) => e.no == c['no']).audio,
+              'pdfSize': serverCh.firstWhere((e) => e.no == c['no']).pdfSize,
+              'audioSize':
+                  serverCh.firstWhere((e) => e.no == c['no']).audioSize,
             }
           else
             c
@@ -1698,7 +1715,7 @@ class _BookPageState extends State<BookPage> {
     );
   }
 
-  void openChapter(Map<String, Object?> c) {
+  Future<void> openChapter(Map<String, Object?> c) async {
     // অধ্যায়ে চাপ = ওই অধ্যায়ের PDF। আলাদা সেভ থাকলে শুধু ওই অংশ,
     // না থাকলে পুরো বইয়ের ওই পৃষ্ঠা (প্রথমবার চাপলেই পুরো বই নামবে)।
     // ওপরে অডিও বার ওই অধ্যায়ের প্রথম ট্র্যাক থেকে (লিসেনিং অধ্যায় অনুযায়ী)।
@@ -1711,6 +1728,30 @@ class _BookPageState extends State<BookPage> {
           builder: (_) => PdfReaderPage(
             title: '$title – ${c['title']}',
             path: saved,
+            startPage: 1,
+            audioPack: trackInfo?.pack,
+            initialTrack: tracks.isNotEmpty ? tracks.first : 0,
+          ),
+        ),
+      );
+      return;
+    }
+    final split = '${c['pdf'] ?? ''}'.trim();
+    if (split.isNotEmpty) {
+      final splitPath =
+          await ChapterDownloads.downloadSplit(bookKey, c['no'] as int, split);
+      _audioRefresh();
+      if (!mounted) return;
+      if (splitPath == null) {
+        _snack('অধ্যায় ডাউনলোড হয়নি। ইন্টারনেট দেখুন।');
+        return;
+      }
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PdfReaderPage(
+            title: '$title – ${c['title']}',
+            path: splitPath,
             startPage: 1,
             audioPack: trackInfo?.pack,
             initialTrack: tracks.isNotEmpty ? tracks.first : 0,
@@ -1973,7 +2014,7 @@ class _BookPageState extends State<BookPage> {
                               ? Icons.download_done
                               : Icons.headphones,
                           size: 17),
-                      label: Text(audioHave ? 'অডিও আছে' : 'অডিও ডাউনলোড',
+                      label: Text(audioHave ? 'পুরো অডিও আছে' : 'পুরো অডিও ডাউনলোড',
                           style: const TextStyle(fontSize: 13.5)),
                       onPressed: audioHave ? null : downloadAudioPack,
                     ),
@@ -2235,7 +2276,10 @@ class _BookPageState extends State<BookPage> {
     final tracks = (c['tracks'] as List<int>?) ?? const <int>[];
     final pack = trackInfo?.pack;
     final hasAudio = pack != null && tracks.isNotEmpty;
-    final dl = pack == null ? null : BookAudioFiles.progress[pack.id];
+    final dl = pack == null
+        ? null
+        : BookAudioFiles.progress['${pack.id}_ch${c['no']}'];
+    final chapterAudioSaved = chapterAudioHave.contains(c['no']);
     final bn = '${c['bn'] ?? ''}'.trim();
     final pron = '${c['pron'] ?? ''}'.trim();
     final page = (c['page'] as int?) ?? 0;
@@ -2316,23 +2360,32 @@ class _BookPageState extends State<BookPage> {
                   ),
                   if (hasAudio)
                     Material(
-                      color: audioHave
+                      color: chapterAudioSaved
                           ? const Color(0xFF2F9E5F)
                           : (dark ? Colors.white : const Color(0xFF222222)),
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
-                        onTap: audioHave || dl != null
+                        onTap: chapterAudioSaved || dl != null
                             ? null
                             : () async {
-                                final ok =
-                                    await BookAudioFiles.download(pack);
+                                BookChapterInfo? chapter;
+                                for (final e
+                                    in trackInfo?.chapters ??
+                                        const <BookChapterInfo>[]) {
+                                  if (e.no == c['no']) chapter = e;
+                                }
+                                final ok = chapter != null &&
+                                        chapter.audio.isNotEmpty
+                                    ? await BookAudioFiles.downloadChapter(
+                                        pack, chapter)
+                                    : await BookAudioFiles.download(pack);
+                                _audioRefresh();
                                 if (!mounted) return;
-                                setState(() => audioHave = ok);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                         content: Text(ok
-                                            ? 'অডিও ডাউনলোড হয়েছে'
+                                            ? 'এই অধ্যায়ের অডিও ডাউনলোড হয়েছে'
                                             : 'অডিও ডাউনলোড হয়নি। ইন্টারনেট দেখুন।')));
                               },
                         child: SizedBox(
@@ -2349,11 +2402,11 @@ class _BookPageState extends State<BookPage> {
                                           : Colors.white),
                                 )
                               : Icon(
-                                  audioHave
+                                  chapterAudioSaved
                                       ? Icons.download_done
-                                      : Icons.download,
+                                      : Icons.headphones,
                                   size: 18,
-                                  color: audioHave
+                                  color: chapterAudioSaved
                                       ? Colors.white
                                       : (dark
                                           ? Colors.black
