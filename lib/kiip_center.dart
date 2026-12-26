@@ -398,10 +398,9 @@ class KiipLevelPage extends StatefulWidget {
 class _KiipLevelPageState extends State<KiipLevelPage> {
   final Map<String, bool> _dl = {};
   final Map<String, bool> _done = {};
-  final Set<String> _failed = {};
   int _storageBytes = 0;
   final PageController _coverCtrl =
-      PageController(viewportFraction: 0.58);
+      PageController(viewportFraction: 0.64);
   int _coverPage = 0;
 
   @override
@@ -484,153 +483,6 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
     } catch (_) {}
   }
 
-  Widget _card(KiipRes r) {
-    final dl = KiipDownloadManager.active[r.id];
-    final have = _dl[r.id] == true;
-    const gold = Color(0xFFD4AF37);
-    final smallBtn = ButtonStyle(
-      padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 10, vertical: 5)),
-      minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      textStyle: const WidgetStatePropertyAll(
-          TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-    );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              cardBg(context),
-              Color.alphaBlend(gold.withOpacity(0.10), cardBg(context)),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: gold.withOpacity(0.55), width: 1.2),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withOpacity(0.25),
-                blurRadius: 12,
-                offset: const Offset(0, 5)),
-          ],
-        ),
-        padding: const EdgeInsets.all(12),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // বড় প্রিমিয়াম কভার
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: gold.withOpacity(0.7), width: 1.2),
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withOpacity(0.35),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5)),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(13),
-              child: SizedBox(
-                width: MediaQuery.of(context).size.width < 380 ? 112 : 132,
-                height: MediaQuery.of(context).size.width < 380 ? 152 : 180,
-                child: r.cover.isEmpty
-                    ? const ColoredBox(
-                        color: Color(0xFF3D5A80),
-                        child: Icon(Icons.menu_book,
-                            color: Colors.white, size: 44))
-                    : BookCoverImage(
-                        thumb: r.cover,
-                        colors: const [
-                          Color(0xFF1B2F4A),
-                          Color(0xFF3D5A80)
-                        ]),
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(r.titleBn,
-                  style: const TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.w800)),
-              Text(r.titleKo,
-                  style:
-                      TextStyle(fontSize: 13.5, color: softText(context))),
-              const SizedBox(height: 6),
-              Text(
-                  have
-                      ? '✅ ফোনে আছে — অফলাইনে চলবে'
-                      : 'চাপলেই ডাউনলোড হয়ে খুলবে',
-                  style: const TextStyle(fontSize: 12.5)),
-              Text(
-                  'Level ${r.level}${r.size > 0 ? ' • ${(r.size / 1048576).toStringAsFixed(1)} MB' : ''}',
-                  style:
-                      TextStyle(fontSize: 12, color: softText(context))),
-              if (dl != null) ...[
-                const SizedBox(height: 6),
-                LinearProgressIndicator(
-                    value: dl.progress > 0 ? dl.progress : null),
-                Text('ডাউনলোড হচ্ছে ${(dl.progress * 100).toStringAsFixed(0)}%'),
-              ],
-              const SizedBox(height: 10),
-              Wrap(spacing: 7, runSpacing: 6, children: [
-                FilledButton.icon(
-                  style: smallBtn,
-                  onPressed: () => _open(r),
-                  icon: const Icon(Icons.menu_book, size: 15),
-                  label: const Text('অধ্যায় দেখুন'),
-                ),
-                if (!have && r.downloadUrl.isNotEmpty && dl == null)
-                  OutlinedButton.icon(
-                    style: smallBtn,
-                    onPressed: () async {
-                      final ok = await KiipDownloadManager.download(r);
-                      if (ok) {
-                        _failed.remove(r.id);
-                      } else {
-                        _failed.add(r.id);
-                      }
-                      if (mounted && !ok) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text(
-                                    'ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')));
-                      }
-                      _refresh();
-                    },
-                    icon: const Icon(Icons.download, size: 15),
-                    label:
-                        Text(_failed.contains(r.id) ? 'আবার চেষ্টা' : 'ডাউনলোড'),
-                  ),
-                if (dl != null)
-                  OutlinedButton(
-                    style: smallBtn,
-                    onPressed: () => KiipDownloadManager.cancel(r.id),
-                    child: const Text('বাতিল'),
-                  ),
-                FilterChip(
-                  label: const Text('শেষ করেছি',
-                      style: TextStyle(fontSize: 12.5)),
-                  visualDensity: VisualDensity.compact,
-                  selected: _done[r.id] == true,
-                  onSelected: (v) async {
-                    await Resume.setInt('kiip_done_${r.id}', v ? 1 : 0);
-                    _refresh();
-                  },
-                ),
-              ]),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
-
-
   // কভার 3D স্লাইড: পাশের কভার perspective-এ ঘোরানো, মাঝেরটা বড়
   Widget _coverCarousel() {
     final items = KiipCatalog.resources
@@ -641,7 +493,7 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
     return Column(
       children: [
         SizedBox(
-          height: 248,
+          height: 284,
           child: PageView.builder(
             controller: _coverCtrl,
             itemCount: items.length,
@@ -689,8 +541,8 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(13),
                           child: SizedBox(
-                            width: 138,
-                            height: 186,
+                            width: 160,
+                            height: 216,
                             child: r.cover.isEmpty
                                 ? const ColoredBox(
                                     color: Color(0xFF3D5A80),
@@ -744,25 +596,6 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
     );
   }
 
-  Widget _section(String title, String type) {
-    final items = KiipCatalog.of(widget.level, type);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(0, 14, 0, 7),
-        child: Text(title,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-      ),
-      if (items.isEmpty)
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: cardDeco(context, 18),
-          child: const Text('এই লেভেলে এই ধরনের বই নেই।'),
-        )
-      else
-        for (final r in items) _card(r),
-    ]);
-  }
-
   @override
   Widget build(BuildContext context) {
     final lv = _levels[widget.level];
@@ -805,8 +638,6 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
           }),
           const SizedBox(height: 12),
           _coverCarousel(),
-          _section('📖 মূল বই (Textbook)', 'textbook'),
-          _section('✏️ ওয়ার্কবুক (Workbook)', 'workbook'),
           const Padding(
             padding: EdgeInsets.fromLTRB(0, 20, 0, 8),
             child: Text('🇧🇩 বাংলা অর্থ ও উচ্চারণ',
