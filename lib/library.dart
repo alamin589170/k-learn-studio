@@ -267,25 +267,17 @@ class BookShelf extends StatefulWidget {
 class BookShelfState extends State<BookShelf> {
   List<Map<String, Object?>> books = [];
   bool loading = true;
-  final PageController _pc = PageController(viewportFraction: 0.62);
-  double _page = 0;
 
   @override
   void initState() {
     super.initState();
     Catalog.changed.addListener(reload);
-    _pc.addListener(() {
-      if (_pc.hasClients && _pc.page != null) {
-        setState(() => _page = _pc.page!);
-      }
-    });
     reload();
   }
 
   @override
   void dispose() {
     Catalog.changed.removeListener(reload);
-    _pc.dispose();
     super.dispose();
   }
 
@@ -455,26 +447,19 @@ class BookShelfState extends State<BookShelf> {
         child: Text(widget.emptyText),
       );
     }
+    // ডিফল্ট সাধারণ স্টাইল: 3D স্লাইড/ঘূর্ণন ছাড়া পাশাপাশি সাধারণ কার্ড,
+    // আঙুলে টেনে স্ক্রল। সাজানোর অপশন "সব দেখুন" (লাইব্রেরি) পেজে আগের মতোই।
     return SizedBox(
-      height: 305,
-      child: PageView.builder(
-        controller: _pc,
+      height: 258,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         itemCount: books.length,
-        itemBuilder: (context, i) {
-          final delta = (i - _page).clamp(-2.0, 2.0);
-          final scale = 1 - delta.abs() * 0.16;
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-            child: Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.0012)
-                ..rotateY(delta * -0.55)
-                ..scale(scale),
-              child: cover(books[i]),
-            ),
-          );
-        },
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, i) => SizedBox(
+          width: 150,
+          child: cover(books[i]),
+        ),
       ),
     );
   }
