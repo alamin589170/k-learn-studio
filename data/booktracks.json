@@ -1,5 +1,5 @@
 {
- "rev": 8,
+ "rev": 9,
  "books": [
   {
    "key": "kiip-level-0",
@@ -3388,10 +3388,10 @@
      ],
      "bn": "শিল্প দুর্ঘটনা ও প্রাথমিক চিকিৎসা",
      "pron": "৫৬খোয়া ছানপ জেহে মিত উংগুপ ছছি",
-     "pdfOffset": 135362749,
-     "pdfSize": 1641625,
+     "pdfSize": 4356648,
      "audioOffset": 132270160,
-     "audioSize": 3092541
+     "audioSize": 3092541,
+     "pdf": "1A5PGuw1We4554SkR7LKAsvuyCzgIUbla"
     },
     {
      "no": 27,
@@ -3406,10 +3406,10 @@
      ],
      "bn": "কর্মসংস্থান অনুমতি ব্যবস্থা (EPS)",
      "pron": "৫৭খোয়া খোইয়ংহগাজে",
-     "pdfOffset": 140133318,
-     "pdfSize": 1776031,
+     "pdfSize": 4723416,
      "audioOffset": 137004428,
-     "audioSize": 3128842
+     "audioSize": 3128842,
+     "pdf": "1Pv4uODTyEeGpQMQOJDjAUSnGTUlh_t9S"
     },
     {
      "no": 28,
@@ -3424,10 +3424,10 @@
      ],
      "bn": "শ্রম মান আইন",
      "pron": "৫৮খোয়া খুনরোগিজুনবপ",
-     "pdfOffset": 145310192,
-     "pdfSize": 1727767,
+     "pdfSize": 4505703,
      "audioOffset": 141909403,
-     "audioSize": 3400741
+     "audioSize": 3400741,
+     "pdf": "1ksvIL6Wd1UrSOW6gKAFvomhegxgNlvxE"
     },
     {
      "no": 29,
@@ -3442,10 +3442,10 @@
      ],
      "bn": "অভিবাসন ব্যবস্থাপনা আইন",
      "pron": "৫৯খোয়া ছুরিপকুক খোয়ানরিবপ",
-     "pdfOffset": 150764741,
-     "pdfSize": 2224135,
+     "pdfSize": 4985201,
      "audioOffset": 147038013,
-     "audioSize": 3726680
+     "audioSize": 3726680,
+     "pdf": "1NMMmRcqtDd7A-Xa8rdw-kbe4sO2KbaIS"
     },
     {
      "no": 30,
@@ -3460,10 +3460,10 @@
      ],
      "bn": "কর্মী বীমা",
      "pron": "৬০খোয়া খুনরোজা ফোহম",
-     "pdfOffset": 156592070,
-     "pdfSize": 8384572,
+     "pdfSize": 4678785,
      "audioOffset": 152988930,
-     "audioSize": 3603092
+     "audioSize": 3603092,
+     "pdf": "1qdzhqIcYX3XgpDaMAf7sCSPkHjV_gh5d"
     }
    ],
    "bundle": "1Q60I-PkVDr4thmr73HQWRHYJiQ4MKcsx",
