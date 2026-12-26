@@ -99,8 +99,9 @@ class AppSettings {
     fabX.value = double.tryParse(m['fabx'] ?? '') ?? 0.86;
     fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;
     fbOldStyle.value = (m['fbold'] ?? '0') == '1';
-    // প্রিমিয়াম ইন্টারফেস: ডিফল্ট OFF (Classic); ON করলেই Premium Vision Glass
-    premiumInterface.value = (m['premiumui'] ?? '0') == '1';
+    // প্রিমিয়াম সুইচের অপশন বাদ (মালিকের নির্দেশ 2026-12-26):
+    // সবসময় Classic ডিজাইনই থাকবে, আগের সেভ করা মান ধরা হবে না।
+    premiumInterface.value = false;
     premiumIcons.value = (m['premiumicons'] ?? '1') == '1';
     final istyle = int.tryParse(m['iconstyle'] ?? '');
     // শুধু প্রিমিয়াম (0) ও ক্লাসিক (4); পুরনো নমুনা স্টাইল প্রিমিয়ামে যাবে
@@ -230,32 +231,55 @@ class SettingsPage extends StatelessWidget {
     textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
   );
 
+  // আধুনিক সেটিংস: প্রতিটি অংশ গুছানো কার্ডে, মাথায় ছোট গোল
+  // গ্রেডিয়েন্ট আইকন (Snapseed-ধাঁচের পরিষ্কার তালিকা)।
   Widget _section(BuildContext context, IconData icon, String title,
       String? sub, List<Widget> children) {
+    final p = palOf(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-      decoration: cardDeco(context, 18),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: cardDeco(context, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(icon, size: 19, color: palOf(context).primary),
-            const SizedBox(width: 7),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [p.head1, p.head2],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                      color: p.primary.withOpacity(0.35),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3)),
+                ],
+              ),
+              child: Icon(icon, size: 20, color: Colors.white),
+            ),
+            const SizedBox(width: 10),
             Expanded(
-              child: Text(title,
-                  style: const TextStyle(
-                      fontSize: 15.5, fontWeight: FontWeight.w800)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          fontSize: 15.5, fontWeight: FontWeight.w800)),
+                  if (sub != null)
+                    Text(sub,
+                        style: TextStyle(
+                            fontSize: 12, color: softText(context))),
+                ],
+              ),
             ),
           ]),
-          if (sub != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2, left: 26),
-              child: Text(sub,
-                  style:
-                      TextStyle(fontSize: 12, color: softText(context))),
-            ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           ...children,
         ],
       ),
@@ -306,32 +330,9 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ]),
               ),
-              _section(context, Icons.palette_outlined, 'ইন্টারফেস ও থিম',
-                  'ডিজাইন বেছে নিন, থিমে চাপ দিলে প্রিভিউ দেখা যাবে', [
-                ValueListenableBuilder<bool>(
-                  valueListenable: AppSettings.premiumInterface,
-                  builder: (c, on, _) => SwitchListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                        on
-                            ? 'Premium Vision Glass চালু আছে'
-                            : 'Classic ডিজাইন চালু আছে',
-                        style: const TextStyle(fontSize: 14)),
-                    subtitle: const Text(
-                        'ON = Premium Vision Glass • OFF = Classic। দুই ডিজাইনেই সব ফিচার ও একই ডেটা থাকবে',
-                        style: TextStyle(fontSize: 12)),
-                    value: on,
-                    onChanged: (v) => AppSettings.setPremiumInterface(v),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                ValueListenableBuilder<bool>(
-                  valueListenable: AppSettings.premiumInterface,
-                  // Classic-এ প্রিভিউ ছবি নয়, শুধু সুইচ ও থিম কার্ড থাকবে
-                  builder: (c, premiumOn, _) =>
-                      _ThemeSection(cardW: cardW, showPreview: premiumOn),
-                ),
+              _section(context, Icons.palette_outlined, 'থিম বাছাই',
+                  'গোল থিমে চাপ দিলে প্রিভিউ দেখা যাবে', [
+                _ThemeSection(cardW: cardW, showPreview: true),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   style: _btn,
@@ -352,21 +353,57 @@ class SettingsPage extends StatelessWidget {
                   'আইকন থিম থেকে আলাদা — যেকোনো থিমের সঙ্গে চলবে', [
                 ValueListenableBuilder<int>(
                   valueListenable: AppSettings.iconStyle,
-                  builder: (c, cur, _) => Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                  builder: (c, cur, _) => Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       for (final e in const [
-                        (0, 'প্রিমিয়াম'),
-                        (4, 'ক্লাসিক'),
-                      ])
-                        ChoiceChip(
-                          label: Text(e.$2,
-                              style: const TextStyle(fontSize: 12.5)),
-                          visualDensity: VisualDensity.compact,
-                          selected: cur == e.$1,
-                          onSelected: (_) => AppSettings.setIconStyle(e.$1),
+                        (0, 'প্রিমিয়াম', Icons.auto_awesome),
+                        (4, 'ক্লাসিক', Icons.grid_view_rounded),
+                      ]) ...[
+                        GestureDetector(
+                          onTap: () => AppSettings.setIconStyle(e.$1),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: cur == e.$1
+                                        ? [
+                                            palOf(context).head1,
+                                            palOf(context).head2
+                                          ]
+                                        : [
+                                            Colors.grey.shade700,
+                                            Colors.grey.shade800
+                                          ],
+                                  ),
+                                  border: Border.all(
+                                      color: cur == e.$1
+                                          ? palOf(context).primary
+                                          : Colors.white24,
+                                      width: cur == e.$1 ? 3 : 1.2),
+                                ),
+                                child: Icon(e.$3,
+                                    color: Colors.white, size: 26),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(e.$2,
+                                  style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: cur == e.$1
+                                          ? FontWeight.w800
+                                          : FontWeight.w600)),
+                            ],
+                          ),
                         ),
+                        if (e.$1 == 0) const SizedBox(width: 36),
+                      ],
                     ],
                   ),
                 ),
@@ -623,83 +660,97 @@ class _ThemeSectionState extends State<_ThemeSection> {
     }
   }
 
+  // থিম ছোট ছোট গোল: গোল গ্রেডিয়েন্ট বল, নিচে ছোট নাম।
+  // বেছে নেওয়া/প্রিভিউ থিমে রঙিন রিং ও টিক চিহ্ন।
   Widget _card(int i, bool sel, bool prev) {
     final p = kPresets[i];
+    final ring = sel || prev;
     return GestureDetector(
       onTap: () => setState(() => preview = i),
-      child: Stack(
-        children: [
-          Container(
-            width: widget.cardW,
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [p.bg1, p.bg2]),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                  color: (sel || prev) ? p.primary : Colors.white24,
-                  width: (sel || prev) ? 3 : 1),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: SizedBox(
+        width: 68,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
               children: [
                 Container(
-                  height: 16,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  width: 54,
+                  height: 54,
                   decoration: BoxDecoration(
-                    color: p.card,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(radius: 5, backgroundColor: p.primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Container(
-                            height: 6,
-                            decoration: BoxDecoration(
-                                color: p.soft.withOpacity(0.5),
-                                borderRadius: BorderRadius.circular(3))),
-                      ),
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [p.bg1, p.bg2]),
+                    border: Border.all(
+                        color: ring ? p.primary : Colors.white24,
+                        width: ring ? 3.5 : 1.2),
+                    boxShadow: [
+                      BoxShadow(
+                          color: p.primary.withOpacity(ring ? 0.55 : 0.25),
+                          blurRadius: ring ? 10 : 5,
+                          offset: const Offset(0, 3)),
                     ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(p.name,
-                          maxLines: 2,
-                          style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              color: p.text)),
+                  child: Center(
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: p.card,
+                        border: Border.all(
+                            color: p.primary.withOpacity(0.7), width: 1.4),
+                      ),
+                      child: Center(
+                        child: CircleAvatar(
+                            radius: 6, backgroundColor: p.primary),
+                      ),
                     ),
-                    if (sel)
-                      Icon(Icons.check_circle, color: p.primary, size: 13),
-                  ],
+                  ),
                 ),
+                if (sel)
+                  Positioned(
+                    right: -3,
+                    bottom: -3,
+                    child: Container(
+                      padding: const EdgeInsets.all(2.5),
+                      decoration: BoxDecoration(
+                          color: p.primary, shape: BoxShape.circle),
+                      child: const Icon(Icons.check,
+                          color: Colors.white, size: 12),
+                    ),
+                  ),
+                if (owner)
+                  Positioned(
+                    top: -5,
+                    right: -5,
+                    child: GestureDetector(
+                      onTap: busy ? null : () => _delete(i),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                            color: Colors.red, shape: BoxShape.circle),
+                        child: const Icon(Icons.delete,
+                            color: Colors.white, size: 11),
+                      ),
+                    ),
+                  ),
               ],
             ),
-          ),
-          if (owner)
-            Positioned(
-              top: 2,
-              right: 2,
-              child: GestureDetector(
-                onTap: busy ? null : () => _delete(i),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                      color: Colors.red, shape: BoxShape.circle),
-                  child: const Icon(Icons.delete,
-                      color: Colors.white, size: 11),
-                ),
-              ),
-            ),
-        ],
+            const SizedBox(height: 4),
+            Text(p.name,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 9.5,
+                    height: 1.15,
+                    fontWeight: ring ? FontWeight.w800 : FontWeight.w600)),
+          ],
+        ),
       ),
     );
   }
@@ -1026,8 +1077,9 @@ class _ThemeSectionState extends State<_ThemeSection> {
                 const SizedBox(height: 14),
               ],
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 10,
+                runSpacing: 14,
+                alignment: WrapAlignment.center,
                 children: [
                   for (final i in visible) _card(i, cur == i, prev == i),
                 ],

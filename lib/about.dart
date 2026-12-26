@@ -159,13 +159,6 @@ class AboutPage extends StatelessWidget {
               ),
             ),
           ]),
-          _head('কৃতজ্ঞতা'),
-          _card(context, [
-            _row(context, Icons.picture_as_pdf, const Color(0xFFD14836),
-                'PDF রিডার', 'pdfrx'),
-            _row(context, Icons.flutter_dash, const Color(0xFF0E9594),
-                'অ্যাপ ফ্রেমওয়ার্ক', 'Flutter'),
-          ]),
           Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
