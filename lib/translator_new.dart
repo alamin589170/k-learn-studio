@@ -364,10 +364,19 @@ class _TranslatorPageState extends State<TranslatorPage> {
   }
 
   void _snack(String message) {
+    // পপ-আপ নোটিফিকেশন: গাঢ় সবুজ পটভূমিতে সাদা মোটা লেখা,
+    // যাতে থিমের রঙের সঙ্গে মিলিয়ে না যায় ও লেখা স্পষ্ট বোঝা যায়।
+    // (শুধু রঙ বদল — অনুবাদের কাজে কোনো হাত দেওয়া হয়নি)
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message),
+      content: Text(message,
+          style: const TextStyle(
+              color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
       behavior: SnackBarBehavior.floating,
-      backgroundColor: navy,
+      backgroundColor: const Color(0xFF0B4F3A),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: Color(0xFFFFC94D), width: 1.4),
+      ),
     ));
   }
 
