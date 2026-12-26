@@ -17,6 +17,7 @@ import 'notices.dart';
 import 'verb_transform.dart';
 import 'translator_new.dart';
 import 'theme_remote.dart';
+import 'topik_books.dart';
 
 class HomePage extends StatefulWidget {
   final void Function(int tab) goTab;
@@ -969,6 +970,7 @@ class _HomePageState extends State<HomePage> {
             ],
             onTap: () => push(const KiipCenterPage()),
           ),
+          const TopikPlaylistSection(dark: true),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 12, 10),
             child: Row(
@@ -1059,6 +1061,7 @@ class _HomePageState extends State<HomePage> {
               return Column(children: [for (final m in items) tile(m)]);
             },
           ),
+          const TopikPlaylistSection(),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
             child: Row(
