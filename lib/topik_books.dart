@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'covers.dart';
 
 // TOPIK Level 1–6 বইয়ের প্লেলিস্ট (মূল ইন্টারফেসে KIIP-এর নিচে)।
 // যাচাই করা তথ্য: TOPIK I = Level 1–2, TOPIK II = Level 3–6 — আলাদা
@@ -18,25 +19,25 @@ const _books = <_TopikBook>[
   _TopikBook(
     'Complete Guide to the TOPIK I',
     'Level 1–2',
-    'https://www.darakwon.co.kr/koreanbooks/admin/Files/20220517_fulBookImgBig.jpg',
+    'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/topik-covers/topik-guide-1-v2.jpg.b64',
     'https://koreanbooks.darakwon.co.kr/detail.asp?bookid=174&category=7&lang=1',
   ),
   _TopikBook(
     'Complete Guide to the TOPIK II',
     'Level 3–6',
-    'https://www.darakwon.co.kr/koreanbooks/admin/Files/20220517_fulBookImgBig(1).jpg',
+    'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/topik-covers/topik-guide-2-v2.jpg.b64',
     'https://koreanbooks.darakwon.co.kr/detail.asp?bookid=175&category=&lang=1',
   ),
   _TopikBook(
     'TOPIK Master Final I',
     'Level 1–2 • মডেল টেস্ট',
-    'https://www.darakwon.co.kr/koreanbooks/admin/Files/20230620_fulBookImgBig.jpg',
+    'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/topik-covers/topik-master-1-v2.jpg.b64',
     'https://koreanbooks.darakwon.co.kr/detail.asp?bookid=188&category=&lang=1',
   ),
   _TopikBook(
     'TOPIK Master Final II',
     'Level 3–6 • মডেল টেস্ট',
-    'https://www.darakwon.co.kr/koreanbooks/admin/Files/20230620_fulBookImgBig(1).jpg',
+    'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/topik-covers/topik-master-2-v2.jpg.b64',
     'https://koreanbooks.darakwon.co.kr/detail.asp?bookid=189&category=&lang=1',
   ),
 ];
@@ -95,28 +96,13 @@ class TopikPlaylistSection extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                b.cover,
+              child: SizedBox(
                 width: 132,
                 height: 172,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  width: 132,
-                  height: 172,
-                  color: const Color(0xFF3B2A6B),
-                  child: const Icon(Icons.menu_book,
-                      color: Colors.white, size: 44),
+                child: BookCoverImage(
+                  thumb: b.cover,
+                  colors: const [Color(0xFF3B2A6B), Color(0xFF6B4FA1)],
                 ),
-                loadingBuilder: (c, child, p) => p == null
-                    ? child
-                    : Container(
-                        width: 132,
-                        height: 172,
-                        color: const Color(0xFF3B2A6B),
-                        child: const Center(
-                            child: CircularProgressIndicator(
-                                color: Colors.white)),
-                      ),
               ),
             ),
             const SizedBox(height: 7),
