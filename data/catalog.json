@@ -1,5 +1,5 @@
 {
- "rev": 25,
+ "rev": 26,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1 (বাংলা অনুবাদ)",
@@ -945,7 +945,7 @@
    "modified": "2026-12-05T12:33:52.236Z"
   },
   {
-   "title": "Topic level",
+   "title": "한국어 2 — সিউল বিশ্ববিদ্যালয় (Seoul National University)",
    "drive": "https://drive.google.com/file/d/1fOLDXNeS-SdqPfV-LCSiE071WZPL3yFC/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
@@ -972,7 +972,7 @@
    "modified": "2026-12-05T12:34:24.302Z"
   },
   {
-   "title": "Topik 1 - Seoul National Univeristy",
+   "title": "한국어 1 — সিউল বিশ্ববিদ্যালয় (Seoul National University)",
    "drive": "https://drive.google.com/file/d/1jA4ArX6dD12QxRAjnhl9m1UcemKPBQnC/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
