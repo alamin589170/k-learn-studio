@@ -1,5 +1,5 @@
 {
- "rev": 23,
+ "rev": 24,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1 (বাংলা অনুবাদ)",
@@ -936,15 +936,6 @@
    "modified": "2026-12-05T12:33:50.458Z"
   },
   {
-   "title": "KIIPlevel0",
-   "drive": "https://drive.google.com/file/d/1GwR-Y_xnz6Eqsl_qMIZtmTpaApRt72mN/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "EPS সহায়িকা বই",
-   "size": 20046781,
-   "modified": "2026-12-05T12:33:51.664Z"
-  },
-  {
    "title": "Main Text Book 51 -60 Bangla Holy Mission",
    "drive": "https://drive.google.com/file/d/1Iq-8hwG4jf9LhOnUlqVHvvVq2fUvLkuF/view?usp=drivesdk",
    "chapters": 0,
@@ -1105,15 +1096,6 @@
    "category": "Grammar",
    "size": 953429,
    "modified": "2026-12-05T15:46:51.297Z"
-  },
-  {
-   "title": "New Woori Word Book",
-   "drive": "https://drive.google.com/file/d/1pFWhvOc-QhOr2yvwR0YWqn41POHO5IOs/view?usp=drivesdk",
-   "chapters": 0,
-   "cover": "drive",
-   "category": "ভোকাবুলারি",
-   "size": 119302467,
-   "modified": "2026-12-05T12:06:24.158Z"
   },
   {
    "title": "Old Woori Vocabulary",
@@ -1539,7 +1521,7 @@
    "modified": "2026-12-05T15:26:37.745Z"
   },
   {
-   "title": "2.너도나도한국어 Main book new-version compressed (বাংলা অনুবাদ)",
+   "title": "ট্রেনিং বই 너도나도한국어 (বাংলা অনুবাদ)",
    "drive": "https://drive.google.com/file/d/1QRAOUlW0BpYR1eqeF1X28zeCjFBzBPIp/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
@@ -1548,13 +1530,22 @@
    "modified": "2026-12-05T17:53:33.204Z"
   },
   {
-   "title": "টেনিং বই বাংলা ডায়লগ ভার্সন © 삽비르",
+   "title": "New Woori Word Book",
+   "drive": "https://drive.google.com/file/d/1pFWhvOc-QhOr2yvwR0YWqn41POHO5IOs/view?usp=drivesdk",
+   "chapters": 0,
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/new-woori-word-book.jpg.b64",
+   "category": "TRAINING BOOK AUDIO FILE 너도 나도",
+   "size": 119302467,
+   "modified": "2026-12-05T12:06:24.158Z"
+  },
+  {
+   "title": "টেনিং বই ডায়লগ (সাব্বির ভাই)",
    "drive": "https://drive.google.com/file/d/1qnk0-S-65vYHPTvXnlI17zLFn0_13jnW/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "TRAINING BOOK AUDIO FILE 너도 나도",
    "size": 4086156,
-   "modified": "2026-12-05T17:53:33.551Z"
+   "modified": "2026-12-26T11:48:41.958Z"
   },
   {
    "title": "너도나도 한국어 বাংলা ভার্সন",
