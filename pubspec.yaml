@@ -38,6 +38,7 @@ flutter:
   assets:
     - assets/logo.png
     - assets/seoul-night.jpg.b64
+    - assets/seoul-wallpaper.jpg.b64
     - assets/topik-test.jpg.b64
     - assets/ubt-eps-topik.jpg.b64
     - assets/eps-topik-nepali-book.jpg.b64

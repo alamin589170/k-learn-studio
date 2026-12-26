@@ -16,6 +16,17 @@ import 'package:webview_flutter/webview_flutter.dart';
 Future<Uint8List?>? _seoulFuture;
 Future<Uint8List?> _seoulBytes() => _seoulFuture ??= () async {
       try {
+        final data =
+            await rootBundle.loadString('assets/seoul-wallpaper.jpg.b64');
+        return base64Decode(data.replaceAll(RegExp(r'\s'), ''));
+      } catch (_) {
+        return null;
+      }
+    }();
+
+Future<Uint8List?>? _seoulThemeFuture;
+Future<Uint8List?> _seoulThemeBytes() => _seoulThemeFuture ??= () async {
+      try {
         final data = await rootBundle.loadString('assets/seoul-night.jpg.b64');
         return base64Decode(data.replaceAll(RegExp(r'\s'), ''));
       } catch (_) {
@@ -47,7 +58,32 @@ class AnimatedBg extends StatelessWidget {
         children: [
           ValueListenableBuilder<String>(
             valueListenable: AppSettings.bgImage,
-            builder: (c, bg, _) => bg.isNotEmpty && File(bg).existsSync()
+            builder: (c, bg, _) => bg == AppSettings.kDefaultWallpaper
+                ? Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      FutureBuilder<Uint8List?>(
+                        future: _seoulBytes(),
+                        builder: (c, snap) => snap.data != null
+                            ? Image.memory(snap.data!,
+                                fit: BoxFit.cover, gaplessPlayback: true)
+                            : const SizedBox.shrink(),
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withOpacity(0.35),
+                              Colors.black.withOpacity(0.55),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : bg.isNotEmpty && File(bg).existsSync()
                 ? Stack(
                     fit: StackFit.expand,
                     children: [
@@ -72,7 +108,7 @@ class AnimatedBg extends StatelessWidget {
                         children: [
                           // Seoul রাতের ছবি (সংকুচিত, অ্যাপের ভিতরে)
                           FutureBuilder<Uint8List?>(
-                            future: _seoulBytes(),
+                            future: _seoulThemeBytes(),
                             builder: (c, snap) => snap.data != null
                                 ? Image.memory(snap.data!,
                                     fit: BoxFit.cover,

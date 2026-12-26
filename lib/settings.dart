@@ -28,7 +28,9 @@ class AppSettings {
   static final ValueNotifier<double> cardOpacity = ValueNotifier(1.0);
   static final ValueNotifier<double> cardBlur = ValueNotifier(0.0);
   // নিজের ডার্ক ওয়ালপেপার ছবির পথ (খালি মানে থিমের গ্রেডিয়েন্ট)
-  static final ValueNotifier<String> bgImage = ValueNotifier('');
+  static const String kDefaultWallpaper = 'asset:seoul-wallpaper';
+  static final ValueNotifier<String> bgImage =
+      ValueNotifier(kDefaultWallpaper);
   // ভাসমান অনুবাদক বোতামের জায়গা (স্ক্রিনের অনুপাতে)
   static final ValueNotifier<double> fabX = ValueNotifier(0.86);
   static final ValueNotifier<double> fabY = ValueNotifier(0.72);
@@ -98,16 +100,18 @@ class AppSettings {
         (double.tryParse(m['cardop'] ?? '') ?? 1.0).clamp(0.3, 1.0);
     cardBlur.value =
         (double.tryParse(m['cardblur'] ?? '') ?? 0.0).clamp(0.0, 24.0);
-    bgImage.value = m['bgimg'] ?? '';
+    // ডিফল্ট ওয়ালপেপার: Seoul ছবি (মালিকের নির্দেশ 2026-12-26);
+    // নিজে সরালে খালি সেভ থাকে, তখন আর ফিরবে না।
+    bgImage.value = m['bgimg'] ?? kDefaultWallpaper;
     fabX.value = double.tryParse(m['fabx'] ?? '') ?? 0.86;
     fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;
     fbOldStyle.value = (m['fbold'] ?? '0') == '1';
     // ইন্টারফেস তিনটি: 0 প্রিমিয়াম, 1 ক্লাসিক, 2 স্মার্ট গ্রিড।
     // আলাদা Classic/Premium টগল বাটন নেই (মালিকের নির্দেশ 2026-12-26)।
     final ui = int.tryParse(m['uistyle'] ?? '');
-    interfaceStyle.value = (ui != null && ui >= 0 && ui <= 2)
-        ? ui
-        : ((m['premiumui'] ?? '0') == '1' ? 0 : 1);
+    // ডিফল্ট ইন্টারফেস: স্মার্ট গ্রিড (মালিকের নির্দেশ 2026-12-26)
+    interfaceStyle.value =
+        (ui != null && ui >= 0 && ui <= 2) ? ui : 2;
     premiumInterface.value = interfaceStyle.value == 0;
     premiumIcons.value = (m['premiumicons'] ?? '1') == '1';
     final istyle = int.tryParse(m['iconstyle'] ?? '');
@@ -157,16 +161,16 @@ class AppSettings {
 
   // থিম রিমুভ: ডিফল্ট (Glass Night) থিমে ফেরা, ওয়ালপেপার/অ্যাকসেন্ট সরানো
   static Future<void> removeTheme() async {
-    bgImage.value = '';
-    await save('bgimg', '');
+    bgImage.value = kDefaultWallpaper;
+    await save('bgimg', kDefaultWallpaper);
     await setAccent(0);
     await setPreset(safeFallbackPreset());
   }
 
   // ইন্টারফেস ডিজাইন তিনটি: 0 প্রিমিয়াম (Premium Vision Glass),
   // 1 ক্লাসিক (বিদ্যমান), 2 স্মার্ট গ্রিড (দুই কলামের গ্রিড)।
-  // ডিফল্ট ক্লাসিক; পছন্দ সেভ থাকে, রিস্টার্টেও থাকে।
-  static final ValueNotifier<int> interfaceStyle = ValueNotifier(1);
+  // ডিফল্ট স্মার্ট গ্রিড; পছন্দ সেভ থাকে, রিস্টার্টেও থাকে।
+  static final ValueNotifier<int> interfaceStyle = ValueNotifier(2);
 
   // পুরনো কোডের জন্য: শুধু প্রিমিয়াম ইন্টারফেসে true
   static final ValueNotifier<bool> premiumInterface = ValueNotifier(false);
@@ -646,8 +650,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     const [_InterfaceSection()]),
               if (_open == 2)
               _section(context, Icons.palette_outlined, 'থিম বাছাই',
-                  'গোল থিমে চাপ দিলে প্রিভিউ দেখা যাবে', [
-                _ThemeSection(cardW: cardW, showPreview: true),
+                  'গোল থিমে চাপ দিলেই থিম চালু হবে', [
+                _ThemeSection(cardW: cardW),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   style: _btn,
@@ -1265,18 +1269,16 @@ class _InterfacePreview extends StatelessWidget {
 
 }
 
-// থিম বাছাই: চাপ দিলে প্রিভিউ, "প্রয়োগ করুন" চাপলে চালু।
+// থিম বাছাই: গোল থিমে চাপ দিলেই চালু (প্রিভিউ স্ক্রিন নেই)।
 // ওনার টোকেন থাকলে কার্ডে ডিলিট বাটন — সার্ভার থেকেও মুছে যায়।
 class _ThemeSection extends StatefulWidget {
   final double cardW;
-  final bool showPreview;
-  const _ThemeSection({required this.cardW, this.showPreview = true});
+  const _ThemeSection({required this.cardW});
   @override
   State<_ThemeSection> createState() => _ThemeSectionState();
 }
 
 class _ThemeSectionState extends State<_ThemeSection> {
-  int? preview;
   bool owner = false;
   bool busy = false;
 
@@ -1426,7 +1428,7 @@ class _ThemeSectionState extends State<_ThemeSection> {
       primary: primary,
     );
     if (!mounted) return;
-    setState(() => preview = i);
+    setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('"${kPresets[i].name}" থিম যোগ হয়ে চালু হয়েছে')));
   }
@@ -1457,7 +1459,6 @@ class _ThemeSectionState extends State<_ThemeSection> {
     if (msg.contains('✔')) {
       kDeletedThemes.add(p.name);
       ThemeRemote.rev.value++;
-      if (preview == i) preview = null;
       if (AppSettings.preset.value == i) {
         await AppSettings.setPreset(safeFallbackPreset());
       }
@@ -1475,7 +1476,21 @@ class _ThemeSectionState extends State<_ThemeSection> {
     final p = kPresets[i];
     final ring = sel || prev;
     return GestureDetector(
-      onTap: () => setState(() => preview = i),
+      onTap: () async {
+        // প্রিভিউ স্ক্রিন নেই (মালিকের নির্দেশ): চাপ দিলেই থিম চালু।
+        // Glass Night-এ ডিফল্ট Seoul ওয়ালপেপার থাকে, অন্য থিমে
+        // থিমের নিজের ব্যাকগ্রাউন্ড দেখা যাবে।
+        final bg = p.name == 'Glass Night'
+            ? AppSettings.kDefaultWallpaper
+            : '';
+        AppSettings.bgImage.value = bg;
+        await AppSettings.save('bgimg', bg);
+        await AppSettings.setPreset(i);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('${p.name} থিম চালু হয়েছে')));
+        }
+      },
       child: SizedBox(
         width: 72,
         child: Column(
@@ -1580,335 +1595,6 @@ class _ThemeSectionState extends State<_ThemeSection> {
     );
   }
 
-  // আসল হোম ইন্টারফেসের ছোট রূপ: হেডার, নোটিশ বোর্ড, মেনু গ্রিড
-  // (নমুনা আইকনসহ), বইয়ের সংগ্রহ ও নিচের বার — ওই থিমের রঙে।
-  Widget _preview(int i) {
-    final p = kPresets[i];
-    const menu = <(String, String, Color)>[
-      ('vocab', 'শব্দভাণ্ডার', Color(0xFF7B2FF7)),
-      ('flash', '3D ফ্ল্যাশকার্ড', Color(0xFF0B6FE0)),
-      ('verb', 'Verb', Color(0xFFD98A00)),
-      ('daily', 'দৈনন্দিন', Color(0xFF0E9E4A)),
-      ('grammar', 'গ্রামার', Color(0xFF0796B8)),
-      ('quiz', 'কুইজ ও টেস্ট', Color(0xFF8B3DFF)),
-      ('saved', 'সংরক্ষিত', Color(0xFF0E9E4A)),
-      ('numbers', 'সংখ্যা ও তারিখ', Color(0xFFE86A00)),
-      ('connected', 'কানেক্টেড', Color(0xFF0B6FE0)),
-      ('web', 'ওয়েবসাইট হাব', Color(0xFF5B3DF0)),
-      ('kiip', 'KIIP Center', Color(0xFF7C4DBD)),
-      ('voice', 'ভয়েস অনুবাদক', Color(0xFFD6336C)),
-    ];
-    Widget tile((String, String, Color) m) => Container(
-          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.alphaBlend(Colors.white.withOpacity(0.20), m.$3),
-                Color.alphaBlend(Colors.black.withOpacity(0.32), m.$3),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: Colors.white.withOpacity(0.40)),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              MenuArtIcon(m.$1, size: 30),
-              const SizedBox(height: 2),
-              Text(m.$2,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 8,
-                      fontWeight: FontWeight.w800,
-                      height: 1.1)),
-            ],
-          ),
-        );
-    Widget navItem(IconData ic, String t, bool sel) => Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(ic, size: 15, color: sel ? p.primary : p.soft),
-              Text(t,
-                  style: TextStyle(
-                      fontSize: 7.5,
-                      color: sel ? p.primary : p.soft,
-                      fontWeight: sel ? FontWeight.w800 : FontWeight.w500)),
-            ],
-          ),
-        );
-    return Column(
-      children: [
-        Container(
-          width: 272,
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [p.bg1, p.bg2]),
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: p.primary, width: 2),
-            boxShadow: [
-              BoxShadow(
-                  color: Colors.black.withOpacity(0.35),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6)),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // হেডার
-              Row(children: [
-                Icon(Icons.menu, size: 16, color: p.text),
-                const SizedBox(width: 6),
-                Container(
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(7)),
-                  child: const Center(child: MenuArtIcon('vocab', size: 20)),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('K-Learn Studio',
-                          maxLines: 1,
-                          style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w900,
-                              color: p.text,
-                              height: 1.1)),
-                      Text('বাংলা থেকে কোরিয়ান শিখুন',
-                          maxLines: 1,
-                          style: TextStyle(fontSize: 8, color: p.soft)),
-                    ],
-                  ),
-                ),
-                Icon(Icons.search, size: 16, color: p.text),
-                const SizedBox(width: 6),
-                Icon(Icons.translate, size: 16, color: p.primary),
-              ]),
-              const SizedBox(height: 8),
-              // নোটিশ বোর্ড
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(9, 7, 9, 8),
-                decoration: BoxDecoration(
-                  color: p.card,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: p.primary.withOpacity(0.55)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Container(
-                        width: 20,
-                        height: 20,
-                        decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(colors: [
-                              Color(0xFFE53935),
-                              Color(0xFF8E1414)
-                            ])),
-                        child: const Icon(Icons.campaign_rounded,
-                            color: Colors.white, size: 13),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(
-                            color: const Color(0xFFC62828),
-                            borderRadius: BorderRadius.circular(999)),
-                        child: const Text('নোটিশ বোর্ড  New',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.w800)),
-                      ),
-                      const Spacer(),
-                      Text('সব দেখুন ›',
-                          style: TextStyle(
-                              fontSize: 8.5,
-                              fontWeight: FontWeight.w800,
-                              color: p.primary)),
-                    ]),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                          color: p.sheet,
-                          borderRadius: BorderRadius.circular(10)),
-                      child: Row(children: [
-                        Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                  colors: [p.head1, p.head2]),
-                              borderRadius: BorderRadius.circular(7)),
-                          child: const Icon(Icons.facebook,
-                              color: Colors.white, size: 17),
-                        ),
-                        const SizedBox(width: 7),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('BOESL ফেসবুক পেজ',
-                                  style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: p.text)),
-                              Text('সর্বশেষ নোটিশ এখানে দেখা যাবে',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style:
-                                      TextStyle(fontSize: 8, color: p.soft)),
-                            ],
-                          ),
-                        ),
-                      ]),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              // মেনু গ্রিড (আসল হোমের মতো ৩ কলাম)
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: menu.length,
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 6,
-                  mainAxisSpacing: 6,
-                  mainAxisExtent: 58,
-                ),
-                itemBuilder: (c, j) => tile(menu[j]),
-              ),
-              const SizedBox(height: 7),
-              // বইয়ের সংগ্রহ (চওড়া প্লেট)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [
-                    Color(0xFF8A5A00),
-                    Color(0xFFC9930A),
-                    Color(0xFF5E3D00)
-                  ]),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white.withOpacity(0.4)),
-                ),
-                child: Row(children: [
-                  const MenuArtIcon('library', size: 34),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('বইয়ের সংগ্রহ',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w900,
-                                height: 1.1)),
-                        Text('কোরিয়ান বই',
-                            style: TextStyle(
-                                color: Colors.white70, fontSize: 8.5)),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right,
-                      color: Colors.white, size: 16),
-                ]),
-              ),
-              const SizedBox(height: 8),
-              // নিচের বার
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: BoxDecoration(
-                  color: p.sheet,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: p.soft.withOpacity(0.35)),
-                ),
-                child: Row(children: [
-                  navItem(Icons.home_rounded, 'হোম', true),
-                  navItem(Icons.menu_book_rounded, 'শব্দ', false),
-                  navItem(Icons.school_rounded, 'গ্রামার', false),
-                  navItem(Icons.library_books_rounded, 'বই', false),
-                  navItem(Icons.settings_rounded, 'সেটিংস', false),
-                ]),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text('প্রিভিউ: ${p.name}',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 6),
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [p.head1, p.head2],
-            ),
-            border: Border.all(color: Colors.white.withOpacity(0.45)),
-            boxShadow: [
-              BoxShadow(
-                  color: p.primary.withOpacity(0.55),
-                  blurRadius: 14,
-                  offset: const Offset(0, 5)),
-            ],
-          ),
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
-              shape: const StadiumBorder(),
-              minimumSize: const Size(0, 44),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 26, vertical: 10),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              textStyle:
-                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-            ),
-            icon: const Icon(Icons.check_circle_rounded, size: 20),
-            label: const Text('প্রয়োগ করুন'),
-            onPressed: () async {
-              // থিমের ব্যাকগ্রাউন্ডই দেখা যাবে — নিজের ওয়ালপেপার সরিয়ে
-              if (AppSettings.bgImage.value.isNotEmpty) {
-                AppSettings.bgImage.value = '';
-                await AppSettings.save('bgimg', '');
-              }
-              await AppSettings.setPreset(i);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('${p.name} থিম চালু হয়েছে')));
-              }
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
@@ -1920,21 +1606,14 @@ class _ThemeSectionState extends State<_ThemeSection> {
             for (var i = 0; i < kPresets.length; i++)
               if (!presetDeleted(i)) i
           ];
-          final prev = (preview != null && !presetDeleted(preview!))
-              ? preview!
-              : cur;
           return Column(
             children: [
-              if (widget.showPreview) ...[
-                _preview(prev),
-                const SizedBox(height: 14),
-              ],
               Wrap(
                 spacing: 10,
                 runSpacing: 14,
                 alignment: WrapAlignment.center,
                 children: [
-                  for (final i in visible) _card(i, cur == i, prev == i),
+                  for (final i in visible) _card(i, cur == i, cur == i),
                 ],
               ),
               const SizedBox(height: 14),

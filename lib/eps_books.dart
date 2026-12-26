@@ -5,7 +5,8 @@ import 'style.dart';
 
 // মূল ইন্টারফেসে KIIP Learning Center-এর নিচে EPS বইয়ের কার্ড।
 // ভিতরে KIIP বাদে অডিও আছে এমন সব বই সিরিয়াল অনুযায়ী:
-// EPS নতুন ১, ২ → EPS পুরাতন ১, ২ → 우리말 배우기 (너도나도한국어 নতুন)।
+// EPS নতুন ১, ২ → EPS পুরাতন ১, ২ → ট্রেনিং বই (너도나도 বাংলা অনুবাদ)
+// → নিউ উরি শব্দার্থ বই।
 const String _epsCover =
     'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/eps1.jpg';
 
@@ -19,10 +20,14 @@ bool _isEpsOld(Map<String, Object?> b, int n) {
   return t.contains('old eps') && t.contains('book $n');
 }
 
-bool _isUrimal(Map<String, Object?> b) {
+bool _isTraining(Map<String, Object?> b) {
   final t = '${b['title'] ?? ''}';
-  return t.contains('우리말') ||
-      (t.contains('너도나도한국어') && t.contains('new-version'));
+  return t.contains('너도나도') && t.contains('বাংলা অনুবাদ');
+}
+
+bool _isWoori(Map<String, Object?> b) {
+  final t = '${b['title'] ?? ''}'.toLowerCase();
+  return t.contains('new woori word');
 }
 
 Future<List<Map<String, Object?>>> _epsBooks() async {
@@ -39,7 +44,8 @@ Future<List<Map<String, Object?>>> _epsBooks() async {
     pick((b) => _isEpsNew(b, 2)),
     pick((b) => _isEpsOld(b, 1)),
     pick((b) => _isEpsOld(b, 2)),
-    pick(_isUrimal),
+    pick(_isTraining),
+    pick(_isWoori),
   ];
   return [
     for (final b in picked)
@@ -52,7 +58,8 @@ String _label(Map<String, Object?> b) {
   if (_isEpsNew(b, 2)) return 'EPS নতুন বই ২ (বাংলা অনুবাদ)';
   if (_isEpsOld(b, 1)) return 'EPS পুরাতন বই ১';
   if (_isEpsOld(b, 2)) return 'EPS পুরাতন বই ২';
-  return '우리말 배우기 • 너도나도한국어 নতুন বই';
+  if (_isTraining(b)) return 'ট্রেনিং বই 너도나도한국어 (বাংলা অনুবাদ)';
+  return 'নিউ উরি শব্দার্থ বই (New Woori Word Book)';
 }
 
 class EpsBooksCard extends StatelessWidget {
@@ -121,7 +128,7 @@ class EpsBooksCard extends StatelessWidget {
                                 fontSize: 17,
                                 fontWeight: FontWeight.w900)),
                         Text(
-                            'অডিওসহ ৫টি বই সিরিয়াল অনুযায়ী • অধ্যায় ও অডিওসহ',
+                            '৬টি বই সিরিয়াল অনুযায়ী • অধ্যায় ও অডিওসহ',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -211,13 +218,13 @@ class _EpsBooksPageState extends State<EpsBooksPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text('${const ['১','২','৩','৪','৫'][e.key]}. ${_label(e.value)}',
+                                    Text('${const ['১','২','৩','৪','৫','৬'][e.key]}. ${_label(e.value)}',
                                         style: const TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.bold,
                                             height: 1.3)),
                                     const SizedBox(height: 4),
-                                    Text('অধ্যায় ও অডিওসহ • চাপ দিয়ে খুলুন',
+                                    Text(_isWoori(e.value) ? 'শব্দার্থ বই • চাপ দিয়ে খুলুন' : 'অধ্যায় ও অডিওসহ • চাপ দিয়ে খুলুন',
                                         style: TextStyle(
                                             fontSize: 12.5,
                                             color: softText(context))),
