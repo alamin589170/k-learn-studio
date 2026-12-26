@@ -345,8 +345,8 @@ class _SettingsPageState extends State<SettingsPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 54,
-              height: 54,
+              width: 58,
+              height: 58,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
@@ -367,10 +367,38 @@ class _SettingsPageState extends State<SettingsPage> {
                       offset: const Offset(0, 4)),
                 ],
               ),
-              child: Icon(icon, color: Colors.white, size: 26),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned(
+                    top: 5,
+                    left: 9,
+                    child: Container(
+                      width: 22,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.35),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                  Icon(icon, color: Colors.white, size: 27),
+                ],
+              ),
             ),
-            const SizedBox(height: 5),
-            Text(label,
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: sel
+                    ? color.withOpacity(0.28)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(999),
+                border: sel
+                    ? Border.all(color: color.withOpacity(0.65), width: 1)
+                    : null,
+              ),
+              child: Text(label,
                 maxLines: 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
@@ -378,6 +406,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     fontSize: 11.5,
                     height: 1.15,
                     fontWeight: sel ? FontWeight.w800 : FontWeight.w600)),
+            ),
           ],
         ),
       ),
@@ -386,7 +415,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _tileGrid() {
     const tiles = <(IconData, String, Color)>[
-      (Icons.grid_view_rounded, 'আইকন ও ওয়ালপেপার', Color(0xFF0B6FE0)),
+      (Icons.wallpaper_rounded, 'ব্যাকগ্রাউন্ড ওয়ালপেপার', Color(0xFF0B6FE0)),
       (Icons.dashboard_customize_rounded, 'ইন্টারফেস', Color(0xFF7B2FF7)),
       (Icons.palette_rounded, 'থিম', Color(0xFFD6336C)),
       (Icons.remove_red_eye_rounded, 'রঙ ও আরাম', Color(0xFF0E9E4A)),
@@ -394,10 +423,25 @@ class _SettingsPageState extends State<SettingsPage> {
       (Icons.info_rounded, 'অ্যাপ', Color(0xFF0796B8)),
       (Icons.developer_mode_rounded, 'ডেভেলপার', Color(0xFF5B3DF0)),
     ];
+    final p = palOf(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
-      decoration: cardDeco(context, 22),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(p.head1.withOpacity(0.16), p.card),
+            p.card,
+            Color.alphaBlend(p.head2.withOpacity(0.12), p.card),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+            color: p.primary.withOpacity(0.35), width: 1.2),
+        boxShadow: softShadow(context),
+      ),
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -406,7 +450,7 @@ class _SettingsPageState extends State<SettingsPage> {
           crossAxisCount: 4,
           crossAxisSpacing: 4,
           mainAxisSpacing: 2,
-          mainAxisExtent: 96,
+          mainAxisExtent: 104,
         ),
         itemBuilder: (c, i) => _tile(i, tiles[i].$1, tiles[i].$2, tiles[i].$3),
       ),
@@ -428,9 +472,22 @@ class _SettingsPageState extends State<SettingsPage> {
       String? sub, List<Widget> children) {
     final p = palOf(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-      decoration: cardDeco(context, 22),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(p.head1.withOpacity(0.12), p.card),
+            p.card,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+            color: p.primary.withOpacity(0.28), width: 1.1),
+        boxShadow: softShadow(context),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -470,6 +527,8 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
           ]),
+          const SizedBox(height: 10),
+          Divider(height: 1, color: p.primary.withOpacity(0.22)),
           const SizedBox(height: 12),
           ...children,
         ],
@@ -500,10 +559,21 @@ class _SettingsPageState extends State<SettingsPage> {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 28),
             children: [
               Container(
-                margin: const EdgeInsets.only(bottom: 12),
+                margin: const EdgeInsets.only(bottom: 14),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: cardDeco(context, 18),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      palOf(context).head1,
+                      palOf(context).head2,
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(26),
+                  boxShadow: softShadow(context),
+                ),
                 child: Row(children: [
                   MenuArtIcon('vocab', size: 38),
                   const SizedBox(width: 10),
@@ -513,9 +583,12 @@ class _SettingsPageState extends State<SettingsPage> {
                       children: [
                         Text('K-Learn Studio',
                             style: TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w800)),
+                                color: Colors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900)),
                         Text('ভার্সন 2.0.27',
-                            style: TextStyle(fontSize: 12.5)),
+                            style: TextStyle(
+                                color: Colors.white70, fontSize: 12.5)),
                       ],
                     ),
                   ),
@@ -524,64 +597,8 @@ class _SettingsPageState extends State<SettingsPage> {
               _tileGrid(),
               SizedBox(key: _sectionKey, height: 0),
               if (_open == 0)
-              _section(context, Icons.grid_view_rounded, 'মেনু আইকন ও ওয়ালপেপার',
-                  'আইকন থিম থেকে আলাদা — যেকোনো থিমের সঙ্গে চলবে', [
-                ValueListenableBuilder<int>(
-                  valueListenable: AppSettings.iconStyle,
-                  builder: (c, cur, _) => Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (final e in const [
-                        (0, 'প্রিমিয়াম', Icons.auto_awesome),
-                        (4, 'ক্লাসিক', Icons.grid_view_rounded),
-                      ]) ...[
-                        GestureDetector(
-                          onTap: () => AppSettings.setIconStyle(e.$1),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 56,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: cur == e.$1
-                                        ? [
-                                            palOf(context).head1,
-                                            palOf(context).head2
-                                          ]
-                                        : [
-                                            Colors.grey.shade700,
-                                            Colors.grey.shade800
-                                          ],
-                                  ),
-                                  border: Border.all(
-                                      color: cur == e.$1
-                                          ? palOf(context).primary
-                                          : Colors.white24,
-                                      width: cur == e.$1 ? 3 : 1.2),
-                                ),
-                                child: Icon(e.$3,
-                                    color: Colors.white, size: 26),
-                              ),
-                              const SizedBox(height: 5),
-                              Text(e.$2,
-                                  style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: cur == e.$1
-                                          ? FontWeight.w800
-                                          : FontWeight.w600)),
-                            ],
-                          ),
-                        ),
-                        if (e.$1 == 0) const SizedBox(width: 36),
-                      ],
-                    ],
-                  ),
-                ),
+              _section(context, Icons.wallpaper_rounded, 'ব্যাকগ্রাউন্ড ওয়ালপেপার',
+                  'নিজের ছবি অ্যাপের ব্যাকগ্রাউন্ডে বসান', [
                 _label('নিজের ওয়ালপেপার'),
                 ValueListenableBuilder<String>(
                   valueListenable: AppSettings.bgImage,
@@ -941,11 +958,9 @@ class _InterfacePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = palOf(context);
     final premium = style == 0;
-    final bg = premium
-        ? const [Color(0xFF05050A), Color(0xFF1B1826)]
-        : [p.bg1, p.bg2];
-    final textCol = premium ? Colors.white : p.text;
-    final softCol = premium ? const Color(0xFFCFC7E8) : p.soft;
+    final bg = [p.bg1, p.bg2];
+    final textCol = p.text;
+    final softCol = p.soft;
     return Container(
       width: 292,
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
@@ -956,7 +971,7 @@ class _InterfacePreview extends StatelessWidget {
             colors: bg),
         borderRadius: BorderRadius.circular(26),
         border: Border.all(
-            color: premium ? const Color(0xFFD4AF37) : p.primary, width: 2),
+            color: p.primary, width: 2),
         boxShadow: [
           BoxShadow(
               color: Colors.black.withOpacity(0.35),
@@ -1000,17 +1015,17 @@ class _InterfacePreview extends StatelessWidget {
             const SizedBox(width: 6),
             Icon(Icons.translate,
                 size: 16,
-                color: premium ? const Color(0xFFF6D365) : p.primary),
+                color: p.primary),
           ]),
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
             decoration: BoxDecoration(
-              color: premium ? const Color(0xFF1C1C28) : p.card,
+              color: p.card,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                  color: (premium ? const Color(0xFFD4AF37) : p.primary)
+                  color: p.primary
                       .withOpacity(0.6)),
             ),
             child: Row(children: [
@@ -1038,7 +1053,7 @@ class _InterfacePreview extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 8.5,
                       fontWeight: FontWeight.w800,
-                      color: premium ? const Color(0xFFF6D365) : p.primary)),
+                      color: p.primary)),
             ]),
           ),
           const SizedBox(height: 8),
@@ -1082,48 +1097,57 @@ class _InterfacePreview extends StatelessWidget {
     );
   }
 
+  // প্রিমিয়াম প্রিভিউ: ৪ কলামের রঙিন আইকন + নিচে নাম (স্ক্রিনশট ২)
   Widget _premiumGrid() {
+    final p = palOf(context);
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: 9,
+      itemCount: 12,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        crossAxisSpacing: 6,
+        crossAxisCount: 4,
+        crossAxisSpacing: 5,
         mainAxisSpacing: 6,
-        mainAxisExtent: 62,
+        mainAxisExtent: 58,
       ),
       itemBuilder: (c, j) {
         final m = _menu[j];
-        return Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.alphaBlend(Colors.white.withOpacity(0.20), m.$4),
-                Color.alphaBlend(Colors.black.withOpacity(0.38), m.$4),
-              ],
+        return Column(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.alphaBlend(Colors.white.withOpacity(0.22), m.$4),
+                    Color.alphaBlend(Colors.black.withOpacity(0.30), m.$4),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: Colors.white.withOpacity(0.45)),
+                boxShadow: [
+                  BoxShadow(
+                      color: m.$4.withOpacity(0.45),
+                      blurRadius: 6,
+                      offset: const Offset(0, 3)),
+                ],
+              ),
+              child: Center(child: MenuArtIcon(m.$1, size: 30)),
             ),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withOpacity(0.42)),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              MenuArtIcon(m.$1, size: 30),
-              const SizedBox(height: 2),
-              Text(m.$2,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 8,
-                      fontWeight: FontWeight.w800,
-                      height: 1.1)),
-            ],
-          ),
+            const SizedBox(height: 3),
+            Text(m.$2,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: p.text,
+                    fontSize: 7.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.1)),
+          ],
         );
       },
     );
@@ -1195,15 +1219,10 @@ class _InterfacePreview extends StatelessWidget {
     );
   }
 
-  // ক্লাসিক: আইকন স্টাইল অনুযায়ী — প্রিমিয়াম আইকনে ৪ কলামের গ্রিড,
-  // ক্লাসিক আইকনে তালিকা-প্লেট (আসল হোমের মতোই)
+  // ক্লাসিক প্রিভিউ: একটার নিচে একটা লিস্ট (স্ক্রিনশট ৩)
   Widget _classicMenu(BuildContext context) {
     final p = palOf(context);
-    return ValueListenableBuilder<int>(
-      valueListenable: AppSettings.iconStyle,
-      builder: (c, iconStyle, _) {
-        if (iconStyle == 4) {
-          return Column(
+    return Column(
             children: [
               for (final m in _menu.take(5))
                 Container(
@@ -1242,58 +1261,8 @@ class _InterfacePreview extends StatelessWidget {
                 ),
             ],
           );
-        }
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: 8,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
-            crossAxisSpacing: 5,
-            mainAxisSpacing: 6,
-            mainAxisExtent: 58,
-          ),
-          itemBuilder: (c, j) {
-            final m = _menu[j];
-            return Column(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color.alphaBlend(
-                            Colors.white.withOpacity(0.22), m.$4),
-                        Color.alphaBlend(
-                            Colors.black.withOpacity(0.30), m.$4),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(11),
-                    border:
-                        Border.all(color: Colors.white.withOpacity(0.45)),
-                  ),
-                  child: Center(child: MenuArtIcon(m.$1, size: 30)),
-                ),
-                const SizedBox(height: 3),
-                Text(m.$2,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 7.5,
-                        height: 1.1,
-                        fontWeight: FontWeight.w700,
-                        color: p.text)),
-              ],
-            );
-          },
-        );
-      },
-    );
   }
+
 }
 
 // থিম বাছাই: চাপ দিলে প্রিভিউ, "প্রয়োগ করুন" চাপলে চালু।

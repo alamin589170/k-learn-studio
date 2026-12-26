@@ -374,128 +374,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // কার্টুন থিমের প্যাস্টেল মেনু প্লেট (নমুনার মতো ২ কলাম)
-  Widget plate(_MenuItem m) {
-    final p = palOf(context);
-    final dark = isDark(context);
-    final bg = Color.alphaBlend(
-        m.color.withOpacity(dark ? 0.34 : 0.20), p.card);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(ThemeRemote.plateRadius),
-        onTap: m.onTap,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                bg,
-                Color.alphaBlend(
-                    p.head2.withOpacity(dark ? 0.20 : 0.12), p.card),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(ThemeRemote.plateRadius),
-            border: Border.all(
-                color: m.color.withOpacity(dark ? 0.75 : 0.50), width: 1.8),
-            boxShadow: [
-              BoxShadow(
-                  color: m.color.withOpacity(dark ? 0.40 : 0.22),
-                  blurRadius: 12,
-                  offset: const Offset(0, 5)),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                right: -14,
-                top: -14,
-                child: Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: m.color.withOpacity(dark ? 0.30 : 0.22),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 10, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: dark ? p.sheet : Colors.white,
-                            border:
-                                Border.all(color: m.color, width: 2.2),
-                            boxShadow: [
-                              BoxShadow(
-                                  color: m.color.withOpacity(0.40),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3)),
-                            ],
-                          ),
-                          child: Center(child: MenuArtIcon(menuArtKind(m.title, m.asset), size: 44)),
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text(m.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontSize: 16.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: p.text,
-                                  shadows: [
-                                    Shadow(
-                                        color:
-                                            m.color.withOpacity(0.35),
-                                        offset: const Offset(0, 1.5),
-                                        blurRadius: 3)
-                                  ])),
-                        ),
-                      ],
-                    ),
-                    Text(m.sub,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 11.5, color: softText(context))),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: dark
-                            ? m.color.withOpacity(0.22)
-                            : Colors.white.withOpacity(0.85),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                            color: m.color.withOpacity(0.65), width: 1.4),
-                      ),
-                      child: Text('খুলুন ›',
-                          style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: dark ? p.text : m.color)),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   // প্রিমিয়াম আইকন বাটন: একই প্যাটার্নে কালারফুল 3D আইকন + লেবেল
   // গ্রিড (প্রতিটি আইকনে আলাদা রঙ, গ্রেডিয়েন্ট ও গভীর ছায়া)।
   // ক্লাসিক স্টাইলে তালিকা-আকারে দেখায় (হোমে বাটন নেই)।
@@ -565,464 +443,45 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // ---------- Premium Vision Glass (সেটিংসে ON করলে) ----------
-  // Apple Vision Glass × Luxury Black & Gold: কালো/চারকোল পটভূমি,
-  // সোনালি অ্যাকসেন্ট, গ্লাস কার্ড, বড় গ্রাফিক্যাল মেনু বাটন।
-  // হালকা: ভারী blur/বড় ছবি নেই, শুধু গ্রেডিয়েন্ট ও বর্ডার।
-  static const _gold = Color(0xFFD4AF37);
-  static const _goldLight = Color(0xFFF6D365);
-
-  Widget _premiumHeader() {
-    final top = MediaQuery.of(context).padding.top;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(6, top + 4, 12, 0),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.menu, color: _goldLight),
-            onPressed: widget.onMenu,
-          ),
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: _gold.withOpacity(0.8), width: 1.4),
-              boxShadow: [
-                BoxShadow(
-                    color: _gold.withOpacity(0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4)),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(11),
-              child: Image.asset('assets/logo.png',
-                  height: 36, width: 36, fit: BoxFit.contain),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('🇰🇷 🇧🇩',
-                    style: TextStyle(fontSize: 13, height: 1.1)),
-                RichText(
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  text: const TextSpan(
-                    style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white),
-                    children: [
-                      TextSpan(text: 'K-Learn '),
-                      TextSpan(
-                          text: 'Studio',
-                          style: TextStyle(color: _goldLight)),
-                    ],
-                  ),
-                ),
-                const Text('— বাংলা থেকে কোরিয়ান শিখুন —',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Color(0xFFCFC7E8), fontSize: 12.5)),
-              ],
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.search, color: _goldLight),
-            tooltip: 'শব্দ খুঁজুন',
-            onPressed: () => widget.goTab(0),
-          ),
-          LangBadge(onTap: () => push(const TranslatorPage())),
-        ],
-      ),
-    );
-  }
-
-  Widget _premiumNotices() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 2),
-      padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1C1C28), Color(0xFF0D0D16), Color(0xFF23202E)],
-        ),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: _gold.withOpacity(0.75), width: 1.4),
-        boxShadow: [
-          BoxShadow(
-              color: _gold.withOpacity(0.22),
-              blurRadius: 18,
-              offset: const Offset(0, 6)),
-          BoxShadow(
-              color: Colors.black.withOpacity(0.45),
-              blurRadius: 14,
-              offset: const Offset(0, 6)),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                      colors: [Color(0xFFE53935), Color(0xFF8E1414)]),
-                ),
-                child: const Icon(Icons.campaign_rounded,
-                    color: Colors.white, size: 23),
-              ),
-              const SizedBox(width: 9),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFC62828),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Text('নোটিশ বোর্ড  New',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800)),
-              ),
-              const Spacer(),
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: () => launchUrl(Uri.parse(BoeslNotices.home),
-                      mode: LaunchMode.externalApplication),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 13, vertical: 6),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                          colors: [_goldLight, _gold]),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: const Text('সব দেখুন ›',
-                        style: TextStyle(
-                            color: Color(0xFF241A00),
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800)),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          // আসল নোটিশ ডেটা (carouselসহ) — ডার্ক থিমে যাতে কালো
-          // প্যানেলে লেখা সবসময় পড়া যায়
-          Theme(
-            data: buildTheme(kPresets[kGlassNightPreset], 0),
-            child: notices(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _premiumButton(_MenuItem m) {
-    final deep = Color.alphaBlend(Colors.black.withOpacity(0.42), m.color);
-    final bright = Color.alphaBlend(Colors.white.withOpacity(0.20), m.color);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: m.onTap,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [bright, m.color, deep],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-                color: Colors.white.withOpacity(0.42), width: 1.1),
-            boxShadow: [
-              BoxShadow(
-                  color: m.color.withOpacity(0.45),
-                  blurRadius: 10,
-                  offset: const Offset(0, 5)),
-              BoxShadow(
-                  color: Colors.black.withOpacity(0.4),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3)),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, 6, 6, 5),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    MenuArtIcon(menuArtKind(m.title, m.asset), size: 46),
-                    const SizedBox(height: 3),
-                    Text(m.title,
-                        maxLines: 2,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            height: 1.1,
-                            fontWeight: FontWeight.w800,
-                            shadows: [
-                              Shadow(
-                                  color: Colors.black45,
-                                  blurRadius: 4,
-                                  offset: Offset(0, 1.5))
-                            ])),
-                    Text(m.sub,
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            color: Colors.white.withOpacity(0.9),
-                            fontSize: 9.5,
-                            height: 1.1)),
-                  ],
-                ),
-              ),
-              Positioned(
-                right: 6,
-                bottom: 6,
-                child: Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.black.withOpacity(0.32),
-                    border: Border.all(
-                        color: Colors.white.withOpacity(0.65), width: 1),
-                  ),
-                  child: const Icon(Icons.chevron_right,
-                      size: 14, color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _premiumWide({
-    required String kind,
-    required String title,
-    required String sub,
-    required List<Color> colors,
-    required VoidCallback onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(26),
-          onTap: onTap,
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: colors,
-              ),
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: _gold.withOpacity(0.8), width: 1.3),
-              boxShadow: [
-                BoxShadow(
-                    color: _gold.withOpacity(0.28),
-                    blurRadius: 16,
-                    offset: const Offset(0, 7)),
-                BoxShadow(
-                    color: Colors.black.withOpacity(0.45),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5)),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 9, 12, 9),
-              child: Row(
-                children: [
-                  MenuArtIcon(kind, size: 52),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w900,
-                                shadows: [
-                                  Shadow(
-                                      color: Colors.black45,
-                                      blurRadius: 4,
-                                      offset: Offset(0, 1.5))
-                                ])),
-                        Text(sub,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                color: Colors.white.withOpacity(0.9),
-                                fontSize: 12.5)),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black.withOpacity(0.35),
-                      border: Border.all(
-                          color: _goldLight.withOpacity(0.9), width: 1.2),
-                    ),
-                    child: const Icon(Icons.chevron_right,
-                        size: 17, color: _goldLight),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
+  // ---------- প্রিমিয়াম ইন্টারফেস (মালিকের স্ক্রিনশট 2026-12-26) ----------
+  // গ্লাস হেডার প্যানেল + ৪ কলামের রঙিন আইকন গ্রিড + EPS কার্ড।
+  // আগের বড় ৩-কলাম টাইলস ইন্টারফেস মালিকের নির্দেশে ডিলিট।
   Widget premiumHome(List<_MenuItem> items) {
-    final width = MediaQuery.of(context).size.width;
-    // প্রথম ১১টি মেনু গ্রিডে; বইয়ের সংগ্রহ ও KIIP আলাদা বড় কার্ডে
-    final grid = items.take(11).toList();
-    final countText = _bookCount == null
-        ? 'কোরিয়ান বই'
-        : '${bnNum(_bookCount!)}টি কোরিয়ান বই';
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF05050A),
-            Color(0xFF12121E),
-            Color(0xFF1B1826),
-            Color(0xFF07070D),
-          ],
-          stops: [0, 0.35, 0.7, 1],
-        ),
-      ),
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 34),
-        children: [
-          _premiumHeader(),
-          _premiumNotices(),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: grid.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: width > 620 ? 4 : 3,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                mainAxisExtent: 102,
+    final cs = Theme.of(context).colorScheme;
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 30),
+      children: [
+        header(),
+        const SizedBox(height: 14),
+        premiumGrid(items, 0),
+        const EpsBooksCard(),
+        const TopikPlaylistSection(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text('বইয়ের সংগ্রহ:',
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: cs.onSurface)),
               ),
-              itemBuilder: (c, i) => _premiumButton(grid[i]),
-            ),
-          ),
-          _premiumWide(
-            kind: 'library',
-            title: 'বইয়ের সংগ্রহ',
-            sub: countText,
-            colors: const [
-              Color(0xFF8A5A00),
-              Color(0xFFC9930A),
-              Color(0xFF5E3D00)
+              TextButton(
+                onPressed: () => widget.goTab(3),
+                child: const Text('সব দেখুন'),
+              ),
             ],
-            onTap: () => widget.goTab(3),
           ),
-          _premiumWide(
-            kind: 'kiip',
-            title: 'KIIP Learning Center',
-            sub: 'Level 0–4 বই, ওয়ার্কবুক ও অডিও',
-            colors: const [
-              Color(0xFF241A3E),
-              Color(0xFF3B2A6B),
-              Color(0xFF120E24)
-            ],
-            onTap: () => push(const KiipCenterPage()),
-          ),
-          const EpsBooksCard(dark: true),
-          const TopikPlaylistSection(dark: true),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 12, 10),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text('বইয়ের সংগ্রহ:',
-                      style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white)),
-                ),
-                TextButton(
-                  onPressed: () => widget.goTab(3),
-                  child: const Text('সব দেখুন',
-                      style: TextStyle(color: _goldLight)),
-                ),
-              ],
-            ),
-          ),
-          Theme(
-            data: buildTheme(kPresets[kGlassNightPreset], 0),
-            child: const BookShelf(
-              vertical: true,
-              emptyText:
-                  'বই আসছে... ইন্টারনেট চালু রাখুন, লাইব্রেরি ট্যাবে বই দেখা যাবে।',
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 22, 20, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text('Dream Bigger...\nLearn Korean...',
-                      style: TextStyle(
-                          color: Color(0xFFE8E2FF),
-                          fontSize: 17,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.w600,
-                          height: 1.25)),
-                ),
-                Icon(Icons.workspace_premium,
-                    color: _goldLight, size: 30),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+        const BookShelf(
+          vertical: true,
+          emptyText:
+              'বই আসছে... ইন্টারনেট চালু রাখুন, লাইব্রেরি ট্যাবে বই দেখা যাবে।',
+        ),
+      ],
     );
   }
-
 
   // ---------- স্মার্ট গ্রিড (ইন্টারফেস অপশন ২) ----------
   // দুই কলামের গ্রিড: প্রতিটি চওড়া কার্ডে বামে আইকন, পাশে নাম
@@ -1175,7 +634,6 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final cartoon = isCartoon(context);
     final items = menuItems(cs);
     final width = MediaQuery.of(context).size.width;
     return RefreshIndicator(
@@ -1191,30 +649,8 @@ class _HomePageState extends State<HomePage> {
         children: [
           header(),
           const SizedBox(height: 6),
-          ValueListenableBuilder<int>(
-            valueListenable: AppSettings.iconStyle,
-            builder: (c, iconStyle, _) {
-              if (iconStyle != 4) return premiumGrid(items, iconStyle);
-              if (cartoon) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: items.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: width > 620 ? 3 : 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      mainAxisExtent: 138,
-                    ),
-                    itemBuilder: (c, i) => plate(items[i]),
-                  ),
-                );
-              }
-              return Column(children: [for (final m in items) tile(m)]);
-            },
-          ),
+          // ক্লাসিক ইন্টারফেস: একটার নিচে একটা লিস্ট (মালিকের স্ক্রিনশট)
+          for (final m in items) tile(m),
           const EpsBooksCard(),
           const TopikPlaylistSection(),
           Padding(
@@ -1224,17 +660,10 @@ class _HomePageState extends State<HomePage> {
                 Expanded(
                   child: Text('বইয়ের সংগ্রহ:',
                       style: TextStyle(
-                          fontSize: cartoon ? 20 : 24,
+                          fontSize: 24,
                           fontWeight: FontWeight.bold,
                           color: cs.onSurface,
-                          shadows: cartoon
-                              ? [
-                                  Shadow(
-                                      color: cs.primary.withOpacity(0.35),
-                                      offset: const Offset(0, 2),
-                                      blurRadius: 4)
-                                ]
-                              : null)),
+                          shadows: null),
                 ),
                 TextButton(
                   onPressed: () => widget.goTab(3),
