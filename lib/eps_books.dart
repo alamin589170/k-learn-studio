@@ -4,14 +4,19 @@ import 'library.dart';
 import 'style.dart';
 
 // মূল ইন্টারফেসে KIIP Learning Center-এর নিচে EPS বইয়ের কার্ড।
-// ভিতরে EPS নতুন দুই বই ও 우리말 배우기 (너도나도한국어 নতুন) বই;
-// পুরাতন EPS বই লাইব্রেরিতেই আছে।
+// ভিতরে KIIP বাদে অডিও আছে এমন সব বই সিরিয়াল অনুযায়ী:
+// EPS নতুন ১, ২ → EPS পুরাতন ১, ২ → 우리말 배우기 (너도나도한국어 নতুন)।
 const String _epsCover =
     'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/eps1.jpg';
 
 bool _isEpsNew(Map<String, Object?> b, int n) {
-  final t = '${b['title'] ?? ''}';
-  return t.contains('NEW EPS') && t.contains('BOOK $n');
+  final t = '${b['title'] ?? ''}'.toLowerCase();
+  return t.contains('new eps') && t.contains('book $n');
+}
+
+bool _isEpsOld(Map<String, Object?> b, int n) {
+  final t = '${b['title'] ?? ''}'.toLowerCase();
+  return t.contains('old eps') && t.contains('book $n');
 }
 
 bool _isUrimal(Map<String, Object?> b) {
@@ -29,16 +34,24 @@ Future<List<Map<String, Object?>>> _epsBooks() async {
     return null;
   }
 
+  final picked = [
+    pick((b) => _isEpsNew(b, 1)),
+    pick((b) => _isEpsNew(b, 2)),
+    pick((b) => _isEpsOld(b, 1)),
+    pick((b) => _isEpsOld(b, 2)),
+    pick(_isUrimal),
+  ];
   return [
-    if (pick((b) => _isEpsNew(b, 1)) != null) pick((b) => _isEpsNew(b, 1))!,
-    if (pick((b) => _isEpsNew(b, 2)) != null) pick((b) => _isEpsNew(b, 2))!,
-    if (pick(_isUrimal) != null) pick(_isUrimal)!,
+    for (final b in picked)
+      if (b != null) b,
   ];
 }
 
 String _label(Map<String, Object?> b) {
   if (_isEpsNew(b, 1)) return 'EPS নতুন বই ১ (বাংলা অনুবাদ)';
   if (_isEpsNew(b, 2)) return 'EPS নতুন বই ২ (বাংলা অনুবাদ)';
+  if (_isEpsOld(b, 1)) return 'EPS পুরাতন বই ১';
+  if (_isEpsOld(b, 2)) return 'EPS পুরাতন বই ২';
   return '우리말 배우기 • 너도나도한국어 নতুন বই';
 }
 
@@ -108,7 +121,7 @@ class EpsBooksCard extends StatelessWidget {
                                 fontSize: 17,
                                 fontWeight: FontWeight.w900)),
                         Text(
-                            'নতুন বই ১, ২ ও 우리말 배우기 • অধ্যায় ও অডিওসহ',
+                            'অডিওসহ ৫টি বই সিরিয়াল অনুযায়ী • অধ্যায় ও অডিওসহ',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -162,7 +175,7 @@ class _EpsBooksPageState extends State<EpsBooksPage> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
               children: [
-                for (final b in books)
+                for (final e in books.asMap().entries)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: Material(
@@ -172,7 +185,7 @@ class _EpsBooksPageState extends State<EpsBooksPage> {
                         onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (_) => BookPage(book: b))),
+                                builder: (_) => BookPage(book: e.value))),
                         child: Container(
                           decoration: cardDeco(context, 18),
                           padding: const EdgeInsets.all(12),
@@ -184,7 +197,7 @@ class _EpsBooksPageState extends State<EpsBooksPage> {
                                   width: 84,
                                   height: 112,
                                   child: BookCoverImage(
-                                    thumb: resolveCoverThumb(b),
+                                    thumb: resolveCoverThumb(e.value),
                                     colors: const [
                                       Color(0xFF0B3D5C),
                                       Color(0xFF0E6E8C)
@@ -198,7 +211,7 @@ class _EpsBooksPageState extends State<EpsBooksPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(_label(b),
+                                    Text('${const ['১','২','৩','৪','৫'][e.key]}. ${_label(e.value)}',
                                         style: const TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.bold,
@@ -220,7 +233,7 @@ class _EpsBooksPageState extends State<EpsBooksPage> {
                   ),
                 const SizedBox(height: 6),
                 Text(
-                  'পুরাতন EPS বই লাইব্রেরিতে আছে, সেখানে খুঁজুন।',
+                  'KIIP বই KIIP Learning Center-এ আছে।',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12.5, color: softText(context)),
                 ),
