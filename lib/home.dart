@@ -19,7 +19,6 @@ import 'translator_new.dart';
 import 'theme_remote.dart';
 import 'topik_books.dart';
 import 'eps_books.dart';
-import 'covers.dart';
 
 class HomePage extends StatefulWidget {
   final void Function(int tab) goTab;
@@ -492,234 +491,6 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  // ডেমো ২: দুই কলামের চিকন প্লেট (নোটিশ থেকে TOPIK এক স্ক্রিনে)
-  Widget slimPlate(_MenuItem m) {
-    final on = Theme.of(context).colorScheme.onSurface;
-    return Glass(
-      radius: 18,
-      blur: 14,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: m.onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-            child: Row(
-              children: [
-                MenuArtIcon(menuArtKind(m.title, m.asset), size: 40),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(m.title,
-                            maxLines: 1,
-                            style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: on)),
-                      ),
-                      const SizedBox(height: 1),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(m.sub,
-                            maxLines: 1,
-                            style: TextStyle(
-                                fontSize: 11.5, color: softText(context))),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget twoColumnGrid(List<_MenuItem> items) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: items.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 7,
-          mainAxisExtent: 56,
-        ),
-        itemBuilder: (c, i) => slimPlate(items[i]),
-      ),
-    );
-  }
-
-  // ডেমো ২: চিকন EPS কার্ড
-  Widget epsSlimCard() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => push(const EpsBooksPage()),
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF0B3D5C),
-                  Color(0xFF0E6E8C),
-                  Color(0xFF082A42)
-                ],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                  color: const Color(0xFFD4AF37).withOpacity(0.8), width: 1.3),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 7, 10, 7),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: const SizedBox(
-                      width: 34,
-                      height: 44,
-                      child: BookCoverImage(
-                        thumb:
-                            'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/eps1.jpg',
-                        colors: [Color(0xFF0B3D5C), Color(0xFF0E6E8C)],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('EPS বই',
-                            maxLines: 1,
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16.5,
-                                fontWeight: FontWeight.w900)),
-                        Text('অডিওসহ ৫টি বই সিরিয়াল অনুযায়ী',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                color: Colors.white.withOpacity(0.85),
-                                fontSize: 12)),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right,
-                      color: Colors.white, size: 24),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ডেমো ২: TOPIK কভার এক সারিতে, বড় করে
-  Widget topikSlim() {
-    const covers = [
-      (
-        'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/topik-covers/topik-guide-1-v2.jpg.b64',
-        'https://koreanbooks.darakwon.co.kr/detail.asp?bookid=174&category=7&lang=1'
-      ),
-      (
-        'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/topik-covers/topik-guide-2-v2.jpg.b64',
-        'https://koreanbooks.darakwon.co.kr/detail.asp?bookid=175&category=&lang=1'
-      ),
-      (
-        'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/topik-covers/topik-master-1-v2.jpg.b64',
-        'https://koreanbooks.darakwon.co.kr/detail.asp?bookid=188&category=&lang=1'
-      ),
-      (
-        'https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/topik-covers/topik-master-2-v2.jpg.b64',
-        'https://koreanbooks.darakwon.co.kr/detail.asp?bookid=189&category=&lang=1'
-      ),
-    ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF241A3E), Color(0xFF3B2A6B), Color(0xFF120E24)],
-          ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-              color: const Color(0xFF9B7EDE).withOpacity(0.7), width: 1.2),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text('TOPIK Level 1–6 বই',
-                      maxLines: 1,
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold)),
-                ),
-                Text('TOPIK I: 1–2 • II: 3–6',
-                    style: TextStyle(
-                        color: Colors.white.withOpacity(0.75), fontSize: 11.5)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                for (var i = 0; i < covers.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => launchUrl(Uri.parse(covers[i].$2),
-                          mode: LaunchMode.externalApplication),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: AspectRatio(
-                          aspectRatio: 0.74,
-                          child: BookCoverImage(
-                            thumb: covers[i].$1,
-                            colors: const [
-                              Color(0xFF3B2A6B),
-                              Color(0xFF6B4FA1)
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ],
         ),
       ),
     );
@@ -1256,6 +1027,7 @@ class _HomePageState extends State<HomePage> {
     final cs = Theme.of(context).colorScheme;
     final cartoon = isCartoon(context);
     final items = menuItems(cs);
+    final width = MediaQuery.of(context).size.width;
     return RefreshIndicator(
       onRefresh: () => BoeslNotices.ensure(force: true),
       child: ValueListenableBuilder<bool>(
@@ -1266,13 +1038,35 @@ class _HomePageState extends State<HomePage> {
         padding: const EdgeInsets.only(bottom: 30),
         children: [
           header(),
-          const SizedBox(height: 8),
-          // ডেমো ২: দুই কলাম চিকন বাটন
-          twoColumnGrid(items),
-          epsSlimCard(),
-          topikSlim(),
+          const SizedBox(height: 6),
+          ValueListenableBuilder<int>(
+            valueListenable: AppSettings.iconStyle,
+            builder: (c, iconStyle, _) {
+              if (iconStyle != 4) return premiumGrid(items, iconStyle);
+              if (cartoon) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: items.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: width > 620 ? 3 : 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      mainAxisExtent: 138,
+                    ),
+                    itemBuilder: (c, i) => plate(items[i]),
+                  ),
+                );
+              }
+              return Column(children: [for (final m in items) tile(m)]);
+            },
+          ),
+          const EpsBooksCard(),
+          const TopikPlaylistSection(),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 12, 4),
+            padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
             child: Row(
               children: [
                 Expanded(
@@ -1569,5 +1363,3 @@ class _HeroPainter extends CustomPainter {
   bool shouldRepaint(_HeroPainter old) =>
       old.scene != scene || old.primary != primary;
 }
-
-// demo2 build retry
