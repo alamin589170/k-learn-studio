@@ -25,7 +25,8 @@ dependencies:
   pdfrx: ^2.13.0
   webview_flutter: ^4.10.0
   speech_to_text: ^7.0.0
-  google_mlkit_translation: ^1.0.3
+  klearn_translate:
+    path: plugins/klearn_translate
   package_info_plus: ^10.2.0
 
 dev_dependencies:

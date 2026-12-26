@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:google_mlkit_translation/google_mlkit_translation.dart';
+import 'package:klearn_translate/klearn_translate.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
@@ -12,7 +12,8 @@ import 'translator.dart' as engine;
 /// K-Learn Studio — Korean ⇄ Bangla premium translator.
 ///
 /// pubspec.yaml dependencies:
-/// google_mlkit_translation: ^1.0.3
+/// klearn_translate: local plugin (own ML Kit channel; the
+/// google_mlkit_translation plugin never registered on the user's phone)
 /// flutter_tts: ^4.2.3
 /// speech_to_text: ^7.0.0
 ///
@@ -37,9 +38,6 @@ class _TranslatorPageState extends State<TranslatorPage> {
   final _input = TextEditingController();
   final _tts = FlutterTts();
   final _speech = stt.SpeechToText();
-  final _modelManager = OnDeviceTranslatorModelManager();
-
-  OnDeviceTranslator? _translator;
   bool _koToBn = true;
   bool _busy = false;
   bool _listening = false;
@@ -54,10 +52,8 @@ class _TranslatorPageState extends State<TranslatorPage> {
   double? _progress;
   int _request = 0;
 
-  TranslateLanguage get _source =>
-      _koToBn ? TranslateLanguage.korean : TranslateLanguage.bengali;
-  TranslateLanguage get _target =>
-      _koToBn ? TranslateLanguage.bengali : TranslateLanguage.korean;
+  String get _sourceCode => _koToBn ? 'ko' : 'bn';
+  String get _targetCode => _koToBn ? 'bn' : 'ko';
 
   @override
   void initState() {
@@ -74,11 +70,9 @@ class _TranslatorPageState extends State<TranslatorPage> {
 
   Future<void> _checkModels() async {
     try {
-      final ko = await _modelManager
-          .isModelDownloaded(TranslateLanguage.korean.bcpCode)
+      final ko = await KLearnTranslate.isModelDownloaded('ko')
           .timeout(const Duration(seconds: 15));
-      final bn = await _modelManager
-          .isModelDownloaded(TranslateLanguage.bengali.bcpCode)
+      final bn = await KLearnTranslate.isModelDownloaded('bn')
           .timeout(const Duration(seconds: 15));
       if (!mounted) return;
       setState(() {
@@ -92,68 +86,57 @@ class _TranslatorPageState extends State<TranslatorPage> {
     } catch (_) {
       if (mounted) setState(() {
         _checking = false;
-        _status = 'Error';
-      _modelInfo = 'মডেলের অবস্থা যাচাই করা যায়নি (Error)';
+        _modelsReady = false;
+        _status = 'Not Installed';
+        _modelInfo =
+            'অফলাইন অভিধান-ইঞ্জিন প্রস্তুত — ML Kit মডেল নামালে অনুবাদ আরো ভালো হবে (প্রথমবার ইন্টারনেট লাগবে)';
       });
     }
   }
 
-  // ML Kit on-device মডেল: APK-তে bundled নয়, বাটনে ডাউনলোড হয়।
-  // downloadModel-এ শতাংশ callback নেই, তাই ধাপভিত্তিক progress
-  // (কোরিয়ান শেষে ৫০%, বাংলা শেষে ১০০%) — ভুয়া শতাংশ নয়।
-  // ML Kit মডেল Play Services দিয়ে নামে; সেটা আটকে গেলে
-  // downloadModel অনির্দিষ্টকাল ঝুলে থাকতে পারে (আগে timeout
-  // ছিল না, Retry বাটনও _checking-এর আড়ালে লুকিয়ে থাকত)।
-  Future<bool> _downloadOne(TranslateLanguage lang) async {
-    for (var attempt = 0; attempt < 2; attempt++) {
-      try {
-        final ok = await _modelManager
-            .downloadModel(lang.bcpCode, isWifiRequired: false)
-            .timeout(const Duration(seconds: 90));
-        if (ok) return true;
-      } on TimeoutException {
-        // নিচে একবার আবার চেষ্টা, তারপর সৎ ব্যর্থ বার্তা।
-      }
-      if (attempt == 0) {
-        await Future<void>.delayed(const Duration(seconds: 3));
-      }
-    }
-    return false;
-  }
-
+  // ML Kit মডেল: নিজস্ব klearn/translate channel দিয়ে একবারে
+  // কোরিয়ান+বাংলা দুটোই নামে (downloadModelIfNeeded)। আগের
+  // google_mlkit_translation প্লাগইন এই ফোনে handler-ই বসাতে
+  // পারত না (MissingPluginException), তাই এই পথ।
   Future<void> _prepareModels() async {
     if (!mounted || _checking && _status == 'Downloading') return;
     setState(() {
       _checking = true;
       _error = '';
       _status = 'Downloading';
-      _progress = 0;
-      _modelInfo = 'কোরিয়ান মডেল ডাউনলোড হচ্ছে… (Downloading)';
+      _progress = null;
+      _modelInfo = 'কোরিয়ান + বাংলা মডেল ডাউনলোড হচ্ছে… (Downloading)';
     });
     try {
-      final okKo = await _downloadOne(TranslateLanguage.korean);
-      if (!okKo) {
+      final ok = await KLearnTranslate.downloadModels()
+          .timeout(const Duration(minutes: 5));
+      if (!ok) {
         throw Exception(
-            'কোরিয়ান মডেল নামেনি — ইন্টারনেট ও Google Play Services আপডেট আছে কিনা দেখুন');
+            'মডেল নামেনি — ইন্টারনেট ও Google Play Services আপডেট আছে কিনা দেখুন');
       }
       if (!mounted) return;
       setState(() {
-        _progress = 0.5;
-        _modelInfo = 'বাংলা মডেল ডাউনলোড হচ্ছে… (Downloading)';
-      });
-      final okBn = await _downloadOne(TranslateLanguage.bengali);
-      if (!okBn) {
-        throw Exception(
-            'বাংলা মডেল নামেনি — ইন্টারনেট ও Google Play Services আপডেট আছে কিনা দেখুন');
-      }
-      if (!mounted) return;
-      setState(() {
-        _progress = 1;
         _status = 'Installing';
         _modelInfo = 'ইনস্টল যাচাই হচ্ছে… (Installing)';
       });
       await _checkModels();
-      if (mounted) setState(() => _progress = null);
+      if (mounted && !_modelsReady) {
+        setState(() {
+          _status = 'Error';
+          _error =
+              'মডেল ডাউনলোডের পরও পাওয়া যাচ্ছে না। ইন্টারনেট ভালো হলে আবার চেষ্টা করুন (Retry)।';
+        });
+      }
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _checking = false;
+        _progress = null;
+        _status = 'Error';
+        _error =
+            'ML Kit মডেল নামেনি: ${e.message ?? e.code}। তবে অ্যাপের নিজের অফলাইন অভিধান-ইঞ্জিনে এখনই অনুবাদ চলবে — ইন্টারনেট ভালো হলে আবার চেষ্টা করুন (Retry)।';
+        _modelInfo = 'অফলাইন অভিধান-ইঞ্জিন প্রস্তুত (ML Kit মডেল বাকি)';
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -169,10 +152,7 @@ class _TranslatorPageState extends State<TranslatorPage> {
 
   Future<void> _deleteModels() async {
     try {
-      await _translator?.close();
-      _translator = null;
-      await _modelManager.deleteModel(TranslateLanguage.korean.bcpCode);
-      await _modelManager.deleteModel(TranslateLanguage.bengali.bcpCode);
+      await KLearnTranslate.deleteModels();
       await _checkModels();
       _snack('অফলাইন মডেল মুছে ফেলা হয়েছে');
     } catch (_) {
@@ -182,7 +162,6 @@ class _TranslatorPageState extends State<TranslatorPage> {
 
   @override
   void dispose() {
-    _translator?.close();
     _tts.stop();
     _speech.stop();
     _input.dispose();
@@ -206,11 +185,8 @@ class _TranslatorPageState extends State<TranslatorPage> {
       var translated = '';
       if (_modelsReady) {
         try {
-          await _translator?.close();
-          _translator = OnDeviceTranslator(
-              sourceLanguage: _source, targetLanguage: _target);
-          translated = await _translator!
-              .translateText(text)
+          translated = await KLearnTranslate.translate(text,
+                  source: _sourceCode, target: _targetCode)
               .timeout(const Duration(seconds: 20));
         } catch (_) {
           translated = '';
@@ -272,8 +248,6 @@ class _TranslatorPageState extends State<TranslatorPage> {
   }
 
   Future<void> _swap() async {
-    await _translator?.close();
-    _translator = null;
     setState(() {
       _koToBn = !_koToBn;
       _input.clear();
