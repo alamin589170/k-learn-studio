@@ -1558,6 +1558,10 @@ class _BookPageState extends State<BookPage> {
               'pdfSize': serverCh.firstWhere((e) => e.no == c['no']).pdfSize,
               'audioSize':
                   serverCh.firstWhere((e) => e.no == c['no']).audioSize,
+              'pdfOffset':
+                  serverCh.firstWhere((e) => e.no == c['no']).pdfOffset,
+              'audioOffset':
+                  serverCh.firstWhere((e) => e.no == c['no']).audioOffset,
             }
           else
             c
@@ -1626,6 +1630,19 @@ class _BookPageState extends State<BookPage> {
       return;
     }
     final split = '${c['pdf'] ?? ''}'.trim();
+    final pdfOffset = (c['pdfOffset'] as int?) ?? -1;
+    final pdfSize = (c['pdfSize'] as int?) ?? 0;
+    if ((trackInfo?.bundle.isNotEmpty ?? false) &&
+        pdfOffset >= 0 &&
+        pdfSize > 0) {
+      final got = await ChapterDownloads.downloadRange(
+          bookKey, no, trackInfo!.bundle, pdfOffset, pdfSize);
+      _audioRefresh();
+      _snack(got != null
+          ? 'অধ্যায় ${bnNum(no)} ডাউনলোড হয়েছে'
+          : 'ডাউনলোড হয়নি। ইন্টারনেট দেখুন।');
+      return;
+    }
     if (split.isNotEmpty) {
       final got = await ChapterDownloads.downloadSplit(bookKey, no, split);
       _audioRefresh();
@@ -1737,9 +1754,17 @@ class _BookPageState extends State<BookPage> {
       return;
     }
     final split = '${c['pdf'] ?? ''}'.trim();
-    if (split.isNotEmpty) {
-      final splitPath =
-          await ChapterDownloads.downloadSplit(bookKey, c['no'] as int, split);
+    final pdfOffset = (c['pdfOffset'] as int?) ?? -1;
+    final pdfSize = (c['pdfSize'] as int?) ?? 0;
+    final hasRange = (trackInfo?.bundle.isNotEmpty ?? false) &&
+        pdfOffset >= 0 &&
+        pdfSize > 0;
+    if (hasRange || split.isNotEmpty) {
+      final splitPath = hasRange
+          ? await ChapterDownloads.downloadRange(
+              bookKey, c['no'] as int, trackInfo!.bundle, pdfOffset, pdfSize)
+          : await ChapterDownloads.downloadSplit(
+              bookKey, c['no'] as int, split);
       _audioRefresh();
       if (!mounted) return;
       if (splitPath == null) {

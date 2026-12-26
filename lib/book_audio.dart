@@ -33,13 +33,19 @@ class BookChapterInfo {
   final String audio;
   final int pdfSize;
   final int audioSize;
+  // বইয়ের chapter bundle zip-এর ভিতরে এই অধ্যায়ের ফাইলের অবস্থান
+  // (Range ডাউনলোডে শুধু অধ্যায়ের অংশটুকু নামবে)
+  final int pdfOffset;
+  final int audioOffset;
   const BookChapterInfo(this.no, this.title, this.page, this.tracks,
       [this.bn = '',
       this.pron = '',
       this.pdf = '',
       this.audio = '',
       this.pdfSize = 0,
-      this.audioSize = 0]);
+      this.audioSize = 0,
+      this.pdfOffset = -1,
+      this.audioOffset = -1]);
 }
 
 class BookAudioPack {
@@ -51,13 +57,17 @@ class BookAudioPack {
   // ট্র্যাক -> ওই অধ্যায়ের আলাদা অডিও zip (থাকলে পুরো প্যাক না নামিয়ে
   // শুধু অধ্যায়ের অডিও নামবে)
   final Map<int, String> chapterAudioByTrack;
+  final String bundle; // chapter bundle zip-এর Drive আইডি/লিংক
+  final Map<int, List<int>> chapterAudioRangeByTrack; // track -> [offset,size]
   const BookAudioPack(
       {required this.id,
       required this.zipUrl,
       this.size = 0,
       this.prefix = 'track',
       this.count = 0,
-      this.chapterAudioByTrack = const {}});
+      this.chapterAudioByTrack = const {},
+      this.bundle = '',
+      this.chapterAudioRangeByTrack = const {}});
   String fileName(int track) =>
       '$prefix${track.toString().padLeft(2, '0')}.mp3';
 }
@@ -66,7 +76,10 @@ class BookTrackInfo {
   final String key;
   final BookAudioPack? pack;
   final List<BookChapterInfo> chapters;
-  const BookTrackInfo(this.key, this.pack, this.chapters);
+  final String bundle;
+  final int bundleSize;
+  const BookTrackInfo(this.key, this.pack, this.chapters,
+      [this.bundle = '', this.bundleSize = 0]);
   List<int> get allTracks => pack == null
       ? const []
       : [for (var i = 0; i < pack!.count; i++) i];
@@ -190,19 +203,26 @@ class BookTracks {
                     .trim(),
                 int.tryParse('${c['pdfSize'] ?? c['splitSize'] ?? ''}') ?? 0,
                 int.tryParse('${c['audioSize'] ?? ''}') ?? 0,
+                int.tryParse('${c['pdfOffset'] ?? ''}') ?? -1,
+                int.tryParse('${c['audioOffset'] ?? ''}') ?? -1,
               ));
             }
           }
         }
+        final bundle = '${e['bundle'] ?? ''}'.trim();
+        final bundleSize = int.tryParse('${e['bundleSize'] ?? ''}') ?? 0;
         if (pack != null) {
           final byTrack = <int, String>{};
+          final rangeByTrack = <int, List<int>>{};
           for (final c in chapters) {
-            if (c.audio.isEmpty) continue;
             for (final t in c.tracks) {
-              byTrack[t] = c.audio;
+              if (c.audio.isNotEmpty) byTrack[t] = c.audio;
+              if (bundle.isNotEmpty && c.audioOffset >= 0 && c.audioSize > 0) {
+                rangeByTrack[t] = [c.audioOffset, c.audioSize];
+              }
             }
           }
-          if (byTrack.isNotEmpty) {
+          if (byTrack.isNotEmpty || rangeByTrack.isNotEmpty) {
             pack = BookAudioPack(
               id: pack.id,
               zipUrl: pack.zipUrl,
@@ -210,13 +230,67 @@ class BookTracks {
               prefix: pack.prefix,
               count: pack.count,
               chapterAudioByTrack: byTrack,
+              bundle: bundle,
+              chapterAudioRangeByTrack: rangeByTrack,
             );
           }
         }
-        return BookTrackInfo('${e['key'] ?? ''}', pack, chapters);
+        return BookTrackInfo(
+            '${e['key'] ?? ''}', pack, chapters, bundle, bundleSize);
       }
     }
     return null;
+  }
+}
+
+// ---------- Range ডাউনলোড (bundle zip থেকে শুধু অধ্যায়ের অংশ) ----------
+// সার্ভারে প্রতি বইয়ের একটা chapter bundle zip থাকে; অধ্যায়ের ফাইল
+// ZIP_STORED অবস্থায় থাকায় Range অনুরোধে শুধু ওই অধ্যায়ের byte
+// অংশটুকু নামে — পুরো bundle/বই নামে না। সার্ভার Range না দিলে
+// (200 পুরো ফাইল) থামিয়ে দেওয়া হয়, যাতে ভুলে পুরোটা না নামে।
+class RangeDownload {
+  static String urlFor(String ref) {
+    final r = ref.trim();
+    if (r.startsWith('http') && !r.contains('drive.google')) return r;
+    final a = RegExp(r'/d/([A-Za-z0-9_-]{10,})').firstMatch(r);
+    final b = RegExp(r'[?&]id=([A-Za-z0-9_-]{10,})').firstMatch(r);
+    final id = a?.group(1) ?? b?.group(1) ?? r;
+    return 'https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t';
+  }
+
+  static Future<bool> fetchToFile(
+      String ref, int offset, int size, File dest,
+      {void Function(double)? onProgress}) async {
+    if (offset < 0 || size <= 0) return false;
+    final client = http.Client();
+    try {
+      final req = http.Request('GET', Uri.parse(urlFor(ref)));
+      req.headers['Range'] = 'bytes=$offset-${offset + size - 1}';
+      final res =
+          await client.send(req).timeout(const Duration(seconds: 30));
+      if (res.statusCode != 206) return false;
+      await dest.parent.create(recursive: true);
+      final sink = dest.openWrite();
+      var got = 0;
+      await for (final chunk in res.stream) {
+        sink.add(chunk);
+        got += chunk.length;
+        if (got > size) break;
+        onProgress?.call(got / size);
+      }
+      await sink.close();
+      if (got != size) {
+        try {
+          await dest.delete();
+        } catch (_) {}
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      client.close();
+    }
   }
 }
 
@@ -272,6 +346,48 @@ class BookAudioFiles {
   static Future<bool> downloadChapter(
       BookAudioPack pack, BookChapterInfo chapter) async {
     if (await chapterDownloaded(pack, chapter.tracks)) return true;
+    if (pack.bundle.isNotEmpty &&
+        chapter.audioOffset >= 0 &&
+        chapter.audioSize > 0) {
+      final key = '${pack.id}_ch${chapter.no}';
+      if (progress.containsKey(key)) return false;
+      progress[key] = 0;
+      changed.value++;
+      final d = await _dir(pack.id);
+      final zip = File(p.join(d.path, 'chapter_$key.zip.part'));
+      try {
+        final got = await RangeDownload.fetchToFile(
+            pack.bundle, chapter.audioOffset, chapter.audioSize, zip,
+            onProgress: (v) {
+          progress[key] = v;
+          changed.value++;
+        });
+        if (!got) return false;
+        final input = InputFileStream(zip.path);
+        final archive = ZipDecoder().decodeStream(input);
+        for (final entry in archive) {
+          if (!entry.isFile) continue;
+          final name = p.basename(entry.name);
+          if (!RegExp(r'\.(mp3|m4a|wav)$', caseSensitive: false)
+              .hasMatch(name)) {
+            continue;
+          }
+          final output = OutputFileStream(p.join(d.path, name));
+          entry.writeContent(output);
+          await output.close();
+        }
+        await input.close();
+        return await chapterDownloaded(pack, chapter.tracks);
+      } catch (_) {
+        return false;
+      } finally {
+        try {
+          await zip.delete();
+        } catch (_) {}
+        progress.remove(key);
+        changed.value++;
+      }
+    }
     if (chapter.audio.isEmpty) return false;
     final ok = await _downloadZipRef(pack, chapter.audio,
         progressKey: '${pack.id}_ch${chapter.no}',
@@ -516,6 +632,37 @@ class ChapterDownloads {
     }
   }
 
+  /// Bundle zip থেকে Range দিয়ে শুধু এই অধ্যায়ের PDF নামায়।
+  static Future<String?> downloadRange(String bookKey, int no, String bundle,
+      int offset, int size) async {
+    final id = _id(bookKey, no);
+    if (busy.contains(id)) return null;
+    busy.add(id);
+    changed.value++;
+    try {
+      final base = await getApplicationDocumentsDirectory();
+      final tmp = File(p.join(base.path, 'chapterpdf', 'tmp_$id.pdf'));
+      final got =
+          await RangeDownload.fetchToFile(bundle, offset, size, tmp);
+      if (!got || !await _looksPdf(tmp)) {
+        try {
+          await tmp.delete();
+        } catch (_) {}
+        return null;
+      }
+      final stored = await vaultStore(tmp, 'ch_$id');
+      final m = await _index();
+      m[id] = stored;
+      await _saveIndex(m);
+      return stored;
+    } catch (_) {
+      return null;
+    } finally {
+      busy.remove(id);
+      changed.value++;
+    }
+  }
+
   static String _driveId(String s) {
     final a = RegExp(r'/d/([A-Za-z0-9_-]{10,})').firstMatch(s);
     if (a != null) return a.group(1)!;
@@ -652,9 +799,16 @@ class _BookAudioBarState extends State<BookAudioBar> {
     var f = await BookAudioFiles.trackFile(widget.pack, t);
     if (f == null) {
       final chapterRef = widget.pack.chapterAudioByTrack[t];
-      final ok = chapterRef != null && chapterRef.isNotEmpty
-          ? await BookAudioFiles.downloadChapterRef(widget.pack, chapterRef, t)
-          : await BookAudioFiles.download(widget.pack);
+      final range = widget.pack.chapterAudioRangeByTrack[t];
+      final ok = range != null
+          ? await BookAudioFiles.downloadChapter(
+              widget.pack,
+              BookChapterInfo(0, '', 0, [t], '', '', '', '',
+                  0, range[1], -1, range[0]))
+          : chapterRef != null && chapterRef.isNotEmpty
+              ? await BookAudioFiles.downloadChapterRef(
+                  widget.pack, chapterRef, t)
+              : await BookAudioFiles.download(widget.pack);
       if (!ok) {
         if (mounted) {
           setState(() => busy = false);
@@ -839,6 +993,17 @@ class _BookChapterPageState extends State<BookChapterPage> {
   Future<void> _downloadChapter(BookChapterInfo c) async {
     if (chapterFiles.containsKey(c.no)) {
       _snack('এই অধ্যায় আগেই ডাউনলোড করা আছে');
+      return;
+    }
+    if ((info?.bundle.isNotEmpty ?? false) &&
+        c.pdfOffset >= 0 &&
+        c.pdfSize > 0) {
+      final got = await ChapterDownloads.downloadRange(
+          widget.bookKey, c.no, info!.bundle, c.pdfOffset, c.pdfSize);
+      _refresh();
+      _snack(got != null
+          ? 'অধ্যায় ${c.no} ডাউনলোড হয়েছে'
+          : 'ডাউনলোড হয়নি। ইন্টারনেট দেখুন।');
       return;
     }
     if (c.pdf.isNotEmpty) {
