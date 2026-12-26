@@ -267,7 +267,7 @@ class BookShelf extends StatefulWidget {
 class BookShelfState extends State<BookShelf> {
   List<Map<String, Object?>> books = [];
   bool loading = true;
-  final PageController _pc = PageController(viewportFraction: 0.74);
+  final PageController _pc = PageController(viewportFraction: 0.62);
   double _page = 0;
 
   @override
@@ -456,7 +456,7 @@ class BookShelfState extends State<BookShelf> {
       );
     }
     return SizedBox(
-      height: 392,
+      height: 305,
       child: PageView.builder(
         controller: _pc,
         itemCount: books.length,
@@ -2400,11 +2400,13 @@ class _BookPageState extends State<BookPage> {
                                         const <BookChapterInfo>[]) {
                                   if (e.no == c['no']) chapter = e;
                                 }
-                                final ok = chapter != null &&
-                                        chapter.audio.isNotEmpty
-                                    ? await BookAudioFiles.downloadChapter(
-                                        pack, chapter)
-                                    : await BookAudioFiles.download(pack);
+                                // শুধু এই অধ্যায়ের অডিও নামবে
+                                // (bundle Range / অধ্যায় zip);
+                                // পুরো অডিও প্যাক কখনো নয়।
+                                final ok = chapter == null
+                                    ? false
+                                    : await BookAudioFiles.downloadChapter(
+                                        pack, chapter);
                                 _audioRefresh();
                                 if (!mounted) return;
                                 ScaffoldMessenger.of(context).showSnackBar(

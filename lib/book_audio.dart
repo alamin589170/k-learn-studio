@@ -1285,11 +1285,11 @@ class _BookChapterPageState extends State<BookChapterPage> {
                                     onTap: chapterAudioSaved || dl != null
                                         ? null
                                         : () async {
-                                            final ok = c.audio.isNotEmpty
-                                                ? await BookAudioFiles
-                                                    .downloadChapter(pack, c)
-                                                : await BookAudioFiles
-                                                    .download(pack);
+                                            // শুধু এই অধ্যায়ের অডিও নামবে
+                                            // (bundle Range / অধ্যায় zip);
+                                            // পুরো অডিও প্যাক কখনো নয়।
+                                            final ok = await BookAudioFiles
+                                                .downloadChapter(pack, c);
                                             _refresh();
                                             if (!mounted) return;
                                             ScaffoldMessenger.of(context)
