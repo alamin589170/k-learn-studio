@@ -4636,3 +4636,40 @@ DAEMON
   nohup bash /tmp/hold_daemon.sh > /tmp/hold_daemon.log 2>&1 &
   echo "hold daemon started"
 fi
+
+# DEMO 2 (temporary): separate package so it installs beside the main app.
+python3 - <<'PYEOF_DEMO'
+import pathlib, re
+mp = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+ms = mp.read_text()
+ms = re.sub(r'android:label="[^"]*"', 'android:label="K-Learn ডেমো ২"', ms, count=1)
+if '.fileprovider' not in ms:
+    provider = (
+        '        <provider\n'
+        '            android:name="androidx.core.content.FileProvider"\n'
+        '            android:authorities="com.klearn.k_learn_studio_demo2.fileprovider"\n'
+        '            android:exported="false"\n'
+        '            android:grantUriPermissions="true">\n'
+        '            <meta-data\n'
+        '                android:name="android.support.FILE_PROVIDER_PATHS"\n'
+        '                android:resource="@xml/provider_paths"/>\n'
+        '        </provider>\n'
+    )
+    ms = ms.replace('</application>', provider + '    </application>', 1)
+    xml_dir = pathlib.Path('android/app/src/main/res/xml')
+    xml_dir.mkdir(parents=True, exist_ok=True)
+    (xml_dir / 'provider_paths.xml').write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<paths>\n'
+        '    <files-path name="files" path="."/>\n'
+        '    <cache-path name="cache" path="."/>\n'
+        '</paths>\n'
+    )
+mp.write_text(ms)
+gp = pathlib.Path('android/app/build.gradle.kts')
+gs = gp.read_text()
+gs = gs.replace('applicationId = "com.klearn.k_learn_studio"',
+                'applicationId = "com.klearn.k_learn_studio_demo2"')
+gp.write_text(gs)
+print('demo2 package ok')
+PYEOF_DEMO
