@@ -663,7 +663,7 @@ class _HomePageState extends State<HomePage> {
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                           color: cs.onSurface,
-                          shadows: null),
+                          shadows: null)),
                 ),
                 TextButton(
                   onPressed: () => widget.goTab(3),
