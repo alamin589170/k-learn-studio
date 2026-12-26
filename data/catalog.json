@@ -1,5 +1,5 @@
 {
- "rev": 27,
+ "rev": 28,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1 (বাংলা অনুবাদ)",
@@ -849,7 +849,7 @@
    "title": "BASIC BOOK(BIJOY ১৩৯ পেজ)",
    "drive": "https://drive.google.com/file/d/1f3-DDfXNz665KwwORztn9JTbOC9suNXw/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/basic-book-bijoy-1.jpg.b64",
    "category": "Basic book",
    "size": 9203630,
    "modified": "2026-12-05T11:37:07.315Z"
@@ -858,7 +858,7 @@
    "title": "BASIC BOOK(BIJOY)",
    "drive": "https://drive.google.com/file/d/1QRYazCdlWR42tZbgdhYu70kpIt5n3Ynb/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/basic-book-bijoy-2.jpg.b64",
    "category": "Basic book",
    "size": 9268263,
    "modified": "2026-12-05T11:37:08.276Z"
@@ -921,7 +921,7 @@
    "title": "50-60 অধ্যায় 정보- 삽비르",
    "drive": "https://drive.google.com/file/d/1evbNwFpbe1ChtQ1P3pliuXvBDXmY8yse/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/chapter-50-60.jpg.b64",
    "category": "EPS সহায়িকা বই",
    "size": 9623424,
    "modified": "2026-12-05T12:33:48.742Z"
@@ -948,7 +948,7 @@
    "title": "한국어 2 — সিউল বিশ্ববিদ্যালয় (Seoul National University)",
    "drive": "https://drive.google.com/file/d/1fOLDXNeS-SdqPfV-LCSiE071WZPL3yFC/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/topic-level.jpg.b64",
    "category": "EPS সহায়িকা বই",
    "size": 78041469,
    "modified": "2026-12-05T12:34:20.721Z"
@@ -966,7 +966,7 @@
    "title": "Topic Level2",
    "drive": "https://drive.google.com/file/d/1Q0Z05PvWKy0ewLjCSUnDyB6J3unlS2r7/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/topic-level-2.jpg.b64",
    "category": "EPS সহায়িকা বই",
    "size": 53683375,
    "modified": "2026-12-05T12:34:24.302Z"
@@ -1056,7 +1056,7 @@
    "title": "EPS Grammer (Ekush)",
    "drive": "https://drive.google.com/file/d/1t1JPNBO655d0g1wg_-7n8r5w_XRI3Ayo/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/eps-grammar-ekush.jpg.b64",
    "category": "Grammar",
    "size": 19339166,
    "modified": "2026-12-05T15:46:52.617Z"
@@ -1101,7 +1101,7 @@
    "title": "Old Woori Vocabulary",
    "drive": "https://drive.google.com/file/d/1GEFbbb2wJp8qgjsJwYa0luiZuMZOglYs/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/old-woori-vocabulary.jpg.b64",
    "category": "ভোকাবুলারি",
    "size": 101217824,
    "modified": "2026-12-05T12:06:33.250Z"
@@ -1110,7 +1110,7 @@
    "title": "New Word book Hana Academy",
    "drive": "https://drive.google.com/file/d/1lb1QAQmOtv21osa7AzPX8DjE0WJFqLAp/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/new-word-book-hana-academy.jpg.b64",
    "category": "ভোকাবুলারি",
    "size": 127855552,
    "modified": "2026-12-05T12:06:18.705Z"
@@ -1137,7 +1137,7 @@
    "title": "100 Set(13 and 14 Question)",
    "drive": "https://drive.google.com/file/d/1rqg6D9jQiZzNgRGfeMM0ysKC6oWCX5UG/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/100-set-13-14.jpg.b64",
    "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 5970431,
    "modified": "2026-12-05T15:59:42.037Z"
@@ -1155,7 +1155,7 @@
    "title": "1500-একই অক্ষর দিয়ে অনেক শব্দ (1)",
    "drive": "https://drive.google.com/file/d/1A9UiGe_JJq1WDLgFYrQKlEyI7QhxeOyw/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/1500-words.jpg.b64",
    "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 812261,
    "modified": "2026-12-05T15:59:44.800Z"
@@ -1164,7 +1164,7 @@
    "title": "21 এর সমার্থক শব্দ-삽비르",
    "drive": "https://drive.google.com/file/d/1IC3SkIrvioQq-MmmWbhqZdNFbb9sz6OT/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/21-synonyms.jpg.b64",
    "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 7528518,
    "modified": "2026-12-05T15:59:47.667Z"
@@ -1362,7 +1362,7 @@
    "title": "100 Set(19 and 20 Question)",
    "drive": "https://drive.google.com/file/d/17K-sPcwinSKYyObFxSFRuKH8tGq2TM_6/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/100-set-19-20.jpg.b64",
    "category": "মডেল টেস্ট",
    "size": 7532595,
    "modified": "2026-12-05T11:52:30.325Z"
@@ -1371,7 +1371,7 @@
    "title": "100 Set(3 and 4 Question)",
    "drive": "https://drive.google.com/file/d/1fVkQkjIYm1vagURP5fQz5bLTLZQNJfyF/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/100-set-3-4.jpg.b64",
    "category": "মডেল টেস্ট",
    "size": 5215522,
    "modified": "2026-12-05T11:52:30.924Z"
@@ -1380,7 +1380,7 @@
    "title": "4. Listening-Answer and script -www.koreantopik.com",
    "drive": "https://drive.google.com/file/d/1vR-0ZRwjN_Kv-_gBJEjL8YS_1ouKRfDK/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "drive",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/listening-answer-script.jpg.b64",
    "category": "মডেল টেস্ট",
    "size": 5792697,
    "modified": "2026-12-05T11:52:31.894Z"
