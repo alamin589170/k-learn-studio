@@ -245,14 +245,23 @@ class _QuizPageState extends State<QuizPage> {
                   imgBn: w.bn)
           ];
         }
+        // ফ্ল্যাশকার্ড: একটায় বাংলা অপশন, পরেরটায় কোরিয়ান অপশন
         return [
-          for (final w in take)
-            _Q(w.ko, 'ফ্ল্যাশকার্ডের এই শব্দের বাংলা অর্থ কোনটি?', w.bn,
-                _opts(w.bn, db.map((e) => e.bn)),
-                explain: '${w.ko} = ${w.bn}',
-                wordId: w.id,
-                imgKo: w.ko,
-                imgBn: w.bn)
+          for (var k = 0; k < take.length; k++)
+            if (k.isEven)
+              _Q(take[k].ko, 'ফ্ল্যাশকার্ডের এই শব্দের বাংলা অর্থ কোনটি?',
+                  take[k].bn, _opts(take[k].bn, db.map((e) => e.bn)),
+                  explain: '${take[k].ko} = ${take[k].bn}',
+                  wordId: take[k].id,
+                  imgKo: take[k].ko,
+                  imgBn: take[k].bn)
+            else
+              _Q(take[k].bn, 'ছবি ও বাংলা অর্থ দেখে কোরিয়ান শব্দ কোনটি?',
+                  take[k].ko, _opts(take[k].ko, db.map((e) => e.ko)),
+                  explain: '${take[k].ko} = ${take[k].bn}',
+                  wordId: take[k].id,
+                  imgKo: take[k].ko,
+                  imgBn: take[k].bn)
         ];
       case 'listen':
         final withEx =
@@ -508,7 +517,7 @@ class _QuizPageState extends State<QuizPage> {
         const Text('QUIZ TIME!',
             style: TextStyle(
                 color: _dark,
-                fontSize: 34,
+                fontSize: 27,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1)),
         const SizedBox(height: 8),
@@ -553,7 +562,7 @@ class _QuizPageState extends State<QuizPage> {
                 }
               },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: _brown.withOpacity(.35), width: 1.4),
@@ -563,24 +572,30 @@ class _QuizPageState extends State<QuizPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 34,
+                height: 34,
                 decoration: const BoxDecoration(
                     color: Colors.white, shape: BoxShape.circle),
-                child: Icon(cat.icon, color: _brown, size: 24),
+                child: Icon(cat.icon, color: _brown, size: 19),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 5),
               Text(cat.title,
                   maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      color: _dark, fontSize: 17, fontWeight: FontWeight.w900)),
+                      color: _dark,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      height: 1.15)),
               const SizedBox(height: 2),
               Text(cat.sub,
                   maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       color: _dark.withOpacity(.72),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600)),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      height: 1.15)),
             ],
           ),
         ),
@@ -593,7 +608,7 @@ class _QuizPageState extends State<QuizPage> {
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
       children: [
         _header(),
-        const SizedBox(height: 18),
+        const SizedBox(height: 12),
         if (_loading)
           const Padding(
             padding: EdgeInsets.only(bottom: 14),
@@ -607,7 +622,7 @@ class _QuizPageState extends State<QuizPage> {
             crossAxisCount: 2,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
-            childAspectRatio: 1.08,
+            childAspectRatio: 1.02,
           ),
           itemBuilder: (_, idx) => _catTile(idx, _cats[idx]),
         ),
@@ -791,7 +806,7 @@ class _QuizPageState extends State<QuizPage> {
         borderRadius: BorderRadius.circular(16),
         onTap: revealed ? null : () => _pick(o),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
@@ -803,26 +818,31 @@ class _QuizPageState extends State<QuizPage> {
           child: Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 31,
+                height: 31,
                 alignment: Alignment.center,
                 decoration:
                     BoxDecoration(color: letterBg, shape: BoxShape.circle),
                 child: Text('${'ABCD'[index]}.',
                     style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w900)),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 9),
               Expanded(
                 child: Text(o,
-                    maxLines: 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: _dark,
-                        fontSize: o.length > 28 ? 15 : 18,
-                        fontWeight: FontWeight.w700)),
+                        fontSize: o.length > 42
+                            ? 13
+                            : o.length > 26
+                                ? 14.5
+                                : 16.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2)),
               ),
               if (revealed && isAnswer)
                 const Icon(Icons.check_circle_rounded,
@@ -846,7 +866,7 @@ class _QuizPageState extends State<QuizPage> {
           .addPostFrameCallback((_) => speakKorean(q.speak));
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
       child: Column(
         children: [
           Row(
@@ -873,12 +893,12 @@ class _QuizPageState extends State<QuizPage> {
               valueColor: const AlwaysStoppedAnimation<Color>(_brown),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 9),
           Expanded(
             flex: 5,
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              padding: const EdgeInsets.fromLTRB(13, 9, 13, 10),
               decoration: BoxDecoration(
                 color: _pastels[_i % _pastels.length],
                 borderRadius: BorderRadius.circular(24),
@@ -889,15 +909,15 @@ class _QuizPageState extends State<QuizPage> {
                   Row(
                     children: [
                       Container(
-                        width: 44,
-                        height: 44,
+                        width: 36,
+                        height: 36,
                         alignment: Alignment.center,
                         decoration: const BoxDecoration(
                             color: _brown, shape: BoxShape.circle),
                         child: Text('Q${_i + 1}',
                             style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 17,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w900)),
                       ),
                       const Spacer(),
@@ -925,23 +945,28 @@ class _QuizPageState extends State<QuizPage> {
                             WordThumb(
                                 word: Word(
                                     id: q.wordId, ko: q.imgKo, bn: q.imgBn),
-                                size: q.question.isEmpty ? 150 : 104),
+                                size: q.question.isEmpty ? 132 : 86),
                           if (q.question.isNotEmpty) ...[
-                            if (q.wordId != null) const SizedBox(height: 8),
+                            if (q.wordId != null) const SizedBox(height: 5),
                             Flexible(
-                              child: Text(q.question,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 5,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      color: _dark,
-                                      fontSize: q.question.length > 45
-                                          ? 19
-                                          : q.question.length > 22
-                                              ? 25
-                                              : 34,
-                                      fontWeight: FontWeight.w900,
-                                      height: 1.3)),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: SizedBox(
+                                  width: 300,
+                                  child: Text(q.question,
+                                      textAlign: TextAlign.center,
+                                      softWrap: true,
+                                      style: TextStyle(
+                                          color: _dark,
+                                          fontSize: q.question.length > 45
+                                              ? 18
+                                              : q.question.length > 22
+                                                  ? 22
+                                                  : 29,
+                                          fontWeight: FontWeight.w900,
+                                          height: 1.35)),
+                                ),
+                              ),
                             ),
                           ],
                         ],
@@ -951,22 +976,24 @@ class _QuizPageState extends State<QuizPage> {
                   Text(q.prompt,
                       textAlign: TextAlign.center,
                       maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           color: _dark.withOpacity(.75),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700)),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2)),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 9),
           Expanded(
             flex: 6,
             child: Column(
               children: [
                 for (var j = 0; j < q.options.length; j++) ...[
                   Expanded(child: _option(q, j, q.options[j])),
-                  if (j < q.options.length - 1) const SizedBox(height: 9),
+                  if (j < q.options.length - 1) const SizedBox(height: 7),
                 ],
               ],
             ),
@@ -987,20 +1014,21 @@ class _QuizPageState extends State<QuizPage> {
                     ? 'সঠিক! খুব ভালো হয়েছে${q.explain.isEmpty ? '' : '  ·  ${q.explain}'}'
                     : 'ভুল। সঠিক উত্তর: ${q.answer}${q.explain.isEmpty ? '' : '  ·  ${q.explain}'}',
                 textAlign: TextAlign.center,
-                maxLines: 2,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     color: _picked == q.answer
                         ? const Color(0xFF1B5E20)
                         : const Color(0xFF7F1D1D),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900),
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w900,
+                    height: 1.2),
               ),
             ),
             const SizedBox(height: 9),
             SizedBox(
               width: double.infinity,
-              height: 50,
+              height: 46,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _dark,
@@ -1020,6 +1048,15 @@ class _QuizPageState extends State<QuizPage> {
     );
   }
 
+  // ব্যাক: এক ধাপ করে পেছনে (প্রশ্ন/সেট/ফলাফল → ক্যাটাগরি → মূল পর্দা)
+  void _back() {
+    if (_pickSet || _cat != null) {
+      _toMenu();
+    } else {
+      Navigator.of(context).maybePop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget body;
@@ -1032,9 +1069,18 @@ class _QuizPageState extends State<QuizPage> {
     } else {
       body = _question();
     }
-    return Scaffold(
+    return PopScope(
+      canPop: _cat == null && !_pickSet,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
       backgroundColor: _cream,
       appBar: AppBar(
+        leading: IconButton(
+          onPressed: _back,
+          icon: const Icon(Icons.arrow_back_rounded, color: _dark),
+        ),
         backgroundColor: _cream,
         foregroundColor: _dark,
         iconTheme: const IconThemeData(color: _dark),
@@ -1054,6 +1100,7 @@ class _QuizPageState extends State<QuizPage> {
         ],
       ),
       body: SafeArea(child: body),
+      ),
     );
   }
 }
