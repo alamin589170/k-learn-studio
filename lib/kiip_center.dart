@@ -301,7 +301,10 @@ class KiipCatalog {
       resources.where((r) => r.level == level && r.type == type).toList();
 }
 
-// ---------- মূল পেজ: লেভেল তালিকা ----------
+// ---------- মূল পেজ: গ্রুপ গ্রুপ বইয়ের লিস্ট ----------
+// Level বাটন নেই — লাইব্রেরির মতো বড় কভারসহ গ্রুপে গ্রুপে লিস্ট:
+// Level 0 একটা বই, Level 1–4 মূল বই + ওয়ার্কবুক দুটো করে।
+// বইয়ে চাপ দিলে সরাসরি অধ্যায় তালিকা (অডিও আগের মতোই)।
 class KiipCenterPage extends StatefulWidget {
   const KiipCenterPage({super.key});
   @override
@@ -310,123 +313,31 @@ class KiipCenterPage extends StatefulWidget {
 
 class _KiipCenterPageState extends State<KiipCenterPage> {
   bool loading = true;
-  @override
-  void initState() {
-    super.initState();
-    KiipCatalog.sync().then((_) {
-      if (mounted) setState(() => loading = false);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('KIIP Learning Center')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 32),
-        children: [
-          const Text('কোরিয়ান ভাষা শিখুন ধাপে ধাপে',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          Text('KIIP (사회통합프로그램) Level 0–4 — মূল বই, ওয়ার্কবুক ও অডিও।',
-              style: TextStyle(fontSize: 13.5, color: softText(context))),
-          if (loading) const Padding(
-            padding: EdgeInsets.only(top: 10),
-            child: LinearProgressIndicator(),
-          ),
-          const SizedBox(height: 10),
-          for (var i = 0; i < 5; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => KiipLevelPage(level: i))),
-                  child: Container(
-                    decoration: cardDeco(context, 14),
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                    child: Row(children: [
-                      CircleAvatar(
-                        radius: 17,
-                        child: Text('$i',
-                            style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.bold)),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${_levels[i][0]} — ${_levels[i][1]}',
-                                style: const TextStyle(
-                                    fontSize: 15, fontWeight: FontWeight.w700)),
-                            Text(_levels[i][2],
-                                style: TextStyle(
-                                    fontSize: 12, color: softText(context))),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right, size: 20),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.all(11),
-            decoration: cardDeco(context, 14),
-            child: const Text(
-                'বইয়ে চাপ দিলে অধ্যায়ের তালিকা আসবে। অধ্যায় খুললে বইয়ের পৃষ্ঠার ওপরে অডিও ট্র্যাক বার থাকবে — ওই অধ্যায়ের ট্র্যাক বেছে শোনা যাবে।'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------- লেভেল ড্যাশবোর্ড ----------
-class KiipLevelPage extends StatefulWidget {
-  final int level;
-  const KiipLevelPage({super.key, required this.level});
-  @override
-  State<KiipLevelPage> createState() => _KiipLevelPageState();
-}
-
-class _KiipLevelPageState extends State<KiipLevelPage> {
   final Map<String, bool> _dl = {};
   final Map<String, bool> _done = {};
-  int _storageBytes = 0;
-  final PageController _coverCtrl =
-      PageController(viewportFraction: 0.64);
-  int _coverPage = 0;
 
   @override
   void initState() {
     super.initState();
     KiipDownloadManager.changed.addListener(_refresh);
+    KiipCatalog.sync().then((_) {
+      if (mounted) setState(() => loading = false);
+      _refresh();
+    });
     _refresh();
   }
 
   @override
   void dispose() {
     KiipDownloadManager.changed.removeListener(_refresh);
-    _coverCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _refresh() async {
-    var bytes = 0;
-    for (final r in KiipCatalog.resources.where((e) => e.level == widget.level)) {
+    for (final r in KiipCatalog.resources) {
       _dl[r.id] = await KiipFiles.downloaded(r);
       _done[r.id] = (await Resume.getInt('kiip_done_${r.id}')) == 1;
-      if (_dl[r.id] == true) {
-        bytes += await KiipFiles.storedBytes(r);
-      }
     }
-    _storageBytes = bytes;
     if (mounted) setState(() {});
   }
 
@@ -460,7 +371,8 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
     try {
       final files = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: r.type == 'audio' ? ['mp3', 'm4a', 'wav', 'zip'] : ['pdf'],
+        allowedExtensions:
+            r.type == 'audio' ? ['mp3', 'm4a', 'wav', 'zip'] : ['pdf'],
       );
       if (files.isEmpty) return;
       final pickedName = files.first.name.toLowerCase();
@@ -472,7 +384,13 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
       await sink.close();
       if (pickedName.endsWith('.zip')) {
         await KiipFiles.extractZip(
-            KiipRes(id: r.id, level: r.level, type: r.type, titleKo: r.titleKo, titleBn: r.titleBn, format: 'zip'),
+            KiipRes(
+                id: r.id,
+                level: r.level,
+                type: r.type,
+                titleKo: r.titleKo,
+                titleBn: r.titleBn,
+                format: 'zip'),
             dest);
       }
       await _refresh();
@@ -483,191 +401,244 @@ class _KiipLevelPageState extends State<KiipLevelPage> {
     } catch (_) {}
   }
 
-  // কভার 3D স্লাইড: পাশের কভার perspective-এ ঘোরানো, মাঝেরটা বড়
-  Widget _coverCarousel() {
-    final items = KiipCatalog.resources
-        .where((e) => e.level == widget.level && e.type != 'audio')
-        .toList();
-    if (items.isEmpty) return const SizedBox.shrink();
-    const gold = Color(0xFFD4AF37);
-    return Column(
-      children: [
-        SizedBox(
-          height: 284,
-          child: PageView.builder(
-            controller: _coverCtrl,
-            itemCount: items.length,
-            onPageChanged: (i) => setState(() => _coverPage = i),
-            itemBuilder: (c, i) {
-              final r = items[i];
-              return AnimatedBuilder(
-                animation: _coverCtrl,
-                builder: (c, child) {
-                  var delta = 0.0;
-                  if (_coverCtrl.hasClients &&
-                      _coverCtrl.position.haveDimensions) {
-                    delta = (_coverCtrl.page ?? _coverPage.toDouble()) - i;
-                  } else {
-                    delta = (_coverPage - i).toDouble();
-                  }
-                  final t = delta.clamp(-1.0, 1.0);
-                  final scale = 1 - t.abs() * 0.14;
-                  return Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.0016)
-                      ..rotateY(t * 0.62)
-                      ..scale(scale),
-                    child: child,
-                  );
-                },
-                child: GestureDetector(
-                  onTap: () => _open(r),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                              color: gold.withOpacity(0.75), width: 1.3),
-                          boxShadow: [
-                            BoxShadow(
-                                color: Colors.black.withOpacity(0.40),
-                                blurRadius: 14,
-                                offset: const Offset(0, 8)),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(13),
-                          child: SizedBox(
-                            width: 160,
-                            height: 216,
-                            child: r.cover.isEmpty
-                                ? const ColoredBox(
-                                    color: Color(0xFF3D5A80),
-                                    child: Icon(Icons.menu_book,
-                                        color: Colors.white, size: 44))
-                                : BookCoverImage(
-                                    thumb: r.cover,
-                                    colors: const [
-                                      Color(0xFF1B2F4A),
-                                      Color(0xFF3D5A80)
-                                    ]),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(r.titleBn,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              fontSize: 13.5, fontWeight: FontWeight.w800)),
-                      Text(
-                          r.type == 'workbook' ? 'ওয়ার্কবুক' : 'মূল বই',
-                          style: TextStyle(
-                              fontSize: 11.5, color: softText(context))),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+  // বড় কভারসহ বইয়ের সারি (লাইব্রেরির লিস্টের মতো)
+  Widget _bookRow(KiipRes r) {
+    final downloaded = _dl[r.id] == true;
+    final done = _done[r.id] == true;
+    return GestureDetector(
+      onTap: () => _open(r),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(10),
+        decoration: cardDeco(context, 22),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (var i = 0; i < items.length; i++)
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: i == _coverPage ? 18 : 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  color: i == _coverPage
-                      ? gold
-                      : softText(context).withOpacity(0.45),
-                  borderRadius: BorderRadius.circular(999),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    color: const Color(0xFFD4AF37).withOpacity(0.65),
+                    width: 1.3),
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withOpacity(0.35),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6)),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: SizedBox(
+                  width: 104,
+                  height: 142,
+                  child: r.cover.isEmpty
+                      ? const ColoredBox(
+                          color: Color(0xFF3D5A80),
+                          child: Icon(Icons.menu_book,
+                              color: Colors.white, size: 44))
+                      : BookCoverImage(
+                          thumb: r.cover,
+                          colors: const [
+                            Color(0xFF1B2F4A),
+                            Color(0xFF3D5A80)
+                          ]),
                 ),
               ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(r.titleBn,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 16.5, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 3),
+                  Text(r.titleKo,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 13, color: softText(context))),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: palOf(context).primary.withOpacity(0.18),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                              color:
+                                  palOf(context).primary.withOpacity(0.55)),
+                        ),
+                        child: Text(
+                            r.type == 'workbook' ? 'ওয়ার্কবুক' : 'মূল বই',
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w800)),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: (downloaded
+                                  ? const Color(0xFF0E9E4A)
+                                  : const Color(0xFF0B6FE0))
+                              .withOpacity(0.18),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                              color: (downloaded
+                                      ? const Color(0xFF0E9E4A)
+                                      : const Color(0xFF0B6FE0))
+                                  .withOpacity(0.55)),
+                        ),
+                        child: Text(downloaded ? 'ডাউনলোড করা' : 'অধ্যায় ও অডিও',
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w800)),
+                      ),
+                      if (done)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD4AF37).withOpacity(0.20),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                                color:
+                                    const Color(0xFFD4AF37).withOpacity(0.6)),
+                          ),
+                          child: const Text('শেষ ✅',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800)),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 36,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                          shape: const StadiumBorder(),
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 18)),
+                      icon: Icon(
+                          downloaded ? Icons.menu_book : Icons.download,
+                          size: 16),
+                      label: Text(downloaded ? 'পড়ুন' : 'অধ্যায় খুলুন',
+                          style: const TextStyle(fontSize: 13.5)),
+                      onPressed: () => _open(r),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _group(int level) {
+    final books = KiipCatalog.resources
+        .where((e) => e.level == level && e.type != 'audio')
+        .toList()
+      ..sort((a, b) => a.type.compareTo(b.type));
+    if (books.isEmpty) return const SizedBox.shrink();
+    final trs = KiipCatalog.translations
+        .where((e) => int.tryParse('${e['level']}') == level)
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(2, 16, 2, 4),
+          child: Row(children: [
+            CircleAvatar(
+              radius: 17,
+              backgroundColor: palOf(context).primary.withOpacity(0.20),
+              child: Text('$level',
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: palOf(context).primary)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${_levels[level][0]} — ${_levels[level][1]}',
+                      style: const TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.w900)),
+                  Text(_levels[level][2],
+                      style: TextStyle(
+                          fontSize: 12.5, color: softText(context))),
+                ],
+              ),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 8),
+        for (final r in books) _bookRow(r),
+        if (trs.isNotEmpty) ...[
+          const Padding(
+            padding: EdgeInsets.fromLTRB(2, 4, 2, 8),
+            child: Text('🇧🇩 বাংলা অর্থ ও উচ্চারণ',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ),
+          for (final e in trs)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: cardDeco(context, 16),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${e['ko'] ?? ''}',
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600)),
+                    if ('${e['bn'] ?? ''}'.isNotEmpty)
+                      Text('বাংলা অর্থ: ${e['bn']}'),
+                    if ('${e['pron'] ?? ''}'.isNotEmpty)
+                      Text('উচ্চারণ: ${e['pron']}'),
+                  ]),
+            ),
+        ],
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final lv = _levels[widget.level];
-    final trs = KiipCatalog.translations
-        .where((e) => int.tryParse('${e['level']}') == widget.level)
-        .toList();
     return Scaffold(
-      appBar: AppBar(title: Text('${lv[0]} — ${lv[1]}')),
+      appBar: AppBar(title: const Text('KIIP Learning Center')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 32),
         children: [
-          Builder(builder: (context) {
-            final all = KiipCatalog.resources.where((e) => e.level == widget.level && e.type != 'audio').toList();
-            final doneCount = all.where((e) => _done[e.id] == true).length;
-            final downloadable = all.where((e) => e.downloadUrl.isNotEmpty && _dl[e.id] != true).toList();
-            return Container(
-              padding: const EdgeInsets.all(14),
-              decoration: cardDeco(context, 18),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('প্রোগ্রেস: $doneCount/${all.length} শেষ${all.isEmpty ? '' : ' (${(doneCount * 100 / all.length).toStringAsFixed(0)}%)'}',
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text('ফোনে জায়গা নিয়েছে: ${(_storageBytes / 1048576).toStringAsFixed(1)} MB',
-                    style: TextStyle(fontSize: 13, color: softText(context))),
-                if (downloadable.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      for (final r in downloadable) {
-                        await KiipDownloadManager.download(r);
-                      }
-                      _refresh();
-                    },
-                    icon: const Icon(Icons.download, size: 18),
-                    label: Text('এই লেভেলের সব ডাউনলোড (${downloadable.length})'),
-                  ),
-                ],
-              ]),
-            );
-          }),
-          const SizedBox(height: 12),
-          _coverCarousel(),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(0, 20, 0, 8),
-            child: Text('🇧🇩 বাংলা অর্থ ও উচ্চারণ',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+          const Text('কোরিয়ান ভাষা শিখুন ধাপে ধাপে',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text('KIIP (사회통합프로그램) Level 0–4 — মূল বই, ওয়ার্কবুক ও অডিও।',
+              style: TextStyle(fontSize: 13.5, color: softText(context))),
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.only(top: 10),
+              child: LinearProgressIndicator(),
+            ),
+          for (var i = 0; i < 5; i++) _group(i),
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.all(11),
+            decoration: cardDeco(context, 14),
+            child: const Text(
+                'বইয়ে চাপ দিলে অধ্যায়ের তালিকা আসবে। অধ্যায় খুললে বইয়ের পৃষ্ঠার ওপরে অডিও ট্র্যাক বার থাকবে — ওই অধ্যায়ের ট্র্যাক বেছে শোনা যাবে।'),
           ),
-          if (trs.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: cardDeco(context, 18),
-              child: const Text(
-                  'এই লেভেলের বাংলা অর্থ/উচ্চারণ অধ্যায় ধরে ধরে যোগ করা হবে। যোগ হলেই সার্ভার থেকে নিজে থেকে আসবে।'),
-            )
-          else
-            for (final e in trs)
-              Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(12),
-                decoration: cardDeco(context, 16),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${e['ko'] ?? ''}',
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600)),
-                      if ('${e['bn'] ?? ''}'.isNotEmpty)
-                        Text('বাংলা অর্থ: ${e['bn']}'),
-                      if ('${e['pron'] ?? ''}'.isNotEmpty)
-                        Text('উচ্চারণ: ${e['pron']}'),
-                    ]),
-              ),
         ],
       ),
     );

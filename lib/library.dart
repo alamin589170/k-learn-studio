@@ -254,11 +254,15 @@ class BookShelf extends StatefulWidget {
   final bool? cloud;
   final String? category;
   final String emptyText;
+  // মূল ইন্টারফেসে: 3D স্লাইড/পাশাপাশি স্ক্রল নয় — বড় কভারসহ
+  // একটার নিচে একটা লিস্ট, স্ক্রল উপরে-নিচে
+  final bool vertical;
   const BookShelf(
       {super.key,
       this.limit,
       this.cloud,
       this.category,
+      this.vertical = false,
       this.emptyText = 'এখনো কোনো বই নেই।'});
   @override
   State<BookShelf> createState() => BookShelfState();
@@ -431,6 +435,126 @@ class BookShelfState extends State<BookShelf> {
     );
   }
 
+
+  // একটার নিচে একটা লিস্টের সারি: বামে বড় কভার, পাশে নাম,
+  // অধ্যায়ের অগ্রগতি ও ছোট গোল বাটন
+  Widget coverRow(Map<String, Object?> b) {
+    final id = b['id'] as int;
+    final total = (b['chapters'] as int?) ?? 0;
+    final done = (b['donec'] as int?) ?? 0;
+    final col = _covers[id % _covers.length];
+    final thumb = resolveCoverThumb(b);
+    final isCloud = b['cid'] != null;
+    final path = (b['path'] as String?) ?? '';
+    final hasFile = path.isNotEmpty;
+    return GestureDetector(
+      onTap: () => open(b),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        padding: const EdgeInsets.all(10),
+        decoration: cardDeco(context, 22),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    color: const Color(0xFFD4AF37).withOpacity(0.65),
+                    width: 1.3),
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withOpacity(0.35),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6)),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: SizedBox(
+                  width: 104,
+                  height: 142,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: col),
+                        ),
+                      ),
+                      BookCoverImage(thumb: thumb, colors: col),
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: badge(hasFile
+                            ? Icons.download_done
+                            : (isCloud
+                                ? Icons.cloud_download_outlined
+                                : Icons.phone_android)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${b['title']}',
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 16.5, fontWeight: FontWeight.w800)),
+                  if ('${b['cat'] ?? ''}'.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(kBookCatBn['${b['cat']}'] ?? '${b['cat']}',
+                        style: TextStyle(
+                            fontSize: 12.5, color: softText(context))),
+                  ],
+                  const SizedBox(height: 8),
+                  if (total > 0) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: done / total,
+                        minHeight: 6,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('${bnNum(done)}/${bnNum(total)} অধ্যায়',
+                        style: TextStyle(
+                            fontSize: 12, color: softText(context))),
+                    const SizedBox(height: 8),
+                  ],
+                  SizedBox(
+                    height: 36,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                          shape: const StadiumBorder(),
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 18)),
+                      icon: Icon(
+                          hasFile ? Icons.menu_book : Icons.download,
+                          size: 16),
+                      label: Text(hasFile ? 'পড়ুন' : 'ডাউনলোড',
+                          style: const TextStyle(fontSize: 13.5)),
+                      onPressed: () => open(b),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (loading) {
@@ -447,8 +571,14 @@ class BookShelfState extends State<BookShelf> {
         child: Text(widget.emptyText),
       );
     }
-    // ডিফল্ট সাধারণ স্টাইল: 3D স্লাইড/ঘূর্ণন ছাড়া পাশাপাশি সাধারণ কার্ড,
-    // আঙুলে টেনে স্ক্রল। সাজানোর অপশন "সব দেখুন" (লাইব্রেরি) পেজে আগের মতোই।
+    // মূল ইন্টারফেসে বড় কভারসহ একটার নিচে একটা লিস্ট
+    // (3D স্লাইড বাদ, স্ক্রল উপরে-নিচে)।
+    if (widget.vertical) {
+      return Column(
+        children: [for (final b in books) coverRow(b)],
+      );
+    }
+    // অন্য জায়গায় আগের পাশাপাশি কার্ডই থাকবে।
     return SizedBox(
       height: 258,
       child: ListView.separated(

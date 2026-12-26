@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -62,6 +63,8 @@ class AppSettings {
     for (final r in rows) {
       m[r['k'] as String] = r['v'] as String;
     }
+    // নিজের যোগ করা থিম আগে তালিকায় বসে, তারপর সেভ করা থিম নম্বর ধরা হয়
+    _loadCustomThemes(m['customthemes']);
     // নিজের বেছে নেওয়া থিম সেভ থাকলে সেটাই বদলাবে না; না থাকলে
     // (নতুন/ডিফল্ট) Glass Night, কোনো ওয়ালপেপার নয়।
     // কার্টুন থিম তালিকায় নেই (v2.0.11-এ সরানো, যাচাই করা)।
@@ -99,9 +102,13 @@ class AppSettings {
     fabX.value = double.tryParse(m['fabx'] ?? '') ?? 0.86;
     fabY.value = double.tryParse(m['faby'] ?? '') ?? 0.72;
     fbOldStyle.value = (m['fbold'] ?? '0') == '1';
-    // প্রিমিয়াম সুইচের অপশন বাদ (মালিকের নির্দেশ 2026-12-26):
-    // সবসময় Classic ডিজাইনই থাকবে, আগের সেভ করা মান ধরা হবে না।
-    premiumInterface.value = false;
+    // ইন্টারফেস তিনটি: 0 প্রিমিয়াম, 1 ক্লাসিক, 2 স্মার্ট গ্রিড।
+    // আলাদা Classic/Premium টগল বাটন নেই (মালিকের নির্দেশ 2026-12-26)।
+    final ui = int.tryParse(m['uistyle'] ?? '');
+    interfaceStyle.value = (ui != null && ui >= 0 && ui <= 2)
+        ? ui
+        : ((m['premiumui'] ?? '0') == '1' ? 0 : 1);
+    premiumInterface.value = interfaceStyle.value == 0;
     premiumIcons.value = (m['premiumicons'] ?? '1') == '1';
     final istyle = int.tryParse(m['iconstyle'] ?? '');
     // শুধু প্রিমিয়াম (0) ও ক্লাসিক (4); পুরনো নমুনা স্টাইল প্রিমিয়ামে যাবে
@@ -156,13 +163,88 @@ class AppSettings {
     await setPreset(safeFallbackPreset());
   }
 
-  // ইন্টারফেস ডিজাইন: false = Classic (বিদ্যমান), true = Premium Vision Glass।
-  // ডিফল্ট OFF; পছন্দ সেভ থাকে, রিস্টার্টেও থাকে।
+  // ইন্টারফেস ডিজাইন তিনটি: 0 প্রিমিয়াম (Premium Vision Glass),
+  // 1 ক্লাসিক (বিদ্যমান), 2 স্মার্ট গ্রিড (দুই কলামের গ্রিড)।
+  // ডিফল্ট ক্লাসিক; পছন্দ সেভ থাকে, রিস্টার্টেও থাকে।
+  static final ValueNotifier<int> interfaceStyle = ValueNotifier(1);
+
+  // পুরনো কোডের জন্য: শুধু প্রিমিয়াম ইন্টারফেসে true
   static final ValueNotifier<bool> premiumInterface = ValueNotifier(false);
 
-  static Future<void> setPremiumInterface(bool on) async {
-    premiumInterface.value = on;
-    await save('premiumui', on ? '1' : '0');
+  static Future<void> setInterfaceStyle(int style) async {
+    interfaceStyle.value = style.clamp(0, 2);
+    premiumInterface.value = interfaceStyle.value == 0;
+    await save('uistyle', '${interfaceStyle.value}');
+    await save('premiumui', premiumInterface.value ? '1' : '0');
+  }
+
+  // ---------- নিজের থিম ম্যানুয়ালি যোগ করা ----------
+  // যোগ করা থিম ফোনেই সেভ থাকে, তালিকার শেষে বসে; সার্ভারের থিম
+  // বদলালেও এগুলো মুছে যায় না।
+  static final List<Map<String, Object>> _customThemes = [];
+
+  static Preset _customPreset(Map<String, Object> t) {
+    final dark = t['dark'] == true;
+    final bg1 = Color(t['bg1'] as int);
+    final bg2 = Color(t['bg2'] as int);
+    final primary = Color(t['primary'] as int);
+    return Preset(
+      '${t['name']}',
+      dark,
+      bg1,
+      bg2,
+      dark ? const Color(0x1FFFFFFF) : const Color(0xA8FFFFFF),
+      primary,
+      bg2,
+      primary,
+      dark ? Colors.white : const Color(0xFF1E2440),
+      dark ? const Color(0xFFC7C9E8) : const Color(0xFF5B6478),
+      dark ? bg1 : Colors.white,
+    );
+  }
+
+  static void _loadCustomThemes(String? raw) {
+    if (raw == null || raw.isEmpty || _customThemes.isNotEmpty) return;
+    try {
+      final list = jsonDecode(raw);
+      if (list is! List) return;
+      for (final e in list) {
+        if (e is! Map) continue;
+        final t = <String, Object>{
+          'name': '${e['name'] ?? 'নিজের থিম'}',
+          'dark': e['dark'] == true,
+          'bg1': (e['bg1'] as num?)?.toInt() ?? 0xFF0B0B12,
+          'bg2': (e['bg2'] as num?)?.toInt() ?? 0xFF23233A,
+          'primary': (e['primary'] as num?)?.toInt() ?? 0xFFF0ABFC,
+        };
+        _customThemes.add(t);
+        kPresets.add(_customPreset(t));
+      }
+    } catch (_) {}
+  }
+
+  // নতুন থিম যোগ করে সঙ্গে সঙ্গে চালু করে দেয়; থিমের নম্বর ফেরত দেয়
+  static Future<int> addCustomTheme({
+    required String name,
+    required bool dark,
+    required int bg1,
+    required int bg2,
+    required int primary,
+  }) async {
+    final t = <String, Object>{
+      'name': name.trim().isEmpty ? 'নিজের থিম' : name.trim(),
+      'dark': dark,
+      'bg1': bg1,
+      'bg2': bg2,
+      'primary': primary,
+    };
+    _customThemes.add(t);
+    kPresets.add(_customPreset(t));
+    await save('customthemes', jsonEncode(_customThemes));
+    ThemeRemote.rev.value++;
+    final i = kPresets.length - 1;
+    await setPreset(i);
+    return i;
   }
 
   static Future<void> setFbOldStyle(bool old) async {
@@ -171,6 +253,7 @@ class AppSettings {
   }
 
   static Future<void> setPreset(int i) async {
+    if (i < 0 || i >= kPresets.length) return;
     preset.value = i;
     if (kPresets[i].dark) {
       lastDark = i;
@@ -221,10 +304,118 @@ class AppSettings {
   }
 }
 
-class SettingsPage extends StatelessWidget {
+// সেটিংস পেজ: প্রেসক্রিপশন অ্যাপের ৫ সেকেন্ড বাটনের সেটিংসের মতো
+// ওপরে গোল আইকন মেনু (৪ কলাম), চাপ দিলে ওই অংশ নিচে খোলে।
+// ব্যাকগ্রাউন্ড ও রঙ এই অ্যাপের চলমান থিমেরই — শুধু ডিজাইন ওইরকম।
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  // কোন অংশ খোলা: 0 আইকন ও ওয়ালপেপার (সবার ওপরে), 1 ইন্টারফেস,
+  // 2 থিম, 3 রঙ ও আরাম, 4 পড়া ও উচ্চারণ, 5 অ্যাপ, 6 ডেভেলপার
+  int _open = 0;
+  final GlobalKey _sectionKey = GlobalKey();
+
+  void _openSection(int i) {
+    setState(() => _open = _open == i ? -1 : i);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _sectionKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOut,
+            alignment: 0.02);
+      }
+    });
+  }
+
+  // গোল আইকন মেনুর একেকটি বাটন: গোল গ্রেডিয়েন্ট ব্যাজ + নিচে নাম
+  Widget _tile(int i, IconData icon, String label, Color color) {
+    final p = palOf(context);
+    final sel = _open == i;
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () => _openSection(i),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.alphaBlend(Colors.white.withOpacity(0.28), color),
+                    Color.alphaBlend(Colors.black.withOpacity(0.30), color),
+                  ],
+                ),
+                border: Border.all(
+                    color: sel ? p.primary : Colors.white.withOpacity(0.35),
+                    width: sel ? 3 : 1.2),
+                boxShadow: [
+                  BoxShadow(
+                      color: color.withOpacity(sel ? 0.60 : 0.35),
+                      blurRadius: sel ? 12 : 7,
+                      offset: const Offset(0, 4)),
+                ],
+              ),
+              child: Icon(icon, color: Colors.white, size: 26),
+            ),
+            const SizedBox(height: 5),
+            Text(label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.15,
+                    fontWeight: sel ? FontWeight.w800 : FontWeight.w600)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tileGrid() {
+    const tiles = <(IconData, String, Color)>[
+      (Icons.grid_view_rounded, 'আইকন ও ওয়ালপেপার', Color(0xFF0B6FE0)),
+      (Icons.dashboard_customize_rounded, 'ইন্টারফেস', Color(0xFF7B2FF7)),
+      (Icons.palette_rounded, 'থিম', Color(0xFFD6336C)),
+      (Icons.remove_red_eye_rounded, 'রঙ ও আরাম', Color(0xFF0E9E4A)),
+      (Icons.record_voice_over_rounded, 'পড়া ও উচ্চারণ', Color(0xFFE86A00)),
+      (Icons.info_rounded, 'অ্যাপ', Color(0xFF0796B8)),
+      (Icons.developer_mode_rounded, 'ডেভেলপার', Color(0xFF5B3DF0)),
+    ];
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+      decoration: cardDeco(context, 22),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: tiles.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 4,
+          crossAxisSpacing: 4,
+          mainAxisSpacing: 2,
+          mainAxisExtent: 96,
+        ),
+        itemBuilder: (c, i) => _tile(i, tiles[i].$1, tiles[i].$2, tiles[i].$3),
+      ),
+    );
+  }
+
 
   static final ButtonStyle _btn = OutlinedButton.styleFrom(
+    shape: const StadiumBorder(),
     minimumSize: const Size(0, 36),
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -330,25 +521,9 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ]),
               ),
-              _section(context, Icons.palette_outlined, 'থিম বাছাই',
-                  'গোল থিমে চাপ দিলে প্রিভিউ দেখা যাবে', [
-                _ThemeSection(cardW: cardW, showPreview: true),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  style: _btn,
-                  icon: const Icon(Icons.restart_alt, size: 17),
-                  label: const Text('থিম রিমুভ করুন (ডিফল্ট থিমে ফিরুন)'),
-                  onPressed: () async {
-                    await AppSettings.removeTheme();
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text(
-                                  'থিম রিমুভ হয়েছে — ডিফল্ট থিম চালু')));
-                    }
-                  },
-                ),
-              ]),
+              _tileGrid(),
+              SizedBox(key: _sectionKey, height: 0),
+              if (_open == 0)
               _section(context, Icons.grid_view_rounded, 'মেনু আইকন ও ওয়ালপেপার',
                   'আইকন থিম থেকে আলাদা — যেকোনো থিমের সঙ্গে চলবে', [
                 ValueListenableBuilder<int>(
@@ -447,6 +622,32 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ]),
+              if (_open == 1)
+                _section(context, Icons.dashboard_customize_outlined,
+                    'ইন্টারফেস ডিজাইন',
+                    'যেটায় চাপ দেবেন, সঙ্গে সঙ্গে নিচে আসল অ্যাপের প্রিভিউ দেখা যাবে',
+                    const [_InterfaceSection()]),
+              if (_open == 2)
+              _section(context, Icons.palette_outlined, 'থিম বাছাই',
+                  'গোল থিমে চাপ দিলে প্রিভিউ দেখা যাবে', [
+                _ThemeSection(cardW: cardW, showPreview: true),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  style: _btn,
+                  icon: const Icon(Icons.restart_alt, size: 17),
+                  label: const Text('থিম রিমুভ করুন (ডিফল্ট থিমে ফিরুন)'),
+                  onPressed: () async {
+                    await AppSettings.removeTheme();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text(
+                                  'থিম রিমুভ হয়েছে — ডিফল্ট থিম চালু')));
+                    }
+                  },
+                ),
+              ]),
+              if (_open == 3)
               _section(context, Icons.remove_red_eye_outlined,
                   'রঙ ও চোখের আরাম', 'রাতে বা কম আলোতে পড়ার জন্য', [
                 _label('আলাদা রঙ (অ্যাকসেন্ট)'),
@@ -520,6 +721,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ]),
+              if (_open == 4)
               _section(context, Icons.record_voice_over_outlined,
                   'পড়া ও উচ্চারণ', null, [
                 _label('লেখার আকার'),
@@ -572,6 +774,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ]),
+              if (_open == 5)
               _section(context, Icons.info_outline, 'অ্যাপ', null, [
                 ListTile(
                   dense: true,
@@ -586,6 +789,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ]),
+              if (_open == 6)
               _section(context, Icons.developer_mode_outlined,
                   'ডেভেলপার (শুধু মালিকের জন্য)',
                   'টোকেন দিলে আপনার যেকোনো সংশোধন নিজে থেকে সবার অ্যাপে যাবে',
@@ -598,6 +802,499 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
+
+// ইন্টারফেস তিনটি অপশন: প্রিমিয়াম, ক্লাসিক, স্মার্ট গ্রিড।
+// যেটায় চাপ, সঙ্গে সঙ্গে ওখানেই আসল অ্যাপের প্রিভিউ (রিয়েল
+// ইন্টারফেসের ছোট রূপ — হেডার, নোটিশ, মেনু, বইয়ের সংগ্রহ)।
+class _InterfaceSection extends StatelessWidget {
+  const _InterfaceSection();
+
+  static const _options = <(int, String, IconData, Color)>[
+    (0, 'প্রিমিয়াম', Icons.workspace_premium_rounded, Color(0xFFD4AF37)),
+    (1, 'ক্লাসিক', Icons.view_list_rounded, Color(0xFF0B6FE0)),
+    (2, 'স্মার্ট গ্রিড', Icons.grid_view_rounded, Color(0xFF7B2FF7)),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palOf(context);
+    return ValueListenableBuilder<int>(
+      valueListenable: AppSettings.interfaceStyle,
+      builder: (c, cur, _) => Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (final e in _options) ...[
+                GestureDetector(
+                  onTap: () => AppSettings.setInterfaceStyle(e.$1),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            width: 62,
+                            height: 62,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: cur == e.$1
+                                    ? [
+                                        Color.alphaBlend(
+                                            Colors.white.withOpacity(0.30),
+                                            e.$4),
+                                        Color.alphaBlend(
+                                            Colors.black.withOpacity(0.32),
+                                            e.$4),
+                                      ]
+                                    : [
+                                        Colors.grey.shade700,
+                                        Colors.grey.shade900
+                                      ],
+                              ),
+                              border: Border.all(
+                                  color: cur == e.$1
+                                      ? p.primary
+                                      : Colors.white24,
+                                  width: cur == e.$1 ? 3.5 : 1.2),
+                              boxShadow: [
+                                BoxShadow(
+                                    color: e.$4
+                                        .withOpacity(cur == e.$1 ? 0.60 : 0.25),
+                                    blurRadius: cur == e.$1 ? 14 : 6,
+                                    offset: const Offset(0, 4)),
+                              ],
+                            ),
+                            child: Icon(e.$3, color: Colors.white, size: 29),
+                          ),
+                          if (cur == e.$1)
+                            Positioned(
+                              right: -3,
+                              bottom: -3,
+                              child: Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                    color: p.primary,
+                                    shape: BoxShape.circle),
+                                child: const Icon(Icons.check,
+                                    color: Colors.white, size: 13),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(e.$2,
+                          style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: cur == e.$1
+                                  ? FontWeight.w800
+                                  : FontWeight.w600)),
+                    ],
+                  ),
+                ),
+                if (e.$1 != 2) const SizedBox(width: 30),
+              ],
+            ],
+          ),
+          const SizedBox(height: 14),
+          _InterfacePreview(style: cur),
+          const SizedBox(height: 8),
+          Text(
+              cur == 0
+                  ? 'প্রিমিয়াম ইন্টারফেস চালু হয়েছে'
+                  : cur == 1
+                      ? 'ক্লাসিক ইন্টারফেস চালু হয়েছে'
+                      : 'স্মার্ট গ্রিড ইন্টারফেস চালু হয়েছে',
+              style:
+                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+  }
+}
+
+// আসল হোম ইন্টারফেসের ছোট রূপ, বেছে নেওয়া স্টাইলে ও চলমান থিমের রঙে
+class _InterfacePreview extends StatelessWidget {
+  final int style; // 0 প্রিমিয়াম, 1 ক্লাসিক, 2 স্মার্ট গ্রিড
+  const _InterfacePreview({required this.style});
+
+  static const _menu = <(String, String, String, Color)>[
+    ('vocab', 'শব্দভাণ্ডার', 'শব্দ শিখুন', Color(0xFF7B2FF7)),
+    ('flash', '3D ফ্ল্যাশকার্ড', 'মনে রাখুন সহজে', Color(0xFF0B6FE0)),
+    ('verb', 'Verb Conjugation', 'ক্রিয়ার সব রূপ', Color(0xFFD98A00)),
+    ('voice', 'ভয়েস অনুবাদক', 'মুখে বললেই অনুবাদ', Color(0xFFD6336C)),
+    ('daily', 'দৈনন্দিন কথাবার্তা', 'শুনুন ও শিখুন', Color(0xFF0E9E4A)),
+    ('grammar', 'গ্রামার', 'ব্যাকরণ শিখুন', Color(0xFF0796B8)),
+    ('quiz', 'কুইজ ও টেস্ট', 'নিজেকে যাচাই করুন', Color(0xFF8B3DFF)),
+    ('saved', 'সংরক্ষিত শব্দ', 'আপনার বুকমার্ক', Color(0xFF0E9E4A)),
+    ('numbers', 'সংখ্যা, ঘড়ি ও তারিখ', 'দেখুন ও শিখুন', Color(0xFFE86A00)),
+    ('connected', 'কানেক্টেড অ্যাপস', 'সহায়ক অ্যাপস', Color(0xFF0B6FE0)),
+    ('web', 'ওয়েবসাইট হাব', 'প্রয়োজনীয় লিংক', Color(0xFF5B3DF0)),
+    ('kiip', 'KIIP Learning Center', 'Level 0–4 বই ও অডিও', Color(0xFF7C4DBD)),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palOf(context);
+    final premium = style == 0;
+    final bg = premium
+        ? const [Color(0xFF05050A), Color(0xFF1B1826)]
+        : [p.bg1, p.bg2];
+    final textCol = premium ? Colors.white : p.text;
+    final softCol = premium ? const Color(0xFFCFC7E8) : p.soft;
+    return Container(
+      width: 292,
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: bg),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(
+            color: premium ? const Color(0xFFD4AF37) : p.primary, width: 2),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withOpacity(0.35),
+              blurRadius: 14,
+              offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.menu, size: 16, color: textCol),
+            const SizedBox(width: 6),
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(7)),
+              child: const Center(child: MenuArtIcon('vocab', size: 20)),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('K-Learn Studio',
+                      maxLines: 1,
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w900,
+                          color: textCol,
+                          height: 1.1)),
+                  Text('বাংলা থেকে কোরিয়ান শিখুন',
+                      maxLines: 1,
+                      style: TextStyle(fontSize: 8, color: softCol)),
+                ],
+              ),
+            ),
+            Icon(Icons.search, size: 16, color: textCol),
+            const SizedBox(width: 6),
+            Icon(Icons.translate,
+                size: 16,
+                color: premium ? const Color(0xFFF6D365) : p.primary),
+          ]),
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+            decoration: BoxDecoration(
+              color: premium ? const Color(0xFF1C1C28) : p.card,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                  color: (premium ? const Color(0xFFD4AF37) : p.primary)
+                      .withOpacity(0.6)),
+            ),
+            child: Row(children: [
+              Container(
+                width: 20,
+                height: 20,
+                decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                        colors: [Color(0xFFE53935), Color(0xFF8E1414)])),
+                child: const Icon(Icons.campaign_rounded,
+                    color: Colors.white, size: 13),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text('নোটিশ বোর্ড — সর্বশেষ নোটিশ এখানে',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: textCol)),
+              ),
+              Text('সব দেখুন ›',
+                  style: TextStyle(
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w800,
+                      color: premium ? const Color(0xFFF6D365) : p.primary)),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          if (premium) _premiumGrid() else if (style == 2) _smartGrid(context) else _classicMenu(context),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [
+                Color(0xFF8A5A00),
+                Color(0xFFC9930A),
+                Color(0xFF5E3D00)
+              ]),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withOpacity(0.4)),
+            ),
+            child: Row(children: [
+              const MenuArtIcon('library', size: 32),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('বইয়ের সংগ্রহ',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w900,
+                            height: 1.1)),
+                    Text('বড় কভারসহ একটার নিচে একটা',
+                        style:
+                            TextStyle(color: Colors.white70, fontSize: 8.5)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: Colors.white, size: 16),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _premiumGrid() {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: 9,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: 6,
+        mainAxisSpacing: 6,
+        mainAxisExtent: 62,
+      ),
+      itemBuilder: (c, j) {
+        final m = _menu[j];
+        return Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.alphaBlend(Colors.white.withOpacity(0.20), m.$4),
+                Color.alphaBlend(Colors.black.withOpacity(0.38), m.$4),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white.withOpacity(0.42)),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              MenuArtIcon(m.$1, size: 30),
+              const SizedBox(height: 2),
+              Text(m.$2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 8,
+                      fontWeight: FontWeight.w800,
+                      height: 1.1)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // স্মার্ট গ্রিড: দুই কলামের চওড়া কার্ড, বামে আইকন, পাশে নাম ও বিবরণ
+  Widget _smartGrid(BuildContext context) {
+    final p = palOf(context);
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: 8,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 6,
+        mainAxisSpacing: 6,
+        mainAxisExtent: 52,
+      ),
+      itemBuilder: (c, j) {
+        final m = _menu[j];
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(m.$4.withOpacity(0.22), p.sheet),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: m.$4.withOpacity(0.55)),
+          ),
+          child: Row(children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.alphaBlend(Colors.white.withOpacity(0.22), m.$4),
+                    Color.alphaBlend(Colors.black.withOpacity(0.30), m.$4),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Center(child: MenuArtIcon(m.$1, size: 28)),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(m.$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                          color: p.text,
+                          height: 1.15)),
+                  Text(m.$3,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 7.5, color: p.soft)),
+                ],
+              ),
+            ),
+          ]),
+        );
+      },
+    );
+  }
+
+  // ক্লাসিক: আইকন স্টাইল অনুযায়ী — প্রিমিয়াম আইকনে ৪ কলামের গ্রিড,
+  // ক্লাসিক আইকনে তালিকা-প্লেট (আসল হোমের মতোই)
+  Widget _classicMenu(BuildContext context) {
+    final p = palOf(context);
+    return ValueListenableBuilder<int>(
+      valueListenable: AppSettings.iconStyle,
+      builder: (c, iconStyle, _) {
+        if (iconStyle == 4) {
+          return Column(
+            children: [
+              for (final m in _menu.take(5))
+                Container(
+                  margin: const EdgeInsets.only(bottom: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: p.card,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: p.border),
+                  ),
+                  child: Row(children: [
+                    MenuArtIcon(m.$1, size: 28),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(m.$2,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: p.text,
+                                  height: 1.15)),
+                          Text(m.$3,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 8, color: p.soft)),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, size: 14, color: p.soft),
+                  ]),
+                ),
+            ],
+          );
+        }
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: 8,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 4,
+            crossAxisSpacing: 5,
+            mainAxisSpacing: 6,
+            mainAxisExtent: 58,
+          ),
+          itemBuilder: (c, j) {
+            final m = _menu[j];
+            return Column(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.alphaBlend(
+                            Colors.white.withOpacity(0.22), m.$4),
+                        Color.alphaBlend(
+                            Colors.black.withOpacity(0.30), m.$4),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(11),
+                    border:
+                        Border.all(color: Colors.white.withOpacity(0.45)),
+                  ),
+                  child: Center(child: MenuArtIcon(m.$1, size: 30)),
+                ),
+                const SizedBox(height: 3),
+                Text(m.$2,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 7.5,
+                        height: 1.1,
+                        fontWeight: FontWeight.w700,
+                        color: p.text)),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
 
 // থিম বাছাই: চাপ দিলে প্রিভিউ, "প্রয়োগ করুন" চাপলে চালু।
 // ওনার টোকেন থাকলে কার্ডে ডিলিট বাটন — সার্ভার থেকেও মুছে যায়।
@@ -620,6 +1317,149 @@ class _ThemeSectionState extends State<_ThemeSection> {
     DevSync.enabled().then((v) {
       if (mounted) setState(() => owner = v);
     });
+  }
+
+
+  // ম্যানুয়ালি নিজের থিম যোগ: নাম, ডার্ক/লাইট, তিনটি রঙ বেছে নিলেই
+  // থিম তালিকায় যোগ হয়ে সঙ্গে সঙ্গে চালু হয় (ফোনে সেভ থাকে)।
+  Future<void> _addThemeDialog() async {
+    const palette = <int>[
+      0xFF0B0B12, 0xFF23233A, 0xFF0B1226, 0xFF17387A, 0xFF171033,
+      0xFF45349A, 0xFF061E26, 0xFF0E5A66, 0xFF230C2E, 0xFF702370,
+      0xFF24100C, 0xFF80321C, 0xFF061A14, 0xFF14604A, 0xFF14213D,
+      0xFF5A2F2A, 0xFFD6E8FF, 0xFFF1E4FF, 0xFFFFE6D6, 0xFFFFD6EA,
+      0xFFD3F4E8, 0xFFF6ECDC, 0xFFF0ABFC, 0xFF4DA3FF, 0xFFB79CFF,
+      0xFF34E0C4, 0xFFFF7EB8, 0xFFFFB066, 0xFF52E8A0, 0xFFD4AF37,
+    ];
+    final nameCtrl = TextEditingController();
+    var dark = true;
+    var bg1 = 0xFF0B0B12;
+    var bg2 = 0xFF23233A;
+    var primary = 0xFFF0ABFC;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, setSt) {
+          Widget swatches(String label, int cur, void Function(int) pick) =>
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label,
+                      style: const TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final col in palette)
+                        GestureDetector(
+                          onTap: () => setSt(() => pick(col)),
+                          child: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Color(col),
+                              border: Border.all(
+                                  color: cur == col
+                                      ? palOf(c).primary
+                                      : Colors.white24,
+                                  width: cur == col ? 3 : 1),
+                            ),
+                            child: cur == col
+                                ? const Icon(Icons.check,
+                                    color: Colors.white, size: 16)
+                                : null,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              );
+          return AlertDialog(
+            title: const Text('নিজের থিম যোগ করুন'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'থিমের নাম',
+                        hintText: 'যেমন: আমার থিম',
+                        border: OutlineInputBorder()),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    const Text('ধরন: ',
+                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 6),
+                    ChoiceChip(
+                      label: const Text('ডার্ক'),
+                      selected: dark,
+                      onSelected: (_) => setSt(() => dark = true),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: const Text('লাইট'),
+                      selected: !dark,
+                      onSelected: (_) => setSt(() => dark = false),
+                    ),
+                    const Spacer(),
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(bg1), Color(bg2)]),
+                        border: Border.all(color: Color(primary), width: 3),
+                      ),
+                      child: Center(
+                          child: CircleAvatar(
+                              radius: 7, backgroundColor: Color(primary))),
+                    ),
+                  ]),
+                  const SizedBox(height: 12),
+                  swatches('ব্যাকগ্রাউন্ড রঙ ১', bg1, (v) => bg1 = v),
+                  swatches('ব্যাকগ্রাউন্ড রঙ ২', bg2, (v) => bg2 = v),
+                  swatches('মূল রঙ (বাটন/অ্যাকসেন্ট)', primary,
+                      (v) => primary = v),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(c, false),
+                  child: const Text('বাতিল')),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(shape: const StadiumBorder()),
+                icon: const Icon(Icons.add_circle_rounded, size: 18),
+                label: const Text('থিম যোগ করুন'),
+                onPressed: () => Navigator.pop(c, true),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final i = await AppSettings.addCustomTheme(
+      name: nameCtrl.text,
+      dark: dark,
+      bg1: bg1,
+      bg2: bg2,
+      primary: primary,
+    );
+    if (!mounted) return;
+    setState(() => preview = i);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('"${kPresets[i].name}" থিম যোগ হয়ে চালু হয়েছে')));
   }
 
   Future<void> _delete(int i) async {
@@ -668,7 +1508,7 @@ class _ThemeSectionState extends State<_ThemeSection> {
     return GestureDetector(
       onTap: () => setState(() => preview = i),
       child: SizedBox(
-        width: 68,
+        width: 72,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -676,8 +1516,8 @@ class _ThemeSectionState extends State<_ThemeSection> {
               clipBehavior: Clip.none,
               children: [
                 Container(
-                  width: 54,
-                  height: 54,
+                  width: 60,
+                  height: 60,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
@@ -694,10 +1534,24 @@ class _ThemeSectionState extends State<_ThemeSection> {
                           offset: const Offset(0, 3)),
                     ],
                   ),
-                  child: Center(
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        left: 9,
+                        top: 6,
+                        child: Container(
+                          width: 20,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.38),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      Center(
                     child: Container(
-                      width: 30,
-                      height: 30,
+                      width: 32,
+                      height: 32,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: p.card,
@@ -709,6 +1563,8 @@ class _ThemeSectionState extends State<_ThemeSection> {
                             radius: 6, backgroundColor: p.primary),
                       ),
                     ),
+                      ),
+                    ],
                   ),
                 ),
                 if (sel)
@@ -1035,21 +1891,49 @@ class _ThemeSectionState extends State<_ThemeSection> {
         Text('প্রিভিউ: ${p.name}',
             style: const TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(0, 38),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [p.head1, p.head2],
+            ),
+            border: Border.all(color: Colors.white.withOpacity(0.45)),
+            boxShadow: [
+              BoxShadow(
+                  color: p.primary.withOpacity(0.55),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5)),
+            ],
           ),
-          icon: const Icon(Icons.check, size: 18),
-          label: const Text('প্রয়োগ করুন'),
-          onPressed: () async {
-            await AppSettings.setPreset(i);
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${p.name} থিম চালু হয়েছে')));
-            }
-          },
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              shape: const StadiumBorder(),
+              minimumSize: const Size(0, 44),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 26, vertical: 10),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              textStyle:
+                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+            ),
+            icon: const Icon(Icons.check_circle_rounded, size: 20),
+            label: const Text('প্রয়োগ করুন'),
+            onPressed: () async {
+              // থিমের ব্যাকগ্রাউন্ডই দেখা যাবে — নিজের ওয়ালপেপার সরিয়ে
+              if (AppSettings.bgImage.value.isNotEmpty) {
+                AppSettings.bgImage.value = '';
+                await AppSettings.save('bgimg', '');
+              }
+              await AppSettings.setPreset(i);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('${p.name} থিম চালু হয়েছে')));
+              }
+            },
+          ),
         ),
       ],
     );
@@ -1083,6 +1967,40 @@ class _ThemeSectionState extends State<_ThemeSection> {
                 children: [
                   for (final i in visible) _card(i, cur == i, prev == i),
                 ],
+              ),
+              const SizedBox(height: 14),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [palOf(context).head1, palOf(context).head2],
+                  ),
+                  border: Border.all(color: Colors.white.withOpacity(0.45)),
+                  boxShadow: [
+                    BoxShadow(
+                        color: palOf(context).primary.withOpacity(0.45),
+                        blurRadius: 12,
+                        offset: const Offset(0, 5)),
+                  ],
+                ),
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    shape: const StadiumBorder(),
+                    minimumSize: const Size(0, 42),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 22, vertical: 9),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    textStyle: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w800),
+                  ),
+                  icon: const Icon(Icons.add_circle_rounded, size: 20),
+                  label: const Text('নিজের থিম যোগ করুন'),
+                  onPressed: _addThemeDialog,
+                ),
               ),
               if (owner)
                 const Padding(

@@ -995,6 +995,7 @@ class _HomePageState extends State<HomePage> {
           Theme(
             data: buildTheme(kPresets[kGlassNightPreset], 0),
             child: const BookShelf(
+              vertical: true,
               emptyText:
                   'বই আসছে... ইন্টারনেট চালু রাখুন, লাইব্রেরি ট্যাবে বই দেখা যাবে।',
             ),
@@ -1022,6 +1023,155 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+
+  // ---------- স্মার্ট গ্রিড (ইন্টারফেস অপশন ২) ----------
+  // দুই কলামের গ্রিড: প্রতিটি চওড়া কার্ডে বামে আইকন, পাশে নাম
+  // ও ছোট বিবরণ। থিমের ব্যাকগ্রাউন্ড/রঙই থাকে।
+  Widget _smartCard(_MenuItem m) {
+    final p = palOf(context);
+    final dark = isDark(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: m.onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.alphaBlend(
+                    m.color.withOpacity(dark ? 0.30 : 0.18), p.sheet),
+                Color.alphaBlend(
+                    p.head2.withOpacity(dark ? 0.16 : 0.10), p.sheet),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+                color: m.color.withOpacity(dark ? 0.55 : 0.45), width: 1.3),
+            boxShadow: [
+              BoxShadow(
+                  color: m.color.withOpacity(dark ? 0.30 : 0.18),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4)),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.alphaBlend(
+                            Colors.white.withOpacity(0.22), m.color),
+                        Color.alphaBlend(
+                            Colors.black.withOpacity(0.30), m.color),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                        color: Colors.white.withOpacity(0.45), width: 1),
+                    boxShadow: [
+                      BoxShadow(
+                          color: m.color.withOpacity(0.45),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4)),
+                    ],
+                  ),
+                  child: Center(
+                      child: MenuArtIcon(menuArtKind(m.title, m.asset),
+                          size: 40)),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(m.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 15,
+                              height: 1.15,
+                              fontWeight: FontWeight.w800,
+                              color: p.text)),
+                      const SizedBox(height: 2),
+                      Text(m.sub,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 11.5, color: softText(context))),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget smartGridHome(List<_MenuItem> items) {
+    final cs = Theme.of(context).colorScheme;
+    final width = MediaQuery.of(context).size.width;
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 30),
+      children: [
+        header(),
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: items.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: width > 620 ? 3 : 2,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              mainAxisExtent: 78,
+            ),
+            itemBuilder: (c, i) => _smartCard(items[i]),
+          ),
+        ),
+        const EpsBooksCard(),
+        const TopikPlaylistSection(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text('বইয়ের সংগ্রহ:',
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: cs.onSurface)),
+              ),
+              TextButton(
+                onPressed: () => widget.goTab(3),
+                child: const Text('সব দেখুন'),
+              ),
+            ],
+          ),
+        ),
+        const BookShelf(
+          vertical: true,
+          emptyText:
+              'বই আসছে... ইন্টারনেট চালু রাখুন, লাইব্রেরি ট্যাবে বই দেখা যাবে।',
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -1030,11 +1180,13 @@ class _HomePageState extends State<HomePage> {
     final width = MediaQuery.of(context).size.width;
     return RefreshIndicator(
       onRefresh: () => BoeslNotices.ensure(force: true),
-      child: ValueListenableBuilder<bool>(
-        valueListenable: AppSettings.premiumInterface,
-        builder: (c, premium, _) => premium
+      child: ValueListenableBuilder<int>(
+        valueListenable: AppSettings.interfaceStyle,
+        builder: (c, style, _) => style == 0
             ? premiumHome(items)
-            : ListView(
+            : style == 2
+                ? smartGridHome(items)
+                : ListView(
         padding: const EdgeInsets.only(bottom: 30),
         children: [
           header(),
@@ -1092,6 +1244,7 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const BookShelf(
+            vertical: true,
             emptyText: 'বই আসছে... ইন্টারনেট চালু রাখুন, লাইব্রেরি ট্যাবে বই দেখা যাবে।',
           ),
             ],
