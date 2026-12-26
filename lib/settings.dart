@@ -1061,7 +1061,7 @@ class _InterfacePreview extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: 8),
-          if (premium) _premiumGrid() else if (style == 2) _smartGrid(context) else _classicMenu(context),
+          if (premium) _premiumGrid(context) else if (style == 2) _smartGrid(context) else _classicMenu(context),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1102,7 +1102,7 @@ class _InterfacePreview extends StatelessWidget {
   }
 
   // প্রিমিয়াম প্রিভিউ: ৪ কলামের রঙিন আইকন + নিচে নাম (স্ক্রিনশট ২)
-  Widget _premiumGrid() {
+  Widget _premiumGrid(BuildContext context) {
     final p = palOf(context);
     return GridView.builder(
       shrinkWrap: true,
