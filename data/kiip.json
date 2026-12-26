@@ -1,15 +1,15 @@
 {
- "rev": 6,
+ "rev": 7,
  "resources": [
   {
    "id": "kiip-level-0",
    "level": 0,
    "type": "textbook",
    "titleKo": "한국어와 한국문화 기초편",
-   "titleBn": "KIIP Level 0 মূল বই",
+   "titleBn": "KIIP Level 0 মূল বই (বাংলা অনুবাদ)",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-0-v2.jpg.b64",
-   "downloadUrl": "https://drive.usercontent.google.com/download?id=1jqiOvexZvfpGzpKLRNzdIhcJB693QDoS&export=download&confirm=t",
-   "size": 20046781,
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=13HOOLNTZUO3XnNHlXb_MdbzkKOOuU6JM&export=download&confirm=t",
+   "size": 10585117,
    "format": "pdf"
   },
   {
@@ -17,10 +17,10 @@
    "level": 1,
    "type": "textbook",
    "titleKo": "한국어와 한국문화 초급 1",
-   "titleBn": "KIIP Level 1 মূল বই",
+   "titleBn": "KIIP Level 1 মূল বই (বাংলা অনুবাদ)",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-1-v2.jpg.b64",
-   "downloadUrl": "https://drive.usercontent.google.com/download?id=17sPZNzrHjU_iAXugxbw_RFX8TalMbaSm&export=download&confirm=t",
-   "size": 118017683,
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1VuDqMLlMWS13qHha1zhK-CJ1sV6QY25h&export=download&confirm=t",
+   "size": 37027956,
    "format": "pdf"
   },
   {
@@ -28,10 +28,10 @@
    "level": 2,
    "type": "textbook",
    "titleKo": "한국어와 한국문화 초급 2",
-   "titleBn": "KIIP Level 2 মূল বই",
+   "titleBn": "KIIP Level 2 মূল বই (বাংলা অনুবাদ)",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-2-v2.jpg.b64",
-   "downloadUrl": "https://drive.usercontent.google.com/download?id=1KE7Jrkn9cZNZtDD4JO2rozaJWpCSeWwz&export=download&confirm=t",
-   "size": 123544647,
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1e1sDX9JYAjl9kHB4VnfkcM0gZGW9f0LH&export=download&confirm=t",
+   "size": 39838486,
    "format": "pdf"
   },
   {
@@ -39,10 +39,10 @@
    "level": 3,
    "type": "textbook",
    "titleKo": "한국어와 한국문화 중급 1",
-   "titleBn": "KIIP Level 3 মূল বই",
+   "titleBn": "KIIP Level 3 মূল বই (বাংলা অনুবাদ)",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-3-v2.jpg.b64",
-   "downloadUrl": "https://drive.usercontent.google.com/download?id=1uP1AF6k459I4WYJJW-n3yEhfWYqMJ1Sl&export=download&confirm=t",
-   "size": 123562044,
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1jfubk6PVbEmJT8CyKXfrzHwqOeAamKXY&export=download&confirm=t",
+   "size": 41508825,
    "format": "pdf"
   },
   {
@@ -50,10 +50,10 @@
    "level": 4,
    "type": "textbook",
    "titleKo": "한국어와 한국문화 중급 2",
-   "titleBn": "KIIP Level 4 মূল বই",
+   "titleBn": "KIIP Level 4 মূল বই (বাংলা অনুবাদ)",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-4-v2.jpg.b64",
-   "downloadUrl": "https://drive.usercontent.google.com/download?id=1dSZG73M_oVlaNibcJn86_VJIlTR3zcWE&export=download&confirm=t",
-   "size": 128839795,
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1FRo_gBRzpMdXu0MgmMF-cBBTjHIcUvxk&export=download&confirm=t",
+   "size": 43958408,
    "format": "pdf"
   },
   {
@@ -61,10 +61,10 @@
    "level": 1,
    "type": "workbook",
    "titleKo": "한국어와 한국문화 초급 1 익힘책",
-   "titleBn": "KIIP Level 1 ওয়ার্কবুক",
+   "titleBn": "KIIP Level 1 ওয়ার্কবুক (বাংলা অনুবাদ)",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-1-v2.jpg.b64",
-   "downloadUrl": "https://drive.usercontent.google.com/download?id=1V94v7IQhu41aOzmjWtGWbdNyJMmxjSDs&export=download&confirm=t",
-   "size": 44866545,
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1V7fGnghINms17wC7AL3LU1HZJI6R92-Y&export=download&confirm=t",
+   "size": 15791521,
    "format": "pdf"
   },
   {
@@ -72,10 +72,10 @@
    "level": 2,
    "type": "workbook",
    "titleKo": "한국어와 한국문화 초급 2 익힘책",
-   "titleBn": "KIIP Level 2 ওয়ার্কবুক",
+   "titleBn": "KIIP Level 2 ওয়ার্কবুক (বাংলা অনুবাদ)",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-2-v2.jpg.b64",
-   "downloadUrl": "https://drive.usercontent.google.com/download?id=1kRrY6ROSw9zKKu8v4cnK1tqOt5kKyW35&export=download&confirm=t",
-   "size": 48791313,
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1Row4tsukmZAskk0m9Z6LmWMEiVyYfZVI&export=download&confirm=t",
+   "size": 19444028,
    "format": "pdf"
   },
   {
@@ -83,10 +83,10 @@
    "level": 3,
    "type": "workbook",
    "titleKo": "한국어와 한국문화 중급 1 익힘책",
-   "titleBn": "KIIP Level 3 ওয়ার্কবুক",
+   "titleBn": "KIIP Level 3 ওয়ার্কবুক (বাংলা অনুবাদ)",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-3-v2.jpg.b64",
-   "downloadUrl": "https://drive.usercontent.google.com/download?id=1DWcrYh05g6P-H755m7nDtRy3UaBShoNh&export=download&confirm=t",
-   "size": 56444210,
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=1w6d8vc1ii1-8-wCcYbP4kN4mtEoFtKXx&export=download&confirm=t",
+   "size": 22195790,
    "format": "pdf"
   },
   {
@@ -94,10 +94,10 @@
    "level": 4,
    "type": "workbook",
    "titleKo": "한국어와 한국문화 중급 2 익힘책",
-   "titleBn": "KIIP Level 4 ওয়ার্কবুক",
+   "titleBn": "KIIP Level 4 ওয়ার্কবুক (বাংলা অনুবাদ)",
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-4-v2.jpg.b64",
-   "downloadUrl": "https://drive.usercontent.google.com/download?id=11TQVeQJLU9nFnESZYB6AxG9VFPhXhzzh&export=download&confirm=t",
-   "size": 55085450,
+   "downloadUrl": "https://drive.usercontent.google.com/download?id=11bZ6R5JbxzuEctV5FO6u5HYMSHON32Nr&export=download&confirm=t",
+   "size": 22198326,
    "format": "pdf"
   },
   {

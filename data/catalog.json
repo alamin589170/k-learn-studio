@@ -1,5 +1,5 @@
 {
- "rev": 22,
+ "rev": 23,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1 (বাংলা অনুবাদ)",
@@ -38,12 +38,12 @@
    "modified": "2026-12-05T12:34:10.106Z"
   },
   {
-   "title": "KIIP Level 0 মূল বই — 한국어와 한국문화 기초편",
-   "drive": "https://drive.google.com/file/d/1hemF3mJnKBy9pztVB3fGWqhC_MyGIyKR/view?usp=drivesdk",
+   "title": "KIIP Level 0 মূল বই — 한국어와 한국문화 기초편 (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/13HOOLNTZUO3XnNHlXb_MdbzkKOOuU6JM/view?usp=drivesdk",
    "chapters": 4,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-0-v2.jpg.b64",
    "category": "KIIP বই",
-   "size": 20046781,
+   "size": 10585117,
    "modified": "2026-12-25T13:16:00.000Z",
    "chapter_list": [
     [
@@ -69,12 +69,12 @@
    ]
   },
   {
-   "title": "KIIP Level 1 মূল বই — 한국어와 한국문화 초급 1",
-   "drive": "https://drive.google.com/file/d/1oIFsOAvHXMx7rRNkhZoKd3-GEiW6Kl1Y/view?usp=drivesdk",
+   "title": "KIIP Level 1 মূল বই — 한국어와 한국문화 초급 1 (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/1VuDqMLlMWS13qHha1zhK-CJ1sV6QY25h/view?usp=drivesdk",
    "chapters": 18,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-1-v2.jpg.b64",
    "category": "KIIP বই",
-   "size": 118017683,
+   "size": 37027956,
    "modified": "2026-12-25T13:16:00.000Z",
    "chapter_list": [
     [
@@ -170,12 +170,12 @@
    ]
   },
   {
-   "title": "KIIP Level 1 ওয়ার্কবুক — 한국어와 한국문화 초급 1 익힘책",
-   "drive": "https://drive.google.com/file/d/1DcTsTNE0Ibb8ppoY9-1gXHv2pUiSEntF/view?usp=drivesdk",
+   "title": "KIIP Level 1 ওয়ার্কবুক — 한국어와 한국문화 초급 1 익힘책 (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/1V7fGnghINms17wC7AL3LU1HZJI6R92-Y/view?usp=drivesdk",
    "chapters": 18,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-1-v2.jpg.b64",
    "category": "KIIP বই",
-   "size": 44866545,
+   "size": 15791521,
    "modified": "2026-12-25T13:16:00.000Z",
    "chapter_list": [
     [
@@ -271,12 +271,12 @@
    ]
   },
   {
-   "title": "KIIP Level 2 মূল বই — 한국어와 한국문화 초급 2",
-   "drive": "https://drive.google.com/file/d/1w8zPZllYRjJ52e1k5o8T3kR2Kq8dM03e/view?usp=drivesdk",
+   "title": "KIIP Level 2 মূল বই — 한국어와 한국문화 초급 2 (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/1e1sDX9JYAjl9kHB4VnfkcM0gZGW9f0LH/view?usp=drivesdk",
    "chapters": 18,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-2-v2.jpg.b64",
    "category": "KIIP বই",
-   "size": 123544647,
+   "size": 39838486,
    "modified": "2026-12-25T13:16:00.000Z",
    "chapter_list": [
     [
@@ -372,12 +372,12 @@
    ]
   },
   {
-   "title": "KIIP Level 2 ওয়ার্কবুক — 한국어와 한국문화 초급 2 익힘책",
-   "drive": "https://drive.google.com/file/d/1quZzCDGqgfLC8sM532ElZUwzeXPMRpnF/view?usp=drivesdk",
+   "title": "KIIP Level 2 ওয়ার্কবুক — 한국어와 한국문화 초급 2 익힘책 (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/1Row4tsukmZAskk0m9Z6LmWMEiVyYfZVI/view?usp=drivesdk",
    "chapters": 18,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-2-v2.jpg.b64",
    "category": "KIIP বই",
-   "size": 48791313,
+   "size": 19444028,
    "modified": "2026-12-25T13:16:00.000Z",
    "chapter_list": [
     [
@@ -473,12 +473,12 @@
    ]
   },
   {
-   "title": "KIIP Level 3 মূল বই — 한국어와 한국문화 중급 1",
-   "drive": "https://drive.google.com/file/d/1MPcK5VAGp-rGS4zNjleItDM4nLYVe3VA/view?usp=drivesdk",
+   "title": "KIIP Level 3 মূল বই — 한국어와 한국문화 중급 1 (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/1jfubk6PVbEmJT8CyKXfrzHwqOeAamKXY/view?usp=drivesdk",
    "chapters": 16,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-3-v2.jpg.b64",
    "category": "KIIP বই",
-   "size": 123562044,
+   "size": 41508825,
    "modified": "2026-12-25T13:16:00.000Z",
    "chapter_list": [
     [
@@ -564,12 +564,12 @@
    ]
   },
   {
-   "title": "KIIP Level 3 ওয়ার্কবুক — 한국어와 한국문화 중급 1 익힘책",
-   "drive": "https://drive.google.com/file/d/1FQUD2ZYgHY7C45q660JJwozF8sLaTb0e/view?usp=drivesdk",
+   "title": "KIIP Level 3 ওয়ার্কবুক — 한국어와 한국문화 중급 1 익힘책 (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/1w6d8vc1ii1-8-wCcYbP4kN4mtEoFtKXx/view?usp=drivesdk",
    "chapters": 16,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-3-v2.jpg.b64",
    "category": "KIIP বই",
-   "size": 56444210,
+   "size": 22195790,
    "modified": "2026-12-25T13:16:00.000Z",
    "chapter_list": [
     [
@@ -655,12 +655,12 @@
    ]
   },
   {
-   "title": "KIIP Level 4 মূল বই — 한국어와 한국문화 중급 2",
-   "drive": "https://drive.google.com/file/d/1VdvlYTaNVFTO2XEXWDc78H_lsCNUTsDS/view?usp=drivesdk",
+   "title": "KIIP Level 4 মূল বই — 한국어와 한국문화 중급 2 (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/1FRo_gBRzpMdXu0MgmMF-cBBTjHIcUvxk/view?usp=drivesdk",
    "chapters": 16,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-level-4-v2.jpg.b64",
    "category": "KIIP বই",
-   "size": 128839795,
+   "size": 43958408,
    "modified": "2026-12-25T13:16:00.000Z",
    "chapter_list": [
     [
@@ -746,12 +746,12 @@
    ]
   },
   {
-   "title": "KIIP Level 4 ওয়ার্কবুক — 한국어와 한국문화 중급 2 익힘책",
-   "drive": "https://drive.google.com/file/d/1kun9l1b-IBlWRk5HJGTMDrg3x3_CJe5v/view?usp=drivesdk",
+   "title": "KIIP Level 4 ওয়ার্কবুক — 한국어와 한국문화 중급 2 익힘책 (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/11bZ6R5JbxzuEctV5FO6u5HYMSHON32Nr/view?usp=drivesdk",
    "chapters": 16,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/kiip-covers/kiip-workbook-4-v2.jpg.b64",
    "category": "KIIP বই",
-   "size": 55085450,
+   "size": 22198326,
    "modified": "2026-12-25T13:16:00.000Z",
    "chapter_list": [
     [
@@ -1539,12 +1539,12 @@
    "modified": "2026-12-05T15:26:37.745Z"
   },
   {
-   "title": "2.너도나도한국어 Main book new-version compressed",
-   "drive": "https://drive.google.com/file/d/149mQ4eb6Hj4S_89Xy1VWQLD8u2oNv9m8/view?usp=drivesdk",
+   "title": "2.너도나도한국어 Main book new-version compressed (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/1QRAOUlW0BpYR1eqeF1X28zeCjFBzBPIp/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "TRAINING BOOK AUDIO FILE 너도 나도",
-   "size": 5969796,
+   "size": 31020732,
    "modified": "2026-12-05T17:53:33.204Z"
   },
   {

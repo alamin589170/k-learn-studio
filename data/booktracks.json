@@ -1,10 +1,11 @@
 {
- "rev": 10,
+ "rev": 11,
  "books": [
   {
    "key": "kiip-level-0",
    "match": [
-    "1hemF3mJnKBy9pztVB3fGWqhC_MyGIyKR"
+    "1hemF3mJnKBy9pztVB3fGWqhC_MyGIyKR",
+    "13HOOLNTZUO3XnNHlXb_MdbzkKOOuU6JM"
    ],
    "audio": {
     "id": "kiip-textbook-audio-0",
@@ -21,8 +22,8 @@
      "tracks": [],
      "bn": "হাঙ্গুলের ভিত্তি",
      "pron": "হাংগুলে খিছো",
-     "pdfOffset": 51,
-     "pdfSize": 3095788
+     "pdfSize": 3520890,
+     "pdf": "1KZIuRKzkmc5v_mCGF_7vdUeb9yuluTcw"
     },
     {
      "no": 2,
@@ -31,8 +32,8 @@
      "tracks": [],
      "bn": "স্বরবর্ণ ও ব্যঞ্জনবর্ণ ১",
      "pron": "মোউমগোয়া জাউম ১",
-     "pdfOffset": 3095890,
-     "pdfSize": 3405091
+     "pdfSize": 2153565,
+     "pdf": "1416QOnEozZ8jGaIKrlp33uVuO5V84I-U"
     },
     {
      "no": 3,
@@ -41,8 +42,8 @@
      "tracks": [],
      "bn": "স্বরবর্ণ ও ব্যঞ্জনবর্ণ ২",
      "pron": "মোউমগোয়া জাউম ২",
-     "pdfOffset": 6501032,
-     "pdfSize": 2797570
+     "pdfSize": 1762937,
+     "pdf": "1e2GiTrtLGeYMXTnCPb5ORcqaQM0zH-6r"
     },
     {
      "no": 4,
@@ -51,8 +52,8 @@
      "tracks": [],
      "bn": "বাচিম ও দরকারি বাক্য",
      "pron": "ফাতছিমগোয়া ইউইয়ংহান ফিয়োহিয়ন",
-     "pdfOffset": 9298653,
-     "pdfSize": 5436678
+     "pdfSize": 3144264,
+     "pdf": "1R7iV5NV0SxcBHsqcqtKBXg3kE_HVBTxG"
     }
    ],
    "bundle": "1tt6MOB0PQN-exxa46ur4qYepjKRfn7-g",
@@ -61,7 +62,8 @@
   {
    "key": "kiip-level-1",
    "match": [
-    "1oIFsOAvHXMx7rRNkhZoKd3-GEiW6Kl1Y"
+    "1oIFsOAvHXMx7rRNkhZoKd3-GEiW6Kl1Y",
+    "1VuDqMLlMWS13qHha1zhK-CJ1sV6QY25h"
    ],
    "audio": {
     "id": "kiip-textbook-audio-1",
@@ -82,10 +84,10 @@
      ],
      "bn": "হ্যালো / কেমন আছেন?",
      "pron": "আননিয়ংহাছেয়ো?",
-     "pdfOffset": 2285736,
-     "pdfSize": 5364746,
+     "pdfSize": 1584641,
      "audioOffset": 57,
-     "audioSize": 2285628
+     "audioSize": 2285628,
+     "pdf": "1DiZcw0DFioD1Euwaa901icd5V7RS4qOO"
     },
     {
      "no": 2,
@@ -98,10 +100,10 @@
      ],
      "bn": "ঘরে একটি টেবিল আছে",
      "pron": "ফাংএ ছেকছাংই ইছয়ো",
-     "pdfOffset": 9732206,
-     "pdfSize": 4818397,
+     "pdfSize": 1490795,
      "audioOffset": 7650539,
-     "audioSize": 2081616
+     "audioSize": 2081616,
+     "pdf": "15t27Dqg7Y0Vd3pTIEK9lkoaZZ3SbAhQ5"
     },
     {
      "no": 3,
@@ -114,10 +116,10 @@
      ],
      "bn": "কোরিয়ান ভাষা শিখি",
      "pron": "হাংগুগরুল ফেউঅয়ো",
-     "pdfOffset": 16690913,
-     "pdfSize": 5571896,
+     "pdfSize": 1672002,
      "audioOffset": 14550660,
-     "audioSize": 2140202
+     "audioSize": 2140202,
+     "pdf": "1kyG9dWf_bDkam8fQK9biRqnarfrYWcbM"
     },
     {
      "no": 4,
@@ -130,10 +132,10 @@
      ],
      "bn": "রহমান সাহেব রেস্তোরাঁয় যান",
      "pron": "রাহুমান ছিগা শিকদাংএ খায়ো",
-     "pdfOffset": 24076481,
-     "pdfSize": 5800310,
+     "pdfSize": 1726190,
      "audioOffset": 22262866,
-     "audioSize": 1813564
+     "audioSize": 1813564,
+     "pdf": "1ugXK7EMTATjOSKapMpYzmiUfRvkKwbYv"
     },
     {
      "no": 5,
@@ -146,10 +148,10 @@
      ],
      "bn": "আজ ৫ মে",
      "pron": "",
-     "pdfOffset": 32411389,
-     "pdfSize": 4766316,
+     "pdfSize": 1555708,
      "audioOffset": 29876848,
-     "audioSize": 2534490
+     "audioSize": 2534490,
+     "pdf": "1y2ClZJ0Mf_POfBpJ0lbVL2XNcnnd61bJ"
     },
     {
      "no": 6,
@@ -162,10 +164,10 @@
      ],
      "bn": "৯টা থেকে ৬টা পর্যন্ত কাজ করি",
      "pron": "",
-     "pdfOffset": 39679655,
-     "pdfSize": 5269087,
+     "pdfSize": 1705889,
      "audioOffset": 37177762,
-     "audioSize": 2501842
+     "audioSize": 2501842,
+     "pdf": "1twNBfhtylPjOJjaiSiXkbvoFkA7TMI-q"
     },
     {
      "no": 7,
@@ -178,10 +180,10 @@
      ],
      "bn": "একটি কিমচি-জিগে দিন",
      "pron": "খিমছিচিগে হানা জুছেয়ো",
-     "pdfOffset": 47312005,
-     "pdfSize": 5760542,
+     "pdfSize": 1774016,
      "audioOffset": 44948799,
-     "audioSize": 2363155
+     "audioSize": 2363155,
+     "pdf": "164PAsQ75q-mWaKIc4YpqZrCYTaFhFjp8"
     },
     {
      "no": 8,
@@ -194,10 +196,10 @@
      ],
      "bn": "টুথব্রাশ ও টুথপেস্ট কিনি",
      "pron": "ছিতছোলহাগো ছিয়াগুল ছামনিদা",
-     "pdfOffset": 55651352,
-     "pdfSize": 5525675,
+     "pdfSize": 1712061,
      "audioOffset": 53072604,
-     "audioSize": 2578697
+     "audioSize": 2578697,
+     "pdf": "1dYSepteXlXCkVleQwbgZ4Jdurq1R8HwJ"
     },
     {
      "no": 9,
@@ -210,10 +212,10 @@
      ],
      "bn": "গত সপ্তাহান্তে বন্ধুর সঙ্গে দেখা হয়েছিল",
      "pron": "জিনান জুমারে ছিনগুরুল মাননাছয়ো",
-     "pdfOffset": 63506074,
-     "pdfSize": 7639575,
+     "pdfSize": 1630212,
      "audioOffset": 61177084,
-     "audioSize": 2328939
+     "audioSize": 2328939,
+     "pdf": "1eNGJ4ldX8s8Pa4OyyuSmZtSc6YPBPUx_"
     },
     {
      "no": 10,
@@ -226,10 +228,10 @@
      ],
      "bn": "বাবা ভালো রান্না করেন",
      "pron": "আবজিনুন ইয়োরিরুল জালহাছেয়ো",
-     "pdfOffset": 73788728,
-     "pdfSize": 5165537,
+     "pdfSize": 1613438,
      "audioOffset": 71145706,
-     "audioSize": 2642971
+     "audioSize": 2642971,
+     "pdf": "1PFiGSpZ3q-qZvuTfj8Ag_6f4ZAGs4mef"
     },
     {
      "no": 11,
@@ -242,10 +244,10 @@
      ],
      "bn": "বাবা-মা দিবসে বাবা-মাকে ফুল দিই",
      "pron": "অবইনারে ফুমোনিমকে ক্কোছুল থুরিয়য়ো",
-     "pdfOffset": 81404391,
-     "pdfSize": 5405885,
+     "pdfSize": 1655737,
      "audioOffset": 78954322,
-     "audioSize": 2450018
+     "audioSize": 2450018,
+     "pdf": "1Bm_vEG8FXz9suKtAKDZsB8R7AeyvBTRe"
     },
     {
      "no": 12,
@@ -258,10 +260,10 @@
      ],
      "bn": "এবারের ছুটিতে কী করবেন?",
      "pron": "ইবন সুগাএ মুঅ হাল গয়েয়ো?",
-     "pdfOffset": 89167576,
-     "pdfSize": 5944417,
+     "pdfSize": 1834029,
      "audioOffset": 86810333,
-     "audioSize": 2357192
+     "audioSize": 2357192,
+     "pdf": "1rWD3COk8L248_0HIEKt3Rb7N87dAYZEE"
     },
     {
      "no": 13,
@@ -274,10 +276,10 @@
      ],
      "bn": "বাসে বিমানবন্দরে যাই",
      "pron": "ফছরো খোংহাংএ খায়ো",
-     "pdfOffset": 97362093,
-     "pdfSize": 5565559,
+     "pdfSize": 1654060,
      "audioOffset": 95112050,
-     "audioSize": 2249992
+     "audioSize": 2249992,
+     "pdf": "1WH5-2hw1BGx8u9E8-fWHzv7HwwhscCcg"
     },
     {
      "no": 14,
@@ -290,10 +292,10 @@
      ],
      "bn": "সন্ধ্যা ৭টায় দেখা করব কি?",
      "pron": "",
-     "pdfOffset": 105378519,
-     "pdfSize": 5197226,
+     "pdfSize": 1628262,
      "audioOffset": 102927709,
-     "audioSize": 2450759
+     "audioSize": 2450759,
+     "pdf": "1cGPmm9oMFT_NrJ9BuHv3sHMNn9bCew0F"
     },
     {
      "no": 15,
@@ -306,10 +308,10 @@
      ],
      "bn": "আজ আবহাওয়া সত্যিই গরম",
      "pron": "ওনুল নালছিগা জনমাল থমনেয়ো",
-     "pdfOffset": 112950284,
-     "pdfSize": 5366780,
+     "pdfSize": 1637501,
      "audioOffset": 110575802,
-     "audioSize": 2374431
+     "audioSize": 2374431,
+     "pdf": "1gq6ffqyTJaREDvZpf7NPO31MDMwuxeip"
     },
     {
      "no": 16,
@@ -322,10 +324,10 @@
      ],
      "bn": "পেট ব্যথা বলে হাসপাতালে যাই",
      "pron": "ফেগা আফাছ বিয়ংউঅনে খায়ো",
-     "pdfOffset": 121093908,
-     "pdfSize": 4860021,
+     "pdfSize": 1532744,
      "audioOffset": 118317121,
-     "audioSize": 2776736
+     "audioSize": 2776736,
+     "pdf": "1z_Vp1D7wSyLRSd_aBXtoWR0VNzWP4rJy"
     },
     {
      "no": 17,
@@ -338,10 +340,10 @@
      ],
      "bn": "ছবি তুলবেন না",
      "pron": "ছাজিনুল চিকজি মাছেয়ো",
-     "pdfOffset": 128068155,
-     "pdfSize": 5386326,
+     "pdfSize": 1684754,
      "audioOffset": 125953986,
-     "audioSize": 2114118
+     "audioSize": 2114118,
+     "pdf": "18knQ9E3e_giKzoSaYFrPmoDQw4A4f2Re"
     },
     {
      "no": 18,
@@ -354,10 +356,10 @@
      ],
      "bn": "কোরিয়ার জীবন একটু কষ্টের, তবে মজার",
      "pron": "হাংগুক ছেংহোয়ারুন জোগুম হিমদুনদে জেমিইছয়ো",
-     "pdfOffset": 136095772,
-     "pdfSize": 14725887,
+     "pdfSize": 1874473,
      "audioOffset": 133454538,
-     "audioSize": 2641183
+     "audioSize": 2641183,
+     "pdf": "1lUyauPFddxRVaSySLziPwAlkMIRpjFfO"
     }
    ],
    "bundle": "1jolnvTTAmbuFg43-P9ht61Xp49XKhOpW",
@@ -366,7 +368,8 @@
   {
    "key": "kiip-workbook-1",
    "match": [
-    "1DcTsTNE0Ibb8ppoY9-1gXHv2pUiSEntF"
+    "1DcTsTNE0Ibb8ppoY9-1gXHv2pUiSEntF",
+    "1V7fGnghINms17wC7AL3LU1HZJI6R92-Y"
    ],
    "audio": {
     "id": "kiip-workbook-audio-1",
@@ -386,10 +389,10 @@
      ],
      "bn": "হ্যালো / কেমন আছেন?",
      "pron": "আননিয়ংহাছেয়ো?",
-     "pdfOffset": 1526904,
-     "pdfSize": 1755082,
+     "pdfSize": 622150,
      "audioOffset": 60,
-     "audioSize": 1526790
+     "audioSize": 1526790,
+     "pdf": "14TxaslWjbAE72mp-e8GrMgmMMdIzzrBv"
     },
     {
      "no": 2,
@@ -401,10 +404,10 @@
      ],
      "bn": "ঘরে একটি টেবিল আছে",
      "pron": "ফাংএ ছেকছাংই ইছয়ো",
-     "pdfOffset": 4892387,
-     "pdfSize": 1663548,
+     "pdfSize": 600895,
      "audioOffset": 3282046,
-     "audioSize": 1610287
+     "audioSize": 1610287,
+     "pdf": "1ynV0y3RHVMnLHEUih89SFelfVT0ywvp4"
     },
     {
      "no": 3,
@@ -416,10 +419,10 @@
      ],
      "bn": "কোরিয়ান ভাষা শিখি",
      "pron": "হাংগুগরুল ফেউঅয়ো",
-     "pdfOffset": 7955210,
-     "pdfSize": 1767127,
+     "pdfSize": 618983,
      "audioOffset": 6555995,
-     "audioSize": 1399161
+     "audioSize": 1399161,
+     "pdf": "1rMX6606ExO7ezc_9oKP-zA1jZwGwwlJv"
     },
     {
      "no": 4,
@@ -431,10 +434,10 @@
      ],
      "bn": "রহমান সাহেব রেস্তোরাঁয় যান",
      "pron": "রাহুমান ছিগা শিকদাংএ খায়ো",
-     "pdfOffset": 11175501,
-     "pdfSize": 1749035,
+     "pdfSize": 639858,
      "audioOffset": 9722397,
-     "audioSize": 1453050
+     "audioSize": 1453050,
+     "pdf": "1wGilyNHOGMbvy_XRdy33BSlKR6vpcAOe"
     },
     {
      "no": 5,
@@ -446,10 +449,10 @@
      ],
      "bn": "আজ ৫ মে",
      "pron": "",
-     "pdfOffset": 14878878,
-     "pdfSize": 1612253,
+     "pdfSize": 621044,
      "audioOffset": 12924596,
-     "audioSize": 1954228
+     "audioSize": 1954228,
+     "pdf": "1uF-ugvOcgJEXvWH2X-AQ18ZXFZhdsfoD"
     },
     {
      "no": 6,
@@ -461,10 +464,10 @@
      ],
      "bn": "৯টা থেকে ৬টা পর্যন্ত কাজ করি",
      "pron": "",
-     "pdfOffset": 18512422,
-     "pdfSize": 1890972,
+     "pdfSize": 692919,
      "audioOffset": 16491191,
-     "audioSize": 2021177
+     "audioSize": 2021177,
+     "pdf": "1fgAJfOCbX-YAyaTXllabMdg4syJKAWg2"
     },
     {
      "no": 7,
@@ -476,10 +479,10 @@
      ],
      "bn": "একটি কিমচি-জিগে দিন",
      "pron": "খিমছিচিগে হানা জুছেয়ো",
-     "pdfOffset": 22269874,
-     "pdfSize": 1766798,
+     "pdfSize": 676301,
      "audioOffset": 20403454,
-     "audioSize": 1866366
+     "audioSize": 1866366,
+     "pdf": "1NQ-fUieMhgaMf9wUACFNnu00WLPrxyn8"
     },
     {
      "no": 8,
@@ -491,10 +494,10 @@
      ],
      "bn": "টুথব্রাশ ও টুথপেস্ট কিনি",
      "pron": "ছিতছোলহাগো ছিয়াগুল ছামনিদা",
-     "pdfOffset": 25754705,
-     "pdfSize": 1702416,
+     "pdfSize": 639622,
      "audioOffset": 24036732,
-     "audioSize": 1717919
+     "audioSize": 1717919,
+     "pdf": "1XK-1SrMG5jyxH9js3hAxj4QSwIuj8Lqo"
     },
     {
      "no": 9,
@@ -506,10 +509,10 @@
      ],
      "bn": "গত সপ্তাহান্তে বন্ধুর সঙ্গে দেখা হয়েছিল",
      "pron": "জিনান জুমারে ছিনগুরুল মাননাছয়ো",
-     "pdfOffset": 29405944,
-     "pdfSize": 1768926,
+     "pdfSize": 672396,
      "audioOffset": 27457181,
-     "audioSize": 1948709
+     "audioSize": 1948709,
+     "pdf": "1bxDnHV0RhTw-BfW47DB_2RkIh5WdpqX-"
     },
     {
      "no": 10,
@@ -521,10 +524,10 @@
      ],
      "bn": "বাবা ভালো রান্না করেন",
      "pron": "আবজিনুন ইয়োরিরুল জালহাছেয়ো",
-     "pdfOffset": 33197895,
-     "pdfSize": 1868293,
+     "pdfSize": 697131,
      "audioOffset": 31174930,
-     "audioSize": 2022911
+     "audioSize": 2022911,
+     "pdf": "1uBqddd4rYoaZqZwcbkVp0Sg6kHy8nRCV"
     },
     {
      "no": 11,
@@ -536,10 +539,10 @@
      ],
      "bn": "বাবা-মা দিবসে বাবা-মাকে ফুল দিই",
      "pron": "অবইনারে ফুমোনিমকে ক্কোছুল থুরিয়য়ো",
-     "pdfOffset": 36761573,
-     "pdfSize": 1750605,
+     "pdfSize": 670301,
      "audioOffset": 35066248,
-     "audioSize": 1695271
+     "audioSize": 1695271,
+     "pdf": "1svPiLJFQJ9nMRUtk-K7Zfd4rPkiBfMSR"
     },
     {
      "no": 12,
@@ -551,10 +554,10 @@
      ],
      "bn": "এবারের ছুটিতে কী করবেন?",
      "pron": "ইবন সুগাএ মুঅ হাল গয়েয়ো?",
-     "pdfOffset": 40582279,
-     "pdfSize": 1847050,
+     "pdfSize": 690940,
      "audioOffset": 38512238,
-     "audioSize": 2069987
+     "audioSize": 2069987,
+     "pdf": "1JkpHrq3fnjAjFHvYsgXpE_WgqP7pDFdu"
     },
     {
      "no": 13,
@@ -566,10 +569,10 @@
      ],
      "bn": "বাসে বিমানবন্দরে যাই",
      "pron": "ফছরো খোংহাংএ খায়ো",
-     "pdfOffset": 44451646,
-     "pdfSize": 1757301,
+     "pdfSize": 648509,
      "audioOffset": 42429389,
-     "audioSize": 2022203
+     "audioSize": 2022203,
+     "pdf": "15LnIBDmhmBD-Nj-XsU2rgvXAuaUcw7Fi"
     },
     {
      "no": 14,
@@ -581,10 +584,10 @@
      ],
      "bn": "সন্ধ্যা ৭টায় দেখা করব কি?",
      "pron": "",
-     "pdfOffset": 48509578,
-     "pdfSize": 1627747,
+     "pdfSize": 644286,
      "audioOffset": 46209007,
-     "audioSize": 2300517
+     "audioSize": 2300517,
+     "pdf": "1V0T8X_OLi4WWxQXoTE7YTfpQKYJ6hoAn"
     },
     {
      "no": 15,
@@ -596,10 +599,10 @@
      ],
      "bn": "আজ আবহাওয়া সত্যিই গরম",
      "pron": "ওনুল নালছিগা জনমাল থমনেয়ো",
-     "pdfOffset": 52226325,
-     "pdfSize": 1652793,
+     "pdfSize": 635614,
      "audioOffset": 50137385,
-     "audioSize": 2088886
+     "audioSize": 2088886,
+     "pdf": "1BiIKGGiQDFvAJOR64PqZwvKLDtXgLvTs"
     },
     {
      "no": 16,
@@ -611,10 +614,10 @@
      ],
      "bn": "পেট ব্যথা বলে হাসপাতালে যাই",
      "pron": "ফেগা আফাছ বিয়ংউঅনে খায়ো",
-     "pdfOffset": 55677336,
-     "pdfSize": 1580961,
+     "pdfSize": 624450,
      "audioOffset": 53879178,
-     "audioSize": 1798104
+     "audioSize": 1798104,
+     "pdf": "1hTaoIqgd0VNaXiUW3zvFkA2MhkMpS1uQ"
     },
     {
      "no": 17,
@@ -626,10 +629,10 @@
      ],
      "bn": "ছবি তুলবেন না",
      "pron": "ছাজিনুল চিকজি মাছেয়ো",
-     "pdfOffset": 59480726,
-     "pdfSize": 1559144,
+     "pdfSize": 616817,
      "audioOffset": 57258357,
-     "audioSize": 2222315
+     "audioSize": 2222315,
+     "pdf": "1Xlzx8VrkXVpKRayVwyHEuB7cuQFO2rD-"
     },
     {
      "no": 18,
@@ -641,10 +644,10 @@
      ],
      "bn": "কোরিয়ার জীবন একটু কষ্টের, তবে মজার",
      "pron": "হাংগুক ছেংহোয়ারুন জোগুম হিমদুনদে জেমিইছয়ো",
-     "pdfOffset": 63728657,
-     "pdfSize": 8150642,
+     "pdfSize": 663858,
      "audioOffset": 61039930,
-     "audioSize": 2688673
+     "audioSize": 2688673,
+     "pdf": "11rOZdOZqbGPxOqiG8u37HWjE4DsutTfI"
     }
    ],
    "bundle": "11nZuHWyzicvIXfaJI3uZztuQEjop4hVO",
@@ -653,7 +656,8 @@
   {
    "key": "kiip-level-2",
    "match": [
-    "1w8zPZllYRjJ52e1k5o8T3kR2Kq8dM03e"
+    "1w8zPZllYRjJ52e1k5o8T3kR2Kq8dM03e",
+    "1e1sDX9JYAjl9kHB4VnfkcM0gZGW9f0LH"
    ],
    "audio": {
     "id": "kiip-textbook-audio-2",
@@ -674,10 +678,10 @@
      ],
      "bn": "আমার নিজের এলাকা সুন্দর দৃশ্যের জায়গা",
      "pron": "জে খোহিয়াংউন খিয়ংছিগা আরুমদাউন খোশিয়েয়ো",
-     "pdfOffset": 2512213,
-     "pdfSize": 5949180,
+     "pdfSize": 1842055,
      "audioOffset": 57,
-     "audioSize": 2512105
+     "audioSize": 2512105,
+     "pdf": "1Q_-VToAmgpEyYfPE6bLIrNDX1HopIzew"
     },
     {
      "no": 2,
@@ -690,10 +694,10 @@
      ],
      "bn": "ময়লাটা আমিই ফেলব",
      "pron": "ছুরেগিনুন নেগা ফরিলগেয়ো",
-     "pdfOffset": 11168344,
-     "pdfSize": 5567103,
+     "pdfSize": 1734315,
      "audioOffset": 8461450,
-     "audioSize": 2706843
+     "audioSize": 2706843,
+     "pdf": "1ODdBMyLKKBUORtWffdsKKUPlvk28VByp"
     },
     {
      "no": 3,
@@ -706,10 +710,10 @@
      ],
      "bn": "এটা একবার পরে দেখুন",
      "pron": "ইগল্লো হানবন ইব ফোছেয়ো",
-     "pdfOffset": 19366878,
-     "pdfSize": 5528726,
+     "pdfSize": 1740837,
      "audioOffset": 16735504,
-     "audioSize": 2631323
+     "audioSize": 2631323,
+     "pdf": "1rVlaKAZhtUWKLgBH1cbGeh9WPIY65Szh"
     },
     {
      "no": 4,
@@ -722,10 +726,10 @@
      ],
      "bn": "এখন কি ফোনে কথা বলতে পারবেন?",
      "pron": "জিগুম থোংহোয়াহাল ছু ইছয়ো",
-     "pdfOffset": 27475109,
-     "pdfSize": 5133239,
+     "pdfSize": 1697740,
      "audioOffset": 24895661,
-     "audioSize": 2579397
+     "audioSize": 2579397,
+     "pdf": "1D-3gOQI0bXI-Qw7G5vd_ud0MKX_-OG9n"
     },
     {
      "no": 5,
@@ -738,10 +742,10 @@
      ],
      "bn": "বেশি অসুস্থ হলে এই ওষুধ খান",
      "pron": "মানি আফুমিয়ন ই ইয়াগুল থুছেয়ো",
-     "pdfOffset": 34965997,
-     "pdfSize": 5568992,
+     "pdfSize": 1777594,
      "audioOffset": 32608405,
-     "audioSize": 2357541
+     "audioSize": 2357541,
+     "pdf": "1dpsG1VKA0YfQoa2fJ60Iai6I3ogL41O3"
     },
     {
      "no": 6,
@@ -754,10 +758,10 @@
      ],
      "bn": "মজার খাবার খাওয়ার সময় সুখী লাগে",
      "pron": "মাশিন্নুন উমশিগুল মগুল তে হেংবোকহেয়ো",
-     "pdfOffset": 43265979,
-     "pdfSize": 5544973,
+     "pdfSize": 1760599,
      "audioOffset": 40535046,
-     "audioSize": 2730882
+     "audioSize": 2730882,
+     "pdf": "1e9kdmaZVDzRKp3UZ2vvWLcMuA1UZGUnh"
     },
     {
      "no": 7,
@@ -770,10 +774,10 @@
      ],
      "bn": "গৃহপ্রবেশের অনুষ্ঠান বলে ডিটারজেন্ট বা টিস্যু নিয়ে যাব",
      "pron": "জিপদুরিনিক্কা ছেজেনা সুজিরুল খাজিয়গালগেয়ো",
-     "pdfOffset": 51811536,
-     "pdfSize": 5465470,
+     "pdfSize": 1802034,
      "audioOffset": 48811009,
-     "audioSize": 3000476
+     "audioSize": 3000476,
+     "pdf": "1fAdF6CRxQVFcQw-0YKIIVm5lvupcQ3BZ"
     },
     {
      "no": 8,
@@ -786,10 +790,10 @@
      ],
      "bn": "সেপ্টেম্বর থেকে কোরিয়ান ক্লাস নেওয়ার সিদ্ধান্ত নিয়েছি",
      "pron": "",
-     "pdfOffset": 60318150,
-     "pdfSize": 5128608,
+     "pdfSize": 1780228,
      "audioOffset": 57277063,
-     "audioSize": 3041036
+     "audioSize": 3041036,
+     "pdf": "1zo13RD0P2Zm_wY11fbSzzXKuGTQbP6TE"
     },
     {
      "no": 9,
@@ -802,10 +806,10 @@
      ],
      "bn": "কাছে প্রায়ই যাই এমন একটি রেস্তোরাঁ আছে",
      "pron": "খুনছএ জাজু খানুন শিকদাংই ইছয়ো",
-     "pdfOffset": 68560153,
-     "pdfSize": 8819986,
+     "pdfSize": 1944112,
      "audioOffset": 65446815,
-     "audioSize": 3113287
+     "audioSize": 3113287,
+     "pdf": "12YTH5LJnFwRCGBNjfBcFBjmc0G_vHJeW"
     },
     {
      "no": 10,
@@ -818,10 +822,10 @@
      ],
      "bn": "সিটি হলের পাশে, কাছে",
      "pron": "শিছং ইয়ফে ইন্নুনদে খাক্কাউঅয়ো",
-     "pdfOffset": 80251198,
-     "pdfSize": 5746535,
+     "pdfSize": 1850554,
      "audioOffset": 77380196,
-     "audioSize": 2870951
+     "audioSize": 2870951,
+     "pdf": "1I9x7gOp0Jm0lt8OhnGxufBF72Muh4LRs"
     },
     {
      "no": 11,
@@ -834,10 +838,10 @@
      ],
      "bn": "পূর্ণিমার চাঁদ দেখতে দেখতে মনের ইচ্ছা বলি",
      "pron": "ফোরুমদারুল ফোমিয়নছ ছোউঅনুল ফিরয়ো",
-     "pdfOffset": 89085644,
-     "pdfSize": 6176702,
+     "pdfSize": 1897972,
      "audioOffset": 85997790,
-     "audioSize": 3087803
+     "audioSize": 3087803,
+     "pdf": "1imc_u1gqMRsJRBY3szzzPDLCIHB6hjAy"
     },
     {
      "no": 12,
@@ -850,10 +854,10 @@
      ],
      "bn": "আমি প্রায়ই ভুল করার মতো মানুষ",
      "pron": "শিলছুরুল জাজু হানুন ফিয়নিয়েয়ো",
-     "pdfOffset": 98168493,
-     "pdfSize": 5424802,
+     "pdfSize": 1751609,
      "audioOffset": 95262403,
-     "audioSize": 2906039
+     "audioSize": 2906039,
+     "pdf": "1csjuQUBRoY7sYRbGxFRYlQrnuU1Ds_UZ"
     },
     {
      "no": 13,
@@ -866,10 +870,10 @@
      ],
      "bn": "একটি পার্সেল পাঠাতে চাই",
      "pron": "ছোফোরুল ফোনেরিয়গো হানুনদেয়ো",
-     "pdfOffset": 106194400,
-     "pdfSize": 5832331,
+     "pdfSize": 1791981,
      "audioOffset": 103593352,
-     "audioSize": 2600997
+     "audioSize": 2600997,
+     "pdf": "1g4afiXaPV1S1M4xITCYF7cjvX7LLy6e_"
     },
     {
      "no": 14,
@@ -882,10 +886,10 @@
      ],
      "bn": "ভিসা বাড়ানোর আবেদন করতে হলে কী করতে হবে?",
      "pron": "ফিজা ইয়নজাং শিনছংউল হারিয়মিয়ন অত্তোখে হেয়া থোয়েয়ো?",
-     "pdfOffset": 114738640,
-     "pdfSize": 5669218,
+     "pdfSize": 1812754,
      "audioOffset": 112026788,
-     "audioSize": 2711801
+     "audioSize": 2711801,
+     "pdf": "1coMTl7Qe7bVVq8ewtrc3JdCE-wYdHbXA"
     },
     {
      "no": 15,
@@ -898,10 +902,10 @@
      ],
      "bn": "বাণিজ্য কোম্পানিতে অনুবাদের কাজ করছি",
      "pron": "মুইয়ক হোয়েছাএছ ফনিয়ক ইরুল হাগো ইছয়ো",
-     "pdfOffset": 123037338,
-     "pdfSize": 5375799,
+     "pdfSize": 1700627,
      "audioOffset": 120407915,
-     "audioSize": 2629372
+     "audioSize": 2629372,
+     "pdf": "1l9tcBxcn11oJsg-qlNq47HfT_evNnADx"
     },
     {
      "no": 16,
@@ -914,10 +918,10 @@
      ],
      "bn": "ওই অনুষ্ঠানে পরিবার বা বন্ধুকে নিয়ে যাওয়া যায়",
      "pron": "খু হেংছাএনুন খাজোগিনা ছিনগুরুল থেরিয়খাদো থোইগদুনিয়ো",
-     "pdfOffset": 131475466,
-     "pdfSize": 5634056,
+     "pdfSize": 1837599,
      "audioOffset": 128413194,
-     "audioSize": 3062221
+     "audioSize": 3062221,
+     "pdf": "1YxBn6zTPEuFpGi106JcO56meNdwFcTjt"
     },
     {
      "no": 17,
@@ -930,10 +934,10 @@
      ],
      "bn": "ভালো করে ঘুমাতে পারলে ভালো হতো",
      "pron": "জামুল ফুক জামিয়ন জোখেছয়ো",
-     "pdfOffset": 140280262,
-     "pdfSize": 5409347,
+     "pdfSize": 1699331,
      "audioOffset": 137109579,
-     "audioSize": 3170632
+     "audioSize": 3170632,
+     "pdf": "1TRK1Ae8Z0r5ZnPE4BDhcnTxSM6G5KJCk"
     },
     {
      "no": 18,
@@ -946,10 +950,10 @@
      ],
      "bn": "এই ক্লাসে আবেদন করলে কেমন হয়?",
      "pron": "ই ছুঅবুল শিনছংহানুন গে অত্তেয়ো?",
-     "pdfOffset": 149048174,
-     "pdfSize": 15521981,
+     "pdfSize": 1884491,
      "audioOffset": 145689666,
-     "audioSize": 3358457
+     "audioSize": 3358457,
+     "pdf": "1INW5flp2SuWeqbKTYPXnQRNQHwNAAYmh"
     }
    ],
    "bundle": "1ECMGkp2TSdFB9hdK2RxqB3MCfjq9-nSb",
@@ -958,7 +962,8 @@
   {
    "key": "kiip-workbook-2",
    "match": [
-    "1quZzCDGqgfLC8sM532ElZUwzeXPMRpnF"
+    "1quZzCDGqgfLC8sM532ElZUwzeXPMRpnF",
+    "1Row4tsukmZAskk0m9Z6LmWMEiVyYfZVI"
    ],
    "audio": {
     "id": "kiip-workbook-audio-2",
@@ -978,10 +983,10 @@
      ],
      "bn": "আমার নিজের এলাকা সুন্দর দৃশ্যের জায়গা",
      "pron": "জে খোহিয়াংউন খিয়ংছিগা আরুমদাউন খোশিয়েয়ো",
-     "pdfOffset": 1949873,
-     "pdfSize": 1901850,
+     "pdfSize": 810910,
      "audioOffset": 60,
-     "audioSize": 1949759
+     "audioSize": 1949759,
+     "pdf": "1yYTEYr77XC3HgsNa2ydGQzhEe4mMaSVN"
     },
     {
      "no": 2,
@@ -993,10 +998,10 @@
      ],
      "bn": "ময়লাটা আমিই ফেলব",
      "pron": "ছুরেগিনুন নেগা ফরিলগেয়ো",
-     "pdfOffset": 6061561,
-     "pdfSize": 2002729,
+     "pdfSize": 819246,
      "audioOffset": 3851783,
-     "audioSize": 2209724
+     "audioSize": 2209724,
+     "pdf": "1aZlanbeHNCupTfl3MU4wgungJ6Jap3NY"
     },
     {
      "no": 3,
@@ -1008,10 +1013,10 @@
      ],
      "bn": "এটা একবার পরে দেখুন",
      "pron": "ইগল্লো হানবন ইব ফোছেয়ো",
-     "pdfOffset": 10088127,
-     "pdfSize": 1899920,
+     "pdfSize": 780316,
      "audioOffset": 8064350,
-     "audioSize": 2023723
+     "audioSize": 2023723,
+     "pdf": "1iua3HMo4Pro8GEaZjhS7Ywl3KNpWl-vN"
     },
     {
      "no": 4,
@@ -1023,10 +1028,10 @@
      ],
      "bn": "এখন কি ফোনে কথা বলতে পারবেন?",
      "pron": "জিগুম থোংহোয়াহাল ছু ইছয়ো",
-     "pdfOffset": 13817263,
-     "pdfSize": 1819139,
+     "pdfSize": 800849,
      "audioOffset": 11988107,
-     "audioSize": 1829102
+     "audioSize": 1829102,
+     "pdf": "1TRVFewk46YiZkdb7WAn66XFZ2-QnrArr"
     },
     {
      "no": 5,
@@ -1038,10 +1043,10 @@
      ],
      "bn": "বেশি অসুস্থ হলে ওষুধ খান",
      "pron": "মানি আফুমিয়ন ইয়াগুল থুছেয়ো",
-     "pdfOffset": 17438918,
-     "pdfSize": 1716231,
+     "pdfSize": 725226,
      "audioOffset": 15636462,
-     "audioSize": 1802402
+     "audioSize": 1802402,
+     "pdf": "1fziuZj041rkogatlaPM-8nCnKCGiJdZP"
     },
     {
      "no": 6,
@@ -1053,10 +1058,10 @@
      ],
      "bn": "মজার খাবার খাওয়ার সময় সুখী লাগে",
      "pron": "মাশিন্নুন উমশিগুল মগুল তে হেংবোকহেয়ো",
-     "pdfOffset": 21163914,
-     "pdfSize": 1765245,
+     "pdfSize": 783672,
      "audioOffset": 19155209,
-     "audioSize": 2008651
+     "audioSize": 2008651,
+     "pdf": "1uoEJXdiqE1nFKoNL0PwPOgn6bKPcen1B"
     },
     {
      "no": 7,
@@ -1068,10 +1073,10 @@
      ],
      "bn": "গৃহপ্রবেশের অনুষ্ঠান বলে ডিটারজেন্ট বা টিস্যু নিয়ে যাব",
      "pron": "জিপদুরিনিক্কা ছেজেনা সুজিরুল খাজিয়গালগেয়ো",
-     "pdfOffset": 24670657,
-     "pdfSize": 1815943,
+     "pdfSize": 762785,
      "audioOffset": 22929219,
-     "audioSize": 1741384
+     "audioSize": 1741384,
+     "pdf": "17mxcIWPW3yvDaXVV7_aY41PCgChW4UsU"
     },
     {
      "no": 8,
@@ -1083,10 +1088,10 @@
      ],
      "bn": "সেপ্টেম্বর থেকে কোরিয়ান ক্লাস নেওয়ার সিদ্ধান্ত নিয়েছি",
      "pron": "",
-     "pdfOffset": 28649014,
-     "pdfSize": 2042984,
+     "pdfSize": 896843,
      "audioOffset": 26486660,
-     "audioSize": 2162300
+     "audioSize": 2162300,
+     "pdf": "1p8l2tzKmi7USUtTTayRCL0mG19NFX3Vz"
     },
     {
      "no": 9,
@@ -1098,10 +1103,10 @@
      ],
      "bn": "কাছে প্রায়ই যাই এমন একটি রেস্তোরাঁ আছে",
      "pron": "খুনছএ জাজু খানুন শিকদাংই ইছয়ো",
-     "pdfOffset": 32980332,
-     "pdfSize": 1906574,
+     "pdfSize": 805350,
      "audioOffset": 30692058,
-     "audioSize": 2288220
+     "audioSize": 2288220,
+     "pdf": "18jW6VkxK4xJzbuWMm7NZLLn0Az6pWOZ0"
     },
     {
      "no": 10,
@@ -1113,10 +1118,10 @@
      ],
      "bn": "সিটি হলের পাশে, কাছে",
      "pron": "শিছং ইয়ফে ইন্নুনদে খাক্কাউঅয়ো",
-     "pdfOffset": 36816754,
-     "pdfSize": 2096456,
+     "pdfSize": 842746,
      "audioOffset": 34886966,
-     "audioSize": 1929734
+     "audioSize": 1929734,
+     "pdf": "1ZWRGj5i51GSUgveGVJmgmRv6bwgpilr9"
     },
     {
      "no": 11,
@@ -1128,10 +1133,10 @@
      ],
      "bn": "পূর্ণিমার চাঁদ দেখতে দেখতে মনের ইচ্ছা বলি",
      "pron": "ফোরুমদারুল ফোমিয়নছ ছোউঅনুল ফিরয়ো",
-     "pdfOffset": 41042019,
-     "pdfSize": 1857738,
+     "pdfSize": 779643,
      "audioOffset": 38913270,
-     "audioSize": 2128695
+     "audioSize": 2128695,
+     "pdf": "1wmf46U3QOhhwtsacsYEx4-tS21OETQTL"
     },
     {
      "no": 12,
@@ -1143,10 +1148,10 @@
      ],
      "bn": "আমি প্রায়ই ভুল করার মতো মানুষ",
      "pron": "শিলছুরুল জাজু হানুন ফিয়নিয়েয়ো",
-     "pdfOffset": 45114210,
-     "pdfSize": 1936702,
+     "pdfSize": 828414,
      "audioOffset": 42899817,
-     "audioSize": 2214339
+     "audioSize": 2214339,
+     "pdf": "1UfWbz_a_eD9TiKKzU0LfDDjQjDeWmta9"
     },
     {
      "no": 13,
@@ -1158,10 +1163,10 @@
      ],
      "bn": "একটি পার্সেল পাঠাতে চাই",
      "pron": "ছোফোরুল ফোনেরিয়গো হানুনদেয়ো",
-     "pdfOffset": 49124920,
-     "pdfSize": 1978808,
+     "pdfSize": 832519,
      "audioOffset": 47050972,
-     "audioSize": 2073894
+     "audioSize": 2073894,
+     "pdf": "16Uv-R03lgCBh6-4axvC1Qu4MSmzgXHAw"
     },
     {
      "no": 14,
@@ -1173,10 +1178,10 @@
      ],
      "bn": "ভিসা বাড়ানোর আবেদন করতে হলে কী করতে হবে?",
      "pron": "ফিজা ইয়নজাং শিনছংউল হারিয়মিয়ন অত্তোখে হেয়া থোয়েয়ো?",
-     "pdfOffset": 53094473,
-     "pdfSize": 1903665,
+     "pdfSize": 800148,
      "audioOffset": 51103788,
-     "audioSize": 1990631
+     "audioSize": 1990631,
+     "pdf": "1lQSAILhAdi4wJMIoANdJjVh0viX07B-t"
     },
     {
      "no": 15,
@@ -1188,10 +1193,10 @@
      ],
      "bn": "বাণিজ্য কোম্পানিতে অনুবাদের কাজ করছি",
      "pron": "মুইয়ক হোয়েছাএছ ফনিয়ক ইরুল হাগো ইছয়ো",
-     "pdfOffset": 56653860,
-     "pdfSize": 1662895,
+     "pdfSize": 718333,
      "audioOffset": 54998198,
-     "audioSize": 1655608
+     "audioSize": 1655608,
+     "pdf": "1SSIjlYTG73ygb8Qf_xgZOF7PGyqwYO7x"
     },
     {
      "no": 16,
@@ -1203,10 +1208,10 @@
      ],
      "bn": "ওই অনুষ্ঠানে পরিবার বা বন্ধুকে নিয়ে যাওয়া যায়",
      "pron": "খু হেংছাএনুন খাজোগিনা ছিনগুরুল থেরিয়খাদো থোইগদুনিয়ো",
-     "pdfOffset": 60383144,
-     "pdfSize": 2063822,
+     "pdfSize": 812662,
      "audioOffset": 58316815,
-     "audioSize": 2066275
+     "audioSize": 2066275,
+     "pdf": "1dXagK1sO6--jxdsZqzdHuqjhkgMgZ4lr"
     },
     {
      "no": 17,
@@ -1218,10 +1223,10 @@
      ],
      "bn": "ভালো করে ঘুমাতে পারলে ভালো হতো",
      "pron": "জামুল ফুক জামিয়ন জোখেছয়ো",
-     "pdfOffset": 64516082,
-     "pdfSize": 1892324,
+     "pdfSize": 782580,
      "audioOffset": 62447026,
-     "audioSize": 2069002
+     "audioSize": 2069002,
+     "pdf": "1AR40agSElzYQnmLi85fhuzyUNx-sZo7g"
     },
     {
      "no": 18,
@@ -1233,10 +1238,10 @@
      ],
      "bn": "এই ক্লাসে আবেদন করলে কেমন হয়?",
      "pron": "ই ছুঅবুল শিনছংহানুন গে অত্তেয়ো?",
-     "pdfOffset": 68260691,
-     "pdfSize": 8928934,
+     "pdfSize": 816652,
      "audioOffset": 66408466,
-     "audioSize": 1852171
+     "audioSize": 1852171,
+     "pdf": "1diuNYrhq_sRNlsIdHLmvv1UKBlhmoImx"
     }
    ],
    "bundle": "1xIA7mqiopFqBRbwfxz1EbgogUvvc93Vs",
@@ -1245,7 +1250,8 @@
   {
    "key": "kiip-level-3",
    "match": [
-    "1MPcK5VAGp-rGS4zNjleItDM4nLYVe3VA"
+    "1MPcK5VAGp-rGS4zNjleItDM4nLYVe3VA",
+    "1jfubk6PVbEmJT8CyKXfrzHwqOeAamKXY"
    ],
    "audio": {
     "id": "kiip-textbook-audio-3",
@@ -1266,10 +1272,10 @@
      ],
      "bn": "মানুষের সঙ্গে সম্পর্ক",
      "pron": "থেইন খোয়াংগে",
-     "pdfOffset": 2911590,
-     "pdfSize": 6049624,
+     "pdfSize": 2093436,
      "audioOffset": 57,
-     "audioSize": 2911482
+     "audioSize": 2911482,
+     "pdf": "16h5f1Q1PnGC5SEjYApnKA1k2ZY_jZzzy"
     },
     {
      "no": 2,
@@ -1282,10 +1288,10 @@
      ],
      "bn": "ব্যক্তিত্ব / স্বভাব",
      "pron": "ছংগক",
-     "pdfOffset": 12259942,
-     "pdfSize": 5825150,
+     "pdfSize": 1979071,
      "audioOffset": 8961271,
-     "audioSize": 3298620
+     "audioSize": 3298620,
+     "pdf": "1XfH-LX1gGoNyL03OIC3Vo3l-2NZXiHBf"
     },
     {
      "no": 3,
@@ -1298,10 +1304,10 @@
      ],
      "bn": "এলাকার কল্যাণ সেবা",
      "pron": "জিইয়ক ফোকজি ছবিছ",
-     "pdfOffset": 21341164,
-     "pdfSize": 6453856,
+     "pdfSize": 2108363,
      "audioOffset": 18085149,
-     "audioSize": 3255964
+     "audioSize": 3255964,
+     "pdf": "1LVehSsiKQwnfoVIijQ6hw3CvE6mlCuEI"
     },
     {
      "no": 4,
@@ -1314,10 +1320,10 @@
      ],
      "bn": "বদলি ও টাকা ফেরত",
      "pron": "খিয়োহোয়ানগোয়া হোয়ানবুল",
-     "pdfOffset": 31073548,
-     "pdfSize": 5814912,
+     "pdfSize": 1964750,
      "audioOffset": 27795077,
-     "audioSize": 3278420
+     "audioSize": 3278420,
+     "pdf": "18j0D6tbX3Y6TpF10JAg9x2PhaqEzx8_-"
     },
     {
      "no": 5,
@@ -1330,10 +1336,10 @@
      ],
      "bn": "খরচ ও সাশ্রয়",
      "pron": "ছোবিওয়া জরিয়াক",
-     "pdfOffset": 40173591,
-     "pdfSize": 6193143,
+     "pdfSize": 2101049,
      "audioOffset": 36888517,
-     "audioSize": 3285023
+     "audioSize": 3285023,
+     "pdf": "1yIPFd_Ryms4xAPQFBTR2joi4b3NhuP5X"
     },
     {
      "no": 6,
@@ -1346,10 +1352,10 @@
      ],
      "bn": "বাসস্থানের পরিবেশ",
      "pron": "জুগঅ হোয়াংগিয়ং",
-     "pdfOffset": 49239382,
-     "pdfSize": 6884699,
+     "pdfSize": 2217470,
      "audioOffset": 46366791,
-     "audioSize": 2872540
+     "audioSize": 2872540,
+     "pdf": "1_vcv0y4XDEkyu_LMkDCwfqr6NG4cxI_D"
     },
     {
      "no": 7,
@@ -1362,10 +1368,10 @@
      ],
      "bn": "সাংস্কৃতিক জীবন",
      "pron": "মুনহোয়াছেংহোয়াল",
-     "pdfOffset": 58719236,
-     "pdfSize": 6421306,
+     "pdfSize": 2129527,
      "audioOffset": 56124138,
-     "audioSize": 2595047
+     "audioSize": 2595047,
+     "pdf": "1Cj749BBMI1gheeJiIAyby63kRg_Sxilp"
     },
     {
      "no": 8,
@@ -1378,10 +1384,10 @@
      ],
      "bn": "খাবার ও রান্না",
      "pron": "উমশিকগোয়া ইয়োরি",
-     "pdfOffset": 68337208,
-     "pdfSize": 9872244,
+     "pdfSize": 2233817,
      "audioOffset": 65140599,
-     "audioSize": 3196558
+     "audioSize": 3196558,
+     "pdf": "14mHQywf8qF1uNYJaoKZc9ZMrGzsFc1ep"
     },
     {
      "no": 9,
@@ -1394,10 +1400,10 @@
      ],
      "bn": "নষ্ট হওয়া ও মেরামত",
      "pron": "খোজাংগোয়া ছুরি",
-     "pdfOffset": 81144500,
-     "pdfSize": 5780597,
+     "pdfSize": 1994623,
      "audioOffset": 78209509,
-     "audioSize": 2934940
+     "audioSize": 2934940,
+     "pdf": "1TnW1KatBL2HM1XfhRoBUDKlruSH91mFG"
     },
     {
      "no": 10,
@@ -1410,10 +1416,10 @@
      ],
      "bn": "চাকরি পাওয়া",
      "pron": "ছুইঅপ",
-     "pdfOffset": 89963942,
-     "pdfSize": 5778505,
+     "pdfSize": 2016232,
      "audioOffset": 86925154,
-     "audioSize": 3038737
+     "audioSize": 3038737,
+     "pdf": "1z1XwN3BAtu7Ppn9YHTQ5bJ1Bdv630-sC"
     },
     {
      "no": 11,
@@ -1426,10 +1432,10 @@
      ],
      "bn": "জমি-বাড়ি / রিয়েল এস্টেট",
      "pron": "ফুদংছান",
-     "pdfOffset": 98651831,
-     "pdfSize": 6124803,
+     "pdfSize": 2085875,
      "audioOffset": 95742504,
-     "audioSize": 2909276
+     "audioSize": 2909276,
+     "pdf": "1dtpkHBJ9tRf4f2PmyV-S58j3WM1me0S8"
     },
     {
      "no": 12,
@@ -1442,10 +1448,10 @@
      ],
      "bn": "ঐতিহ্যবাহী উৎসব",
      "pron": "জনথং মিয়ংজল",
-     "pdfOffset": 108295246,
-     "pdfSize": 6496516,
+     "pdfSize": 2115736,
      "audioOffset": 104776691,
-     "audioSize": 3518504
+     "audioSize": 3518504,
+     "pdf": "1FneaSi8ELUAaLIzmiBTRgZ8m9pwy6aRw"
     },
     {
      "no": 13,
@@ -1458,10 +1464,10 @@
      ],
      "bn": "কর্মজীবন",
      "pron": "জিকজাং ছেংহোয়াল",
-     "pdfOffset": 117909424,
-     "pdfSize": 6365317,
+     "pdfSize": 2104953,
      "audioOffset": 114791819,
-     "audioSize": 3117554
+     "audioSize": 3117554,
+     "pdf": "18rJRU51yTBTUteBXAcL9mbW7eBEzLN1Z"
     },
     {
      "no": 14,
@@ -1474,10 +1480,10 @@
      ],
      "bn": "ইন্টারনেট ও স্মার্টফোন",
      "pron": "ইন্টনেতগোয়া ছুমাথুফোন",
-     "pdfOffset": 127311167,
-     "pdfSize": 6259181,
+     "pdfSize": 2095183,
      "audioOffset": 124274798,
-     "audioSize": 3036318
+     "audioSize": 3036318,
+     "pdf": "1tj_XSsfBGHS8Lkuz7j5XZG0L3Gw4_HRr"
     },
     {
      "no": 15,
@@ -1490,10 +1496,10 @@
      ],
      "bn": "দুশ্চিন্তা ও পরামর্শ",
      "pron": "খোমিনগোয়া ছাংদাম",
-     "pdfOffset": 137287799,
-     "pdfSize": 5641974,
+     "pdfSize": 1941201,
      "audioOffset": 133570405,
-     "audioSize": 3717343
+     "audioSize": 3717343,
+     "pdf": "1G8SgxxDjJ833efsS-h3jI34IK4-t5Hf7"
     },
     {
      "no": 16,
@@ -1506,10 +1512,10 @@
      ],
      "bn": "জলবায়ু ও আবহাওয়া",
      "pron": "খিসুওয়া নালছি",
-     "pdfOffset": 145690545,
-     "pdfSize": 17805868,
+     "pdfSize": 1986450,
      "audioOffset": 142929830,
-     "audioSize": 2760664
+     "audioSize": 2760664,
+     "pdf": "1AaIfuLRc0DSPZuTYWWIpi61jVdhyR2dB"
     }
    ],
    "bundle": "1SVcUNx2wPwzvlVTV0ygEhdOE_6z0BlK4",
@@ -1518,7 +1524,8 @@
   {
    "key": "kiip-workbook-3",
    "match": [
-    "1FQUD2ZYgHY7C45q660JJwozF8sLaTb0e"
+    "1FQUD2ZYgHY7C45q660JJwozF8sLaTb0e",
+    "1w6d8vc1ii1-8-wCcYbP4kN4mtEoFtKXx"
    ],
    "audio": {
     "id": "kiip-workbook-audio-3",
@@ -1538,10 +1545,10 @@
      ],
      "bn": "মানুষের সঙ্গে সম্পর্ক",
      "pron": "থেইন খোয়াংগে",
-     "pdfOffset": 2251207,
-     "pdfSize": 2596914,
+     "pdfSize": 1090432,
      "audioOffset": 60,
-     "audioSize": 2251093
+     "audioSize": 2251093,
+     "pdf": "1T2-uCWFvvXTmxoK07FA9Rt7qHMl9eHim"
     },
     {
      "no": 2,
@@ -1553,10 +1560,10 @@
      ],
      "bn": "ব্যক্তিত্ব / স্বভাব",
      "pron": "ছংগক",
-     "pdfOffset": 7055665,
-     "pdfSize": 2482191,
+     "pdfSize": 1053340,
      "audioOffset": 4848181,
-     "audioSize": 2207430
+     "audioSize": 2207430,
+     "pdf": "1TjQcKRtCiWFq-NxGJnVHvCfH-rNSIk63"
     },
     {
      "no": 3,
@@ -1568,10 +1575,10 @@
      ],
      "bn": "এলাকার কল্যাণ সেবা",
      "pron": "জিইয়ক ফোকজি ছবিছ",
-     "pdfOffset": 11916202,
-     "pdfSize": 2509883,
+     "pdfSize": 1050283,
      "audioOffset": 9537916,
-     "audioSize": 2378232
+     "audioSize": 2378232,
+     "pdf": "1iZTZs74jWYqIm0K0zzs_KPrBXDM7MAwl"
     },
     {
      "no": 4,
@@ -1583,10 +1590,10 @@
      ],
      "bn": "বদলি ও টাকা ফেরত",
      "pron": "খিয়োহোয়ানগোয়া হোয়ানবুল",
-     "pdfOffset": 16505595,
-     "pdfSize": 2624697,
+     "pdfSize": 1100868,
      "audioOffset": 14426145,
-     "audioSize": 2079396
+     "audioSize": 2079396,
+     "pdf": "1HunXxO-JrILT1C-hwBIThYX6gsMRUPCS"
     },
     {
      "no": 5,
@@ -1598,10 +1605,10 @@
      ],
      "bn": "খরচ ও সাশ্রয়",
      "pron": "ছোবিওয়া জরিয়াক",
-     "pdfOffset": 21667914,
-     "pdfSize": 2886383,
+     "pdfSize": 1180055,
      "audioOffset": 19130352,
-     "audioSize": 2537508
+     "audioSize": 2537508,
+     "pdf": "1G0ezS09WzaYR-sE4y5aemR8NaA1fcjJT"
     },
     {
      "no": 6,
@@ -1613,10 +1620,10 @@
      ],
      "bn": "বাসস্থানের পরিবেশ",
      "pron": "জুগঅ হোয়াংগিয়ং",
-     "pdfOffset": 26757852,
-     "pdfSize": 2578474,
+     "pdfSize": 1064316,
      "audioOffset": 24554357,
-     "audioSize": 2203441
+     "audioSize": 2203441,
+     "pdf": "1-t8-VCMNKxIn78rJRmJoFZetUt96ERQY"
     },
     {
      "no": 7,
@@ -1628,10 +1635,10 @@
      ],
      "bn": "সাংস্কৃতিক জীবন",
      "pron": "মুনহোয়াছেংহোয়াল",
-     "pdfOffset": 31729020,
-     "pdfSize": 2645778,
+     "pdfSize": 1117729,
      "audioOffset": 29336386,
-     "audioSize": 2392580
+     "audioSize": 2392580,
+     "pdf": "1Q_t7GQ2Ya3VNHkRS4FlML3PI2YS-gVk6"
     },
     {
      "no": 8,
@@ -1643,10 +1650,10 @@
      ],
      "bn": "খাবার ও রান্না",
      "pron": "উমশিকগোয়া ইয়োরি",
-     "pdfOffset": 36628254,
-     "pdfSize": 2759274,
+     "pdfSize": 1102138,
      "audioOffset": 34374858,
-     "audioSize": 2253342
+     "audioSize": 2253342,
+     "pdf": "15Y8UFYErjkZHvj8XG9lTFHiBWYClcwi7"
     },
     {
      "no": 9,
@@ -1658,10 +1665,10 @@
      ],
      "bn": "নষ্ট হওয়া ও মেরামত",
      "pron": "খোজাংগোয়া ছুরি",
-     "pdfOffset": 41519580,
-     "pdfSize": 2558670,
+     "pdfSize": 1093459,
      "audioOffset": 39387588,
-     "audioSize": 2131938
+     "audioSize": 2131938,
+     "pdf": "1SVE23QttLGWbaj-rY9baG5o87d12VJEN"
     },
     {
      "no": 10,
@@ -1673,10 +1680,10 @@
      ],
      "bn": "চাকরি পাওয়া",
      "pron": "ছুইঅপ",
-     "pdfOffset": 46255266,
-     "pdfSize": 2520872,
+     "pdfSize": 1055857,
      "audioOffset": 44078310,
-     "audioSize": 2176902
+     "audioSize": 2176902,
+     "pdf": "1I4XXvjRMtN7UsYHmQ5kx40wndMfZ5Qvn"
     },
     {
      "no": 11,
@@ -1688,10 +1695,10 @@
      ],
      "bn": "জমি-বাড়ি / রিয়েল এস্টেট",
      "pron": "ফুদংছান",
-     "pdfOffset": 50823451,
-     "pdfSize": 2328809,
+     "pdfSize": 1019467,
      "audioOffset": 48776198,
-     "audioSize": 2047199
+     "audioSize": 2047199,
+     "pdf": "1o_7jGeVSwt6hnmyWcXzKVOm9arl33pgH"
     },
     {
      "no": 12,
@@ -1703,10 +1710,10 @@
      ],
      "bn": "ঐতিহ্যবাহী উৎসব",
      "pron": "জনথং মিয়ংজল",
-     "pdfOffset": 55280546,
-     "pdfSize": 2388325,
+     "pdfSize": 1035687,
      "audioOffset": 53152320,
-     "audioSize": 2128172
+     "audioSize": 2128172,
+     "pdf": "10O8kU-YmlnjY_osRfVYqm6Slo-0k0Bf6"
     },
     {
      "no": 13,
@@ -1718,10 +1725,10 @@
      ],
      "bn": "কর্মজীবন",
      "pron": "জিকজাং ছেংহোয়াল",
-     "pdfOffset": 59923181,
-     "pdfSize": 2254980,
+     "pdfSize": 998354,
      "audioOffset": 57668931,
-     "audioSize": 2254196
+     "audioSize": 2254196,
+     "pdf": "1y7H4iN2bsEB0L1e9Zp62TvlBTwALH_uZ"
     },
     {
      "no": 14,
@@ -1733,10 +1740,10 @@
      ],
      "bn": "ইন্টারনেট ও স্মার্টফোন",
      "pron": "ইন্টনেতগোয়া ছুমাথুফোন",
-     "pdfOffset": 64072427,
-     "pdfSize": 2301556,
+     "pdfSize": 1010648,
      "audioOffset": 62178221,
-     "audioSize": 1894152
+     "audioSize": 1894152,
+     "pdf": "1ndH_WA1SdK0FaMFrSE0wSVtQUxPa6XH1"
     },
     {
      "no": 15,
@@ -1748,10 +1755,10 @@
      ],
      "bn": "দুশ্চিন্তা ও পরামর্শ",
      "pron": "খোমিনগোয়া ছাংদাম",
-     "pdfOffset": 68286277,
-     "pdfSize": 2244005,
+     "pdfSize": 980071,
      "audioOffset": 66374043,
-     "audioSize": 1912180
+     "audioSize": 1912180,
+     "pdf": "1ifMMrLhHXY4AGmcLpVWLYxfBKhayuwdd"
     },
     {
      "no": 16,
@@ -1763,10 +1770,10 @@
      ],
      "bn": "জলবায়ু ও আবহাওয়া",
      "pron": "খিসুওয়া নালছি",
-     "pdfOffset": 72443721,
-     "pdfSize": 11565567,
+     "pdfSize": 952354,
      "audioOffset": 70530342,
-     "audioSize": 1913325
+     "audioSize": 1913325,
+     "pdf": "1CITs2T81EX0QUH2aqVNnHNKk5_zyS9mX"
     }
    ],
    "bundle": "1kqtDYjPBYL75G585q88cyQ76eiFRJ41y",
@@ -1775,7 +1782,8 @@
   {
    "key": "kiip-level-4",
    "match": [
-    "1VdvlYTaNVFTO2XEXWDc78H_lsCNUTsDS"
+    "1VdvlYTaNVFTO2XEXWDc78H_lsCNUTsDS",
+    "1FRo_gBRzpMdXu0MgmMF-cBBTjHIcUvxk"
    ],
    "audio": {
     "id": "kiip-textbook-audio-4",
@@ -1796,10 +1804,10 @@
      ],
      "bn": "কোরিয়ার জীবনের সঙ্গে মানিয়ে নেওয়া",
      "pron": "হাংগুক ছেংহোয়াল জগুং",
-     "pdfOffset": 3727824,
-     "pdfSize": 6438726,
+     "pdfSize": 2250406,
      "audioOffset": 57,
-     "audioSize": 3727716
+     "audioSize": 3727716,
+     "pdf": "1X0Es4e4CHgo7vVEe9dMunO8oGit56whk"
     },
     {
      "no": 2,
@@ -1812,10 +1820,10 @@
      ],
      "bn": "পরিবারের পরিবর্তন",
      "pron": "খাজোগে ফিয়নহোয়া",
-     "pdfOffset": 13401400,
-     "pdfSize": 6505821,
+     "pdfSize": 2259830,
      "audioOffset": 10166607,
-     "audioSize": 3234742
+     "audioSize": 3234742,
+     "pdf": "1s4sdGox9yyOGKTYb9jcUlffaVlLRkbz0"
     },
     {
      "no": 3,
@@ -1828,10 +1836,10 @@
      ],
      "bn": "দৈনন্দিন জীবনে বিজ্ঞান",
      "pron": "ছেংহোয়াল ছোগে খোয়াহাক",
-     "pdfOffset": 23349812,
-     "pdfSize": 6375040,
+     "pdfSize": 2107042,
      "audioOffset": 19907278,
-     "audioSize": 3442483
+     "audioSize": 3442483,
+     "pdf": "1_8tDNZdnlhQGhA533WrAVpiJ55EVRDid"
     },
     {
      "no": 4,
@@ -1844,10 +1852,10 @@
      ],
      "bn": "কোরিয়ার আচার-অনুষ্ঠান",
      "pron": "হাংগুগে উইরে",
-     "pdfOffset": 33346422,
-     "pdfSize": 6632972,
+     "pdfSize": 2168445,
      "audioOffset": 29724909,
-     "audioSize": 3621462
+     "audioSize": 3621462,
+     "pdf": "1uAJo2jXzbxmq8L2r5FJ67ggbHrjOsqV0"
     },
     {
      "no": 5,
@@ -1860,10 +1868,10 @@
      ],
      "bn": "সাংস্কৃতিক ঐতিহ্য",
      "pron": "মুনহোয়াইউছান",
-     "pdfOffset": 43994013,
-     "pdfSize": 6763725,
+     "pdfSize": 2244110,
      "audioOffset": 39979451,
-     "audioSize": 4014511
+     "audioSize": 4014511,
+     "pdf": "1uq-ZL4zckhvyNMxCz_VqLNSVJRdSv_Ii"
     },
     {
      "no": 6,
@@ -1876,10 +1884,10 @@
      ],
      "bn": "আন্তর্জাতিকীকরণের যুগ",
      "pron": "খুকজেহোয়া ছিদে",
-     "pdfOffset": 54453696,
-     "pdfSize": 6655406,
+     "pdfSize": 2228834,
      "audioOffset": 50757795,
-     "audioSize": 3695850
+     "audioSize": 3695850,
+     "pdf": "1q36S6BCV8O-Z8v0hPHqVzeKGEXKnhNw3"
     },
     {
      "no": 7,
@@ -1892,10 +1900,10 @@
      ],
      "bn": "আধুনিক মানুষের রোগ",
      "pron": "হিয়নদেইনে জিলবিয়ং",
-     "pdfOffset": 63807703,
-     "pdfSize": 6123578,
+     "pdfSize": 2027810,
      "audioOffset": 61109159,
-     "audioSize": 2698493
+     "audioSize": 2698493,
+     "pdf": "1IirNDVpaySC1BI3Wvae4joCi70bHg3he"
     },
     {
      "no": 8,
@@ -1908,10 +1916,10 @@
      ],
      "bn": "তথ্য-সমাজ",
      "pron": "জংবোহোয়া ছাহোয়ে",
-     "pdfOffset": 73429655,
-     "pdfSize": 10084582,
+     "pdfSize": 2201247,
      "audioOffset": 69931338,
-     "audioSize": 3498266
+     "audioSize": 3498266,
+     "pdf": "1u8tudkcZZ48axiVdGEt-eF_K8Ev8XoED"
     },
     {
      "no": 9,
@@ -1924,10 +1932,10 @@
      ],
      "bn": "ঘটনা ও দুর্ঘটনা",
      "pron": "ছাগনগোয়া ছাগো",
-     "pdfOffset": 86091611,
-     "pdfSize": 6560225,
+     "pdfSize": 2152520,
      "audioOffset": 83514294,
-     "audioSize": 2577266
+     "audioSize": 2577266,
+     "pdf": "1tn1kV0zHgIgjDILJcqOnBsgO18uihaM2"
     },
     {
      "no": 10,
@@ -1940,10 +1948,10 @@
      ],
      "bn": "ভাষা-জীবন",
      "pron": "অনঅছেংহোয়াল",
-     "pdfOffset": 95611643,
-     "pdfSize": 5919726,
+     "pdfSize": 2105772,
      "audioOffset": 92651893,
-     "audioSize": 2959699
+     "audioSize": 2959699,
+     "pdf": "1K2w_TxYWbJFfrLls9ttdI8dtt3hH3oa6"
     },
     {
      "no": 11,
@@ -1956,10 +1964,10 @@
      ],
      "bn": "শিক্ষা ব্যবস্থা",
      "pron": "খিয়োইউক জেদো",
-     "pdfOffset": 105958538,
-     "pdfSize": 6231804,
+     "pdfSize": 2226244,
      "audioOffset": 101531426,
-     "audioSize": 4427061
+     "audioSize": 4427061,
+     "pdf": "17-aHZn98eRM5CN1BO6u1s1nzIgdxGwTY"
     },
     {
      "no": 12,
@@ -1972,10 +1980,10 @@
      ],
      "bn": "নির্বাচন ও ভোট",
      "pron": "ছনগওয়া থুফিয়ো",
-     "pdfOffset": 115810021,
-     "pdfSize": 6679158,
+     "pdfSize": 2170171,
      "audioOffset": 112190399,
-     "audioSize": 3619571
+     "audioSize": 3619571,
+     "pdf": "1XAgUj8iDXYOqYqvGoCHmrau8yYp4GFHz"
     },
     {
      "no": 13,
@@ -1988,10 +1996,10 @@
      ],
      "bn": "পরিবেশ রক্ষা",
      "pron": "হোয়াংগিয়ং ফোহো",
-     "pdfOffset": 125923563,
-     "pdfSize": 6483922,
+     "pdfSize": 2146035,
      "audioOffset": 122489236,
-     "audioSize": 3434276
+     "audioSize": 3434276,
+     "pdf": "1n0b-1pSygeKVf8ChigRjiSoTWK4bvF8T"
     },
     {
      "no": 14,
@@ -2004,10 +2012,10 @@
      ],
      "bn": "জীবন ও অর্থনীতি",
      "pron": "ছেংহোয়ালগোয়া খিয়ংজে",
-     "pdfOffset": 135883371,
-     "pdfSize": 6400044,
+     "pdfSize": 2143088,
      "audioOffset": 132407542,
-     "audioSize": 3475778
+     "audioSize": 3475778,
+     "pdf": "1tN2UEWZ2i49ckELFcMsbqJizqdRN4VL6"
     },
     {
      "no": 15,
@@ -2020,10 +2028,10 @@
      ],
      "bn": "আইন ও শৃঙ্খলা",
      "pron": "ফপগোয়া জিলছ",
-     "pdfOffset": 145900554,
-     "pdfSize": 6578399,
+     "pdfSize": 2171430,
      "audioOffset": 142283472,
-     "audioSize": 3617031
+     "audioSize": 3617031,
+     "pdf": "1ZksjxXcbWCJpivasbc0QPsUGLIMjvtVD"
     },
     {
      "no": 16,
@@ -2036,10 +2044,10 @@
      ],
      "bn": "অভিবাসী জীবন",
      "pron": "ইমিন ছেংহোয়াল",
-     "pdfOffset": 156732644,
-     "pdfSize": 18570985,
+     "pdfSize": 2137267,
      "audioOffset": 152479010,
-     "audioSize": 4253583
+     "audioSize": 4253583,
+     "pdf": "1SfTfNnQBq0fpoTxmrlEFnHN5Ja_O7dbO"
     }
    ],
    "bundle": "1N9kuiC348UyQDWNBqYPG7fU_UoKR_lP_",
@@ -2048,7 +2056,8 @@
   {
    "key": "kiip-workbook-4",
    "match": [
-    "1kun9l1b-IBlWRk5HJGTMDrg3x3_CJe5v"
+    "1kun9l1b-IBlWRk5HJGTMDrg3x3_CJe5v",
+    "11bZ6R5JbxzuEctV5FO6u5HYMSHON32Nr"
    ],
    "audio": {
     "id": "kiip-workbook-audio-4",
@@ -2068,10 +2077,10 @@
      ],
      "bn": "কোরিয়ার জীবনের সঙ্গে মানিয়ে নেওয়া",
      "pron": "হাংগুক ছেংহোয়াল জগুং",
-     "pdfOffset": 2363172,
-     "pdfSize": 2296243,
+     "pdfSize": 1011229,
      "audioOffset": 60,
-     "audioSize": 2363058
+     "audioSize": 2363058,
+     "pdf": "1wHvmBLLWw-wKffc71CO-Z09uckDpExjB"
     },
     {
      "no": 2,
@@ -2083,10 +2092,10 @@
      ],
      "bn": "পরিবারের পরিবর্তন",
      "pron": "খাজোগে ফিয়নহোয়া",
-     "pdfOffset": 7198970,
-     "pdfSize": 2274353,
+     "pdfSize": 1001105,
      "audioOffset": 4659475,
-     "audioSize": 2539441
+     "audioSize": 2539441,
+     "pdf": "1cOSdCpnyeNyRQoruPIvB6tw1UoIjmc3j"
     },
     {
      "no": 3,
@@ -2098,10 +2107,10 @@
      ],
      "bn": "দৈনন্দিন জীবনে বিজ্ঞান",
      "pron": "ছেংহোয়াল ছোগে খোয়াহাক",
-     "pdfOffset": 11751336,
-     "pdfSize": 2323784,
+     "pdfSize": 1015791,
      "audioOffset": 9473383,
-     "audioSize": 2277899
+     "audioSize": 2277899,
+     "pdf": "1o2_OfD_Fknn-PjC5f7eDEw5G4bmr6b3X"
     },
     {
      "no": 4,
@@ -2113,10 +2122,10 @@
      ],
      "bn": "কোরিয়ার আচার-অনুষ্ঠান",
      "pron": "হাংগুগে উইরে",
-     "pdfOffset": 16929922,
-     "pdfSize": 2326030,
+     "pdfSize": 1026439,
      "audioOffset": 14075180,
-     "audioSize": 2854688
+     "audioSize": 2854688,
+     "pdf": "17gPcycCO2WUvsz2qJ_X1a94iI2AnezdF"
     },
     {
      "no": 5,
@@ -2128,10 +2137,10 @@
      ],
      "bn": "সাংস্কৃতিক ঐতিহ্য",
      "pron": "মুনহোয়াইউছান",
-     "pdfOffset": 21817457,
-     "pdfSize": 2464853,
+     "pdfSize": 1050743,
      "audioOffset": 19256012,
-     "audioSize": 2561391
+     "audioSize": 2561391,
+     "pdf": "1Rajd9QIoSOw_tsHUZVyKuvcyumAsrofl"
     },
     {
      "no": 6,
@@ -2143,10 +2152,10 @@
      ],
      "bn": "আন্তর্জাতিকীকরণের যুগ",
      "pron": "খুকজেহোয়া ছিদে",
-     "pdfOffset": 26860977,
-     "pdfSize": 2377354,
+     "pdfSize": 1045774,
      "audioOffset": 24282370,
-     "audioSize": 2578553
+     "audioSize": 2578553,
+     "pdf": "1dM08iZaPZICoR56hTuz5Nv4j825uowkL"
     },
     {
      "no": 7,
@@ -2158,10 +2167,10 @@
      ],
      "bn": "আধুনিক মানুষের রোগ",
      "pron": "হিয়নদেইনে জিলবিয়ং",
-     "pdfOffset": 31239600,
-     "pdfSize": 2378033,
+     "pdfSize": 1030846,
      "audioOffset": 29238391,
-     "audioSize": 2001155
+     "audioSize": 2001155,
+     "pdf": "1NGVNwZnsw5GeuFykc2eClydxYNvjnI_3"
     },
     {
      "no": 8,
@@ -2173,10 +2182,10 @@
      ],
      "bn": "তথ্য-সমাজ",
      "pron": "জংবোহোয়া ছাহোয়ে",
-     "pdfOffset": 36395221,
-     "pdfSize": 2577428,
+     "pdfSize": 1108127,
      "audioOffset": 33617693,
-     "audioSize": 2777474
+     "audioSize": 2777474,
+     "pdf": "1dZstdGT03m7SLXlsgD76nYYylj3B6RGT"
     },
     {
      "no": 9,
@@ -2188,10 +2197,10 @@
      ],
      "bn": "ঘটনা ও দুর্ঘটনা",
      "pron": "ছাগনগোয়া ছাগো",
-     "pdfOffset": 40976840,
-     "pdfSize": 2331257,
+     "pdfSize": 1016454,
      "audioOffset": 38972709,
-     "audioSize": 2004077
+     "audioSize": 2004077,
+     "pdf": "1zo7jvK2Xf2SwtBtR_NUIhVMNYD-r6OjX"
     },
     {
      "no": 10,
@@ -2203,10 +2212,10 @@
      ],
      "bn": "ভাষা-জীবন",
      "pron": "অনঅছেংহোয়াল",
-     "pdfOffset": 45686639,
-     "pdfSize": 2294926,
+     "pdfSize": 1029516,
      "audioOffset": 43308157,
-     "audioSize": 2378428
+     "audioSize": 2378428,
+     "pdf": "136ve0HeV5kYUhZ_AwqetZGO9SPhD9lKR"
     },
     {
      "no": 11,
@@ -2218,10 +2227,10 @@
      ],
      "bn": "শিক্ষা ব্যবস্থা",
      "pron": "খিয়োইউক জেদো",
-     "pdfOffset": 50953036,
-     "pdfSize": 2496098,
+     "pdfSize": 1101976,
      "audioOffset": 47981625,
-     "audioSize": 2971357
+     "audioSize": 2971357,
+     "pdf": "15glK80umyMHr1C6nlKvXVsM8gg9eIxel"
     },
     {
      "no": 12,
@@ -2233,10 +2242,10 @@
      ],
      "bn": "নির্বাচন ও ভোট",
      "pron": "ছনগওয়া থুফিয়ো",
-     "pdfOffset": 55900684,
-     "pdfSize": 2321973,
+     "pdfSize": 1014994,
      "audioOffset": 53449194,
-     "audioSize": 2451436
+     "audioSize": 2451436,
+     "pdf": "1t5d6KgDyaO59yRDqDCRMcl93mV3z7wrR"
     },
     {
      "no": 13,
@@ -2248,10 +2257,10 @@
      ],
      "bn": "পরিবেশ রক্ষা",
      "pron": "হোয়াংগিয়ং ফোহো",
-     "pdfOffset": 60779658,
-     "pdfSize": 2430426,
+     "pdfSize": 1043989,
      "audioOffset": 58222717,
-     "audioSize": 2556887
+     "audioSize": 2556887,
+     "pdf": "1taacxDp5_hpvB88qH2IVh2OnrDQ9hMdL"
     },
     {
      "no": 14,
@@ -2263,10 +2272,10 @@
      ],
      "bn": "জীবন ও অর্থনীতি",
      "pron": "ছেংহোয়ালগোয়া খিয়ংজে",
-     "pdfOffset": 65889568,
-     "pdfSize": 2319952,
+     "pdfSize": 1017818,
      "audioOffset": 63210144,
-     "audioSize": 2679370
+     "audioSize": 2679370,
+     "pdf": "1i56CRFiwq6bDNSE9F5vckgVXOEZOcyEA"
     },
     {
      "no": 15,
@@ -2278,10 +2287,10 @@
      ],
      "bn": "আইন ও শৃঙ্খলা",
      "pron": "ফপগোয়া জিলছ",
-     "pdfOffset": 70532914,
-     "pdfSize": 2400005,
+     "pdfSize": 1046460,
      "audioOffset": 68209580,
-     "audioSize": 2323280
+     "audioSize": 2323280,
+     "pdf": "19KcSZJXlR9_WnKx1ButVlo1R9cu8sEpU"
     },
     {
      "no": 16,
@@ -2293,10 +2302,10 @@
      ],
      "bn": "অভিবাসী জীবন",
      "pron": "ইমিন ছেংহোয়াল",
-     "pdfOffset": 75777534,
-     "pdfSize": 12299903,
+     "pdfSize": 1067612,
      "audioOffset": 72932979,
-     "audioSize": 2844501
+     "audioSize": 2844501,
+     "pdf": "1D4nptEOXnD4XAcBS006Torwhttifu9MQ"
     }
    ],
    "bundle": "1Y-z1nBRBxYpO88OKkSVlNmKVcNtaeELQ",
@@ -4450,7 +4459,8 @@
   {
    "key": "training-neodona",
    "match": [
-    "149mQ4eb6Hj4S_89Xy1VWQLD8u2oNv9m8"
+    "149mQ4eb6Hj4S_89Xy1VWQLD8u2oNv9m8",
+    "1QRAOUlW0BpYR1eqeF1X28zeCjFBzBPIp"
    ],
    "audio": {
     "id": "training-neodona-audio",
@@ -4471,10 +4481,10 @@
      ],
      "bn": "পরিচয়",
      "pron": "১খোয়া ছোগে",
-     "pdfOffset": 2141354,
-     "pdfSize": 628482,
+     "pdfSize": 814738,
      "audioOffset": 61,
-     "audioSize": 2141238
+     "audioSize": 2141238,
+     "pdf": "1ZzBBq71A0YnjS-DyNbb0n6x2I9qZhxf-"
     },
     {
      "no": 2,
@@ -4486,10 +4496,10 @@
      ],
      "bn": "অভিবাদন",
      "pron": "২খোয়া ইনছা",
-     "pdfOffset": 4126250,
-     "pdfSize": 722930,
+     "pdfSize": 867079,
      "audioOffset": 2769897,
-     "audioSize": 1356298
+     "audioSize": 1356298,
+     "pdf": "1momXDEgG8M5LMaSFMEPxGgXGO5F4IU9P"
     },
     {
      "no": 3,
@@ -4502,10 +4512,10 @@
      ],
      "bn": "কেনাকাটা",
      "pron": "৩খোয়া শোফিং",
-     "pdfOffset": 7334164,
-     "pdfSize": 890512,
+     "pdfSize": 847486,
      "audioOffset": 4849241,
-     "audioSize": 2484868
+     "audioSize": 2484868,
+     "pdf": "1V6WA5pp9JpQI8km0GppZ8xA5ejuqWS1M"
     },
     {
      "no": 4,
@@ -4517,10 +4527,10 @@
      ],
      "bn": "অর্ডার",
      "pron": "৪খোয়া জুমুন",
-     "pdfOffset": 9855814,
-     "pdfSize": 806190,
+     "pdfSize": 891404,
      "audioOffset": 8224737,
-     "audioSize": 1631022
+     "audioSize": 1631022,
+     "pdf": "1wSK_HwfsXbp9vOY9fC4UmEyysZ4at_Yx"
     },
     {
      "no": 5,
@@ -4532,10 +4542,10 @@
      ],
      "bn": "ডাকঘর",
      "pron": "৫খোয়া উচেকুক",
-     "pdfOffset": 12364265,
-     "pdfSize": 803416,
+     "pdfSize": 823634,
      "audioOffset": 10662065,
-     "audioSize": 1702145
+     "audioSize": 1702145,
+     "pdf": "19N12Yr_PC-xUUBrydFB2hkyC__2C3Jal"
     },
     {
      "no": 6,
@@ -4548,10 +4558,10 @@
      ],
      "bn": "ব্যাংক",
      "pron": "৬খোয়া উনহেং",
-     "pdfOffset": 15604817,
-     "pdfSize": 657973,
+     "pdfSize": 785325,
      "audioOffset": 13167742,
-     "audioSize": 2437020
+     "audioSize": 2437020,
+     "pdf": "1r9VUwTwT0fL12zg3BtefnS0ZARxLaAyj"
     },
     {
      "no": 7,
@@ -4563,10 +4573,10 @@
      ],
      "bn": "হাসপাতাল",
      "pron": "৭খোয়া বিয়ংউঅন",
-     "pdfOffset": 17993082,
-     "pdfSize": 811227,
+     "pdfSize": 929407,
      "audioOffset": 16262851,
-     "audioSize": 1730176
+     "audioSize": 1730176,
+     "pdf": "1LptwbUJcDjqqPnrH56gGMMlPFOywxapK"
     },
     {
      "no": 8,
@@ -4579,10 +4589,10 @@
      ],
      "bn": "ফার্মেসি",
      "pron": "৮খোয়া ইয়াক্কুক",
-     "pdfOffset": 21142980,
-     "pdfSize": 699825,
+     "pdfSize": 803009,
      "audioOffset": 18804370,
-     "audioSize": 2338555
+     "audioSize": 2338555,
+     "pdf": "1Uc_CPcPVHnsa538nr8fyrKp5lxokYCst"
     },
     {
      "no": 9,
@@ -4595,10 +4605,10 @@
      ],
      "bn": "পথ খোঁজা",
      "pron": "৯খোয়া খিল ছাতকি",
-     "pdfOffset": 24501968,
-     "pdfSize": 701801,
+     "pdfSize": 905916,
      "audioOffset": 21842866,
-     "audioSize": 2659047
+     "audioSize": 2659047,
+     "pdf": "1BaR2mDs1TQdTEG519AgvQF5HHmkncL7W"
     },
     {
      "no": 10,
@@ -4610,10 +4620,10 @@
      ],
      "bn": "গণপরিবহন",
      "pron": "১০খোয়া থেজুংগিয়োথোং",
-     "pdfOffset": 26865093,
-     "pdfSize": 797692,
+     "pdfSize": 1029698,
      "audioOffset": 25203830,
-     "audioSize": 1661208
+     "audioSize": 1661208,
+     "pdf": "1rX5p7JnFbq6yeV7NrzF3Nra8bbHwnGuo"
     },
     {
      "no": 11,
@@ -4625,10 +4635,10 @@
      ],
      "bn": "কোম্পানির খাওয়া-দাওয়া",
      "pron": "১১খোয়া হোয়েশিক",
-     "pdfOffset": 29150209,
-     "pdfSize": 787712,
+     "pdfSize": 1002947,
      "audioOffset": 27662846,
-     "audioSize": 1487308
+     "audioSize": 1487308,
+     "pdf": "1uqrGrtF_9skcpY4BEYpMFd4dflh_RgqZ"
     },
     {
      "no": 12,
@@ -4641,10 +4651,10 @@
      ],
      "bn": "কর্মজীবন",
      "pron": "১২খোয়া জিকজাং ছেংহোয়াল",
-     "pdfOffset": 32773156,
-     "pdfSize": 682438,
+     "pdfSize": 880591,
      "audioOffset": 29937982,
-     "audioSize": 2835119
+     "audioSize": 2835119,
+     "pdf": "1s2AYoAqm3yXKg7tS4MC0rCfQojhdraZp"
     },
     {
      "no": 13,
@@ -4657,10 +4667,10 @@
      ],
      "bn": "কাজ",
      "pron": "১৩খোয়া জাগপ",
-     "pdfOffset": 36056850,
-     "pdfSize": 943920,
+     "pdfSize": 877234,
      "audioOffset": 33455655,
-     "audioSize": 2601140
+     "audioSize": 2601140,
+     "pdf": "1cNT_nMAfNWcxkGZK30LRy4_ozMumRKp4"
     },
     {
      "no": 14,
@@ -4672,10 +4682,10 @@
      ],
      "bn": "মজুরি",
      "pron": "১৪খোয়া ইমগুম",
-     "pdfOffset": 39034005,
-     "pdfSize": 716690,
+     "pdfSize": 980231,
      "audioOffset": 37000831,
-     "audioSize": 2033119
+     "audioSize": 2033119,
+     "pdf": "1Baa99iXA85LDbf_4sYxrzqAL_0l5yKpb"
     },
     {
      "no": 15,
@@ -4687,10 +4697,10 @@
      ],
      "bn": "বাসস্থান",
      "pron": "১৫খোয়া জুগঅ",
-     "pdfOffset": 41510536,
-     "pdfSize": 750332,
+     "pdfSize": 1021442,
      "audioOffset": 39750756,
-     "audioSize": 1759725
+     "audioSize": 1759725,
+     "pdf": "1aMqR2AIt6oAraWNHEB6AaoJq4XQupBqS"
     },
     {
      "no": 16,
@@ -4703,10 +4713,10 @@
      ],
      "bn": "ডরমিটরির নিয়ম",
      "pron": "১৬খোয়া খিছুকছা খুইচিক",
-     "pdfOffset": 45058714,
-     "pdfSize": 757330,
+     "pdfSize": 885515,
      "audioOffset": 42260929,
-     "audioSize": 2797730
+     "audioSize": 2797730,
+     "pdf": "14Y3RfuryyIHZElVGBcLBdH5UW5X2xcOv"
     },
     {
      "no": 17,
@@ -4719,10 +4729,10 @@
      ],
      "bn": "নিরাপত্তা",
      "pron": "১৭খোয়া আনজন",
-     "pdfOffset": 48203721,
-     "pdfSize": 746250,
+     "pdfSize": 859761,
      "audioOffset": 45816105,
-     "audioSize": 2387561
+     "audioSize": 2387561,
+     "pdf": "1kk1495n2HGtQHTem-tA44hujHm7mvAMH"
     },
     {
      "no": 18,
@@ -4734,10 +4744,10 @@
      ],
      "bn": "গোছানো",
      "pron": "১৮খোয়া জংরি জংদোন",
-     "pdfOffset": 50776654,
-     "pdfSize": 1770502,
+     "pdfSize": 971669,
      "audioOffset": 48950032,
-     "audioSize": 1826567
+     "audioSize": 1826567,
+     "pdf": "1UQpZ9QkpCKx771XeAO1vXFm0kiXWqmNd"
     }
    ],
    "bundle": "1b_1D8je_u-vsEecYBqRE55AjYnmsJgm_",
