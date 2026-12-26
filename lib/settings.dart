@@ -103,9 +103,8 @@ class AppSettings {
     premiumInterface.value = (m['premiumui'] ?? '0') == '1';
     premiumIcons.value = (m['premiumicons'] ?? '1') == '1';
     final istyle = int.tryParse(m['iconstyle'] ?? '');
-    iconStyle.value = (istyle != null && istyle >= 0 && istyle <= 4)
-        ? istyle
-        : (premiumIcons.value ? 0 : 4);
+    // শুধু প্রিমিয়াম (0) ও ক্লাসিক (4); পুরনো নমুনা স্টাইল প্রিমিয়ামে যাবে
+    iconStyle.value = istyle == 4 || !premiumIcons.value ? 4 : 0;
     loaded = true;
   }
 
@@ -138,8 +137,8 @@ class AppSettings {
     await save('premiumicons', on ? '1' : '0');
   }
 
-  // আইকন স্টাইল থিম থেকে আলাদা: 0 বর্তমান প্রিমিয়াম, 1 নমুনা ১,
-  // 2 নমুনা ৪, 3 নমুনা ৫, 4 ক্লাসিক। থিম বদলালেও আইকন থাকে।
+  // আইকন স্টাইল থিম থেকে আলাদা: শুধু 0 প্রিমিয়াম ও 4 ক্লাসিক।
+  // থিম বদলালেও আইকন থাকে।
   static final ValueNotifier<int> iconStyle = ValueNotifier(0);
 
   static Future<void> setIconStyle(int s) async {
@@ -178,11 +177,7 @@ class AppSettings {
       lastLight = i;
     }
     await save('preset4', '$i');
-    // নমুনা থিম বেছে নিলে ওই নমুনার আইকনও আসবে; অন্য থিমে
-    // বেছে নেওয়া আইকন স্টাইলই থাকবে (আলাদাভাবে বদলানো যায়)।
-    if (i == kSample1Preset) await setIconStyle(1);
-    if (i == kSample4Preset) await setIconStyle(2);
-    if (i == kSample5Preset) await setIconStyle(3);
+    // আইকন স্টাইল আলাদা: প্রিমিয়াম/ক্লাসিক যেটা বেছে নেওয়া আছে থাকবে।
   }
 
   // সূর্য/চাঁদ বাটন: রাত হলে দিনের থিমে, দিন হলে রাতের থিমে
@@ -331,7 +326,12 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                _ThemeSection(cardW: cardW),
+                ValueListenableBuilder<bool>(
+                  valueListenable: AppSettings.premiumInterface,
+                  // Classic-এ প্রিভিউ ছবি নয়, শুধু সুইচ ও থিম কার্ড থাকবে
+                  builder: (c, premiumOn, _) =>
+                      _ThemeSection(cardW: cardW, showPreview: premiumOn),
+                ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   style: _btn,
@@ -358,9 +358,6 @@ class SettingsPage extends StatelessWidget {
                     children: [
                       for (final e in const [
                         (0, 'প্রিমিয়াম'),
-                        (1, 'নমুনা ১'),
-                        (2, 'নমুনা ৪'),
-                        (3, 'নমুনা ৫'),
                         (4, 'ক্লাসিক'),
                       ])
                         ChoiceChip(
@@ -569,7 +566,8 @@ class SettingsPage extends StatelessWidget {
 // ওনার টোকেন থাকলে কার্ডে ডিলিট বাটন — সার্ভার থেকেও মুছে যায়।
 class _ThemeSection extends StatefulWidget {
   final double cardW;
-  const _ThemeSection({required this.cardW});
+  final bool showPreview;
+  const _ThemeSection({required this.cardW, this.showPreview = true});
   @override
   State<_ThemeSection> createState() => _ThemeSectionState();
 }
@@ -1023,8 +1021,10 @@ class _ThemeSectionState extends State<_ThemeSection> {
               : cur;
           return Column(
             children: [
-              _preview(prev),
-              const SizedBox(height: 14),
+              if (widget.showPreview) ...[
+                _preview(prev),
+                const SizedBox(height: 14),
+              ],
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
