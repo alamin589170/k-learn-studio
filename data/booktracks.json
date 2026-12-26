@@ -1,5 +1,5 @@
 {
- "rev": 9,
+ "rev": 10,
  "books": [
   {
    "key": "kiip-level-0",
@@ -2306,7 +2306,8 @@
    "key": "eps-new-1",
    "match": [
     "1SfP5BYKfVRWugu-5HHyToW9J1VIIVcX0",
-    "1wenOrBHLVWdONp-UwROvDiBqCt9feCsa"
+    "1wenOrBHLVWdONp-UwROvDiBqCt9feCsa",
+    "14qgfnHMUWep2Sjug3kqj4o6WkMr8HkGc"
    ],
    "audio": {
     "id": "eps-new-1-audio",
@@ -2916,7 +2917,9 @@
   {
    "key": "eps-new-2",
    "match": [
-    "1fvr1oL17b5teAahbhFAJ1nbJCTzRnoK5"
+    "1fvr1oL17b5teAahbhFAJ1nbJCTzRnoK5",
+    "1iM5vuo_nHL30k-YMQ_92796xscP19oJb",
+    "1NaGELtreFxeZBZwW7C24OteWoNJiAdAu"
    ],
    "audio": {
     "id": "eps-new-2-audio",

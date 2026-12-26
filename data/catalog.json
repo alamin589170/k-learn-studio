@@ -1,5 +1,5 @@
 {
- "rev": 20,
+ "rev": 21,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1 (বাংলা অনুবাদ)",
@@ -11,12 +11,12 @@
    "modified": "2026-12-05T12:34:02.260Z"
   },
   {
-   "title": "NEW EPS Topik BOOK 2",
-   "drive": "https://drive.google.com/file/d/1fvr1oL17b5teAahbhFAJ1nbJCTzRnoK5/view?usp=drivesdk",
+   "title": "NEW EPS Topik BOOK 2 (বাংলা অনুবাদ)",
+   "drive": "https://drive.google.com/file/d/1iM5vuo_nHL30k-YMQ_92796xscP19oJb/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/eps2.jpg",
    "category": "EPS নতুন বই",
-   "size": 71008263,
+   "size": 160964579,
    "modified": "2026-12-05T12:33:54.014Z"
   },
   {
