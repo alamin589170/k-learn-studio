@@ -1,5 +1,5 @@
 {
- "rev": 30,
+ "rev": 31,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1 (বাংলা অনুবাদ)",
@@ -21,21 +21,21 @@
   },
   {
    "title": "Old EPS TOPIK Book 1",
-   "drive": "https://drive.google.com/file/d/1VQ-heHAq_x4RcVpR1yZFnXXNMfy2Dizx/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/10XyIMeo4XaonDZDRPupfaw2bZ1l7PZFv/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/old-eps1.jpg.b64",
    "category": "EPS পুরাতন বই",
-   "size": 271015138,
-   "modified": "2026-12-05T12:34:18.233Z"
+   "size": 38986701,
+   "modified": "2026-12-27T02:41:27.494Z"
   },
   {
    "title": "Old EPS TOPIK Book 2",
-   "drive": "https://drive.google.com/file/d/1XeZF6RLe8iyqoJ6nCODCWUaO-J-b58ti/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1wsKvO0Gbr7-G5E0XZUqjlXF1wQ4FYBMF/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/old-eps2.jpg.b64",
    "category": "EPS পুরাতন বই",
-   "size": 270125745,
-   "modified": "2026-12-05T12:34:10.106Z"
+   "size": 38477574,
+   "modified": "2026-12-27T02:41:11.878Z"
   },
   {
    "title": "KIIP Level 0 মূল বই — 한국어와 한국문화 기초편 (বাংলা অনুবাদ)",
@@ -874,12 +874,12 @@
   },
   {
    "title": "Bijoy Institute Word Book",
-   "drive": "https://drive.google.com/file/d/1GrHmBaSctsg5F0SZxpjKyQOx0KC19YIR/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/17RcxshCy5ZErMg_iqn9TqWQTTLoQJm0k/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "Basic book",
-   "size": 204604439,
-   "modified": "2026-12-05T11:37:14.017Z"
+   "size": 88875386,
+   "modified": "2026-12-27T02:40:09.238Z"
   },
   {
    "title": "KLC Basic Book Standard Version-05",
@@ -910,12 +910,12 @@
   },
   {
    "title": "মডান কোচিং শিট",
-   "drive": "https://drive.google.com/file/d/1J_thzg3UVfeLbwEYrucByl8ohme3TeH5/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1Jj8nbAa9m2pPiqU8vxTxRqAFKOljuZYK/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-21.jpg.b64",
    "category": "Basic book",
-   "size": 161975702,
-   "modified": "2026-12-05T11:37:23.614Z"
+   "size": 85214228,
+   "modified": "2026-12-27T02:43:35.384Z"
   },
   {
    "title": "50-60 অধ্যায় 정보- 삽비르",
@@ -946,12 +946,12 @@
   },
   {
    "title": "한국어 2 — সিউল বিশ্ববিদ্যালয় (Seoul National University)",
-   "drive": "https://drive.google.com/file/d/1fOLDXNeS-SdqPfV-LCSiE071WZPL3yFC/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1nhf6idgq26pSAOZK4JKSjPg2QMndQrvZ/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/topic-level.jpg.b64",
    "category": "EPS সহায়িকা বই",
-   "size": 78041469,
-   "modified": "2026-12-05T12:34:20.721Z"
+   "size": 72975997,
+   "modified": "2026-12-27T02:41:46.333Z"
   },
   {
    "title": "Topic Level1",
@@ -1099,21 +1099,21 @@
   },
   {
    "title": "Old Woori Vocabulary",
-   "drive": "https://drive.google.com/file/d/1GEFbbb2wJp8qgjsJwYa0luiZuMZOglYs/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1H9s4iDhDkP3fhEg4_7YC07nYUBnj61IZ/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/old-woori-vocabulary.jpg.b64",
    "category": "ভোকাবুলারি",
-   "size": 101217824,
-   "modified": "2026-12-05T12:06:33.250Z"
+   "size": 100781153,
+   "modified": "2026-12-27T02:43:00.543Z"
   },
   {
    "title": "New Word book Hana Academy",
-   "drive": "https://drive.google.com/file/d/1lb1QAQmOtv21osa7AzPX8DjE0WJFqLAp/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1tMp0jojOdaK8NPrp_u7DFYwpumPWp6fX/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/new-word-book-hana-academy-real.jpg.b64",
    "category": "ভোকাবুলারি",
-   "size": 127855552,
-   "modified": "2026-12-05T12:06:18.705Z"
+   "size": 93275319,
+   "modified": "2026-12-27T02:41:01.062Z"
   },
   {
    "title": "TEXT BOOK টেক্সবুকের সকল ছবিযুক্ত শব্দার্থ 삽비르 1",
@@ -1396,12 +1396,12 @@
   },
   {
    "title": "Holy Mission Model Test",
-   "drive": "https://drive.google.com/file/d/1q_yi2vx5eMR_kRaayeBOgsBrbIAKRiwf/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/18MaFGFU9IpgzbDSMxVvDzu7Y_e6ZdJh8/view?usp=drivesdk",
    "chapters": 0,
    "cover": "drive",
    "category": "মডেল টেস্ট",
-   "size": 259045664,
-   "modified": "2026-12-05T11:52:40.650Z"
+   "size": 77473500,
+   "modified": "2026-12-27T02:40:23.589Z"
   },
   {
    "title": "Model Question-2020",
@@ -1531,12 +1531,12 @@
   },
   {
    "title": "New Woori Word Book",
-   "drive": "https://drive.google.com/file/d/1pFWhvOc-QhOr2yvwR0YWqn41POHO5IOs/view?usp=drivesdk",
+   "drive": "https://drive.google.com/file/d/1IN5ltX42X0SO7x7Mu5tzrWP4jPwIvvDO/view?usp=drivesdk",
    "chapters": 0,
    "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/covers/new-woori-word-book.jpg.b64",
    "category": "EPS বই",
-   "size": 119302467,
-   "modified": "2026-12-05T12:06:24.158Z"
+   "size": 113724517,
+   "modified": "2026-12-27T02:42:16.889Z"
   },
   {
    "title": "টেনিং বই ডায়লগ (সাব্বির ভাই)",
