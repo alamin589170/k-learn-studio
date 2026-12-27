@@ -1,5 +1,5 @@
 {
- "rev": 29,
+ "rev": 30,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1 (বাংলা অনুবাদ)",
@@ -867,7 +867,7 @@
    "title": "BDM-Baisik-book",
    "drive": "https://drive.google.com/file/d/1eLIYvwiZjCTsyD2TwTEOAY6Qcm8NU-Kh/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-16-bdm-baisik-book.jpg.b64",
+   "cover": "drive",
    "category": "Basic book",
    "size": 7548093,
    "modified": "2026-12-05T11:37:08.843Z"
@@ -876,7 +876,7 @@
    "title": "Bijoy Institute Word Book",
    "drive": "https://drive.google.com/file/d/1GrHmBaSctsg5F0SZxpjKyQOx0KC19YIR/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-17-bijoy-institute-word-book.jpg.b64",
+   "cover": "drive",
    "category": "Basic book",
    "size": 204604439,
    "modified": "2026-12-05T11:37:14.017Z"
@@ -885,7 +885,7 @@
    "title": "KLC Basic Book Standard Version-05",
    "drive": "https://drive.google.com/file/d/1Os9oVyk4LWizeR7hXcwdM49BcUd7EwEt/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-18-klc-basic-book-standard-version-05.jpg.b64",
+   "cover": "drive",
    "category": "Basic book",
    "size": 44372852,
    "modified": "2026-12-05T11:37:16.103Z"
@@ -903,7 +903,7 @@
    "title": "বেসিক বই শনিরআখড়া রাজকীয় কোরিয়ান ল্যাঙ্গুয়েক সেন্টার",
    "drive": "https://drive.google.com/file/d/1px6Ld9aWlSRaeEHBgRG397-VdEsKjZkQ/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-20.jpg.b64",
+   "cover": "drive",
    "category": "Basic book",
    "size": 76361308,
    "modified": "2026-12-05T11:37:19.404Z"
@@ -957,7 +957,7 @@
    "title": "Topic Level1",
    "drive": "https://drive.google.com/file/d/17Se4NAOgt8yaI65GpWXb5HNNSCFlWW6O/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-26-topic-level1.jpg.b64",
+   "cover": "drive",
    "category": "EPS সহায়িকা বই",
    "size": 40609546,
    "modified": "2026-12-05T12:34:22.244Z"
@@ -975,7 +975,7 @@
    "title": "한국어 1 — সিউল বিশ্ববিদ্যালয় (Seoul National University)",
    "drive": "https://drive.google.com/file/d/1jA4ArX6dD12QxRAjnhl9m1UcemKPBQnC/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-28-1-seoul-national-university.jpg.b64",
+   "cover": "drive",
    "category": "EPS সহায়িকা বই",
    "size": 6729066,
    "modified": "2026-12-05T16:00:18.152Z"
@@ -984,7 +984,7 @@
    "title": "Word by word Eps সহায়িকা মডান ল্যাঙ্গগুয়েজ",
    "drive": "https://drive.google.com/file/d/1JqLV5cZqMR0m1nL4Vho-ejStDe0Eo8H5/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-29-word-by-word-eps.jpg.b64",
+   "cover": "drive",
    "category": "EPS সহায়িকা বই",
    "size": 86451059,
    "modified": "2026-12-05T12:34:27.377Z"
@@ -1011,7 +1011,7 @@
    "title": "৬ ৫০ সহজ পদ্ধতিতে টেক্সবুক ১&২ অনুবাদ করা বাংলা।",
    "drive": "https://drive.google.com/file/d/1z-QfU9Fuf2oBAIvY8kuEmNvb--bf7si8/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-32.jpg.b64",
+   "cover": "drive",
    "category": "EPS সহায়িকা বই",
    "size": 17565411,
    "modified": "2026-12-05T12:33:49.360Z"
@@ -1020,7 +1020,7 @@
    "title": "Eps topik textbook grammer-1(practice)",
    "drive": "https://drive.google.com/file/d/1q80rE3KwYwJ4I-qWR8ubm70cavTyUusj/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-33-eps-topik-textbook-grammer-1-practice.jpg.b64",
+   "cover": "drive",
    "category": "EPS সহায়িকা বই",
    "size": 24657471,
    "modified": "2026-12-05T15:46:54.029Z"
@@ -1029,7 +1029,7 @@
    "title": "Eps topik textbook grammer-2(practice)",
    "drive": "https://drive.google.com/file/d/1swfP7vKmrkNpsa8q6V9Aimq3EujhtMft/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-34-eps-topik-textbook-grammer-2-practice.jpg.b64",
+   "cover": "drive",
    "category": "EPS সহায়িকা বই",
    "size": 21703502,
    "modified": "2026-12-05T15:46:56.492Z"
@@ -1074,7 +1074,7 @@
    "title": "Korean Handnote Grammer by Orthee",
    "drive": "https://drive.google.com/file/d/1DJh_HLnMLadfgFiN9JO0xxsuhMuX4vp0/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-39-korean-handnote-grammer-by-orthee.jpg.b64",
+   "cover": "drive",
    "category": "Grammar",
    "size": 6270579,
    "modified": "2026-12-05T15:46:59.323Z"
@@ -1110,7 +1110,7 @@
    "title": "New Word book Hana Academy",
    "drive": "https://drive.google.com/file/d/1lb1QAQmOtv21osa7AzPX8DjE0WJFqLAp/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/new-word-book-hana-academy.jpg.b64",
+   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/new-word-book-hana-academy-real.jpg.b64",
    "category": "ভোকাবুলারি",
    "size": 127855552,
    "modified": "2026-12-05T12:06:18.705Z"
@@ -1119,7 +1119,7 @@
    "title": "TEXT BOOK টেক্সবুকের সকল ছবিযুক্ত শব্দার্থ 삽비르 1",
    "drive": "https://drive.google.com/file/d/10QlZrd9OD73dzcC3jvdUCyg6f49gdEub/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-44-text-book-1.jpg.b64",
+   "cover": "drive",
    "category": "ভোকাবুলারি",
    "size": 60341695,
    "modified": "2026-12-05T12:06:26.963Z"
@@ -1128,7 +1128,7 @@
    "title": "TEXTBOOK(সকল শব্দার্থ ছবিসহ)",
    "drive": "https://drive.google.com/file/d/1OOqgJv7fJDf2ysshmYNn_8nW4g8ucctc/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-45-textbook.jpg.b64",
+   "cover": "drive",
    "category": "ভোকাবুলারি",
    "size": 24492534,
    "modified": "2026-12-05T12:06:30.396Z"
@@ -1146,7 +1146,7 @@
    "title": "115 Page Update Hit Keyword Eftekhar Uzzaman Sir",
    "drive": "https://drive.google.com/file/d/1ffOZgx_RavoWwPoRxCbJ81T8u0CgVhXD/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-47-115-page-update-hit-keyword-eftekhar-uzz.jpg.b64",
+   "cover": "drive",
    "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 26432682,
    "modified": "2026-12-05T15:59:43.857Z"
@@ -1182,7 +1182,7 @@
    "title": "Eftekhar-Uzzaman-Sir-HIT-Keyword",
    "drive": "https://drive.google.com/file/d/1fla--gboaaJyYPymlwLrUhQjXGfbbxt-/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-51-eftekhar-uzzaman-sir-hit-keyword.jpg.b64",
+   "cover": "drive",
    "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 7601726,
    "modified": "2026-12-05T15:59:55.443Z"
@@ -1200,7 +1200,7 @@
    "title": "Final Hit Keyword Sheet ইফতেখার স্যার",
    "drive": "https://drive.google.com/file/d/1R_7e5N-xNU0bJ2W7JJcnh05xRRrnLVev/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-53-final-hit-keyword-sheet.jpg.b64",
+   "cover": "drive",
    "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 3021147,
    "modified": "2026-12-05T16:00:02.288Z"
@@ -1209,7 +1209,7 @@
    "title": "Final-Hit-sheet ইফতেখার স্যার",
    "drive": "https://drive.google.com/file/d/1f-SOmz23CIgccqbNqs0sfSBqtz4Yel7G/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-54-final-hit-sheet.jpg.b64",
+   "cover": "drive",
    "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 1695720,
    "modified": "2026-12-05T16:00:03.300Z"
@@ -1272,7 +1272,7 @@
    "title": "TEXTBOOKসকল প্রশ্ন একসাথে অনুবাদ সহ",
    "drive": "https://drive.google.com/file/d/15R5SMdKbq5sZGLcWYEvAC0SNWWQ5yKYz/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-61-textbook.jpg.b64",
+   "cover": "drive",
    "category": "সমার্থক/বিপরীত শব্দ/একক/অন্যান্য",
    "size": 19725201,
    "modified": "2026-12-05T16:00:16.924Z"
@@ -1344,7 +1344,7 @@
    "title": "উরি মডেল টেস্ট ২৫ সেট",
    "drive": "https://drive.google.com/file/d/1nK6pY7LTrc8S0N7jtA30nwinmrO3v025/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-69.jpg.b64",
+   "cover": "drive",
    "category": "মডেল টেস্ট",
    "size": 47048217,
    "modified": "2026-12-05T11:52:49.971Z"
@@ -1353,7 +1353,7 @@
    "title": "হলি মিশন ৩০ সেট মডেল টেস্ট",
    "drive": "https://drive.google.com/file/d/1VRRmvaSzoB9iJf78qAvj_5Kl8CfmISkf/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-70.jpg.b64",
+   "cover": "drive",
    "category": "মডেল টেস্ট",
    "size": 68566404,
    "modified": "2026-12-05T11:52:53.436Z"
@@ -1389,7 +1389,7 @@
    "title": "Bijoy Institute Model Test",
    "drive": "https://drive.google.com/file/d/1SKEaKSFqiETJchexC7PqPDO15TitBW68/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-74-bijoy-institute-model-test.jpg.b64",
+   "cover": "drive",
    "category": "মডেল টেস্ট",
    "size": 65202990,
    "modified": "2026-12-05T11:52:33.882Z"
@@ -1398,7 +1398,7 @@
    "title": "Holy Mission Model Test",
    "drive": "https://drive.google.com/file/d/1q_yi2vx5eMR_kRaayeBOgsBrbIAKRiwf/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-75-holy-mission-model-test.jpg.b64",
+   "cover": "drive",
    "category": "মডেল টেস্ট",
    "size": 259045664,
    "modified": "2026-12-05T11:52:40.650Z"
@@ -1407,7 +1407,7 @@
    "title": "Model Question-2020",
    "drive": "https://drive.google.com/file/d/1-qmsHHYFIbcpsiUQPN9TBU3LZMNyMGaw/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-76-model-question-2020.jpg.b64",
+   "cover": "drive",
    "category": "মডেল টেস্ট",
    "size": 85818047,
    "modified": "2026-12-05T11:52:42.945Z"
@@ -1434,7 +1434,7 @@
    "title": "Question Bank-1(listening)",
    "drive": "https://drive.google.com/file/d/13lgFYRIsy_lS43X39g2bqCHQTmnrDN3s/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-79-question-bank-1-listening.jpg.b64",
+   "cover": "drive",
    "category": "মডেল টেস্ট",
    "size": 17712245,
    "modified": "2026-12-05T11:52:47.177Z"
@@ -1443,7 +1443,7 @@
    "title": "Question Bank-2(Reading 1-480)",
    "drive": "https://drive.google.com/file/d/1gBNEhMmt2b8_HvGGT31XL7IjqxB-Tf1w/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-80-question-bank-2-reading-1-480.jpg.b64",
+   "cover": "drive",
    "category": "মডেল টেস্ট",
    "size": 7735470,
    "modified": "2026-12-05T11:52:47.870Z"
@@ -1479,7 +1479,7 @@
    "title": "একুশ কোচিং স্কীল টেস্ট - ভাইভা",
    "drive": "https://drive.google.com/file/d/1UsK7x2ANNM_WAOHj1l4pq6BwwbXE94ai/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-84.jpg.b64",
+   "cover": "drive",
    "category": "SKILL TEST",
    "size": 35511886,
    "modified": "2026-12-05T15:26:33.864Z"
@@ -1506,7 +1506,7 @@
    "title": "Skill-KLC Skill Test Book",
    "drive": "https://drive.google.com/file/d/1lcOyOvwr_aV_AVd_EF3q3pVuJyCiHSMo/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-87-skill-klc-skill-test-book.jpg.b64",
+   "cover": "drive",
    "category": "SKILL TEST",
    "size": 12430920,
    "modified": "2026-12-05T15:26:36.014Z"
@@ -1542,7 +1542,7 @@
    "title": "টেনিং বই ডায়লগ (সাব্বির ভাই)",
    "drive": "https://drive.google.com/file/d/1qnk0-S-65vYHPTvXnlI17zLFn0_13jnW/view?usp=drivesdk",
    "chapters": 0,
-   "cover": "https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/data/covers/gen-91.jpg.b64",
+   "cover": "drive",
    "category": "TRAINING BOOK AUDIO FILE 너도 나도",
    "size": 4086156,
    "modified": "2026-12-26T11:48:41.958Z"
