@@ -1,0 +1,63 @@
+name: Mirror releases to dist
+
+# One-time / on-demand: mirror current release assets from the production
+# repo to k-learn-studio-dist so the rename swap keeps every download URL.
+# Covers: latest (unversioned + versioned K-Learn APKs), current AS Stream
+# and Launcher tags from their manifests. Run manually before the swap.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mirror release assets to dist
+        env:
+          GH_TOKEN: ${{ secrets.DIST_PAT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "ERROR: DIST_PAT secret is missing"
+            exit 1
+          }
+          mkdir -p /tmp/assets && cd /tmp/assets
+          VERSION=$(tr -d '[:space:]' < "$GITHUB_WORKSPACE/version.txt")
+          VERSION=${VERSION#v}
+          echo "version $VERSION"
+          for asset in K-Learn-Studio.apk K-Learn-Studio-arm32.apk K-Learn-Studio-x64.apk \
+                       "K-Learn-Studio-v$VERSION.apk" "K-Learn-Studio-v$VERSION-arm32.apk" \
+                       "K-Learn-Studio-v$VERSION-x64.apk"; do
+            curl -fL -o "$asset" \
+              "https://github.com/alamin589170/k-learn-studio/releases/download/latest/$asset"
+          done
+          if ! gh release view latest --repo alamin589170/k-learn-studio-dist >/dev/null 2>&1; then
+            gh release create latest --repo alamin589170/k-learn-studio-dist \
+              --title "K-Learn Studio (latest)" --notes "K-Learn Studio APK"
+          fi
+          gh release upload latest --repo alamin589170/k-learn-studio-dist --clobber *.apk
+          python3 - <<'PYEOF'
+          import json, pathlib, subprocess, urllib.request, os
+          os.chdir('/tmp/assets')
+          for name in ('ftp-update.json', 'ftp-launcher-update.json'):
+              manifest = json.loads(pathlib.Path(os.environ['GITHUB_WORKSPACE'], 'data', name).read_text())
+              url = manifest['apkUrl']
+              tag = url.split('/releases/download/')[1].split('/')[0]
+              asset = url.rsplit('/', 1)[1]
+              print('mirroring', tag, asset)
+              urllib.request.urlretrieve(url, asset)
+              view = subprocess.run(['gh', 'release', 'view', tag, '--repo',
+                                     'alamin589170/k-learn-studio-dist'],
+                                    capture_output=True)
+              if view.returncode != 0:
+                  subprocess.run(['gh', 'release', 'create', tag, '--repo',
+                                  'alamin589170/k-learn-studio-dist',
+                                  '--title', tag, '--notes', tag], check=True)
+              subprocess.run(['gh', 'release', 'upload', tag, '--repo',
+                              'alamin589170/k-learn-studio-dist', '--clobber', asset],
+                             check=True)
+          PYEOF
+          echo "mirror done"
