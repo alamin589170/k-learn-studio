@@ -79,8 +79,6 @@ def main():
     print('updated:', len(people), 'ccvi_notes', ccvi_notes)
     return 0
 
-if __name__ == '__main__':
-    sys.exit(main())
 
 # --- রোস্টার সেকশন হালনাগাদ: নতুন Job Offer ব্যাচ থেকে নাম+জন্মদিন(দিন-মাস) মিললে নিশ্চিত ✓ ---
 def update_roster(people_jo):
@@ -122,3 +120,6 @@ def update_roster(people_jo):
     with open('data/eps-roster.json', 'w', encoding='utf-8') as f:
         json.dump(roster, f, ensure_ascii=False, separators=(',', ':'))
     print('roster updated, changed', changed)
+
+if __name__ == '__main__':
+    sys.exit(main())
