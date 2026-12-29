@@ -75,8 +75,50 @@ def main():
     }
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    update_roster(people)
     print('updated:', len(people), 'ccvi_notes', ccvi_notes)
     return 0
 
 if __name__ == '__main__':
     sys.exit(main())
+
+# --- রোস্টার সেকশন হালনাগাদ: নতুন Job Offer ব্যাচ থেকে নাম+জন্মদিন(দিন-মাস) মিললে নিশ্চিত ✓ ---
+def update_roster(people_jo):
+    import collections as _c, re as _re
+    try:
+        roster = json.load(open('data/eps-roster.json', encoding='utf-8'))
+    except Exception:
+        return
+    byname = _c.defaultdict(list)
+    for i, p in enumerate(roster['people']):
+        byname[p[2]].append(i)
+    months = {m: i + 1 for i, m in enumerate(
+        ['January','February','March','April','May','June','July','August',
+         'September','October','November','December'])}
+    changed = 0
+    for p in people_jo:
+        batch = p[4]
+        m = _re.search(r'(January|February|March|April|May|June|July|August|September|October|November|December),?\s*(20\d\d)', batch)
+        recent = ('পরবর্তীতে' in batch) or (m and (int(m.group(2)), months[m.group(1)]) >= (2026, 12))
+        if not recent:
+            continue
+        cand = byname.get(_re.sub(r'\s+', ' ', p[1].strip().upper()), [])
+        dm = p[3][3:5] + '-' + p[3][:2] if len(p[3]) >= 5 else ''
+        cand2 = [i for i in cand if roster['people'][i][3] == dm]
+        if len(cand2) == 1:
+            if roster['people'][cand2[0]][4] != 2:
+                roster['people'][cand2[0]][4] = 2; changed += 1
+        elif len(cand) > 1:
+            for i in cand:
+                if roster['people'][i][4] == 0:
+                    roster['people'][i][4] = 1; changed += 1
+    for s in roster['sections']:
+        ps = [p for p in roster['people'] if p[0] == s['id']]
+        s['total'] = len(ps)
+        s['issued'] = sum(1 for p in ps if p[4] == 2)
+        s['possible'] = sum(1 for p in ps if p[4] == 1)
+        s['remaining'] = sum(1 for p in ps if p[4] != 2)
+    roster['updated'] = datetime.now(timezone.utc).date().isoformat()
+    with open('data/eps-roster.json', 'w', encoding='utf-8') as f:
+        json.dump(roster, f, ensure_ascii=False, separators=(',', ':'))
+    print('roster updated, changed', changed)
