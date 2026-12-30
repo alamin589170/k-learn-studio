@@ -1,5 +1,5 @@
 {
- "rev": 38,
+ "rev": 39,
  "books": [
   {
    "title": "NEW EPS Topik BOOK 1 (বাংলা অনুবাদ)",
@@ -1786,6 +1786,12 @@
   }
  ],
  "links": [
+  {
+   "cat": "EPS ও EPS-TOPIK",
+   "title": "EPS কোরিয়া অফিসিয়াল নোটিশ",
+   "sub": "ইস্যু রাউন্ডের তারিখ ও নতুন বিদেশি কর্মী বরাদ্দের অফিসিয়াল ঘোষণা",
+   "url": "https://www.eps.go.kr/eo/NotiLst.eo"
+  },
   {
    "cat": "BOESL ও বাংলাদেশ",
    "title": "EPS ইস্যু আপডেট",
