@@ -73,6 +73,10 @@ def main():
         'batches': [{'name': k, 'count': v} for k, v in batches.items()],
         'people': people,
     }
+    # BOESL Facebook ফ্লাইট ব্যাচ (flight_batches) আগের ফাইল থেকে সংরক্ষণ —
+    # Job Offer Excel-এ এগুলো নেই, তাই নতুন ফাইলে মুছে ফেলা যাবে না।
+    if old and old.get('flight_batches'):
+        out['flight_batches'] = old['flight_batches']
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     update_roster(people)
