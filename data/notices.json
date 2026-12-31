@@ -1,7 +1,16 @@
 {
- "updated": "2026-12-30T18:51:40.455Z",
+ "updated": "2026-12-31T00:23:32.581Z",
  "boxes": {
-  "news": [],
+  "news": [
+   {
+    "t": "বাংলাদেশ জাতীয় তথ্য বাতায়ন",
+    "u": "http://bangladesh.gov.bd/"
+   },
+   {
+    "t": "বাংলাদেশ ওভারসিজ এমপ্লয়মেন্ট অ্যান্ড সার্ভিসেস লিঃ (বোয়েসেল)",
+    "u": "https://boesl.gov.bd/"
+   }
+  ],
   "board": [
    {
     "t": "বাংলাদেশ জাতীয় তথ্য বাতায়ন",
@@ -12,16 +21,16 @@
     "u": "https://boesl.gov.bd/"
    },
    {
+    "t": "Job offer notice file update on 30 December_2026",
+    "u": "https://boesl.gov.bd/pages/reports/69c65d08cfb39a5db518af82"
+   },
+   {
     "t": "সরকারিভাবে জর্ডানস্থ বিভিন্ন গার্মেন্টস কোম্পানীতে দক্ষ কর্মী নিয়োগ বিজ্ঞপ্তি",
     "u": "https://boesl.gov.bd/pages/reports/6922df90dbfbab28ce06ff13"
    },
    {
     "t": "ইপিএস-এর আওতায় কমিটেড (Committed) প্রার্থীদের তালিকা ও ফ্লাইট সংক্রান্ত তথ্য",
     "u": "https://boesl.gov.bd/pages/reports/6a94f1f4180aff5b5539c584"
-   },
-   {
-    "t": "Job offer notice file update on 21 December_2026",
-    "u": "https://boesl.gov.bd/pages/reports/69c65d08cfb39a5db518af82"
    },
    {
     "t": "সরকারিভাবে ব্রুনাইয়ের বিভিন্ন কোম্পানিতে কর্মী নিয়োগের বিজ্ঞপ্তি",
