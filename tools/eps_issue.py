@@ -127,7 +127,7 @@ def main():
 
 
 # --- রোস্টার হালনাগাদ ---
-# status: 0=অপেক্ষমাণ, 1=সম্ভাব্য, 2=নিশ্চিত ইস্যু, 3=১৩তম ব্যাচ (কখনো ছোঁয়া হয় না)
+# status: 0=অপেক্ষমাণ, 1=সম্ভাব্য, 2=নিশ্চিত, 3=১৩তম, 4=ইস্যু+কনফিউশন নোট (কখনো ছোঁয়া হয় না)
 def _norm(name):
     return re.sub(r'\s+', ' ', str(name or '').strip().upper())
 
@@ -142,7 +142,7 @@ def update_roster(people_jo, flight_batches):
     except Exception:
         return 0
     people = roster['people']
-    before_confirmed = sum(1 for p in people if p[4] == 2)
+    before_confirmed = sum(1 for p in people if p[4] == 2) + len({p[10] for p in people if p[4] == 4 and len(p) > 10})
     before_possible = sum(1 for p in people if p[4] == 1)
 
     by_sec_serial, by_roster_ref, by_job_ref, by_ref_sn = {}, {}, {}, {}
@@ -164,7 +164,7 @@ def update_roster(people_jo, flight_batches):
 
     def confirm(p, job=None):
         nonlocal changed
-        if p[0] == 'batch13' or p[4] == 2:
+        if p[0] == 'batch13' or p[4] in (2, 4):
             return False
         p[4] = 2
         changed += 1
@@ -259,12 +259,19 @@ def update_roster(people_jo, flight_batches):
             for c in cand:
                 mark_possible(c)
 
+    # status 4: একই রেফারেন্সের একাধিক প্রার্থী কার্ড, ব্যক্তি একজন।
+    # সব প্রার্থী একই সেক্টরে হলেই সেই সেক্টরে +১; মিশ্র সেক্টরে কোনোটিতেই নয়।
+    _groups = {}
+    for p in people:
+        if p[4] == 4 and len(p) > 10:
+            _groups.setdefault(p[10], []).append(p)
     for s in roster['sections']:
         ps = [p for p in people if p[0] == s['id']]
         s['total'] = len(ps)
-        s['issued'] = sum(1 for p in ps if p[4] == 2)
+        s['issued'] = sum(1 for p in ps if p[4] == 2) + sum(
+            1 for g in _groups.values() if all(x[0] == s['id'] for x in g))
         s['possible'] = sum(1 for p in ps if p[4] == 1)
-        s['remaining'] = sum(1 for p in ps if p[4] != 2)
+        s['remaining'] = s['total'] - s['issued']
     # summary_batches-এর আমাদের হিসাব তাজা রাখা (Yusuf-এর সংখ্যা অপরিবর্তিত)
     sec = {s['id']: s for s in roster['sections']}
     for b in (roster.get('summary_batches') or {}).get('batches', []):
@@ -277,7 +284,7 @@ def update_roster(people_jo, flight_batches):
     roster['updated'] = datetime.now(timezone.utc).date().isoformat()
     if flight_batches:
         roster['flight_batches'] = flight_batches
-    after_confirmed = sum(1 for p in people if p[4] == 2)
+    after_confirmed = sum(1 for p in people if p[4] == 2) + len(_groups)
     after_possible = sum(1 for p in people if p[4] == 1)
     if changed:
         roster['possible_verification'] = {
