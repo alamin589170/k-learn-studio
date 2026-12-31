@@ -1,18 +1,32 @@
 #!/usr/bin/env python3
 # BOESL "Job offer notice" Excel -> data/eps-issue.json
 # BOESL ফাইল আপডেট করলেই (নতুন URL) পরের run-এ নতুন তথ্য আসবে।
-import collections, hashlib, io, json, re, ssl, sys, urllib.request
+#
+# নিরাপত্তা নিয়ম (2026-12-31):
+# - আগের eps-issue.json-এর সব সাজানো ঘর (flight_batches, people_fields,
+#   flight_batches_note, summary_batches, next_issue, issue_round ইত্যাদি)
+#   সংরক্ষণ করা হয়; Excel থেকে শুধু Job Offer অংশ হালনাগাদ হয়।
+# - people সারিতে ৮টি ঘর থাকে, শেষটি ref_sn (Excel-এর ২য় কলাম)।
+# - প্রশিক্ষণ অথবা ফ্লাইট তালিকায় থাকলেই ইস্যু নিশ্চিত — তবে পরিচয় মেলানো
+#   হয় রেফারেন্স/সিরিয়াল দিয়ে, নাম-মাত্র নয়। জন্ম তারিখ না থাকলেই
+#   কাউকে অপেক্ষমাণ রাখা হয় না, যদি রেফারেন্সের শৃঙ্খলে একক প্রার্থী মেলে।
+import collections, hashlib, io, json, re, ssl, subprocess, sys, urllib.request
 from datetime import datetime, timezone
 
 PAGE = 'https://boesl.gov.bd/pages/reports/69c65d08cfb39a5db518af82'
 OUT = 'data/eps-issue.json'
+ROSTER = 'data/eps-roster.json'
 UA = {'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'}
+PEOPLE_FIELDS = ['serial', 'name', 'job_offer_ref', 'dob_day_month',
+                 'batch', 'entry', 'note', 'ref_sn']
+
 
 def fetch(url, unverified=False):
     ctx = ssl._create_unverified_context() if unverified else None
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=60, context=ctx) as r:
         return r.read()
+
 
 def main():
     # BOESL সাইটের certificate সমস্যার কারণে unverified (অ্যাপেও একই ব্যতিক্রম আছে)
@@ -33,7 +47,13 @@ def main():
     except Exception:
         old = None
 
-    import openpyxl
+    try:
+        import openpyxl
+    except ImportError:
+        # workflow-এ openpyxl না থাকলেও নিজে বসিয়ে নেয় (2026-12-31 ফেলের কারণ)
+        subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                               '--quiet', 'openpyxl'])
+        import openpyxl
     wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     ws = wb[wb.sheetnames[0]]
     rows = list(ws.iter_rows(values_only=True))
@@ -56,11 +76,26 @@ def main():
             scbt += 1
         batch = s(6) or 'জানা নেই'
         batches[batch] = batches.get(batch, 0) + 1
-        people.append([int(r[0]), s(3), s(2), s(4), batch, s(13), note])
+        # Excel কলাম: 0=serial, 1=ref_sn, 2=job_offer_ref, 3=name, 4=dob,
+        # 6=training batch, 13=flight/entry
+        ref_sn = int(r[1]) if isinstance(r[1], (int, float)) else 0
+        people.append([int(r[0]), re.sub(r'\s+', ' ', s(3)), s(2), s(4), batch, s(13), note, ref_sn])
     if len(people) < 100:
         print('suspiciously few rows:', len(people)); return 1
+    # হাতে বসানো flight/entry তথ্য (Excel-এর কলামে নেই) পুরনো ফাইল থেকে
+    # ref_sn মিলিয়ে সংরক্ষণ — নতুন Excel-এ entry ফাঁকা থাকলে মুছবে না।
+    if isinstance(old, dict):
+        old_entry = {p[7]: p[5] for p in old.get('people', [])
+                     if len(p) > 7 and p[7] and len(p) > 5 and p[5]}
+        for p in people:
+            if not p[5] and p[7] in old_entry:
+                p[5] = old_entry[p[7]]
 
-    out = {
+    # আগের ফাইলের সব সাজানো ঘর রেখে শুধু Excel-অংশ বদলানো হয় —
+    # flight_batches / summary_batches / next_issue / issue_round /
+    # flight_batches_note কখনো মুছে যায় না।
+    out = dict(old) if isinstance(old, dict) else {}
+    out.update({
         'title': (title_m.group(1).strip() if title_m else 'Job offer notice'),
         'source_page': PAGE,
         'source_updated': upd_m.group(1).strip() if upd_m else '',
@@ -72,58 +107,196 @@ def main():
         'scbt': scbt,
         'batches': [{'name': k, 'count': v} for k, v in batches.items()],
         'people': people,
-    }
-    # BOESL Facebook ফ্লাইট ব্যাচ (flight_batches) আগের ফাইল থেকে সংরক্ষণ —
-    # Job Offer Excel-এ এগুলো নেই, তাই নতুন ফাইলে মুছে ফেলা যাবে না।
-    if old and old.get('flight_batches'):
-        out['flight_batches'] = old['flight_batches']
+        'people_fields': PEOPLE_FIELDS,
+    })
+    out.setdefault('flight_batches', [])
+    # রোস্টার + ফ্লাইট/প্রশিক্ষণ লিঙ্ক হালনাগাদ (flight_batches দুই ফাইলেই এক)
+    update_roster(people, out['flight_batches'])
+    try:
+        _ros = json.load(open(ROSTER, encoding='utf-8'))
+        if _ros.get('summary_batches'):
+            out['summary_batches'] = _ros['summary_batches']
+        if _ros.get('flight_batches'):
+            out['flight_batches'] = _ros['flight_batches']
+    except Exception:
+        pass
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-    update_roster(people)
     print('updated:', len(people), 'ccvi_notes', ccvi_notes)
     return 0
 
 
-# --- রোস্টার সেকশন হালনাগাদ: নতুন Job Offer ব্যাচ থেকে নাম+জন্মদিন(দিন-মাস) মিললে নিশ্চিত ✓ ---
-def update_roster(people_jo):
-    import collections as _c, re as _re
+# --- রোস্টার হালনাগাদ ---
+# status: 0=অপেক্ষমাণ, 1=সম্ভাব্য, 2=নিশ্চিত ইস্যু, 3=১৩তম ব্যাচ (কখনো ছোঁয়া হয় না)
+def _norm(name):
+    return re.sub(r'\s+', ' ', str(name or '').strip().upper())
+
+
+def _clean(name):
+    return _norm(re.sub(r'\s*\([^)]*\)\s*', ' ', str(name or '')))
+
+
+def update_roster(people_jo, flight_batches):
     try:
-        roster = json.load(open('data/eps-roster.json', encoding='utf-8'))
+        roster = json.load(open(ROSTER, encoding='utf-8'))
     except Exception:
-        return
-    byname = _c.defaultdict(list)
-    for i, p in enumerate(roster['people']):
-        byname[p[2]].append(i)
-    months = {m: i + 1 for i, m in enumerate(
-        ['January','February','March','April','May','June','July','August',
-         'September','October','November','December'])}
+        return 0
+    people = roster['people']
+    before_confirmed = sum(1 for p in people if p[4] == 2)
+    before_possible = sum(1 for p in people if p[4] == 1)
+
+    by_sec_serial, by_roster_ref, by_job_ref, by_ref_sn = {}, {}, {}, {}
+    by_name_dm = collections.defaultdict(list)
+    for p in people:
+        if p[0] == 'batch13':
+            continue
+        by_sec_serial[(p[0], p[1])] = p
+        if p[6]:
+            by_roster_ref[p[6]] = p
+        if len(p) > 8 and p[8]:
+            by_job_ref[p[8]] = p
+        if len(p) > 10 and p[10]:
+            by_ref_sn[p[10]] = p
+        by_name_dm[(_norm(p[2]), p[3])].append(p)
+
+    job_by_ref_sn = {p[7]: p for p in people_jo if len(p) > 7 and p[7]}
     changed = 0
-    for p in people_jo:
-        batch = p[4]
-        m = _re.search(r'(January|February|March|April|May|June|July|August|September|October|November|December),?\s*(20\d\d)', batch)
-        recent = ('পরবর্তীতে' in batch) or (m and (int(m.group(2)), months[m.group(1)]) >= (2026, 12))
+
+    def confirm(p, job=None):
+        nonlocal changed
+        if p[0] == 'batch13' or p[4] == 2:
+            return False
+        p[4] = 2
+        changed += 1
+        if job is not None:
+            while len(p) < 11:
+                p.append('' if len(p) == 8 else 0)
+            if not p[8]:
+                p[8] = job[2]
+            if not p[9]:
+                p[9] = job[0]
+            if not p[10]:
+                p[10] = job[7]
+            if p[8]:
+                by_job_ref[p[8]] = p
+            if p[10]:
+                by_ref_sn[p[10]] = p
+        return True
+
+    def mark_possible(p):
+        nonlocal changed
+        if p[0] != 'batch13' and p[4] == 0:
+            p[4] = 1
+            changed += 1
+
+    def link_flight(fp, p):
+        fp['roster_section'] = p[0]
+        fp['roster_serial'] = p[1]
+        fp['roster_ref'] = p[6]
+        note = fp.get('note') or ''
+        if 'মিল পাওয়া যায়নি' in note or 'একাধিক' in note:
+            fp['note'] = 'রোস্টারে নিশ্চিত ইস্যু (ফ্লাইট/প্রশিক্ষণ তালিকা)'
+
+    # ১) প্রশিক্ষণ/ফ্লাইট তালিকা: রেফারেন্স/সিরিয়াল মিললেই নিশ্চিত।
+    for batch in flight_batches or []:
+        for fp in batch.get('people', []):
+            p = None
+            if fp.get('roster_ref'):
+                p = by_roster_ref.get(fp['roster_ref'])
+            if p is None and fp.get('roster_section') and fp.get('roster_serial'):
+                p = by_sec_serial.get((fp['roster_section'], fp['roster_serial']))
+            if p is None and fp.get('ref_sn'):
+                p = by_ref_sn.get(fp['ref_sn'])
+            if p is None and fp.get('job_offer_ref'):
+                p = by_job_ref.get(fp['job_offer_ref'])
+            job = job_by_ref_sn.get(fp.get('ref_sn'))
+            if p is not None:
+                confirm(p, job)
+                link_flight(fp, p)
+                continue
+            # রেফারেন্সের শৃঙ্খল: ফ্লাইট/প্রশিক্ষণ ref -> Job Offer সারি ->
+            # নাম+জন্ম দিন-মাসে রোস্টারে একক প্রার্থী। জন্ম তারিখ ফ্লাইট
+            # তালিকায় না থাকলেও (বা সাল ঢাকা থাকলেও) নিশ্চিত করা হয়;
+            # পূর্ণ জন্ম তারিখ থাকলে সালের অমিল হলে করা হয় না।
+            if job is None:
+                continue
+            dm = job[3][3:5] + '-' + job[3][:2] if len(job[3]) >= 5 else ''
+            cand = by_name_dm.get((_clean(fp.get('name')), dm), [])
+            if len(cand) == 1:
+                dob = fp.get('dob') or ''
+                if re.fullmatch(r'\d{4}-\d{2}-\d{2}', dob) and cand[0][7] != dob:
+                    continue
+                confirm(cand[0], job)
+                link_flight(fp, cand[0])
+            elif len(cand) > 1:
+                for c in cand:
+                    mark_possible(c)
+
+    # ২) নতুন Job Offer ব্যাচ: নাম+জন্ম দিন-মাসে একক মিল হলে নিশ্চিত
+    #    (০১-০১ জন্মদিন দুর্বল প্রমাণ — শুধু সম্ভাব্য; ফ্লাইট/প্রশিক্ষণ
+    #    তালিকায় এলে উপরের নিয়মে নিশ্চিত হবে)।
+    months = {m: i + 1 for i, m in enumerate(
+        ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+         'August', 'September', 'October', 'November', 'December'])}
+    for job in people_jo:
+        batch = job[4]
+        m = re.search(r'(January|February|March|April|May|June|July|August|'
+                      r'September|October|November|December),?\s*(20\d\d)', batch)
+        recent = ('পরবর্তীতে' in batch) or (
+            m and (int(m.group(2)), months[m.group(1)]) >= (2026, 12))
         if not recent:
             continue
-        cand = byname.get(_re.sub(r'\s+', ' ', p[1].strip().upper()), [])
-        dm = p[3][3:5] + '-' + p[3][:2] if len(p[3]) >= 5 else ''
-        cand2 = [i for i in cand if roster['people'][i][3] == dm]
-        if len(cand2) == 1:
-            if roster['people'][cand2[0]][4] != 2:
-                roster['people'][cand2[0]][4] = 2; changed += 1
-        elif len(cand) > 1:
-            for i in cand:
-                if roster['people'][i][4] == 0:
-                    roster['people'][i][4] = 1; changed += 1
+        # রেফারেন্সে আগেই চেনা থাকলে নিশ্চিত (নাম-মাত্র নয়)
+        p = by_ref_sn.get(job[7]) or by_job_ref.get(job[2])
+        if p is not None:
+            confirm(p, job)
+            continue
+        dm = job[3][3:5] + '-' + job[3][:2] if len(job[3]) >= 5 else ''
+        cand = by_name_dm.get((_norm(job[1]), dm), [])
+        if len(cand) == 1 and dm != '01-01':
+            confirm(cand[0], job)
+        elif cand:
+            for c in cand:
+                mark_possible(c)
+
     for s in roster['sections']:
-        ps = [p for p in roster['people'] if p[0] == s['id']]
+        ps = [p for p in people if p[0] == s['id']]
         s['total'] = len(ps)
         s['issued'] = sum(1 for p in ps if p[4] == 2)
         s['possible'] = sum(1 for p in ps if p[4] == 1)
         s['remaining'] = sum(1 for p in ps if p[4] != 2)
+    # summary_batches-এর আমাদের হিসাব তাজা রাখা (Yusuf-এর সংখ্যা অপরিবর্তিত)
+    sec = {s['id']: s for s in roster['sections']}
+    for b in (roster.get('summary_batches') or {}).get('batches', []):
+        s = sec.get(b.get('section'))
+        if s:
+            b['our_issued'] = s['issued']
+            b['our_possible'] = s['possible']
+            if isinstance(b.get('issued'), (int, float)):
+                b['issued_difference_ours_minus_yusuf'] = s['issued'] - b['issued']
     roster['updated'] = datetime.now(timezone.utc).date().isoformat()
-    with open('data/eps-roster.json', 'w', encoding='utf-8') as f:
+    if flight_batches:
+        roster['flight_batches'] = flight_batches
+    after_confirmed = sum(1 for p in people if p[4] == 2)
+    after_possible = sum(1 for p in people if p[4] == 1)
+    if changed:
+        roster['possible_verification'] = {
+            'date': roster['updated'],
+            'note': ('অটো-আপডেট: প্রশিক্ষণ/ফ্লাইট তালিকা অথবা Job Offer '
+                     'রেফারেন্স/সিরিয়াল মিলিয়ে নিশ্চিত করা হয়েছে; '
+                     'নাম-মাত্র মিলে নিশ্চিত করা হয়নি।'),
+            'possible_before': before_possible,
+            'possible_after': after_possible,
+            'confirmed': after_confirmed,
+            'new_confirmed': after_confirmed - before_confirmed,
+        }
+    with open(ROSTER, 'w', encoding='utf-8') as f:
         json.dump(roster, f, ensure_ascii=False, separators=(',', ':'))
-    print('roster updated, changed', changed)
+    print('roster updated, changed', changed,
+          'confirmed', before_confirmed, '->', after_confirmed,
+          'possible', before_possible, '->', after_possible)
+    return changed
+
 
 if __name__ == '__main__':
     sys.exit(main())
