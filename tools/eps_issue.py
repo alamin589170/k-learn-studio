@@ -21,7 +21,7 @@ UA = {'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/1
       'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
       'Accept-Language': 'bn-BD,bn;q=0.9,en;q=0.8'}
 PEOPLE_FIELDS = ['serial', 'name', 'job_offer_ref', 'dob_day_month',
-                 'batch', 'entry', 'note', 'ref_sn']
+                 'batch', 'entry', 'note', 'ref_sn', 'scbt']
 
 
 def fetch(url, unverified=False, attempts=5, timeout=30):
@@ -120,7 +120,10 @@ def main():
         # Excel কলাম: 0=serial, 1=ref_sn, 2=job_offer_ref, 3=name, 4=dob,
         # 6=training batch, 13=flight/entry
         ref_sn = int(r[1]) if isinstance(r[1], (int, float)) else 0
-        people.append([int(r[0]), re.sub(r'\s+', ' ', s(3)), s(2), s(4), batch, s(13), note, ref_sn])
+        # ৯ম ঘর scbt: Excel-এর 'Signature of Labour Contract' কলামে
+        # SCBT লেখা থাকলে 1 — SCBT/Others আলাদা হিসাবের ভিত্তি।
+        people.append([int(r[0]), re.sub(r'\s+', ' ', s(3)), s(2), s(4), batch, s(13), note, ref_sn,
+                       1 if s(5) == 'SCBT' else 0])
     if len(people) < 100:
         print('suspiciously few rows:', len(people)); return 1
     # হাতে বসানো flight/entry তথ্য (Excel-এর কলামে নেই) পুরনো ফাইল থেকে
@@ -152,13 +155,15 @@ def main():
     })
     out.setdefault('flight_batches', [])
     # রোস্টার + ফ্লাইট/প্রশিক্ষণ লিঙ্ক হালনাগাদ (flight_batches দুই ফাইলেই এক)
-    update_roster(people, out['flight_batches'])
+    update_roster(people, out['flight_batches'], out.get('source_updated', ''))
     try:
         _ros = json.load(open(ROSTER, encoding='utf-8'))
         if _ros.get('summary_batches'):
             out['summary_batches'] = _ros['summary_batches']
         if _ros.get('flight_batches'):
             out['flight_batches'] = _ros['flight_batches']
+        if _ros.get('issue_round'):
+            out['issue_round'] = _ros['issue_round']
     except Exception:
         pass
     with open(OUT, 'w', encoding='utf-8') as f:
@@ -177,7 +182,7 @@ def _clean(name):
     return _norm(re.sub(r'\s*\([^)]*\)\s*', ' ', str(name or '')))
 
 
-def update_roster(people_jo, flight_batches):
+def update_roster(people_jo, flight_batches, source_updated=''):
     try:
         roster = json.load(open(ROSTER, encoding='utf-8'))
     except Exception:
@@ -240,6 +245,11 @@ def update_roster(people_jo, flight_batches):
 
     # ১) প্রশিক্ষণ/ফ্লাইট তালিকা: রেফারেন্স/সিরিয়াল মিললেই নিশ্চিত।
     for batch in flight_batches or []:
+        # পুরনো ব্যাচের অস্পষ্ট মিল হাতে যাচাই হয়ে গেছে (সম্ভাব্য ০,
+        # 2026-12-31) — অটো-রান সেটা আবার 'সম্ভাব্য' করবে না।
+        _bdates = [str(batch.get(k) or '') for k in
+                   ('training_start', 'flight', 'date')]
+        _recent_batch = any(d >= '2026-12-01' for d in _bdates if len(d) >= 10)
         for fp in batch.get('people', []):
             p = None
             if fp.get('roster_ref'):
@@ -269,7 +279,7 @@ def update_roster(people_jo, flight_batches):
                     continue
                 confirm(cand[0], job)
                 link_flight(fp, cand[0])
-            elif len(cand) > 1:
+            elif len(cand) > 1 and _recent_batch:
                 for c in cand:
                     mark_possible(c)
 
@@ -300,6 +310,66 @@ def update_roster(people_jo, flight_batches):
             for c in cand:
                 mark_possible(c)
 
+    # SCBT / Others / রি-এন্ট্রি — আলাদা হিসাব (মালিকের নির্দেশ
+    # 2027-01-01): মূল রোস্টারে নাম নেই, কিন্তু BOESL Job Offer
+    # Excel-এর প্রশিক্ষণ ব্যাচে আছেন। মূল রোস্টারের মোট/ইস্যু/বাকি
+    # হিসাবে যোগ হয় না; রাউন্ড তালিকায় আলাদা ক্যাটাগরি হিসেবে
+    # যোগ হয়ে রাউন্ডের মোট অফিসিয়াল সংখ্যার সঙ্গে মেলে
+    # (২০২৬ ৫ম রাউন্ড: রোস্টার ২৪৩ + SCBT ৪ + Others ৩ = ২৫০)।
+    # Excel-এ SCBT চিহ্ন থাকলে SCBT, না থাকলে Others/রি-এন্ট্রি।
+    # নাম+জন্ম দিন-মাসে রোস্টারে মিল থাকলে আলাদা ধরা হয় না —
+    # তিনি রোস্টারেরই প্রার্থী, নাম-মাত্র মিলে সিদ্ধান্ত নয়।
+    if any(len(j) > 8 for j in people_jo):
+        _issued_refs = {p[10] for p in people if p[4] in (2, 4)
+                        and len(p) > 10 and p[10]}
+        _issued_jobrefs = {p[8] for p in people if p[4] in (2, 4)
+                           and len(p) > 8 and p[8]}
+        _roster_name_dm = {(_norm(p[2]), p[3]) for p in people
+                           if p[0] != 'batch13'}
+        _months = {m: i + 1 for i, m in enumerate(
+            ['January', 'February', 'March', 'April', 'May', 'June',
+             'July', 'August', 'September', 'October', 'November',
+             'December'])}
+        _extra = []
+        for job in people_jo:
+            m = re.search(r'(\d+)(?:st|nd|rd|th)?\s+'
+                          r'(January|February|March|April|May|June|July|'
+                          r'August|September|October|November|December),?\s*(20\d\d)',
+                          job[4])
+            if not m:
+                continue
+            bdate = (int(m.group(3)), _months[m.group(2)], int(m.group(1)))
+            if bdate < (2026, 12, 14):
+                continue
+            if job[7] in _issued_refs or (job[2] and job[2] in _issued_jobrefs):
+                continue
+            dm = job[3][3:5] + '-' + job[3][:2] if len(job[3]) >= 5 else ''
+            if (_norm(job[1]), dm) in _roster_name_dm:
+                continue
+            is_scbt = len(job) > 8 and job[8] == 1
+            sec = 'scbt' if is_scbt else 'others'
+            label = 'SCBT' if is_scbt else 'Others / রি-এন্ট্রি'
+            _extra.append((bdate, job[7], [
+                sec, 0, job[1], dm, 2, '', '', job[3], job[2], job[0],
+                job[7],
+                f'{label} — মূল রোস্টারের বাইরে আলাদা হিসাব; '
+                f'প্রশিক্ষণ ব্যাচ: {job[4]}; ইস্যু হয়েছে।']))
+        _extra.sort(key=lambda x: (x[0], x[1]))
+        _sc = sum(1 for _, _, r in _extra if r[0] == 'scbt')
+        _ot = len(_extra) - _sc
+        roster['scbt_others'] = {
+            'note': ('মূল রোস্টারের বাইরে আলাদা হিসাব — মোট রোস্টার/'
+                     'ইস্যু/বাকি হিসাবে যোগ হয় না। BOESL Job Offer '
+                     f'Excel অনুযায়ী SCBT {_sc} জন ও Others/রি-এন্ট্রি '
+                     f'{_ot} জন (১৪ ডিসেম্বর ২০২৬ থেকে প্রশিক্ষণ ব্যাচ); '
+                     'রাউন্ড তালিকায় আলাদা ক্যাটাগরি হিসেবে যোগ হয়।'),
+            'source': ('BOESL ওয়েবসাইট Job Offer Excel'
+                       + (f' ({source_updated})' if source_updated else '')
+                       + ' + BOESL Facebook প্রশিক্ষণ বিজ্ঞপ্তি'),
+            'people_fields': roster.get('people_fields', []),
+            'people': [r for _, _, r in _extra],
+        }
+
     # status 4: একই রেফারেন্সের একাধিক প্রার্থী কার্ড, ব্যক্তি একজন।
     # সব প্রার্থী একই সেক্টরে হলেই সেই সেক্টরে +১; মিশ্র সেক্টরে কোনোটিতেই নয়।
     _groups = {}
@@ -323,6 +393,11 @@ def update_roster(people_jo, flight_batches):
             if isinstance(b.get('issued'), (int, float)):
                 b['issued_difference_ours_minus_yusuf'] = s['issued'] - b['issued']
     roster['updated'] = datetime.now(timezone.utc).date().isoformat()
+    if source_updated:
+        roster['job_offer_updated'] = source_updated
+        roster['issue_round'] = ('Job Offer ফাইল '
+                                 + source_updated.split(' এ ')[0]
+                                 + ' পর্যন্ত আপডেট')
     if flight_batches:
         roster['flight_batches'] = flight_batches
     after_confirmed = sum(1 for p in people if p[4] == 2) + len(_groups)
