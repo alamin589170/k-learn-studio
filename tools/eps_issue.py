@@ -10,34 +10,75 @@
 # - প্রশিক্ষণ অথবা ফ্লাইট তালিকায় থাকলেই ইস্যু নিশ্চিত — তবে পরিচয় মেলানো
 #   হয় রেফারেন্স/সিরিয়াল দিয়ে, নাম-মাত্র নয়। জন্ম তারিখ না থাকলেই
 #   কাউকে অপেক্ষমাণ রাখা হয় না, যদি রেফারেন্সের শৃঙ্খলে একক প্রার্থী মেলে।
-import collections, hashlib, io, json, re, ssl, subprocess, sys, urllib.request
+import collections, hashlib, io, json, re, ssl, subprocess, sys, time
+import urllib.error, urllib.request
 from datetime import datetime, timezone
 
 PAGE = 'https://boesl.gov.bd/pages/reports/69c65d08cfb39a5db518af82'
 OUT = 'data/eps-issue.json'
 ROSTER = 'data/eps-roster.json'
-UA = {'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'}
+UA = {'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36',
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'bn-BD,bn;q=0.9,en;q=0.8'}
 PEOPLE_FIELDS = ['serial', 'name', 'job_offer_ref', 'dob_day_month',
                  'batch', 'entry', 'note', 'ref_sn']
 
 
-def fetch(url, unverified=False):
+def fetch(url, unverified=False, attempts=5, timeout=30):
+    # BOESL সাইট GitHub সার্ভার থেকে মাঝে মাঝে timeout করে (run #9, #10, #12, #14
+    # ফেলের কারণ) — একবার ফেল মানেই পুরো আপডেট ফেল নয়, বারবার চেষ্টা হয়।
     ctx = ssl._create_unverified_context() if unverified else None
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=60, context=ctx) as r:
-        return r.read()
+    last = None
+    for i in range(attempts):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+                return r.read()
+        except (urllib.error.URLError, TimeoutError, ConnectionError,
+                ssl.SSLError, OSError) as e:
+            last = e
+            print(f'fetch attempt {i + 1}/{attempts} failed: {e}', flush=True)
+            if i + 1 < attempts:
+                time.sleep(min(5 * (2 ** i), 40))
+    raise last
 
 
 def main():
     # BOESL সাইটের certificate সমস্যার কারণে unverified (অ্যাপেও একই ব্যতিক্রম আছে)
-    html = fetch(PAGE, unverified=True).decode('utf-8', 'ignore')
-    m = re.findall(r'https?://[^"\' ]+\.xlsx', html)
+    # BOESL-এ পৌঁছানো না গেলে পুরনো ডাটা অক্ষত থাকে, workflow লাল হয় না;
+    # পরের scheduled run (৩০ মিনিট পর) আবার চেষ্টা করে। Excel-এর ফরম্যাট
+    # বদলে গেলে (parse ফেল) তখনই শুধু workflow ফেল করে, যাতে চোখে পড়ে।
+    html = m = None
+    for attempt in range(3):
+        try:
+            html = fetch(PAGE, unverified=True, attempts=4).decode('utf-8', 'ignore')
+        except Exception as e:
+            print(f'::warning::BOESL page unreachable after retries ({e}); '
+                  'keeping existing EPS data, next run will retry')
+            return 0
+        m = re.findall(r'https?://[^"\' ]+\.xlsx', html)
+        if m:
+            break
+        print(f'xlsx link not found on BOESL page (try {attempt + 1}/3)', flush=True)
+        if attempt < 2:
+            time.sleep(15)
     if not m:
-        print('xlsx link not found on BOESL page'); return 1
+        print('::warning::xlsx link not found on BOESL page after retries; '
+              'keeping existing EPS data, next run will retry')
+        return 0
     file_url = m[0]
     title_m = re.search(r'(Job offer notice[^<]*)', html)
     upd_m = re.search(r'([০-৯]{1,2} [^<]{0,30}২০২[০-৯] এ [০-৯:]+ [AP]M)', html)
-    data = fetch(file_url)
+    try:
+        data = fetch(file_url, attempts=5, timeout=60)
+    except Exception as e:
+        print(f'::warning::BOESL Excel download failed after retries ({e}); '
+              'keeping existing EPS data, next run will retry')
+        return 0
+    if not data.startswith(b'PK'):
+        print('::warning::BOESL Excel download is not an xlsx file '
+              f'({len(data)} bytes); keeping existing EPS data, next run will retry')
+        return 0
     digest = hashlib.sha256(data).hexdigest()
 
     try:
