@@ -1,0 +1,71 @@
+name: K-Learn cleanup v2.0.99
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete old test releases and tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import os, re, json, urllib.request, urllib.error
+          repo = os.environ['GITHUB_REPOSITORY']
+          token = os.environ['GH_TOKEN']
+          def req(method, path):
+              r = urllib.request.Request('https://api.github.com' + path, method=method, headers={'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'})
+              try:
+                  with urllib.request.urlopen(r) as resp:
+                      body = resp.read()
+                      return json.loads(body) if body else None
+              except urllib.error.HTTPError as e:
+                  if e.code == 404:
+                      return None
+                  raise
+          def releases():
+              out, page = [], 1
+              while True:
+                  batch = req('GET', f'/repos/{repo}/releases?per_page=100&page={page}') or []
+                  out += batch
+                  if len(batch) < 100:
+                      return out
+                  page += 1
+          pat = re.compile(r'^v2\.0\.(?:4[1-9]|[5-8][0-9]|9[0-8])$')
+          rels = releases()
+          print('Before:', [r['tag_name'] for r in rels])
+          drop_assets = {'K-Learn-Studio.apk', 'K-Learn-Studio-arm32.apk', 'K-Learn-Studio-x64.apk'}
+          for rel in rels:
+              if rel['tag_name'] == 'v2.0.99':
+                  for asset in rel.get('assets', []):
+                      if asset['name'] in drop_assets:
+                          print('Delete v2.0.99 asset', asset['name'])
+                          req('DELETE', f"/repos/{repo}/releases/assets/{asset['id']}")
+          for rel in rels:
+              if pat.match(rel['tag_name']):
+                  print('Delete release', rel['tag_name'])
+                  req('DELETE', f"/repos/{repo}/releases/{rel['id']}")
+          refs = req('GET', f'/repos/{repo}/git/matching-refs/tags/v2.0.') or []
+          for ref in refs:
+              tag = ref['ref'].removeprefix('refs/tags/')
+              if pat.match(tag):
+                  print('Delete tag', tag)
+                  req('DELETE', f'/repos/{repo}/git/refs/tags/{tag}')
+          remaining = releases()
+          tags = [r['tag_name'] for r in remaining]
+          print('Remaining releases:', tags)
+          assert not [t for t in tags if pat.match(t)], 'old releases remain'
+          assert 'v2.0.99' in tags, 'v2.0.99 missing'
+          for rel in remaining:
+              if rel['tag_name'] == 'v2.0.99':
+                  names = [a['name'] for a in rel.get('assets', [])]
+                  print('v2.0.99 assets:', names)
+                  assert not (set(names) & drop_assets), 'unversioned assets remain'
+          refs = req('GET', f'/repos/{repo}/git/matching-refs/tags/v2.0.') or []
+          left = [r['ref'].removeprefix('refs/tags/') for r in refs if pat.match(r['ref'].removeprefix('refs/tags/'))]
+          print('Remaining old tags:', left)
+          assert not left, 'old tags remain'
+          print('CLEANUP OK')
+          PY
