@@ -113280,9 +113280,9 @@
    "Carpentry",
    "0052024C50102397",
    "2003-01-15",
-   "",
-   0,
-   0,
+   "BD02024008380",
+   900,
+   30893,
    ""
   ],
   [
@@ -113994,9 +113994,9 @@
    "Rebar",
    "0052024C50102602",
    "2000-10-10",
-   "",
-   0,
-   0,
+   "BD02024008447",
+   911,
+   30904,
    ""
   ],
   [
@@ -198828,10 +198828,13 @@
      "source": "BOESL Facebook post 2025-10-14 (flight)",
      "source_url": "https://www.facebook.com/boesl.gov.bd/posts/pfbid0MSo8pZn4iG1xFAw6Fux6ukvY1yW9PMnpmR1udcgFbpPWoj4XuKKsbLok22mL6BRFl",
      "flight": "2025-10-20",
-     "roster_section": null,
-     "roster_serial": null,
-     "roster_ref": null,
-     "note": "রোস্টার তালিকায় (১১তম/১২তম) এই রেফারেন্সে মিল পাওয়া যায়নি — পুরনো ব্যাচের হতে পারে, আলাদা রেকর্ড"
+     "roster_section": "construction",
+     "roster_serial": 615,
+     "roster_ref": "0052024C50102397",
+     "note": "রোস্টারে নিশ্চিত ইস্যু (ফ্লাইট তালিকা); Job Offer নামে (Construction) থাকায় আগে লিংক হয়নি, 2027-01-02 পুনঃযাচাইয়ে নাম+জন্ম দিন-মাস+সেক্টর মিলিয়ে লিংক করা হয়েছে",
+     "dob": "2003-01-15",
+     "job_offer_ref": "BD02024008380",
+     "job_offer_serial": 900
     },
     {
      "ref": 30904,
@@ -198841,10 +198844,13 @@
      "source": "BOESL Facebook post 2025-10-14 (flight)",
      "source_url": "https://www.facebook.com/boesl.gov.bd/posts/pfbid0MSo8pZn4iG1xFAw6Fux6ukvY1yW9PMnpmR1udcgFbpPWoj4XuKKsbLok22mL6BRFl",
      "flight": "2025-10-20",
-     "roster_section": null,
-     "roster_serial": null,
-     "roster_ref": null,
-     "note": "রোস্টার তালিকায় (১১তম/১২তম) এই রেফারেন্সে মিল পাওয়া যায়নি — পুরনো ব্যাচের হতে পারে, আলাদা রেকর্ড"
+     "roster_section": "construction",
+     "roster_serial": 666,
+     "roster_ref": "0052024C50102602",
+     "note": "রোস্টারে নিশ্চিত ইস্যু (ফ্লাইট তালিকা); Job Offer নামে (Construction) থাকায় আগে লিংক হয়নি, 2027-01-02 পুনঃযাচাইয়ে নাম+জন্ম দিন-মাস+সেক্টর মিলিয়ে লিংক করা হয়েছে",
+     "dob": "2000-10-10",
+     "job_offer_ref": "BD02024008447",
+     "job_offer_serial": 911
     },
     {
      "ref": 30910,
