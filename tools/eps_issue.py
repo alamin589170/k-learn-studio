@@ -261,9 +261,18 @@ def update_roster(people_jo, flight_batches, source_updated=''):
             if p is None and fp.get('job_offer_ref'):
                 p = by_job_ref.get(fp['job_offer_ref'])
             job = job_by_ref_sn.get(fp.get('ref_sn'))
+            # বাতিল/অসম্পূর্ণ প্রশিক্ষণ: তালিকায় নাম থাকলেও ইস্যু নিশ্চিত
+            # নয় (যেমন CCVI Cancel / Not completed training নোট)।
+            _job_text = ((job[4] + ' ' + job[6]).lower() if job else '')
+            if ('cancel' in _job_text or 'not completed' in _job_text
+                    or 'rejected' in _job_text):
+                continue
             if p is not None:
                 confirm(p, job)
-                link_flight(fp, p)
+                # রি-ইস্যুর পুরনো রেফারেন্সের এন্ট্রিকে কার্ডে লিংক করা
+                # হয় না — নাহলে সর্বশেষ প্রশিক্ষণের বদলে পুরনোটা দেখাবে।
+                if not p[10] or fp.get('ref_sn') == p[10]:
+                    link_flight(fp, p)
                 continue
             # রেফারেন্সের শৃঙ্খল: ফ্লাইট/প্রশিক্ষণ ref -> Job Offer সারি ->
             # নাম+জন্ম দিন-মাসে রোস্টারে একক প্রার্থী। জন্ম তারিখ ফ্লাইট
